@@ -329,25 +329,88 @@ internal sealed class SimdNumberOperation<T> : ISpanNumberOperation<T> where T :
 #if NET7_0_OR_GREATER
 internal static class SimdShiftRunner<T> where T : unmanaged
 {
-    public delegate Vector<T> VectorShiftOp(Vector<T> value, int count);
+    /// <summary>
+    /// The vector shift itself. Implemented by a struct and passed as a type parameter, not a delegate: a delegate
+    /// call site is opaque to the JIT, which then cannot fold the shift into the loop.
+    /// </summary>
+    public interface IShiftOp
+    {
+        Vector<T> Apply(Vector<T> value, int count);
+    }
 
     public delegate T ScalarShiftOp(T value, int count);
 
     private static readonly int vectorSize = Vector<T>.Count;
 
-    public static void Run(Span<T> src, int count, Span<T> result, VectorShiftOp vectorOp, ScalarShiftOp scalarOp)
+    public static void Run<TOp>(Span<T> src, int count, Span<T> result, ScalarShiftOp scalarOp)
+        where TOp : struct, IShiftOp
     {
+        var op = default(TOp);
         var i = 0;
         var length = src.Length - vectorSize;
         for (; i <= length; i += vectorSize)
         {
-            SimdVector<T>.Store(vectorOp(SimdVector<T>.Load(src, i), count), result, i);
+            SimdVector<T>.Store(op.Apply(SimdVector<T>.Load(src, i), count), result, i);
         }
 
         for (; i < src.Length; i++)
         {
             result[i] = scalarOp(src[i], count);
         }
+    }
+}
+
+/// <summary>
+/// Vector shift kernels for <see cref="SimdShiftRunner{T}"/>.
+/// </summary>
+internal static class SimdShiftOps
+{
+    public readonly struct IntShiftLeft : SimdShiftRunner<int>.IShiftOp
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<int> Apply(Vector<int> value, int count) => Vector.ShiftLeft(value, count);
+    }
+
+    public readonly struct IntShiftRightArithmetic : SimdShiftRunner<int>.IShiftOp
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<int> Apply(Vector<int> value, int count) => Vector.ShiftRightArithmetic(value, count);
+    }
+
+    public readonly struct LongShiftLeft : SimdShiftRunner<long>.IShiftOp
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<long> Apply(Vector<long> value, int count) => Vector.ShiftLeft(value, count);
+    }
+
+    public readonly struct LongShiftRightArithmetic : SimdShiftRunner<long>.IShiftOp
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<long> Apply(Vector<long> value, int count) => Vector.ShiftRightArithmetic(value, count);
+    }
+
+    public readonly struct UintShiftLeft : SimdShiftRunner<uint>.IShiftOp
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<uint> Apply(Vector<uint> value, int count) => Vector.ShiftLeft(value, count);
+    }
+
+    public readonly struct UintShiftRightLogical : SimdShiftRunner<uint>.IShiftOp
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<uint> Apply(Vector<uint> value, int count) => Vector.ShiftRightLogical(value, count);
+    }
+
+    public readonly struct UlongShiftLeft : SimdShiftRunner<ulong>.IShiftOp
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<ulong> Apply(Vector<ulong> value, int count) => Vector.ShiftLeft(value, count);
+    }
+
+    public readonly struct UlongShiftRightLogical : SimdShiftRunner<ulong>.IShiftOp
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<ulong> Apply(Vector<ulong> value, int count) => Vector.ShiftRightLogical(value, count);
     }
 }
 
@@ -360,10 +423,10 @@ internal sealed class SimdIntOperation : ISpanShift<int>
     public bool Supported => Vector.IsHardwareAccelerated;
 
     public void ShiftLeft(Span<int> src, int count, Span<int> result) =>
-        SimdShiftRunner<int>.Run(src, count, result, Vector.ShiftLeft, static (v, c) => v << c);
+        SimdShiftRunner<int>.Run<SimdShiftOps.IntShiftLeft>(src, count, result, static (v, c) => v << c);
 
     public void ShiftRight(Span<int> src, int count, Span<int> result) =>
-        SimdShiftRunner<int>.Run(src, count, result, Vector.ShiftRightArithmetic, static (v, c) => v >> c);
+        SimdShiftRunner<int>.Run<SimdShiftOps.IntShiftRightArithmetic>(src, count, result, static (v, c) => v >> c);
 }
 
 /// <summary>
@@ -375,10 +438,10 @@ internal sealed class SimdLongOperation : ISpanShift<long>
     public bool Supported => Vector.IsHardwareAccelerated;
 
     public void ShiftLeft(Span<long> src, int count, Span<long> result) =>
-        SimdShiftRunner<long>.Run(src, count, result, Vector.ShiftLeft, static (v, c) => v << c);
+        SimdShiftRunner<long>.Run<SimdShiftOps.LongShiftLeft>(src, count, result, static (v, c) => v << c);
 
     public void ShiftRight(Span<long> src, int count, Span<long> result) =>
-        SimdShiftRunner<long>.Run(src, count, result, Vector.ShiftRightArithmetic, static (v, c) => v >> c);
+        SimdShiftRunner<long>.Run<SimdShiftOps.LongShiftRightArithmetic>(src, count, result, static (v, c) => v >> c);
 }
 
 /// <summary>
@@ -390,10 +453,10 @@ internal sealed class SimdUintOperation : ISpanShift<uint>
     public bool Supported => Vector.IsHardwareAccelerated;
 
     public void ShiftLeft(Span<uint> src, int count, Span<uint> result) =>
-        SimdShiftRunner<uint>.Run(src, count, result, Vector.ShiftLeft, static (v, c) => v << c);
+        SimdShiftRunner<uint>.Run<SimdShiftOps.UintShiftLeft>(src, count, result, static (v, c) => v << c);
 
     public void ShiftRight(Span<uint> src, int count, Span<uint> result) =>
-        SimdShiftRunner<uint>.Run(src, count, result, Vector.ShiftRightLogical, static (v, c) => v >> c);
+        SimdShiftRunner<uint>.Run<SimdShiftOps.UintShiftRightLogical>(src, count, result, static (v, c) => v >> c);
 }
 
 /// <summary>
@@ -405,36 +468,58 @@ internal sealed class SimdUlongOperation : ISpanShift<ulong>
     public bool Supported => Vector.IsHardwareAccelerated;
 
     public void ShiftLeft(Span<ulong> src, int count, Span<ulong> result) =>
-        SimdShiftRunner<ulong>.Run(src, count, result, Vector.ShiftLeft, static (v, c) => v << c);
+        SimdShiftRunner<ulong>.Run<SimdShiftOps.UlongShiftLeft>(src, count, result, static (v, c) => v << c);
 
     public void ShiftRight(Span<ulong> src, int count, Span<ulong> result) =>
-        SimdShiftRunner<ulong>.Run(src, count, result, Vector.ShiftRightLogical, static (v, c) => v >> c);
+        SimdShiftRunner<ulong>.Run<SimdShiftOps.UlongShiftRightLogical>(src, count, result, static (v, c) => v >> c);
 }
 #endif
 
 internal static class SimdRealRunner<T> where T : unmanaged
 {
-    public delegate Vector<T> UnaryVectorOp(Vector<T> value);
+    /// <summary>
+    /// A unary vector operation. Implemented by a struct and selected through <c>TOp</c>, not passed as a delegate:
+    /// the body of a struct operation is visible to the JIT at the call site, so the hardware intrinsic (or the
+    /// inlined kernel) is emitted instead of an indirect call per vector.
+    /// </summary>
+    public interface IUnaryOp
+    {
+        Vector<T> Apply(Vector<T> value);
+    }
+
+    /// <summary>
+    /// A binary vector operation, selected through <c>TOp</c>.
+    /// </summary>
+    public interface IBinaryOp
+    {
+        Vector<T> Apply(Vector<T> left, Vector<T> right);
+    }
+
+    /// <summary>
+    /// A ternary vector operation, selected through <c>TOp</c>.
+    /// </summary>
+    public interface ITernaryOp
+    {
+        Vector<T> Apply(Vector<T> a, Vector<T> b, Vector<T> c);
+    }
 
     public delegate T UnaryScalarOp(T value);
 
-    public delegate Vector<T> BinaryVectorOp(Vector<T> left, Vector<T> right);
-
     public delegate T BinaryScalarOp(T left, T right);
-
-    public delegate Vector<T> TernaryVectorOp(Vector<T> a, Vector<T> b, Vector<T> c);
 
     public delegate T TernaryScalarOp(T a, T b, T c);
 
     private static readonly int vectorSize = Vector<T>.Count;
 
-    public static void RunUnary(Span<T> src, Span<T> result, UnaryVectorOp vectorOp, UnaryScalarOp scalarOp)
+    public static void RunUnary<TOp>(Span<T> src, Span<T> result, UnaryScalarOp scalarOp)
+        where TOp : struct, IUnaryOp
     {
+        var op = default(TOp);
         var i = 0;
         var length = src.Length - vectorSize;
         for (; i <= length; i += vectorSize)
         {
-            SimdVector<T>.Store(vectorOp(SimdVector<T>.Load(src, i)), result, i);
+            SimdVector<T>.Store(op.Apply(SimdVector<T>.Load(src, i)), result, i);
         }
 
         for (; i < src.Length; i++)
@@ -443,13 +528,15 @@ internal static class SimdRealRunner<T> where T : unmanaged
         }
     }
 
-    public static void RunBinary(Span<T> left, Span<T> right, Span<T> result, BinaryVectorOp vectorOp, BinaryScalarOp scalarOp)
+    public static void RunBinary<TOp>(Span<T> left, Span<T> right, Span<T> result, BinaryScalarOp scalarOp)
+        where TOp : struct, IBinaryOp
     {
+        var op = default(TOp);
         var i = 0;
         var length = left.Length - vectorSize;
         for (; i <= length; i += vectorSize)
         {
-            SimdVector<T>.Store(vectorOp(SimdVector<T>.Load(left, i), SimdVector<T>.Load(right, i)), result, i);
+            SimdVector<T>.Store(op.Apply(SimdVector<T>.Load(left, i), SimdVector<T>.Load(right, i)), result, i);
         }
 
         for (; i < left.Length; i++)
@@ -458,14 +545,16 @@ internal static class SimdRealRunner<T> where T : unmanaged
         }
     }
 
-    public static void RunBinaryRightScalar(Span<T> left, T right, Span<T> result, BinaryVectorOp vectorOp, BinaryScalarOp scalarOp)
+    public static void RunBinaryRightScalar<TOp>(Span<T> left, T right, Span<T> result, BinaryScalarOp scalarOp)
+        where TOp : struct, IBinaryOp
     {
+        var op = default(TOp);
         var i = 0;
         var length = left.Length - vectorSize;
         var vb = new Vector<T>(right);
         for (; i <= length; i += vectorSize)
         {
-            SimdVector<T>.Store(vectorOp(SimdVector<T>.Load(left, i), vb), result, i);
+            SimdVector<T>.Store(op.Apply(SimdVector<T>.Load(left, i), vb), result, i);
         }
 
         for (; i < left.Length; i++)
@@ -474,13 +563,15 @@ internal static class SimdRealRunner<T> where T : unmanaged
         }
     }
 
-    public static void RunTernary(Span<T> a, Span<T> b, Span<T> c, Span<T> result, TernaryVectorOp vectorOp, TernaryScalarOp scalarOp)
+    public static void RunTernary<TOp>(Span<T> a, Span<T> b, Span<T> c, Span<T> result, TernaryScalarOp scalarOp)
+        where TOp : struct, ITernaryOp
     {
+        var op = default(TOp);
         var i = 0;
         var length = a.Length - vectorSize;
         for (; i <= length; i += vectorSize)
         {
-            SimdVector<T>.Store(vectorOp(SimdVector<T>.Load(a, i), SimdVector<T>.Load(b, i), SimdVector<T>.Load(c, i)), result, i);
+            SimdVector<T>.Store(op.Apply(SimdVector<T>.Load(a, i), SimdVector<T>.Load(b, i), SimdVector<T>.Load(c, i)), result, i);
         }
 
         for (; i < a.Length; i++)
@@ -489,14 +580,16 @@ internal static class SimdRealRunner<T> where T : unmanaged
         }
     }
 
-    public static void RunTernaryMiddleScalar(Span<T> a, T b, Span<T> c, Span<T> result, TernaryVectorOp vectorOp, TernaryScalarOp scalarOp)
+    public static void RunTernaryMiddleScalar<TOp>(Span<T> a, T b, Span<T> c, Span<T> result, TernaryScalarOp scalarOp)
+        where TOp : struct, ITernaryOp
     {
+        var op = default(TOp);
         var i = 0;
         var length = a.Length - vectorSize;
         var vb = new Vector<T>(b);
         for (; i <= length; i += vectorSize)
         {
-            SimdVector<T>.Store(vectorOp(SimdVector<T>.Load(a, i), vb, SimdVector<T>.Load(c, i)), result, i);
+            SimdVector<T>.Store(op.Apply(SimdVector<T>.Load(a, i), vb, SimdVector<T>.Load(c, i)), result, i);
         }
 
         for (; i < a.Length; i++)
@@ -505,21 +598,504 @@ internal static class SimdRealRunner<T> where T : unmanaged
         }
     }
 
-    public static void RunUnaryWithTwoScalars(Span<T> src, T b, T c, Span<T> result, TernaryVectorOp vectorOp, TernaryScalarOp scalarOp)
+    public static void RunUnaryWithTwoScalars<TOp>(Span<T> src, T b, T c, Span<T> result, TernaryScalarOp scalarOp)
+        where TOp : struct, ITernaryOp
     {
+        var op = default(TOp);
         var i = 0;
         var length = src.Length - vectorSize;
         var vb = new Vector<T>(b);
         var vc = new Vector<T>(c);
         for (; i <= length; i += vectorSize)
         {
-            SimdVector<T>.Store(vectorOp(SimdVector<T>.Load(src, i), vb, vc), result, i);
+            SimdVector<T>.Store(op.Apply(SimdVector<T>.Load(src, i), vb, vc), result, i);
         }
 
         for (; i < src.Length; i++)
         {
             result[i] = scalarOp(src[i], b, c);
         }
+    }
+}
+
+/// <summary>
+/// Vector kernels for <see cref="SimdRealRunner{T}"/> over <c>float</c>.
+/// </summary>
+/// <remarks>
+/// Each kernel is a struct that the runner selects through a generic type parameter. That keeps the call direct, so
+/// the JIT sees the intrinsic call site and can emit it (or inline the kernel) inside the loop. Passing the same call
+/// as a delegate instead forces an indirect call per vector and hides the intrinsic, which costs more than the vector
+/// operation saves.
+/// </remarks>
+internal static class SimdFloatOps
+{
+    /// <summary>
+    /// Square root.
+    /// </summary>
+    public readonly struct Sqrt : SimdRealRunner<float>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<float> Apply(Vector<float> value) => Vector.SquareRoot(value);
+    }
+
+    /// <summary>
+    /// Round towards positive infinity.
+    /// </summary>
+    public readonly struct Ceiling : SimdRealRunner<float>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<float> Apply(Vector<float> value) => VectorMath.Ceiling(value);
+    }
+
+    /// <summary>
+    /// Round towards negative infinity.
+    /// </summary>
+    public readonly struct Floor : SimdRealRunner<float>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<float> Apply(Vector<float> value) => VectorMath.Floor(value);
+    }
+
+    /// <summary>
+    /// Round to the nearest integer.
+    /// </summary>
+    public readonly struct Round : SimdRealRunner<float>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<float> Apply(Vector<float> value) => VectorMath.Round(value);
+    }
+
+    /// <summary>
+    /// Round towards zero.
+    /// </summary>
+    public readonly struct Truncate : SimdRealRunner<float>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<float> Apply(Vector<float> value) => VectorMath.Truncate(value);
+    }
+
+    /// <summary>
+    /// Exponential.
+    /// </summary>
+    public readonly struct Exp : SimdRealRunner<float>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<float> Apply(Vector<float> value) => VectorMath.Exp(value);
+    }
+
+    /// <summary>
+    /// Natural logarithm.
+    /// </summary>
+    public readonly struct Log : SimdRealRunner<float>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<float> Apply(Vector<float> value) => VectorMath.Log(value);
+    }
+
+    /// <summary>
+    /// Sine.
+    /// </summary>
+    public readonly struct Sin : SimdRealRunner<float>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<float> Apply(Vector<float> value) => VectorMath.Sin(value);
+    }
+
+    /// <summary>
+    /// Cosine.
+    /// </summary>
+    public readonly struct Cos : SimdRealRunner<float>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<float> Apply(Vector<float> value) => VectorMath.Cos(value);
+    }
+
+    /// <summary>
+    /// Tangent.
+    /// </summary>
+    public readonly struct Tan : SimdRealRunner<float>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<float> Apply(Vector<float> value) => VectorMath.Tan(value);
+    }
+
+    /// <summary>
+    /// Hyperbolic sine.
+    /// </summary>
+    public readonly struct Sinh : SimdRealRunner<float>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<float> Apply(Vector<float> value) => VectorMath.Sinh(value);
+    }
+
+    /// <summary>
+    /// Hyperbolic cosine.
+    /// </summary>
+    public readonly struct Cosh : SimdRealRunner<float>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<float> Apply(Vector<float> value) => VectorMath.Cosh(value);
+    }
+
+    /// <summary>
+    /// Hyperbolic tangent.
+    /// </summary>
+    public readonly struct Tanh : SimdRealRunner<float>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<float> Apply(Vector<float> value) => VectorMath.Tanh(value);
+    }
+
+    /// <summary>
+    /// Inverse sine.
+    /// </summary>
+    public readonly struct Asin : SimdRealRunner<float>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<float> Apply(Vector<float> value) => VectorMath.Asin(value);
+    }
+
+    /// <summary>
+    /// Inverse cosine.
+    /// </summary>
+    public readonly struct Acos : SimdRealRunner<float>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<float> Apply(Vector<float> value) => VectorMath.Acos(value);
+    }
+
+    /// <summary>
+    /// Inverse tangent.
+    /// </summary>
+    public readonly struct Atan : SimdRealRunner<float>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<float> Apply(Vector<float> value) => VectorMath.Atan(value);
+    }
+
+    /// <summary>
+    /// Inverse hyperbolic sine.
+    /// </summary>
+    public readonly struct Asinh : SimdRealRunner<float>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<float> Apply(Vector<float> value) => VectorMath.Asinh(value);
+    }
+
+    /// <summary>
+    /// Inverse hyperbolic cosine.
+    /// </summary>
+    public readonly struct Acosh : SimdRealRunner<float>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<float> Apply(Vector<float> value) => VectorMath.Acosh(value);
+    }
+
+    /// <summary>
+    /// Inverse hyperbolic tangent.
+    /// </summary>
+    public readonly struct Atanh : SimdRealRunner<float>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<float> Apply(Vector<float> value) => VectorMath.Atanh(value);
+    }
+
+    /// <summary>
+    /// Hypotenuse.
+    /// </summary>
+    public readonly struct Hypot : SimdRealRunner<float>.IBinaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<float> Apply(Vector<float> left, Vector<float> right) => VectorMath.Hypot(left, right);
+    }
+
+    /// <summary>
+    /// Power.
+    /// </summary>
+    public readonly struct Pow : SimdRealRunner<float>.IBinaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<float> Apply(Vector<float> left, Vector<float> right) => VectorMath.Pow(left, right);
+    }
+
+    /// <summary>
+    /// Clamp between the second and third operands.
+    /// </summary>
+    public readonly struct Clamp : SimdRealRunner<float>.ITernaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<float> Apply(Vector<float> a, Vector<float> b, Vector<float> c) => VectorMath.Clamp(a, b, c);
+    }
+
+    /// <summary>
+    /// Linear interpolation.
+    /// </summary>
+    public readonly struct Lerp : SimdRealRunner<float>.ITernaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<float> Apply(Vector<float> a, Vector<float> b, Vector<float> c) => VectorMath.Lerp(a, b, c);
+    }
+}
+
+/// <summary>
+/// Vector kernels for <see cref="SimdRealRunner{T}"/> over <c>double</c>.
+/// </summary>
+/// <remarks>
+/// See <see cref="SimdFloatOps"/> for why these are structs selected through a type parameter.
+/// </remarks>
+internal static class SimdDoubleOps
+{
+    /// <summary>
+    /// Square root.
+    /// </summary>
+    public readonly struct Sqrt : SimdRealRunner<double>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<double> Apply(Vector<double> value) => Vector.SquareRoot(value);
+    }
+
+    /// <summary>
+    /// Round towards positive infinity.
+    /// </summary>
+    public readonly struct Ceiling : SimdRealRunner<double>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<double> Apply(Vector<double> value) => VectorMath.Ceiling(value);
+    }
+
+    /// <summary>
+    /// Round towards negative infinity.
+    /// </summary>
+    public readonly struct Floor : SimdRealRunner<double>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<double> Apply(Vector<double> value) => VectorMath.Floor(value);
+    }
+
+    /// <summary>
+    /// Round to the nearest integer.
+    /// </summary>
+    public readonly struct Round : SimdRealRunner<double>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<double> Apply(Vector<double> value) => VectorMath.Round(value);
+    }
+
+    /// <summary>
+    /// Round towards zero.
+    /// </summary>
+    public readonly struct Truncate : SimdRealRunner<double>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<double> Apply(Vector<double> value) => VectorMath.Truncate(value);
+    }
+
+    /// <summary>
+    /// Exponential.
+    /// </summary>
+    public readonly struct Exp : SimdRealRunner<double>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<double> Apply(Vector<double> value) => VectorMath.Exp(value);
+    }
+
+    /// <summary>
+    /// Natural logarithm.
+    /// </summary>
+    public readonly struct Log : SimdRealRunner<double>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<double> Apply(Vector<double> value) => VectorMath.Log(value);
+    }
+
+    /// <summary>
+    /// Sine.
+    /// </summary>
+    public readonly struct Sin : SimdRealRunner<double>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<double> Apply(Vector<double> value) => VectorMath.Sin(value);
+    }
+
+    /// <summary>
+    /// Cosine.
+    /// </summary>
+    public readonly struct Cos : SimdRealRunner<double>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<double> Apply(Vector<double> value) => VectorMath.Cos(value);
+    }
+
+    /// <summary>
+    /// Tangent.
+    /// </summary>
+    public readonly struct Tan : SimdRealRunner<double>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<double> Apply(Vector<double> value) => VectorMath.Tan(value);
+    }
+
+    /// <summary>
+    /// Hyperbolic sine.
+    /// </summary>
+    public readonly struct Sinh : SimdRealRunner<double>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<double> Apply(Vector<double> value) => VectorMath.Sinh(value);
+    }
+
+    /// <summary>
+    /// Hyperbolic cosine.
+    /// </summary>
+    public readonly struct Cosh : SimdRealRunner<double>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<double> Apply(Vector<double> value) => VectorMath.Cosh(value);
+    }
+
+    /// <summary>
+    /// Hyperbolic tangent.
+    /// </summary>
+    public readonly struct Tanh : SimdRealRunner<double>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<double> Apply(Vector<double> value) => VectorMath.Tanh(value);
+    }
+
+    /// <summary>
+    /// Inverse sine.
+    /// </summary>
+    public readonly struct Asin : SimdRealRunner<double>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<double> Apply(Vector<double> value) => VectorMath.Asin(value);
+    }
+
+    /// <summary>
+    /// Inverse cosine.
+    /// </summary>
+    public readonly struct Acos : SimdRealRunner<double>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<double> Apply(Vector<double> value) => VectorMath.Acos(value);
+    }
+
+    /// <summary>
+    /// Inverse tangent.
+    /// </summary>
+    public readonly struct Atan : SimdRealRunner<double>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<double> Apply(Vector<double> value) => VectorMath.Atan(value);
+    }
+
+    /// <summary>
+    /// Inverse hyperbolic sine.
+    /// </summary>
+    public readonly struct Asinh : SimdRealRunner<double>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<double> Apply(Vector<double> value) => VectorMath.Asinh(value);
+    }
+
+    /// <summary>
+    /// Inverse hyperbolic cosine.
+    /// </summary>
+    public readonly struct Acosh : SimdRealRunner<double>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<double> Apply(Vector<double> value) => VectorMath.Acosh(value);
+    }
+
+    /// <summary>
+    /// Inverse hyperbolic tangent.
+    /// </summary>
+    public readonly struct Atanh : SimdRealRunner<double>.IUnaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<double> Apply(Vector<double> value) => VectorMath.Atanh(value);
+    }
+
+    /// <summary>
+    /// Hypotenuse.
+    /// </summary>
+    public readonly struct Hypot : SimdRealRunner<double>.IBinaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<double> Apply(Vector<double> left, Vector<double> right) => VectorMath.Hypot(left, right);
+    }
+
+    /// <summary>
+    /// Power.
+    /// </summary>
+    public readonly struct Pow : SimdRealRunner<double>.IBinaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<double> Apply(Vector<double> left, Vector<double> right) => VectorMath.Pow(left, right);
+    }
+
+    /// <summary>
+    /// Clamp between the second and third operands.
+    /// </summary>
+    public readonly struct Clamp : SimdRealRunner<double>.ITernaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<double> Apply(Vector<double> a, Vector<double> b, Vector<double> c) => VectorMath.Clamp(a, b, c);
+    }
+
+    /// <summary>
+    /// Linear interpolation.
+    /// </summary>
+    public readonly struct Lerp : SimdRealRunner<double>.ITernaryOp
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector<double> Apply(Vector<double> a, Vector<double> b, Vector<double> c) => VectorMath.Lerp(a, b, c);
     }
 }
 
@@ -598,85 +1174,85 @@ internal sealed class SimdFloatOperation : ISpanRealOperation<float>
     public bool Supported => Vector.IsHardwareAccelerated;
 
     public void Sqrt(Span<float> src, Span<float> result) =>
-        SimdRealRunner<float>.RunUnary(src, result, Vector.SquareRoot, MathF.Sqrt);
+        SimdRealRunner<float>.RunUnary<SimdFloatOps.Sqrt>(src, result, MathF.Sqrt);
 
     public void Ceiling(Span<float> src, Span<float> result) =>
-        SimdRealRunner<float>.RunUnary(src, result, VectorMath.Ceiling, MathF.Ceiling);
+        SimdRealRunner<float>.RunUnary<SimdFloatOps.Ceiling>(src, result, MathF.Ceiling);
 
     public void Floor(Span<float> src, Span<float> result) =>
-        SimdRealRunner<float>.RunUnary(src, result, VectorMath.Floor, MathF.Floor);
+        SimdRealRunner<float>.RunUnary<SimdFloatOps.Floor>(src, result, MathF.Floor);
 
     public void Clamp(Span<float> src, Span<float> min, Span<float> max, Span<float> result) =>
-        SimdRealRunner<float>.RunTernary(src, min, max, result, VectorMath.Clamp, static (v, mn, mx) => MathF.Min(MathF.Max(v, mn), mx));
+        SimdRealRunner<float>.RunTernary<SimdFloatOps.Clamp>(src, min, max, result, static (v, mn, mx) => MathF.Min(MathF.Max(v, mn), mx));
 
     public void Clamp(Span<float> src, float min, float max, Span<float> result) =>
-        SimdRealRunner<float>.RunUnaryWithTwoScalars(src, min, max, result, VectorMath.Clamp, static (v, mn, mx) => MathF.Min(MathF.Max(v, mn), mx));
+        SimdRealRunner<float>.RunUnaryWithTwoScalars<SimdFloatOps.Clamp>(src, min, max, result, static (v, mn, mx) => MathF.Min(MathF.Max(v, mn), mx));
 
     public void Lerp(Span<float> x, Span<float> y, Span<float> amount, Span<float> result) =>
-        SimdRealRunner<float>.RunTernary(x, y, amount, result, VectorMath.Lerp, static (a, b, t) => a * (1 - t) + b * t);
+        SimdRealRunner<float>.RunTernary<SimdFloatOps.Lerp>(x, y, amount, result, static (a, b, t) => a * (1 - t) + b * t);
 
     public void Lerp(Span<float> x, float y, Span<float> amount, Span<float> result) =>
-        SimdRealRunner<float>.RunTernaryMiddleScalar(x, y, amount, result, VectorMath.Lerp, static (a, b, t) => a * (1 - t) + b * t);
+        SimdRealRunner<float>.RunTernaryMiddleScalar<SimdFloatOps.Lerp>(x, y, amount, result, static (a, b, t) => a * (1 - t) + b * t);
 
     public void Hypot(Span<float> x, Span<float> y, Span<float> result) =>
-        SimdRealRunner<float>.RunBinary(x, y, result, VectorMath.Hypot, static (a, b) => MathF.Sqrt(a * a + b * b));
+        SimdRealRunner<float>.RunBinary<SimdFloatOps.Hypot>(x, y, result, static (a, b) => MathF.Sqrt(a * a + b * b));
 
     public void Hypot(Span<float> x, float y, Span<float> result) =>
-        SimdRealRunner<float>.RunBinaryRightScalar(x, y, result, VectorMath.Hypot, static (a, b) => MathF.Sqrt(a * a + b * b));
+        SimdRealRunner<float>.RunBinaryRightScalar<SimdFloatOps.Hypot>(x, y, result, static (a, b) => MathF.Sqrt(a * a + b * b));
 
     public void Pow(Span<float> src, float exponent, Span<float> result) =>
-        SimdRealRunner<float>.RunBinaryRightScalar(src, exponent, result, VectorMath.Pow, MathF.Pow);
+        SimdRealRunner<float>.RunBinaryRightScalar<SimdFloatOps.Pow>(src, exponent, result, MathF.Pow);
 
     public void Pow(Span<float> src, Span<float> exponent, Span<float> result) =>
-        SimdRealRunner<float>.RunBinary(src, exponent, result, VectorMath.Pow, MathF.Pow);
+        SimdRealRunner<float>.RunBinary<SimdFloatOps.Pow>(src, exponent, result, MathF.Pow);
 
     public void Round(Span<float> src, Span<float> result) =>
-        SimdRealRunner<float>.RunUnary(src, result, VectorMath.Round, MathF.Round);
+        SimdRealRunner<float>.RunUnary<SimdFloatOps.Round>(src, result, MathF.Round);
 
     public void Exp(Span<float> src, Span<float> result) =>
-        SimdRealRunner<float>.RunUnary(src, result, VectorMath.Exp, MathF.Exp);
+        SimdRealRunner<float>.RunUnary<SimdFloatOps.Exp>(src, result, MathF.Exp);
 
     public void Log(Span<float> src, Span<float> result) =>
-        SimdRealRunner<float>.RunUnary(src, result, VectorMath.Log, MathF.Log);
+        SimdRealRunner<float>.RunUnary<SimdFloatOps.Log>(src, result, MathF.Log);
 
     public void Truncate(Span<float> src, Span<float> result) =>
-        SimdRealRunner<float>.RunUnary(src, result, VectorMath.Truncate, MathF.Truncate);
+        SimdRealRunner<float>.RunUnary<SimdFloatOps.Truncate>(src, result, MathF.Truncate);
 
     public void Sin(Span<float> src, Span<float> result) =>
-        SimdRealRunner<float>.RunUnary(src, result, VectorMath.Sin, MathF.Sin);
+        SimdRealRunner<float>.RunUnary<SimdFloatOps.Sin>(src, result, MathF.Sin);
 
     public void Cos(Span<float> src, Span<float> result) =>
-        SimdRealRunner<float>.RunUnary(src, result, VectorMath.Cos, MathF.Cos);
+        SimdRealRunner<float>.RunUnary<SimdFloatOps.Cos>(src, result, MathF.Cos);
 
     public void Tan(Span<float> src, Span<float> result) =>
-        SimdRealRunner<float>.RunUnary(src, result, VectorMath.Tan, MathF.Tan);
+        SimdRealRunner<float>.RunUnary<SimdFloatOps.Tan>(src, result, MathF.Tan);
 
     public void Sinh(Span<float> src, Span<float> result) =>
-        SimdRealRunner<float>.RunUnary(src, result, VectorMath.Sinh, MathF.Sinh);
+        SimdRealRunner<float>.RunUnary<SimdFloatOps.Sinh>(src, result, MathF.Sinh);
 
     public void Cosh(Span<float> src, Span<float> result) =>
-        SimdRealRunner<float>.RunUnary(src, result, VectorMath.Cosh, MathF.Cosh);
+        SimdRealRunner<float>.RunUnary<SimdFloatOps.Cosh>(src, result, MathF.Cosh);
 
     public void Tanh(Span<float> src, Span<float> result) =>
-        SimdRealRunner<float>.RunUnary(src, result, VectorMath.Tanh, MathF.Tanh);
+        SimdRealRunner<float>.RunUnary<SimdFloatOps.Tanh>(src, result, MathF.Tanh);
 
     public void Asin(Span<float> src, Span<float> result) =>
-        SimdRealRunner<float>.RunUnary(src, result, VectorMath.Asin, MathF.Asin);
+        SimdRealRunner<float>.RunUnary<SimdFloatOps.Asin>(src, result, MathF.Asin);
 
     public void Acos(Span<float> src, Span<float> result) =>
-        SimdRealRunner<float>.RunUnary(src, result, VectorMath.Acos, MathF.Acos);
+        SimdRealRunner<float>.RunUnary<SimdFloatOps.Acos>(src, result, MathF.Acos);
 
     public void Atan(Span<float> src, Span<float> result) =>
-        SimdRealRunner<float>.RunUnary(src, result, VectorMath.Atan, MathF.Atan);
+        SimdRealRunner<float>.RunUnary<SimdFloatOps.Atan>(src, result, MathF.Atan);
 
     public void Asinh(Span<float> src, Span<float> result) =>
-        SimdRealRunner<float>.RunUnary(src, result, VectorMath.Asinh, MathF.Asinh);
+        SimdRealRunner<float>.RunUnary<SimdFloatOps.Asinh>(src, result, MathF.Asinh);
 
     public void Acosh(Span<float> src, Span<float> result) =>
-        SimdRealRunner<float>.RunUnary(src, result, VectorMath.Acosh, MathF.Acosh);
+        SimdRealRunner<float>.RunUnary<SimdFloatOps.Acosh>(src, result, MathF.Acosh);
 
     public void Atanh(Span<float> src, Span<float> result) =>
-        SimdRealRunner<float>.RunUnary(src, result, VectorMath.Atanh, MathF.Atanh);
+        SimdRealRunner<float>.RunUnary<SimdFloatOps.Atanh>(src, result, MathF.Atanh);
 }
 
 /// <summary>
@@ -687,85 +1263,85 @@ internal sealed class SimdDoubleOperation : ISpanRealOperation<double>
     public bool Supported => Vector.IsHardwareAccelerated;
 
     public void Sqrt(Span<double> src, Span<double> result) =>
-        SimdRealRunner<double>.RunUnary(src, result, Vector.SquareRoot, Math.Sqrt);
+        SimdRealRunner<double>.RunUnary<SimdDoubleOps.Sqrt>(src, result, Math.Sqrt);
 
     public void Ceiling(Span<double> src, Span<double> result) =>
-        SimdRealRunner<double>.RunUnary(src, result, VectorMath.Ceiling, Math.Ceiling);
+        SimdRealRunner<double>.RunUnary<SimdDoubleOps.Ceiling>(src, result, Math.Ceiling);
 
     public void Floor(Span<double> src, Span<double> result) =>
-        SimdRealRunner<double>.RunUnary(src, result, VectorMath.Floor, Math.Floor);
+        SimdRealRunner<double>.RunUnary<SimdDoubleOps.Floor>(src, result, Math.Floor);
 
     public void Clamp(Span<double> src, Span<double> min, Span<double> max, Span<double> result) =>
-        SimdRealRunner<double>.RunTernary(src, min, max, result, VectorMath.Clamp, Math.Clamp);
+        SimdRealRunner<double>.RunTernary<SimdDoubleOps.Clamp>(src, min, max, result, Math.Clamp);
 
     public void Clamp(Span<double> src, double min, double max, Span<double> result) =>
-        SimdRealRunner<double>.RunUnaryWithTwoScalars(src, min, max, result, VectorMath.Clamp, Math.Clamp);
+        SimdRealRunner<double>.RunUnaryWithTwoScalars<SimdDoubleOps.Clamp>(src, min, max, result, Math.Clamp);
 
     public void Lerp(Span<double> x, Span<double> y, Span<double> amount, Span<double> result) =>
-        SimdRealRunner<double>.RunTernary(x, y, amount, result, VectorMath.Lerp, static (a, b, t) => a * (1 - t) + b * t);
+        SimdRealRunner<double>.RunTernary<SimdDoubleOps.Lerp>(x, y, amount, result, static (a, b, t) => a * (1 - t) + b * t);
 
     public void Lerp(Span<double> x, double y, Span<double> amount, Span<double> result) =>
-        SimdRealRunner<double>.RunTernaryMiddleScalar(x, y, amount, result, VectorMath.Lerp, static (a, b, t) => a * (1 - t) + b * t);
+        SimdRealRunner<double>.RunTernaryMiddleScalar<SimdDoubleOps.Lerp>(x, y, amount, result, static (a, b, t) => a * (1 - t) + b * t);
 
     public void Hypot(Span<double> x, Span<double> y, Span<double> result) =>
-        SimdRealRunner<double>.RunBinary(x, y, result, VectorMath.Hypot, static (a, b) => Math.Sqrt(a * a + b * b));
+        SimdRealRunner<double>.RunBinary<SimdDoubleOps.Hypot>(x, y, result, static (a, b) => Math.Sqrt(a * a + b * b));
 
     public void Hypot(Span<double> x, double y, Span<double> result) =>
-        SimdRealRunner<double>.RunBinaryRightScalar(x, y, result, VectorMath.Hypot, static (a, b) => Math.Sqrt(a * a + b * b));
+        SimdRealRunner<double>.RunBinaryRightScalar<SimdDoubleOps.Hypot>(x, y, result, static (a, b) => Math.Sqrt(a * a + b * b));
 
     public void Pow(Span<double> src, double exponent, Span<double> result) =>
-        SimdRealRunner<double>.RunBinaryRightScalar(src, exponent, result, VectorMath.Pow, Math.Pow);
+        SimdRealRunner<double>.RunBinaryRightScalar<SimdDoubleOps.Pow>(src, exponent, result, Math.Pow);
 
     public void Pow(Span<double> src, Span<double> exponent, Span<double> result) =>
-        SimdRealRunner<double>.RunBinary(src, exponent, result, VectorMath.Pow, Math.Pow);
+        SimdRealRunner<double>.RunBinary<SimdDoubleOps.Pow>(src, exponent, result, Math.Pow);
 
     public void Round(Span<double> src, Span<double> result) =>
-        SimdRealRunner<double>.RunUnary(src, result, VectorMath.Round, Math.Round);
+        SimdRealRunner<double>.RunUnary<SimdDoubleOps.Round>(src, result, Math.Round);
 
     public void Exp(Span<double> src, Span<double> result) =>
-        SimdRealRunner<double>.RunUnary(src, result, VectorMath.Exp, Math.Exp);
+        SimdRealRunner<double>.RunUnary<SimdDoubleOps.Exp>(src, result, Math.Exp);
 
     public void Log(Span<double> src, Span<double> result) =>
-        SimdRealRunner<double>.RunUnary(src, result, VectorMath.Log, Math.Log);
+        SimdRealRunner<double>.RunUnary<SimdDoubleOps.Log>(src, result, Math.Log);
 
     public void Truncate(Span<double> src, Span<double> result) =>
-        SimdRealRunner<double>.RunUnary(src, result, VectorMath.Truncate, Math.Truncate);
+        SimdRealRunner<double>.RunUnary<SimdDoubleOps.Truncate>(src, result, Math.Truncate);
 
     public void Sin(Span<double> src, Span<double> result) =>
-        SimdRealRunner<double>.RunUnary(src, result, VectorMath.Sin, Math.Sin);
+        SimdRealRunner<double>.RunUnary<SimdDoubleOps.Sin>(src, result, Math.Sin);
 
     public void Cos(Span<double> src, Span<double> result) =>
-        SimdRealRunner<double>.RunUnary(src, result, VectorMath.Cos, Math.Cos);
+        SimdRealRunner<double>.RunUnary<SimdDoubleOps.Cos>(src, result, Math.Cos);
 
     public void Tan(Span<double> src, Span<double> result) =>
-        SimdRealRunner<double>.RunUnary(src, result, VectorMath.Tan, Math.Tan);
+        SimdRealRunner<double>.RunUnary<SimdDoubleOps.Tan>(src, result, Math.Tan);
 
     public void Sinh(Span<double> src, Span<double> result) =>
-        SimdRealRunner<double>.RunUnary(src, result, VectorMath.Sinh, Math.Sinh);
+        SimdRealRunner<double>.RunUnary<SimdDoubleOps.Sinh>(src, result, Math.Sinh);
 
     public void Cosh(Span<double> src, Span<double> result) =>
-        SimdRealRunner<double>.RunUnary(src, result, VectorMath.Cosh, Math.Cosh);
+        SimdRealRunner<double>.RunUnary<SimdDoubleOps.Cosh>(src, result, Math.Cosh);
 
     public void Tanh(Span<double> src, Span<double> result) =>
-        SimdRealRunner<double>.RunUnary(src, result, VectorMath.Tanh, Math.Tanh);
+        SimdRealRunner<double>.RunUnary<SimdDoubleOps.Tanh>(src, result, Math.Tanh);
 
     public void Asin(Span<double> src, Span<double> result) =>
-        SimdRealRunner<double>.RunUnary(src, result, VectorMath.Asin, Math.Asin);
+        SimdRealRunner<double>.RunUnary<SimdDoubleOps.Asin>(src, result, Math.Asin);
 
     public void Acos(Span<double> src, Span<double> result) =>
-        SimdRealRunner<double>.RunUnary(src, result, VectorMath.Acos, Math.Acos);
+        SimdRealRunner<double>.RunUnary<SimdDoubleOps.Acos>(src, result, Math.Acos);
 
     public void Atan(Span<double> src, Span<double> result) =>
-        SimdRealRunner<double>.RunUnary(src, result, VectorMath.Atan, Math.Atan);
+        SimdRealRunner<double>.RunUnary<SimdDoubleOps.Atan>(src, result, Math.Atan);
 
     public void Asinh(Span<double> src, Span<double> result) =>
-        SimdRealRunner<double>.RunUnary(src, result, VectorMath.Asinh, Math.Asinh);
+        SimdRealRunner<double>.RunUnary<SimdDoubleOps.Asinh>(src, result, Math.Asinh);
 
     public void Acosh(Span<double> src, Span<double> result) =>
-        SimdRealRunner<double>.RunUnary(src, result, VectorMath.Acosh, Math.Acosh);
+        SimdRealRunner<double>.RunUnary<SimdDoubleOps.Acosh>(src, result, Math.Acosh);
 
     public void Atanh(Span<double> src, Span<double> result) =>
-        SimdRealRunner<double>.RunUnary(src, result, VectorMath.Atanh, Math.Atanh);
+        SimdRealRunner<double>.RunUnary<SimdDoubleOps.Atanh>(src, result, Math.Atanh);
 }
 
 internal sealed class SimdVector2Operation : ISpanVectorOperation<Vector2>
