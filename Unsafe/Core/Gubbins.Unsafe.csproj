@@ -6,7 +6,48 @@
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     </PropertyGroup>
 
-    <ItemGroup>
+    <!--
+        Unity's IL2CPP player cannot run the Reflection.Emit backend in Native.Builtin.cs, so the
+        Unity flavour compiles Unity/Native.Unity.cs - the UnsafeUtility-backed implementations -
+        into this assembly instead, with UNITY defined. The file lives under Core so Unity's
+        Gubbins.Unity.Unsafe asmdef never compiles a second copy into a different assembly: a
+        partial class cannot supply methods across assemblies.
+
+        Build the plugin with either:
+            dotnet build Unsafe/Core/Gubbins.Unsafe.csproj -p:UnityBuild=true
+            dotnet build Unsafe/Core/Gubbins.Unsafe.csproj -p:DefineConstants=UNITY
+    -->
+    <PropertyGroup Condition="'$(UnityBuild)' == '' And '$(DefineConstants)' != '' And $(DefineConstants.Contains('UNITY'))">
+        <UnityBuild>true</UnityBuild>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(UnityBuild)' == 'true'">
+        <TargetFramework>netstandard2.1</TargetFramework>
+        <DefineConstants>$(DefineConstants);UNITY</DefineConstants>
+        <UnityEngineModulesVersion Condition="'$(UnityEngineModulesVersion)' == ''">2021.3.33</UnityEngineModulesVersion>
+    </PropertyGroup>
+
+    <ItemGroup Condition="'$(UnityBuild)' == 'true'">
+        <!-- Select the backend with Compile items, not only the UNITY symbol: a global
+             -p:DefineConstants=... cannot be extended by the project. -->
+        <Compile Remove="Native.Builtin.cs" />
+        <!-- Compile-time reference only: the player supplies UnityEngine.CoreModule, and the
+             package must not copy the editor's engine DLLs into Unsafe/Unity/Plugins. -->
+        <PackageReference Include="UnityEngine.Modules" Version="$(UnityEngineModulesVersion)">
+            <IncludeAssets>compile</IncludeAssets>
+            <PrivateAssets>all</PrivateAssets>
+        </PackageReference>
     </ItemGroup>
+
+    <!-- The ordinary netstandard2.1 build uses Native.Builtin.cs instead. -->
+    <ItemGroup Condition="'$(UnityBuild)' != 'true'">
+        <Compile Remove="Unity\**\*.cs" />
+    </ItemGroup>
+
+    <!-- The ordinary netstandard2.1 build must not overwrite the UnsafeUtility-backed plugin
+         that Unity consumes. -->
+    <PropertyGroup Condition="'$(UnityBuild)' != 'true'">
+        <SkipUnityPluginCopy>true</SkipUnityPluginCopy>
+    </PropertyGroup>
 
 </Project>

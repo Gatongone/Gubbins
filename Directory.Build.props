@@ -3,6 +3,6 @@
         <LangVersion>latestmajor</LangVersion>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
-        <DefaultTargetFrameworks>netstandard2.1;net8.0;net11.0</DefaultTargetFrameworks>
+        <DefaultTargetFrameworks>netstandard2.1;net8.0;net9.0;net10.0;net11.0</DefaultTargetFrameworks>
     </PropertyGroup>
 </Project>

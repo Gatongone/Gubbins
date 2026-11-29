@@ -13,20 +13,15 @@ namespace Gubbins.Unsafe;
 /// </summary>
 [SuppressMessage("ReSharper", "UnusedType.Local")]
 [SuppressMessage("ReSharper", "UnusedMember.Global")]
-public sealed unsafe class Native
+public sealed unsafe partial class Native
 {
-    /// <summary>
-    /// Runtime-specific memory backend used by this facade.
-    /// </summary>
-    internal static Memory Operation = new();
-
     /// <summary>
     /// Gets the natural alignment for the unmanaged representation of <typeparamref name="T"/>.
     /// </summary>
     /// <typeparam name="T">The value type to inspect.</typeparam>
     /// <returns>The alignment in bytes (1, 2, 4, or 8).</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static byte GetAlignment<T>() => GetAlignment((int)GetStackSize<T>());
+    public static byte GetAlignment<T>() => GetAlignment((int) GetStackSize<T>());
 
     /// <summary>
     /// Rounds an address forward to the next multiple of <paramref name="alignment"/>.
@@ -44,7 +39,7 @@ public sealed unsafe class Native
             return value;
         }
 
-        var mask = (nuint)alignment - 1;
+        var mask = (nuint) alignment - 1;
         return (value + mask) & ~mask;
     }
 
@@ -86,7 +81,7 @@ public sealed unsafe class Native
             return 4;
         }
 
-        return (byte)((size & 1) == 0 ? 2 : 1);
+        return (byte) ((size & 1) == 0 ? 2 : 1);
     }
 
     /// <summary>
@@ -98,7 +93,7 @@ public sealed unsafe class Native
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsAligned(void* ptr, byte alignment)
     {
-        return ((nuint)ptr & (uint)(alignment - 1)) == 0;
+        return ((nuint) ptr & (uint) (alignment - 1)) == 0;
     }
 
     /// <summary>
@@ -135,7 +130,7 @@ public sealed unsafe class Native
 #else
         fixed (TFrom* pSource = &src)
         {
-            return ref *(TTo*)pSource;
+            return ref *(TTo*) pSource;
         }
 #endif
     }
@@ -151,7 +146,7 @@ public sealed unsafe class Native
 #if NET5_0_OR_GREATER
         return ref System.Runtime.CompilerServices.Unsafe.AsRef<TTo>(src);
 #else
-        return ref *(TTo*)src;
+        return ref *(TTo*) src;
 #endif
     }
 
@@ -170,8 +165,8 @@ public sealed unsafe class Native
 #else
         fixed (TFrom* ptr = src)
         {
-            ref var to = ref *(TTo*)ptr;
-            var result = MemoryMarshal.CreateSpan(ref to, (int)(src.Length * GetStackSize<TFrom>() / GetStackSize<TTo>()));
+            ref var to = ref *(TTo*) ptr;
+            var result = MemoryMarshal.CreateSpan(ref to, (int) (src.Length * GetStackSize<TFrom>() / GetStackSize<TTo>()));
 
             return ref result;
         }
@@ -185,7 +180,7 @@ public sealed unsafe class Native
     /// <param name="src">The source object reference.</param>
     /// <returns>A reference to memory interpreted as <typeparamref name="TTo"/>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static ref TTo Cast<TTo>(object src) => ref *(TTo*)&src;
+    public static ref TTo Cast<TTo>(object src) => ref *(TTo*) &src;
 
     /// <summary>
     /// Reinterprets the bits of one struct as another struct type.
@@ -196,14 +191,6 @@ public sealed unsafe class Native
     /// <returns>A value of <typeparamref name="TTo"/> backed by the same bits.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static TTo BitCast<TFrom, TTo>(TFrom source) where TFrom : struct where TTo : struct => Cast<byte, TTo>(ref Cast<TFrom, byte>(ref source));
-
-    /// <summary>
-    /// Gets the byte offset of a field within its declaring type.
-    /// </summary>
-    /// <param name="fieldInfo">The field metadata.</param>
-    /// <returns>The field offset in bytes.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static uint GetFieldOffset(FieldInfo fieldInfo) => Operation.GetFieldOffset(fieldInfo);
 
     /// <summary>
     /// Returns a pinned pointer to a value or object reference slot.
@@ -230,7 +217,7 @@ public sealed unsafe class Native
 
         fixed (void* ptr = &value)
         {
-            return (void**)ptr;
+            return (void**) ptr;
         }
 #endif
     }
@@ -242,7 +229,7 @@ public sealed unsafe class Native
     /// <param name="value">The value whose address is returned.</param>
     /// <returns>The address of <paramref name="value"/>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal static nint AsPointerSafe<T>(ref T value) => (nint)AsPointer(ref value);
+    internal static nint AsPointerSafe<T>(ref T value) => (nint) AsPointer(ref value);
 
     /// <summary>
     /// Returns the address of the first element of a span as a native signed integer.
@@ -251,7 +238,7 @@ public sealed unsafe class Native
     /// <param name="span">The span whose data address is returned.</param>
     /// <returns>The address of the first element, or zero for an empty span.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal static nint AsPointerSafe<T>(Span<T> span) => (nint)AsPointer(ref MemoryMarshal.GetReference(span));
+    internal static nint AsPointerSafe<T>(Span<T> span) => (nint) AsPointer(ref MemoryMarshal.GetReference(span));
 
     /// <summary>
     /// Returns a pointer to the first element of a span.
@@ -359,7 +346,7 @@ public sealed unsafe class Native
 #if NET5_0_OR_GREATER || NETCOREAPP3_0_OR_GREATER
         return *(void**)System.Runtime.CompilerServices.Unsafe.AsPointer(ref instance);
 #else
-        return *(void**)&instance;
+        return *(void**) &instance;
 
 #endif
     }
@@ -484,7 +471,7 @@ public sealed unsafe class Native
         fixed (void* ptr = &source)
 
         {
-            var bytePtr = (byte*)ptr;
+            var bytePtr = (byte*) ptr;
             var a = bytePtr + byteOffset;
             return ref AsRef<T>(a);
         }
@@ -506,9 +493,9 @@ public sealed unsafe class Native
 #else
         fixed (void* ptr = &source)
         {
-            var bytePtr = (byte*)ptr;
-            var a = bytePtr + (int)elementOffset * sizeof(T);
-            return ref *(T*)a;
+            var bytePtr = (byte*) ptr;
+            var a = bytePtr + (int) elementOffset * sizeof(T);
+            return ref *(T*) a;
         }
 
 #endif
@@ -527,9 +514,9 @@ public sealed unsafe class Native
 #if NET6_0_OR_GREATER
         return System.Runtime.CompilerServices.Unsafe.Add<T>(source, (int)elementOffset);
 #else
-        var bytePtr = (byte*)source;
+        var bytePtr = (byte*) source;
 
-        return bytePtr + (uint)elementOffset * sizeof(T);
+        return bytePtr + (uint) elementOffset * sizeof(T);
 
 #endif
     }
@@ -549,41 +536,6 @@ public sealed unsafe class Native
             throw new ArgumentException("Can't get the valuable member from a abstract or static class.");
         return sourceType.GetValuableMember(name);
     }
-
-    /// <summary>
-    /// Gets the unmanaged stack size for a type.
-    /// </summary>
-    /// <param name="type">The type to inspect.</param>
-    /// <returns>The size in bytes.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static uint GetStackSize(Type type) => Operation.GetStackSize(type);
-
-    /// <summary>
-    /// Gets the unmanaged stack size for <typeparamref name="T"/>.
-    /// </summary>
-    /// <typeparam name="T">The type to inspect.</typeparam>
-    /// <returns>The size in bytes.</returns>
-    /// <remarks>
-    /// <c>sizeof(T)</c> as a JIT intrinsic: the size folds to a constant at the call site, with no reflection and no
-    /// type-information lookup. Going through <see cref="GetStackSize(Type)"/> instead would emit a dynamic method and
-    /// cache the result in a dictionary.
-    /// </remarks>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static uint GetStackSize<T>() =>
-#if NET5_0_OR_GREATER
-        (uint)System.Runtime.CompilerServices.Unsafe.SizeOf<T>();
-#else
-        GetStackSize(typeof(T));
-#endif
-
-    /// <summary>
-    /// Copies bytes from one memory location to another.
-    /// </summary>
-    /// <param name="source">The source pointer.</param>
-    /// <param name="destination">The destination pointer.</param>
-    /// <param name="offset">The number of bytes to copy.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void CopyMemory(void* source, void* destination, uint offset) => Operation.CopyMemory(source, destination, offset);
 
     /// <summary>
     /// Boxes a value from unmanaged memory into a managed object.
@@ -610,7 +562,7 @@ public sealed unsafe class Native
     /// <param name="source">The boxed object.</param>
     /// <returns>A pointer to the object data payload.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void* Unbox(object source) => (byte*)GetAddress(source) + IntPtr.Size;
+    public static void* Unbox(object source) => (byte*) GetAddress(source) + IntPtr.Size;
 
     /// <summary>
     /// Reinterprets an unmanaged pointer as a managed reference.
@@ -625,7 +577,7 @@ public sealed unsafe class Native
 #if NET5_0_OR_GREATER || NETCOREAPP3_0_OR_GREATER
         return ref System.Runtime.CompilerServices.Unsafe.AsRef<TResult>(ptr);
 #else
-        return ref *(TResult*)ptr;
+        return ref *(TResult*) ptr;
 
 #endif
     }
@@ -662,10 +614,10 @@ public sealed unsafe class Native
 #if NET5_0_OR_GREATER || NETCOREAPP3_0_OR_GREATER
         return System.Runtime.CompilerServices.Unsafe.ReadUnaligned<T>(in source);
 #else
-        var size = (int)GetStackSize<T>();
+        var size = (int) GetStackSize<T>();
         var span = MemoryMarshal.CreateReadOnlySpan(ref source, size);
 
-        if (!IsAligned(ref source, (byte)(size > 128 ? 128 : size)))
+        if (!IsAligned(ref source, (byte) (size > 128 ? 128 : size)))
         {
             Span<byte> alignedBuffer = stackalloc byte[size];
             span.CopyTo(alignedBuffer);
@@ -688,7 +640,7 @@ public sealed unsafe class Native
 #if NET5_0_OR_GREATER
         return System.Runtime.CompilerServices.Unsafe.ReadUnaligned<T>(source);
 #else
-        var size = (int)GetStackSize<T>();
+        var size = (int) GetStackSize<T>();
         var span = new Span<byte>(source, size);
 
         if (!IsAligned(source, GetAlignment<T>()))
@@ -714,7 +666,7 @@ public sealed unsafe class Native
 #if NET5_0_OR_GREATER || NETCOREAPP3_0_OR_GREATER
         return System.Runtime.CompilerServices.Unsafe.Read<T>(ptr);
 #else
-        return *(T*)ptr;
+        return *(T*) ptr;
 
 #endif
     }
@@ -746,22 +698,22 @@ public sealed unsafe class Native
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static object GetValueInternal(void* source, TypeCode typeCode, bool isValueType, uint size, Type type) => typeCode switch
     {
-        TypeCode.Boolean => *(bool*)source,
-        TypeCode.Byte => *(byte*)source,
-        TypeCode.Char => *(char*)source,
-        TypeCode.DateTime => *(DateTime*)source,
-        TypeCode.Decimal => *(decimal*)source,
-        TypeCode.Double => *(double*)source,
-        TypeCode.Int16 => *(short*)source,
-        TypeCode.Int32 => *(int*)source,
-        TypeCode.Int64 => *(long*)source,
-        TypeCode.SByte => *(sbyte*)source,
-        TypeCode.Single => *(float*)source,
-        TypeCode.UInt16 => *(ushort*)source,
-        TypeCode.UInt32 => *(uint*)source,
-        TypeCode.UInt64 => *(ulong*)source,
+        TypeCode.Boolean  => *(bool*) source,
+        TypeCode.Byte     => *(byte*) source,
+        TypeCode.Char     => *(char*) source,
+        TypeCode.DateTime => *(DateTime*) source,
+        TypeCode.Decimal  => *(decimal*) source,
+        TypeCode.Double   => *(double*) source,
+        TypeCode.Int16    => *(short*) source,
+        TypeCode.Int32    => *(int*) source,
+        TypeCode.Int64    => *(long*) source,
+        TypeCode.SByte    => *(sbyte*) source,
+        TypeCode.Single   => *(float*) source,
+        TypeCode.UInt16   => *(ushort*) source,
+        TypeCode.UInt32   => *(uint*) source,
+        TypeCode.UInt64   => *(ulong*) source,
 
-        _ => isValueType ? Box(source, type, size) : *(object*)source
+        _ => isValueType ? Box(source, type, size) : *(object*) source
     };
 
     /// <summary>
@@ -776,7 +728,7 @@ public sealed unsafe class Native
 #if NET5_0_OR_GREATER || NETCOREAPP3_0_OR_GREATER
         System.Runtime.CompilerServices.Unsafe.Write(source, value);
 #else
-        *(TValue*)source = value;
+        *(TValue*) source = value;
 #endif
     }
 
@@ -791,7 +743,7 @@ public sealed unsafe class Native
 #if NET5_0_OR_GREATER || NETCOREAPP3_0_OR_GREATER
         System.Runtime.CompilerServices.Unsafe.WriteUnaligned(source, value);
 #else
-        var size = (int)GetStackSize<TValue>();
+        var size = (int) GetStackSize<TValue>();
         var span = new Span<byte>(source, size);
         if (!IsAligned(source, GetAlignment<TValue>()))
         {
@@ -827,7 +779,7 @@ public sealed unsafe class Native
     /// <typeparam name="TValue">The value type to write.</typeparam>
     /// <param name="source">The destination pointer.</param>
     /// <param name="value">The value to write.</param>
-    internal static void SetValueInternal<TValue>(void* source, TValue value) => *(TValue*)source = value;
+    internal static void SetValueInternal<TValue>(void* source, TValue value) => *(TValue*) source = value;
 
     /// <summary>
     /// Internal typed write dispatch for unmanaged memory.
@@ -843,52 +795,52 @@ public sealed unsafe class Native
         switch (typeCode)
         {
             case TypeCode.Boolean:
-                *(bool*)source = (bool)value;
+                *(bool*) source = (bool) value;
                 break;
             case TypeCode.Byte:
-                *(byte*)source = (byte)value;
+                *(byte*) source = (byte) value;
                 break;
             case TypeCode.Char:
-                *(char*)source = (char)value;
+                *(char*) source = (char) value;
                 break;
             case TypeCode.DateTime:
-                *(DateTime*)source = (DateTime)value;
+                *(DateTime*) source = (DateTime) value;
                 break;
             case TypeCode.Decimal:
-                *(decimal*)source = (decimal)value;
+                *(decimal*) source = (decimal) value;
                 break;
             case TypeCode.Double:
-                *(double*)source = (double)value;
+                *(double*) source = (double) value;
                 break;
             case TypeCode.Int16:
-                *(short*)source = (short)value;
+                *(short*) source = (short) value;
                 break;
             case TypeCode.Int32:
-                *(int*)source = (int)value;
+                *(int*) source = (int) value;
                 break;
             case TypeCode.Int64:
-                *(long*)source = (long)value;
+                *(long*) source = (long) value;
                 break;
             case TypeCode.SByte:
-                *(sbyte*)source = (sbyte)value;
+                *(sbyte*) source = (sbyte) value;
                 break;
             case TypeCode.Single:
-                *(float*)source = (float)value;
+                *(float*) source = (float) value;
                 break;
             case TypeCode.UInt16:
-                *(ushort*)source = (ushort)value;
+                *(ushort*) source = (ushort) value;
                 break;
             case TypeCode.UInt32:
-                *(uint*)source = (uint)value;
+                *(uint*) source = (uint) value;
                 break;
             case TypeCode.UInt64:
-                *(ulong*)source = (ulong)value;
+                *(ulong*) source = (ulong) value;
                 break;
             default:
                 if (isValueType)
                     CopyMemory(Unbox(value), source, size);
                 else
-                    Operation.SetObjectAddress(value, source);
+                    SetObjectAddress(value, source);
                 break;
         }
     }

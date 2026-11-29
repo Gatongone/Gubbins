@@ -1,23 +1,18 @@
-﻿using System.Reflection;
+﻿#if !UNITY // Unity got itself unsafe operations
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace Gubbins.Unsafe;
 
-public unsafe class Memory
+unsafe partial class Native
 {
-    /// <summary>
-    /// Runtime-specific memory backend used by this facade.
-    /// </summary>
-    internal static Memory Default = new();
-    
-#if !NATIVEAOT
-    private static readonly System.Collections.Concurrent.ConcurrentDictionary<Type, uint> sizeOfMaps = new();
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<Type, uint> s_SizeOfMaps = new();
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static uint DynamicSizeOf(Type type)
     {
-        if (sizeOfMaps.TryGetValue(type, out var size))
+        if (s_SizeOfMaps.TryGetValue(type, out var size))
             return size;
 
         var dynamicSizeOf = new System.Reflection.Emit.DynamicMethod("GetManagedSizeImpl", typeof(uint), null, true);
@@ -28,13 +23,17 @@ public unsafe class Memory
 
         var sizeOfFunc = (Func<uint>) dynamicSizeOf.CreateDelegate(typeof(Func<uint>));
         size = (uint) checked((int) sizeOfFunc());
-        sizeOfMaps.TryAdd(type, size);
+        s_SizeOfMaps.TryAdd(type, size);
         return size;
     }
-#endif
 
+    /// <summary>
+    /// Gets the byte offset of a field within its declaring type.
+    /// </summary>
+    /// <param name="fieldInfo">The field metadata.</param>
+    /// <returns>The field offset in bytes.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public virtual uint GetFieldOffset(FieldInfo fieldInfo)
+    public static uint GetFieldOffset(FieldInfo fieldInfo)
     {
         var headOffset = fieldInfo.DeclaringType!.CheckType().IsValueType ? 0 : IntPtr.Size;
         return (uint) ((Marshal.ReadInt32(fieldInfo.FieldHandle.Value + (4 + IntPtr.Size)) & 0xFFFFFF) + headOffset);
@@ -42,13 +41,24 @@ public unsafe class Memory
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
 #pragma warning disable CS8500 // This takes the address of, gets the size of, or declares a pointer to a managed type
-    public virtual T ConvertToStructure<T>(void* ptr) where T : struct => *(T*) ptr;
+    public static T ConvertToStructure<T>(void* ptr) where T : struct => *(T*) ptr;
 #pragma warning restore CS8500 // This takes the address of, gets the size of, or declares a pointer to a managed type
-    
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public virtual void SetObjectAddress(object source, void* destination) => *(IntPtr*)destination = (IntPtr)Native.GetAddress(source);
 
-    public virtual uint GetStackSize<T>()
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void SetObjectAddress(object source, void* destination) => *(IntPtr*) destination = (IntPtr) GetAddress(source);
+
+    /// <summary>
+    /// Gets the unmanaged stack size for <typeparamref name="T"/>.
+    /// </summary>
+    /// <typeparam name="T">The type to inspect.</typeparam>
+    /// <returns>The size in bytes.</returns>
+    /// <remarks>
+    /// <c>sizeof(T)</c> as a JIT intrinsic: the size folds to a constant at the call site, with no reflection and no
+    /// type-information lookup. Going through <see cref="GetStackSize(Type)"/> instead would emit a dynamic method and
+    /// cache the result in a dictionary.
+    /// </remarks>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static uint GetStackSize<T>()
     {
 #if NET5_0_OR_GREATER
         return (uint) System.Runtime.CompilerServices.Unsafe.SizeOf<T>();
@@ -58,11 +68,10 @@ public unsafe class Memory
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public virtual uint GetStackSize(Type type)
+    public static uint GetStackSize(Type type)
     {
-#if !NATIVEAOT
-        return DynamicSizeOf(type);
-#else
+        if (RuntimeFeature.IsDynamicCodeSupported)
+            return DynamicSizeOf(type);
         var typeChecker = type.CheckType();
         if (!typeChecker.IsValueType)
             return (uint) IntPtr.Size;
@@ -89,12 +98,18 @@ public unsafe class Memory
                 if (!typeChecker.IsManagedType) return (uint) Marshal.SizeOf(type);
                 break;
         }
+
         throw new ArgumentException($"Invalid operation for managed struct. Type: {type}. ");
-#endif
     }
 
+    /// <summary>
+    /// Copies bytes from one memory location to another.
+    /// </summary>
+    /// <param name="source">The source pointer.</param>
+    /// <param name="destination">The destination pointer.</param>
+    /// <param name="offset">The number of bytes to copy.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public virtual void CopyMemory(void* source, void* destination, uint offset)
+    public static void CopyMemory(void* source, void* destination, uint offset)
     {
 #if NET5_0_OR_GREATER
         System.Runtime.CompilerServices.Unsafe.CopyBlock(destination, source, offset);
@@ -117,3 +132,4 @@ public unsafe class Memory
     private static extern IntPtr Memcpy(IntPtr dest, IntPtr src, UIntPtr count);
 #endif
 }
+#endif
