@@ -14,6 +14,11 @@ internal class Archetype(ReadOnlySpan<Type> componentTypes, Allocator allocator,
 {
     private readonly Type[] m_ComponentTypes = [..componentTypes];
     private readonly List<Chunk> m_Chunks = [];
+
+    /// <summary>
+    /// The index of the chunk the last insert filled, which is the one an insert tries first.
+    /// </summary>
+    private int m_PartiallyFilled;
     private readonly ComponentsInfo m_ComponentsInfo = new([.. componentTypes]);
     public IReadOnlyList<Chunk> Chunks => m_Chunks;
 
@@ -232,25 +237,32 @@ internal class Archetype(ReadOnlySpan<Type> componentTypes, Allocator allocator,
     /// Gets an available chunk for storing entities, creating a new one if all existing chunks are full.
     /// </summary>
     /// <returns>A chunk that has available space for storing entities.</returns>
+    /// <remarks>
+    /// The chunk the last insert filled is almost always the one with room left, so it is tried before the list is walked.
+    /// Walking the list from the start on every insert makes filling an archetype quadratic in its chunk count, which is
+    /// what a billion-entity repository would pay for: the cached chunk turns the append path into a constant time one,
+    /// and the walk stays as the fallback that reuses a chunk a removal left room in.
+    /// </remarks>
     public Chunk GetPartiallyFilledChunk()
     {
-        Chunk targetChunk = default;
-        var found = false;
-        foreach (var chunk in m_Chunks)
+        if ((uint)m_PartiallyFilled < (uint)m_Chunks.Count && !m_Chunks[m_PartiallyFilled].IsFull)
         {
-            if (chunk.IsFull) continue;
-            targetChunk = chunk;
-            found = true;
-            break;
+            return m_Chunks[m_PartiallyFilled];
         }
 
-        if (!found)
+        for (var index = 0; index < m_Chunks.Count; index++)
         {
-            targetChunk = new Chunk(m_ComponentTypes, allocator, chunkSizeBytes);
-            m_Chunks.Add(targetChunk);
+            if (m_Chunks[index].IsFull) continue;
+
+            m_PartiallyFilled = index;
+            return m_Chunks[index];
         }
 
-        return targetChunk;
+        var created = new Chunk(m_ComponentTypes, allocator, chunkSizeBytes);
+        m_Chunks.Add(created);
+        m_PartiallyFilled = m_Chunks.Count - 1;
+
+        return created;
     }
 
     /// <summary>
@@ -264,6 +276,7 @@ internal class Archetype(ReadOnlySpan<Type> componentTypes, Allocator allocator,
         }
 
         m_Chunks.Clear();
+        m_PartiallyFilled = 0;
     }
 
     /// <summary>

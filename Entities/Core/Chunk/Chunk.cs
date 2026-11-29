@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using Gubbins.Enhance;
 using Gubbins.Unsafe;
 using Type = System.Type;
@@ -286,6 +287,155 @@ internal sealed unsafe class Chunk : IDisposable
         var index = Count++;
         IsFull = Count >= Capacity;
         return index;
+    }
+
+    /// <summary>
+    /// The mapping from an input payload's component order to a chunk's columns, resolved once for a bulk insert.
+    /// </summary>
+    /// <param name="columns">Chunk column of every input component, in payload order.</param>
+    /// <param name="sizes">Size, in bytes, of every input component, in payload order.</param>
+    internal sealed class AddPlan(int[] columns, int[] sizes)
+    {
+        public readonly int[] Columns = columns;
+        public readonly int[] Sizes = sizes;
+    }
+
+    /// <summary>
+    /// Resolves the column mapping of an input payload once, so a bulk insert does not match component types per entity.
+    /// </summary>
+    /// <param name="types">Component types of the payload, in payload order.</param>
+    /// <returns>The mapping <see cref="AddRange"/> fills a batch with.</returns>
+    internal AddPlan CreateAddPlan(ReadOnlySpan<Type> types)
+    {
+        if (types.Length != m_Types.Length - 1)
+        {
+            throw new InvalidOperationException(ADD_INPUT_TYPE_COUNT_MISMATCH_MESSAGE);
+        }
+
+        var columns = new int[types.Length];
+        var sizes = new int[types.Length];
+
+        for (var i = 0; i < types.Length; i++)
+        {
+            if (types[i] == typeof(Entity))
+            {
+                throw new InvalidOperationException(ADD_ENTITY_TYPE_NOT_ALLOWED_MESSAGE);
+            }
+
+            var column = -1;
+
+            for (var j = 1; j < m_Types.Length; j++)
+            {
+                if (m_Types[j] != types[i]) continue;
+
+                column = j;
+                break;
+            }
+
+            if (column < 0)
+            {
+                throw new InvalidOperationException($"Type '{types[i]}' not found in chunk.");
+            }
+
+            for (var j = 0; j < i; j++)
+            {
+                if (columns[j] == column)
+                {
+                    throw new InvalidOperationException($"Duplicate type '{types[i]}' in input types.");
+                }
+            }
+
+            columns[i] = column;
+            sizes[i] = m_Sizes[column];
+        }
+
+        return new AddPlan(columns, sizes);
+    }
+
+    /// <summary>
+    /// Adds the same component payload to <paramref name="count"/> rows without matching component types per row.
+    /// </summary>
+    /// <param name="value">One row of component bytes, in the order the plan was created from.</param>
+    /// <param name="plan">The column mapping resolved by <see cref="CreateAddPlan"/>.</param>
+    /// <param name="count">The number of rows to add.</param>
+    /// <returns>The first row of the batch.</returns>
+    internal int AddRange(ReadOnlySpan<byte> value, AddPlan plan, int count)
+    {
+        if (value.Length != m_ComponentsSize)
+        {
+            throw new ArgumentOutOfRangeException(nameof(value), ADD_VALUE_LENGTH_MISMATCH_MESSAGE);
+        }
+
+        if (count <= 0 || Count + count > Capacity)
+        {
+            throw new ArgumentOutOfRangeException(nameof(count), ADD_CHUNK_FULL_MESSAGE);
+        }
+
+        var data = new Span<byte>(m_Data, m_ChunkSize);
+        var startIndex = Count;
+        var sourceOffset = 0;
+
+        for (var i = 0; i < plan.Columns.Length; i++)
+        {
+            var column = plan.Columns[i];
+            var size = plan.Sizes[i];
+            var target = m_Indexes[column] + (startIndex * size);
+
+            FillColumn(data.Slice(target, count * size), value.Slice(sourceOffset, size), size);
+
+            sourceOffset += size;
+        }
+
+        Count = startIndex + count;
+        IsFull = Count >= Capacity;
+
+        return startIndex;
+    }
+
+    /// <summary>
+    /// Writes one component payload across every row of a column.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static void FillColumn(Span<byte> destination, ReadOnlySpan<byte> value, int size)
+    {
+        switch (size)
+        {
+            case 4:
+                MemoryMarshal.Cast<byte, int>(destination).Fill(MemoryMarshal.Read<int>(value));
+                return;
+
+            case 8:
+                MemoryMarshal.Cast<byte, long>(destination).Fill(MemoryMarshal.Read<long>(value));
+                return;
+
+            default:
+                for (var offset = 0; offset < destination.Length; offset += size)
+                {
+                    value.CopyTo(destination.Slice(offset, size));
+                }
+
+                return;
+        }
+    }
+
+    /// <summary>
+    /// Reads the entity handle of a row without scanning the type list.
+    /// </summary>
+    /// <param name="index">Row index in the chunk.</param>
+    /// <returns>The entity handle the row holds.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal ref Entity GetEntity(int index) => ref Native.AsRef<Entity>(m_Data + m_Indexes[0] + (index * m_Sizes[0]));
+
+    /// <summary>
+    /// Writes the entity handle of a row without scanning the type list.
+    /// </summary>
+    /// <param name="index">Row index in the chunk.</param>
+    /// <param name="entity">The entity handle to write.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal void SetEntity(int index, in Entity entity)
+    {
+        ref var target = ref Native.AsRef<Entity>(m_Data + m_Indexes[0] + (index * m_Sizes[0]));
+        target = entity;
     }
 
     /// <summary>

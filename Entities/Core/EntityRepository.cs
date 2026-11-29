@@ -47,6 +47,18 @@ public class EntityRepository : IEntityQuery, IEntityCommand, IDisposable
     private readonly Dictionary<Type[], Archetype> m_ArchetypeCache = new(ReferenceComparer.Instance);
 
     /// <summary>
+    /// The payload type array the last single insert carried, which is the identity key of the interned type list.
+    /// </summary>
+    private Type[]? m_LastPayloadTypes;
+
+    /// <summary>
+    /// The archetype and column plan resolved for <see cref="m_LastPayloadTypes"/>, so a run of single inserts does not
+    /// look the archetype up or match component types again.
+    /// </summary>
+    private Archetype? m_LastPayloadArchetype;
+    private Chunk.AddPlan? m_LastPayloadPlan;
+
+    /// <summary>
     /// Initializes a repository whose chunks use the default buffer size.
     /// </summary>
     /// <param name="allocator">The allocator used for chunk storage.</param>
@@ -93,7 +105,7 @@ public class EntityRepository : IEntityQuery, IEntityCommand, IDisposable
     public bool Contains(int index) => index >= 0 && m_Entities.Count > index && m_Entities[index].IndexInChunk >= 0;
 
     /// <inheritdoc/>
-    public bool Contains(Entity entity) => Contains(entity.Index) && m_Entities[entity.Index].Entity.Version == entity.Version;
+    public bool Contains(Entity entity) => Contains(entity.Index) && m_Entities[entity.Index].Version == entity.Version;
 
     /// <summary>
     /// Advances the change clock and returns the new value.
@@ -169,9 +181,27 @@ public class EntityRepository : IEntityQuery, IEntityCommand, IDisposable
 
     internal Entity InsertRaw(Type[]? cacheKey, ReadOnlySpan<byte> data, ReadOnlySpan<Type> componentTypes)
     {
+        // The typed surface interns its type array per component list, so the reference is a stable key: a run of single
+        // inserts with the same components reuses the archetype and the column plan instead of resolving both again.
+        if (cacheKey is not null && ReferenceEquals(cacheKey, m_LastPayloadTypes) && m_LastPayloadArchetype is not null)
+        {
+            var cachedChunk = m_LastPayloadArchetype.GetPartiallyFilledChunk();
+            var cachedIndex = cachedChunk.AddRange(data, m_LastPayloadPlan!, 1);
+            return AddEntity(cachedChunk, cachedIndex);
+        }
+
         var archetype = RequireArcheType(cacheKey, componentTypes);
         var chunk = archetype.GetPartiallyFilledChunk();
-        var chunkInIndex = chunk.Add(data, componentTypes);
+        var plan = chunk.CreateAddPlan(componentTypes);
+
+        if (cacheKey is not null)
+        {
+            m_LastPayloadTypes = cacheKey;
+            m_LastPayloadArchetype = archetype;
+            m_LastPayloadPlan = plan;
+        }
+
+        var chunkInIndex = chunk.AddRange(data, plan, 1);
         return AddEntity(chunk, chunkInIndex);
     }
 
@@ -181,7 +211,53 @@ public class EntityRepository : IEntityQuery, IEntityCommand, IDisposable
 
     internal void InsertRawAll(int count, Type[]? cacheKey, ReadOnlySpan<byte> data, ReadOnlySpan<Type> componentTypes)
     {
+        if (count <= 0)
+        {
+            return;
+        }
+
         var archetype = RequireArcheType(cacheKey, componentTypes);
+
+        // The append path fills a chunk a batch at a time: the column mapping is resolved once, the columns are written a
+        // column at a time, one change tick covers a batch, and the record array is grown once. Reusing slots left by a
+        // removal keeps the per entity path, which has to go through the free list anyway.
+        if (m_RemovedIndexes.Count == 0)
+        {
+            m_Entities.EnsureCapacity(m_Entities.Count + count);
+
+            var chunk = archetype.GetPartiallyFilledChunk();
+            var plan = chunk.CreateAddPlan(componentTypes);
+            var written = 0;
+
+            while (written < count)
+            {
+                chunk = archetype.GetPartiallyFilledChunk();
+
+                var batch = Math.Min(chunk.Capacity - chunk.Count, count - written);
+                var start = chunk.AddRange(data, plan, batch);
+                var first = m_Entities.Count;
+
+                for (var i = 0; i < batch; i++)
+                {
+                    var entity = new Entity { Index = first + i, Version = INITIAL_ENTITY_VERSION };
+
+                    chunk.SetEntity(start + i, entity);
+                    m_Entities.Add(new EntityRecord
+                    {
+                        Chunk = chunk,
+                        IndexInChunk = start + i,
+                        Version = entity.Version
+                    });
+                }
+
+                chunk.MarkWritten(m_Clock.Next());
+                Count += batch;
+                written += batch;
+            }
+
+            return;
+        }
+
         for (var i = 0; i < count; i++)
         {
             var chunk = archetype.GetPartiallyFilledChunk();
@@ -216,7 +292,7 @@ public class EntityRepository : IEntityQuery, IEntityCommand, IDisposable
         m_RemovedIndexes.Enqueue(index);
         record.Chunk.MarkWritten(m_Clock.Next());
         record.IndexInChunk = -1;
-        record.Entity.Version++;
+        record.Version++;
         Count--;
         return true;
     }
@@ -247,7 +323,7 @@ public class EntityRepository : IEntityQuery, IEntityCommand, IDisposable
         }
 
         // Check version match
-        if (m_Entities[entity.Index].Entity.Version != entity.Version)
+        if (m_Entities[entity.Index].Version != entity.Version)
         {
             return false;
         }
@@ -260,16 +336,16 @@ public class EntityRepository : IEntityQuery, IEntityCommand, IDisposable
     /// </summary>
     public void Update<T1>(Entity entity, T1 component1) where T1 : unmanaged
     {
-        if (!Contains(entity.Index) || m_Entities[entity.Index].Entity.Version != entity.Version)
+        if (!Contains(entity.Index) || m_Entities[entity.Index].Version != entity.Version)
         {
-            throw new InvalidOperationException($"Entity handle is stale or invalid. Expected version {entity.Version} at index {entity.Index}, but found {(Contains(entity.Index) ? m_Entities[entity.Index].Entity.Version : "invalid")}.");
+            throw new InvalidOperationException($"Entity handle is stale or invalid. Expected version {entity.Version} at index {entity.Index}, but found {(Contains(entity.Index) ? m_Entities[entity.Index].Version : "invalid")}.");
         }
 
         Update(entity.Index, component1);
     }
 
     /// <summary>
-    /// Gets the entity record at the specified index, which contains information about the entity's handle, its storage chunk, and its index within that chunk.
+    /// Gets the entity record at the specified index, which contains the entity's storage chunk, its index within that chunk, and the version of its incarnation.
     /// </summary>
     /// <param name="index">The zero-based index of the entity record to retrieve.</param>
     /// <returns>The <see cref="EntityRecord"/> at the specified index.</returns>
@@ -409,9 +485,9 @@ public class EntityRepository : IEntityQuery, IEntityCommand, IDisposable
     /// <param name="entity">The handle to check.</param>
     private void RequireAlive(Entity entity)
     {
-        if (!Contains(entity.Index) || m_Entities[entity.Index].Entity.Version != entity.Version)
+        if (!Contains(entity.Index) || m_Entities[entity.Index].Version != entity.Version)
         {
-            throw new InvalidOperationException($"Entity handle is stale or invalid. Expected version {entity.Version} at index {entity.Index}, but found {(Contains(entity.Index) ? m_Entities[entity.Index].Entity.Version : "invalid")}.");
+            throw new InvalidOperationException($"Entity handle is stale or invalid. Expected version {entity.Version} at index {entity.Index}, but found {(Contains(entity.Index) ? m_Entities[entity.Index].Version : "invalid")}.");
         }
     }
 
@@ -465,7 +541,7 @@ public class EntityRepository : IEntityQuery, IEntityCommand, IDisposable
         ref var record = ref m_Entities[index];
         var source = record.Chunk;
         var sourceIndex = record.IndexInChunk;
-        var entity = record.Entity;
+        var entity = source.GetEntity(sourceIndex);
         var targetTypes = target.Types;
 
         var size = target.ComponentSize;
@@ -671,26 +747,26 @@ public class EntityRepository : IEntityQuery, IEntityCommand, IDisposable
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private Entity AddEntity(Chunk chunk, int chunkInIndex)
     {
-        if (m_RemovedIndexes.TryDequeue(out var removedIndex))
+        if (m_RemovedIndexes.Count > 0 && m_RemovedIndexes.TryDequeue(out var removedIndex))
         {
             ref var record = ref m_Entities[removedIndex];
-            record.Entity = record.Entity with { Index = removedIndex };
+            var reused = new Entity { Index = removedIndex, Version = record.Version };
             record.Chunk = chunk;
             record.IndexInChunk = chunkInIndex;
-            chunk.Set(chunkInIndex, record.Entity);
+            chunk.SetEntity(chunkInIndex, reused);
             chunk.MarkWritten(m_Clock.Next());
             Count++;
-            return record.Entity;
+            return reused;
         }
 
         var entity = new Entity { Index = m_Entities.Count, Version = INITIAL_ENTITY_VERSION };
         m_Entities.Add(new EntityRecord
         {
-            Entity = entity,
             Chunk = chunk,
-            IndexInChunk = chunkInIndex
+            IndexInChunk = chunkInIndex,
+            Version = entity.Version
         });
-        chunk.Set(chunkInIndex, entity);
+        chunk.SetEntity(chunkInIndex, entity);
         chunk.MarkWritten(m_Clock.Next());
         Count++;
         return entity;
