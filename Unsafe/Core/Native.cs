@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
@@ -13,7 +12,7 @@ namespace Gubbins.Unsafe;
 /// </summary>
 [SuppressMessage("ReSharper", "UnusedType.Local")]
 [SuppressMessage("ReSharper", "UnusedMember.Global")]
-public sealed unsafe partial class Native
+public static unsafe partial class Native
 {
     /// <summary>
     /// Gets the natural alignment for the unmanaged representation of <typeparamref name="T"/>.
