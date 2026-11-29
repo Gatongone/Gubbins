@@ -25,6 +25,12 @@ internal static class SimdVector<T> where T : unmanaged
 #endif
     }
 
+#if NET10_0_OR_GREATER
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Vector<T> Load(ReadOnlySpan<T> span, int offset)
+        => new(span.Slice(offset, Size));
+#endif
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Store(Vector<T> vector, Span<T> span, int offset)
     {
@@ -40,12 +46,19 @@ internal static class SimdVector<T> where T : unmanaged
 /// <summary>
 /// SIMD span operation.
 /// </summary>
-internal sealed class SimdNumberOperation<T> : ISpanNumberOperation<T> where T : unmanaged
+internal sealed class SimdNumberOperation<T> : ISpanNumberOperation<T>, ISpanEquals<T>, ISpanCompare<T> where T : unmanaged
 {
     /// <inheritdoc/>
     public bool Supported => Vector.IsHardwareAccelerated;
 
     private static readonly int vectorSize = Vector<T>.Count;
+
+    private static readonly SerialNumberOperation<T> serial = new();
+
+#if NET10_0_OR_GREATER
+    /// <summary>An all-bits-set lane, which <see cref="Vector.ConditionalSelect{T}"/> reads as true.</summary>
+    private static readonly T TrueLane = Vector.Equals(Vector<T>.Zero, Vector<T>.Zero)[0];
+#endif
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static Vector<T> Load(Span<T> span, int offset)
@@ -324,6 +337,380 @@ internal sealed class SimdNumberOperation<T> : ISpanNumberOperation<T> where T :
             return min;
         }
     }
+
+    /// <inheritdoc />
+    public bool EqualsAll(ReadOnlySpan<T> left, ReadOnlySpan<T> right)
+    {
+#if NET10_0_OR_GREATER
+        // Vector equality follows IEEE ==, so NaN never equals itself there, while EqualityComparer<float>.Default
+        // (the scalar reference) treats NaN as equal. Keep both paths identical by staying scalar for floats.
+        if (typeof(T) == typeof(float) || typeof(T) == typeof(double))
+        {
+            return serial.EqualsAll(left, right);
+        }
+
+        if (left.Length != right.Length)
+        {
+            return false;
+        }
+
+        var i = 0;
+        var vectorEnd = left.Length - left.Length % vectorSize;
+        for (; i < vectorEnd; i += vectorSize)
+        {
+            if (!Vector.EqualsAll(SimdVector<T>.Load(left, i), SimdVector<T>.Load(right, i)))
+            {
+                return false;
+            }
+        }
+
+        for (; i < left.Length; i++)
+        {
+            if (!Operations<T>.Equals(left[i], right[i]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+#else
+        return serial.EqualsAll(left, right);
+#endif
+    }
+
+    /// <inheritdoc />
+    public bool EqualsAny(ReadOnlySpan<T> left, ReadOnlySpan<T> right)
+    {
+#if NET10_0_OR_GREATER
+        // See EqualsAll: IEEE vector equality and EqualityComparer<float>.Default disagree on NaN.
+        if (typeof(T) == typeof(float) || typeof(T) == typeof(double))
+        {
+            return serial.EqualsAny(left, right);
+        }
+
+        var length = Math.Min(left.Length, right.Length);
+        var i = 0;
+        var vectorEnd = length - length % vectorSize;
+        for (; i < vectorEnd; i += vectorSize)
+        {
+            if (Vector.EqualsAny(SimdVector<T>.Load(left, i), SimdVector<T>.Load(right, i)))
+            {
+                return true;
+            }
+        }
+
+        for (; i < length; i++)
+        {
+            if (Operations<T>.Equals(left[i], right[i]))
+            {
+                return true;
+            }
+        }
+
+        return false;
+#else
+        return serial.EqualsAny(left, right);
+#endif
+    }
+
+    /// <inheritdoc />
+    public int Compare(ReadOnlySpan<T> left, ReadOnlySpan<T> right) => serial.Compare(left, right);
+
+    /// <inheritdoc />
+    public void Compare(Span<T> left, Span<T> right, Span<int> result)
+    {
+#if NET10_0_OR_GREATER
+        Operations<T>.ValidateCompare(left, right, result);
+
+        Span<T> greater = stackalloc T[Vector<T>.Count];
+        Span<T> less = stackalloc T[Vector<T>.Count];
+
+        var i = 0;
+        var vectorEnd = left.Length - left.Length % vectorSize;
+        for (; i < vectorEnd; i += vectorSize)
+        {
+            var leftVector = Load(left, i);
+            var rightVector = Load(right, i);
+            Vector.GreaterThan(leftVector, rightVector).CopyTo(greater);
+            Vector.LessThan(leftVector, rightVector).CopyTo(less);
+            for (var j = 0; j < vectorSize; j++)
+            {
+                result[i + j] = IsLaneSet(greater[j]) ? 1 : IsLaneSet(less[j]) ? -1 : 0;
+            }
+        }
+
+        for (; i < left.Length; i++)
+        {
+            result[i] = Operations<T>.LessThan(left[i], right[i]) ? -1 : Operations<T>.GreaterThan(left[i], right[i]) ? 1 : 0;
+        }
+#else
+        serial.Compare(left, right, result);
+#endif
+    }
+
+    /// <inheritdoc />
+    public void Equals(Span<T> left, Span<T> right, Span<bool> result)
+    {
+#if NET10_0_OR_GREATER
+        RunMaskEquals(left, right, result);
+#else
+        serial.Equals(left, right, result);
+#endif
+    }
+
+    /// <inheritdoc />
+    public void NotEquals(Span<T> left, Span<T> right, Span<bool> result)
+    {
+#if NET10_0_OR_GREATER
+        RunMaskNotEquals(left, right, result);
+#else
+        serial.NotEquals(left, right, result);
+#endif
+    }
+
+    /// <inheritdoc />
+    public void GreaterThan(Span<T> left, Span<T> right, Span<bool> result)
+    {
+#if NET10_0_OR_GREATER
+        RunMaskGreaterThan(left, right, result);
+#else
+        serial.GreaterThan(left, right, result);
+#endif
+    }
+
+    /// <inheritdoc />
+    public void GreaterThanOrEquals(Span<T> left, Span<T> right, Span<bool> result)
+    {
+#if NET10_0_OR_GREATER
+        RunMaskGreaterThanOrEquals(left, right, result);
+#else
+        serial.GreaterThanOrEquals(left, right, result);
+#endif
+    }
+
+    /// <inheritdoc />
+    public void LessThan(Span<T> left, Span<T> right, Span<bool> result)
+    {
+#if NET10_0_OR_GREATER
+        RunMaskLessThan(left, right, result);
+#else
+        serial.LessThan(left, right, result);
+#endif
+    }
+
+    /// <inheritdoc />
+    public void LessThanOrEquals(Span<T> left, Span<T> right, Span<bool> result)
+    {
+#if NET10_0_OR_GREATER
+        RunMaskLessThanOrEquals(left, right, result);
+#else
+        serial.LessThanOrEquals(left, right, result);
+#endif
+    }
+
+    /// <inheritdoc />
+    public void AddMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask)
+        => RunMasked(src, operand, result, mask, NumberOperation.Add);
+
+    /// <inheritdoc />
+    public void SubtractMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask)
+        => RunMasked(src, operand, result, mask, NumberOperation.Subtract);
+
+    /// <inheritdoc />
+    public void MultiplyMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask)
+        => RunMasked(src, operand, result, mask, NumberOperation.Multiply);
+
+    /// <inheritdoc />
+    public void DivideMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask)
+        => RunMasked(src, operand, result, mask, NumberOperation.Divide);
+
+    /// <inheritdoc />
+    public void ModuloMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask)
+        => RunMasked(src, operand, result, mask, NumberOperation.Modulo);
+
+    /// <inheritdoc />
+    public void MaxMasked(Span<T> left, Span<T> right, Span<T> result, ReadOnlySpan<bool> mask)
+    {
+        Operations<T>.ValidateMaskedPair(left, right, result, mask);
+        RunMaskedPair(left, right, result, mask, static (l, r) => Operations<T>.GreaterThan(l, r) ? l : r);
+    }
+
+    /// <inheritdoc />
+    public void MinMasked(Span<T> left, Span<T> right, Span<T> result, ReadOnlySpan<bool> mask)
+    {
+        Operations<T>.ValidateMaskedPair(left, right, result, mask);
+        RunMaskedPair(left, right, result, mask, static (l, r) => Operations<T>.LessThan(l, r) ? l : r);
+    }
+
+#if NET10_0_OR_GREATER
+    private static void RunMaskEquals(Span<T> left, Span<T> right, Span<bool> result)
+    {
+        // IEEE vector equality and EqualityComparer<float>.Default disagree on NaN, so the equality masks stay
+        // scalar for the floating-point types.
+        if (typeof(T) == typeof(float) || typeof(T) == typeof(double))
+        {
+            serial.Equals(left, right, result);
+            return;
+        }
+
+        RunMask(left, right, result, static (l, r) => Vector.Equals(l, r), static (l, r) => Operations<T>.Equals(l, r), invert: false);
+    }
+
+    private static void RunMaskNotEquals(Span<T> left, Span<T> right, Span<bool> result)
+    {
+        if (typeof(T) == typeof(float) || typeof(T) == typeof(double))
+        {
+            serial.NotEquals(left, right, result);
+            return;
+        }
+
+        RunMask(left, right, result, static (l, r) => Vector.Equals(l, r), static (l, r) => Operations<T>.NotEquals(l, r), invert: true);
+    }
+
+    private static void RunMaskGreaterThan(Span<T> left, Span<T> right, Span<bool> result)
+        => RunMask(left, right, result, static (l, r) => Vector.GreaterThan(l, r), static (l, r) => Operations<T>.GreaterThan(l, r), invert: false);
+
+    private static void RunMaskGreaterThanOrEquals(Span<T> left, Span<T> right, Span<bool> result)
+        => RunMask(left, right, result, static (l, r) => Vector.GreaterThanOrEqual(l, r), static (l, r) => Operations<T>.GreaterThanOrEquals(l, r), invert: false);
+
+    private static void RunMaskLessThan(Span<T> left, Span<T> right, Span<bool> result)
+        => RunMask(left, right, result, static (l, r) => Vector.LessThan(l, r), static (l, r) => Operations<T>.LessThan(l, r), invert: false);
+
+    private static void RunMaskLessThanOrEquals(Span<T> left, Span<T> right, Span<bool> result)
+        => RunMask(left, right, result, static (l, r) => Vector.LessThanOrEqual(l, r), static (l, r) => Operations<T>.LessThanOrEquals(l, r), invert: false);
+
+    private static void RunMask(
+        Span<T> left,
+        Span<T> right,
+        Span<bool> result,
+        Func<Vector<T>, Vector<T>, Vector<T>> vectorCompare,
+        Func<T, T, bool> scalarCompare,
+        bool invert)
+    {
+        Operations<T>.ValidateMask(left, right, result);
+
+        Span<T> buffer = stackalloc T[Vector<T>.Count];
+        var i = 0;
+        var vectorEnd = left.Length - left.Length % vectorSize;
+        for (; i < vectorEnd; i += vectorSize)
+        {
+            vectorCompare(Load(left, i), Load(right, i)).CopyTo(buffer);
+            for (var j = 0; j < vectorSize; j++)
+            {
+                result[i + j] = IsLaneSet(buffer[j]) ^ invert;
+            }
+        }
+
+        for (; i < left.Length; i++)
+        {
+            result[i] = scalarCompare(left[i], right[i]);
+        }
+    }
+
+    /// <summary>A comparison lane is all bits set when true, so anything but the default bit pattern means true.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static bool IsLaneSet(T lane) => !EqualityComparer<T>.Default.Equals(lane, default);
+#endif
+    private static void RunMasked(
+        Span<T> src,
+        T operand,
+        Span<T> result,
+        ReadOnlySpan<bool> mask,
+        NumberOperation operation)
+    {
+        Operations<T>.ValidateMaskedOperand(src, result, mask);
+
+        var vectorOperand = new Vector<T>(operand);
+        var i = 0;
+        var vectorEnd = src.Length - src.Length % vectorSize;
+        for (; i < vectorEnd; i += vectorSize)
+        {
+            var computed = Apply(Load(src, i), vectorOperand, operation);
+            StoreMasked(computed, result, mask, i);
+        }
+
+        for (; i < src.Length; i++)
+        {
+            if (mask[i])
+            {
+                result[i] = ApplyScalar(src[i], operand, operation);
+            }
+        }
+    }
+
+    private static void RunMaskedPair(
+        Span<T> left,
+        Span<T> right,
+        Span<T> result,
+        ReadOnlySpan<bool> mask,
+        Func<T, T, T> operation)
+    {
+        for (var i = 0; i < left.Length; i++)
+        {
+            if (mask[i])
+            {
+                result[i] = operation(left[i], right[i]);
+            }
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static Vector<T> Apply(Vector<T> value, Vector<T> operand, NumberOperation operation)
+        => operation switch
+        {
+            NumberOperation.Add      => value + operand,
+            NumberOperation.Subtract => value - operand,
+            NumberOperation.Multiply => value * operand,
+            NumberOperation.Divide   => value / operand,
+            NumberOperation.Modulo   => VectorMath.Modulo(value, operand),
+            _                             => value
+        };
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static T ApplyScalar(T value, T operand, NumberOperation operation)
+        => operation switch
+        {
+            NumberOperation.Add      => Operations<T>.Add(value, operand),
+            NumberOperation.Subtract => Operations<T>.Subtract(value, operand),
+            NumberOperation.Multiply => Operations<T>.Multiply(value, operand),
+            NumberOperation.Divide   => Operations<T>.Divide(value, operand),
+            NumberOperation.Modulo   => Operations<T>.Modulo(value, operand),
+            _                             => value
+        };
+
+    private static void StoreMasked(Vector<T> computed, Span<T> result, ReadOnlySpan<bool> mask, int offset)
+    {
+#if NET10_0_OR_GREATER
+        // Blend with whatever the caller already stored, so false lanes stay untouched (and in-place use keeps
+        // the original element). ConditionalSelect reads the sign bit of each lane, hence TrueLane.
+        var condition = LoadMask(mask, offset);
+        var blended = Vector.ConditionalSelect(condition, computed, Load(result, offset));
+        Store(blended, result, offset);
+#else
+        Span<T> buffer = stackalloc T[vectorSize];
+        computed.CopyTo(buffer);
+        for (var i = 0; i < vectorSize; i++)
+        {
+            if (mask[offset + i])
+            {
+                result[offset + i] = buffer[i];
+            }
+        }
+#endif
+    }
+
+#if NET10_0_OR_GREATER
+    private static Vector<T> LoadMask(ReadOnlySpan<bool> mask, int offset)
+    {
+        Span<T> buffer = stackalloc T[Vector<T>.Count];
+        for (var i = 0; i < vectorSize; i++)
+        {
+            buffer[i] = mask[offset + i] ? TrueLane : default;
+        }
+
+        return new Vector<T>(buffer);
+    }
+#endif
 }
 
 #if NET7_0_OR_GREATER
@@ -356,6 +743,41 @@ internal static class SimdShiftRunner<T> where T : unmanaged
         for (; i < src.Length; i++)
         {
             result[i] = scalarOp(src[i], count);
+        }
+    }
+
+    public static void RunMasked<TOp>(
+        Span<T> src,
+        int count,
+        Span<T> result,
+        ReadOnlySpan<bool> mask,
+        ScalarShiftOp scalarOp)
+        where TOp : struct, IShiftOp
+    {
+        Operations<T>.ValidateMaskedOperand(src, result, mask);
+
+        var op = default(TOp);
+        Span<T> buffer = stackalloc T[vectorSize];
+        var i = 0;
+        var length = src.Length - vectorSize;
+        for (; i <= length; i += vectorSize)
+        {
+            op.Apply(SimdVector<T>.Load(src, i), count).CopyTo(buffer);
+            for (var j = 0; j < vectorSize; j++)
+            {
+                if (mask[i + j])
+                {
+                    result[i + j] = buffer[j];
+                }
+            }
+        }
+
+        for (; i < src.Length; i++)
+        {
+            if (mask[i])
+            {
+                result[i] = scalarOp(src[i], count);
+            }
         }
     }
 }
@@ -427,6 +849,14 @@ internal sealed class SimdIntOperation : ISpanShift<int>
 
     public void ShiftRight(Span<int> src, int count, Span<int> result) =>
         SimdShiftRunner<int>.Run<SimdShiftOps.IntShiftRightArithmetic>(src, count, result, static (v, c) => v >> c);
+
+    /// <inheritdoc/>
+    public void ShiftLeftMasked(Span<int> src, int count, Span<int> result, ReadOnlySpan<bool> mask) =>
+        SimdShiftRunner<int>.RunMasked<SimdShiftOps.IntShiftLeft>(src, count, result, mask, static (v, c) => v << c);
+
+    /// <inheritdoc/>
+    public void ShiftRightMasked(Span<int> src, int count, Span<int> result, ReadOnlySpan<bool> mask) =>
+        SimdShiftRunner<int>.RunMasked<SimdShiftOps.IntShiftRightArithmetic>(src, count, result, mask, static (v, c) => v >> c);
 }
 
 /// <summary>
@@ -442,6 +872,14 @@ internal sealed class SimdLongOperation : ISpanShift<long>
 
     public void ShiftRight(Span<long> src, int count, Span<long> result) =>
         SimdShiftRunner<long>.Run<SimdShiftOps.LongShiftRightArithmetic>(src, count, result, static (v, c) => v >> c);
+
+    /// <inheritdoc/>
+    public void ShiftLeftMasked(Span<long> src, int count, Span<long> result, ReadOnlySpan<bool> mask) =>
+        SimdShiftRunner<long>.RunMasked<SimdShiftOps.LongShiftLeft>(src, count, result, mask, static (v, c) => v << c);
+
+    /// <inheritdoc/>
+    public void ShiftRightMasked(Span<long> src, int count, Span<long> result, ReadOnlySpan<bool> mask) =>
+        SimdShiftRunner<long>.RunMasked<SimdShiftOps.LongShiftRightArithmetic>(src, count, result, mask, static (v, c) => v >> c);
 }
 
 /// <summary>
@@ -457,6 +895,14 @@ internal sealed class SimdUintOperation : ISpanShift<uint>
 
     public void ShiftRight(Span<uint> src, int count, Span<uint> result) =>
         SimdShiftRunner<uint>.Run<SimdShiftOps.UintShiftRightLogical>(src, count, result, static (v, c) => v >> c);
+
+    /// <inheritdoc/>
+    public void ShiftLeftMasked(Span<uint> src, int count, Span<uint> result, ReadOnlySpan<bool> mask) =>
+        SimdShiftRunner<uint>.RunMasked<SimdShiftOps.UintShiftLeft>(src, count, result, mask, static (v, c) => v << c);
+
+    /// <inheritdoc/>
+    public void ShiftRightMasked(Span<uint> src, int count, Span<uint> result, ReadOnlySpan<bool> mask) =>
+        SimdShiftRunner<uint>.RunMasked<SimdShiftOps.UintShiftRightLogical>(src, count, result, mask, static (v, c) => v >> c);
 }
 
 /// <summary>
@@ -472,6 +918,14 @@ internal sealed class SimdUlongOperation : ISpanShift<ulong>
 
     public void ShiftRight(Span<ulong> src, int count, Span<ulong> result) =>
         SimdShiftRunner<ulong>.Run<SimdShiftOps.UlongShiftRightLogical>(src, count, result, static (v, c) => v >> c);
+
+    /// <inheritdoc/>
+    public void ShiftLeftMasked(Span<ulong> src, int count, Span<ulong> result, ReadOnlySpan<bool> mask) =>
+        SimdShiftRunner<ulong>.RunMasked<SimdShiftOps.UlongShiftLeft>(src, count, result, mask, static (v, c) => v << c);
+
+    /// <inheritdoc/>
+    public void ShiftRightMasked(Span<ulong> src, int count, Span<ulong> result, ReadOnlySpan<bool> mask) =>
+        SimdShiftRunner<ulong>.RunMasked<SimdShiftOps.UlongShiftRightLogical>(src, count, result, mask, static (v, c) => v >> c);
 }
 #endif
 

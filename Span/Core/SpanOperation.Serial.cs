@@ -6,7 +6,7 @@ namespace Gubbins.Span;
 /// <summary>
 /// Serial span operation.
 /// </summary>
-public sealed class SerialNumberOperation<T> : ISpanNumberOperation<T>  where T : unmanaged
+public sealed class SerialNumberOperation<T> : ISpanNumberOperation<T>, ISpanEquals<T>, ISpanCompare<T>  where T : unmanaged
 {
     public bool Supported => true;
 
@@ -108,6 +108,210 @@ public sealed class SerialNumberOperation<T> : ISpanNumberOperation<T>  where T 
 
         return min;
     }
+
+    /// <inheritdoc />
+    public bool EqualsAll(ReadOnlySpan<T> left, ReadOnlySpan<T> right)
+    {
+        if (left.Length != right.Length)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < left.Length; i++)
+        {
+            if (!Operations<T>.Equals(left[i], right[i]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <inheritdoc />
+    public bool EqualsAny(ReadOnlySpan<T> left, ReadOnlySpan<T> right)
+    {
+        var length = Math.Min(left.Length, right.Length);
+        for (var i = 0; i < length; i++)
+        {
+            if (Operations<T>.Equals(left[i], right[i]))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <inheritdoc />
+    public int Compare(ReadOnlySpan<T> left, ReadOnlySpan<T> right)
+    {
+        var length = Math.Min(left.Length, right.Length);
+        for (var i = 0; i < length; i++)
+        {
+            if (Operations<T>.LessThan(left[i], right[i]))
+            {
+                return -1;
+            }
+
+            if (Operations<T>.GreaterThan(left[i], right[i]))
+            {
+                return 1;
+            }
+        }
+
+        return left.Length.CompareTo(right.Length);
+    }
+
+    /// <inheritdoc />
+    public void Compare(Span<T> left, Span<T> right, Span<int> result)
+    {
+        Operations<T>.ValidateCompare(left, right, result);
+        for (var i = 0; i < left.Length; i++)
+        {
+            result[i] = CompareElement(left[i], right[i]);
+        }
+    }
+
+    /// <inheritdoc />
+    public void Equals(Span<T> left, Span<T> right, Span<bool> result)
+    {
+        Operations<T>.ValidateMask(left, right, result);
+        for (var i = 0; i < left.Length; i++)
+        {
+            result[i] = Operations<T>.Equals(left[i], right[i]);
+        }
+    }
+
+    /// <inheritdoc />
+    public void NotEquals(Span<T> left, Span<T> right, Span<bool> result)
+    {
+        Operations<T>.ValidateMask(left, right, result);
+        for (var i = 0; i < left.Length; i++)
+        {
+            result[i] = Operations<T>.NotEquals(left[i], right[i]);
+        }
+    }
+
+    /// <inheritdoc />
+    public void GreaterThan(Span<T> left, Span<T> right, Span<bool> result)
+    {
+        Operations<T>.ValidateMask(left, right, result);
+        for (var i = 0; i < left.Length; i++)
+        {
+            result[i] = Operations<T>.GreaterThan(left[i], right[i]);
+        }
+    }
+
+    /// <inheritdoc />
+    public void GreaterThanOrEquals(Span<T> left, Span<T> right, Span<bool> result)
+    {
+        Operations<T>.ValidateMask(left, right, result);
+        for (var i = 0; i < left.Length; i++)
+        {
+            result[i] = Operations<T>.GreaterThanOrEquals(left[i], right[i]);
+        }
+    }
+
+    /// <inheritdoc />
+    public void LessThan(Span<T> left, Span<T> right, Span<bool> result)
+    {
+        Operations<T>.ValidateMask(left, right, result);
+        for (var i = 0; i < left.Length; i++)
+        {
+            result[i] = Operations<T>.LessThan(left[i], right[i]);
+        }
+    }
+
+    /// <inheritdoc />
+    public void LessThanOrEquals(Span<T> left, Span<T> right, Span<bool> result)
+    {
+        Operations<T>.ValidateMask(left, right, result);
+        for (var i = 0; i < left.Length; i++)
+        {
+            result[i] = Operations<T>.LessThanOrEquals(left[i], right[i]);
+        }
+    }
+
+    /// <inheritdoc />
+    public void AddMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask)
+        => RunMasked(src, operand, result, mask, NumberOperation.Add);
+
+    /// <inheritdoc />
+    public void SubtractMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask)
+        => RunMasked(src, operand, result, mask, NumberOperation.Subtract);
+
+    /// <inheritdoc />
+    public void MultiplyMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask)
+        => RunMasked(src, operand, result, mask, NumberOperation.Multiply);
+
+    /// <inheritdoc />
+    public void DivideMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask)
+        => RunMasked(src, operand, result, mask, NumberOperation.Divide);
+
+    /// <inheritdoc />
+    public void ModuloMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask)
+        => RunMasked(src, operand, result, mask, NumberOperation.Modulo);
+
+    /// <inheritdoc />
+    public void MaxMasked(Span<T> left, Span<T> right, Span<T> result, ReadOnlySpan<bool> mask)
+    {
+        Operations<T>.ValidateMaskedPair(left, right, result, mask);
+        for (var i = 0; i < left.Length; i++)
+        {
+            if (mask[i])
+            {
+                result[i] = Operations<T>.GreaterThan(left[i], right[i]) ? left[i] : right[i];
+            }
+        }
+    }
+
+    /// <inheritdoc />
+    public void MinMasked(Span<T> left, Span<T> right, Span<T> result, ReadOnlySpan<bool> mask)
+    {
+        Operations<T>.ValidateMaskedPair(left, right, result, mask);
+        for (var i = 0; i < left.Length; i++)
+        {
+            if (mask[i])
+            {
+                result[i] = Operations<T>.LessThan(left[i], right[i]) ? left[i] : right[i];
+            }
+        }
+    }
+
+    /// <summary>-1, 0 or 1 for one element pair; unordered values such as NaN compare as equal.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static int CompareElement(T left, T right)
+        => Operations<T>.LessThan(left, right) ? -1 : Operations<T>.GreaterThan(left, right) ? 1 : 0;
+
+    private static void RunMasked(
+        Span<T> src,
+        T operand,
+        Span<T> result,
+        ReadOnlySpan<bool> mask,
+        NumberOperation operation)
+    {
+        Operations<T>.ValidateMaskedOperand(src, result, mask);
+        for (var i = 0; i < src.Length; i++)
+        {
+            if (mask[i])
+            {
+                result[i] = Apply(src[i], operand, operation);
+            }
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static T Apply(T value, T operand, NumberOperation operation)
+        => operation switch
+        {
+            NumberOperation.Add      => Operations<T>.Add(value, operand),
+            NumberOperation.Subtract => Operations<T>.Subtract(value, operand),
+            NumberOperation.Multiply => Operations<T>.Multiply(value, operand),
+            NumberOperation.Divide   => Operations<T>.Divide(value, operand),
+            NumberOperation.Modulo   => Operations<T>.Modulo(value, operand),
+            _                             => value
+        };
 }
 
 /// <summary>
@@ -137,6 +341,14 @@ public sealed class SerialIntOperation : ISpanShift<int>
 
     /// <inheritdoc/>
     public void ShiftRight(Span<int> src, int count, Span<int> result) => RunShift(src, count, result, ShiftRightScalar);
+
+    /// <inheritdoc/>
+    public void ShiftLeftMasked(Span<int> src, int count, Span<int> result, ReadOnlySpan<bool> mask) =>
+        Operations<int>.RunMaskedShift(src, count, result, mask, ShiftLeftScalar);
+
+    /// <inheritdoc/>
+    public void ShiftRightMasked(Span<int> src, int count, Span<int> result, ReadOnlySpan<bool> mask) =>
+        Operations<int>.RunMaskedShift(src, count, result, mask, ShiftRightScalar);
 }
 
 /// <summary>
@@ -166,6 +378,14 @@ public sealed class SerialUintOperation : ISpanShift<uint>
 
     /// <inheritdoc/>
     public void ShiftRight(Span<uint> src, int count, Span<uint> result) => RunShift(src, count, result, ShiftRightScalar);
+
+    /// <inheritdoc/>
+    public void ShiftLeftMasked(Span<uint> src, int count, Span<uint> result, ReadOnlySpan<bool> mask) =>
+        Operations<uint>.RunMaskedShift(src, count, result, mask, ShiftLeftScalar);
+
+    /// <inheritdoc/>
+    public void ShiftRightMasked(Span<uint> src, int count, Span<uint> result, ReadOnlySpan<bool> mask) =>
+        Operations<uint>.RunMaskedShift(src, count, result, mask, ShiftRightScalar);
 }
 
 /// <summary>
@@ -195,6 +415,14 @@ public sealed class SerialLongOperation : ISpanShift<long>
 
     /// <inheritdoc/>
     public void ShiftRight(Span<long> src, int count, Span<long> result) => RunShift(src, count, result, ShiftRightScalar);
+
+    /// <inheritdoc/>
+    public void ShiftLeftMasked(Span<long> src, int count, Span<long> result, ReadOnlySpan<bool> mask) =>
+        Operations<long>.RunMaskedShift(src, count, result, mask, ShiftLeftScalar);
+
+    /// <inheritdoc/>
+    public void ShiftRightMasked(Span<long> src, int count, Span<long> result, ReadOnlySpan<bool> mask) =>
+        Operations<long>.RunMaskedShift(src, count, result, mask, ShiftRightScalar);
 }
 
 /// <summary>
@@ -224,6 +452,14 @@ public sealed class SerialUlongOperation : ISpanShift<ulong>
 
     /// <inheritdoc/>
     public void ShiftRight(Span<ulong> src, int count, Span<ulong> result) => RunShift(src, count, result, ShiftRightScalar);
+
+    /// <inheritdoc/>
+    public void ShiftLeftMasked(Span<ulong> src, int count, Span<ulong> result, ReadOnlySpan<bool> mask) =>
+        Operations<ulong>.RunMaskedShift(src, count, result, mask, ShiftLeftScalar);
+
+    /// <inheritdoc/>
+    public void ShiftRightMasked(Span<ulong> src, int count, Span<ulong> result, ReadOnlySpan<bool> mask) =>
+        Operations<ulong>.RunMaskedShift(src, count, result, mask, ShiftRightScalar);
 }
 
 /// <summary>

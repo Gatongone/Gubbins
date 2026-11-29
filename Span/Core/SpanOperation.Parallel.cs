@@ -1,5 +1,4 @@
-﻿using System.Buffers;
-using System.Numerics;
+﻿using System.Numerics;
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 
@@ -126,6 +125,43 @@ internal static class ParallelExecutor
         finally
         {
             RangeWorker<TState>.Return(rangeWorker);
+        }
+    }
+
+    private unsafe struct MaskedShiftState<T> where T : unmanaged
+    {
+        public T*             Src;
+        public int            Count;
+        public T*             Result;
+        public bool*          Mask;
+        public Func<T, int, T> Operation;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static unsafe void ExecuteMaskedShift<T>(int index, MaskedShiftState<T> state) where T : unmanaged
+    {
+        if (state.Mask[index])
+        {
+            state.Result[index] = state.Operation(state.Src[index], state.Count);
+        }
+    }
+
+    /// <summary>Applies a shift to the lanes selected by <paramref name="mask"/> across pool threads.</summary>
+    public static unsafe void ForMaskedShift<T>(
+        Span<T> src,
+        int count,
+        Span<T> result,
+        ReadOnlySpan<bool> mask,
+        Func<T, int, T> operation)
+        where T : unmanaged
+    {
+        Operations<T>.ValidateMaskedOperand(src, result, mask);
+        fixed (T* ps = src)
+        fixed (T* pd = result)
+        fixed (bool* pm = mask)
+        {
+            var state = new MaskedShiftState<T> {Src = ps, Count = count, Result = pd, Mask = pm, Operation = operation};
+            For(result.Length, state, ExecuteMaskedShift);
         }
     }
 }
@@ -364,7 +400,7 @@ internal static class ParallelSpanRunner
 /// <summary>
 /// Parallel span operation.
 /// </summary>
-internal sealed class ParallelNumberOperation<T> : ISpanNumberOperation<T> where T : unmanaged
+internal sealed class ParallelNumberOperation<T> : ISpanNumberOperation<T>, ISpanEquals<T>, ISpanCompare<T> where T : unmanaged
 {
     private static readonly bool supported = Environment.ProcessorCount > 1;
     public bool Supported => supported;
@@ -377,6 +413,14 @@ internal sealed class ParallelNumberOperation<T> : ISpanNumberOperation<T> where
 
     private delegate T PairOp(T left, T right);
 
+    private delegate void MaskWriter(Span<T> left, Span<T> right, Span<bool> result);
+
+    private delegate void CompareWriter(Span<T> left, Span<T> right, Span<int> result);
+
+    private delegate void MaskedOperandWriter(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask);
+
+    private delegate void MaskedPairWriter(Span<T> left, Span<T> right, Span<T> result, ReadOnlySpan<bool> mask);
+
     private static readonly OperandChunkOp add      = serial.Add;
     private static readonly OperandChunkOp subtract = serial.Subtract;
     private static readonly OperandChunkOp multiply = serial.Multiply;
@@ -384,6 +428,25 @@ internal sealed class ParallelNumberOperation<T> : ISpanNumberOperation<T> where
     private static readonly OperandChunkOp modulo   = serial.Modulo;
     private static readonly PairChunkOp    max      = serial.Max;
     private static readonly PairChunkOp    min      = serial.Min;
+
+    private static readonly MaskWriter equals = serial.Equals;
+    private static readonly MaskWriter notEquals = serial.NotEquals;
+    private static readonly MaskWriter greaterThan = serial.GreaterThan;
+    private static readonly MaskWriter greaterThanOrEquals = serial.GreaterThanOrEquals;
+    private static readonly MaskWriter lessThan = serial.LessThan;
+    private static readonly MaskWriter lessThanOrEquals = serial.LessThanOrEquals;
+    private static readonly CompareWriter compare = serial.Compare;
+    private static readonly MaskedOperandWriter addMasked = serial.AddMasked;
+    private static readonly MaskedOperandWriter subtractMasked = serial.SubtractMasked;
+    private static readonly MaskedOperandWriter multiplyMasked = serial.MultiplyMasked;
+    private static readonly MaskedOperandWriter divideMasked = serial.DivideMasked;
+    private static readonly MaskedOperandWriter moduloMasked = serial.ModuloMasked;
+    private static readonly MaskedPairWriter maxMasked = serial.MaxMasked;
+    private static readonly MaskedPairWriter minMasked = serial.MinMasked;
+
+    private static readonly Action<int, int, OperandState> operandAction = ExecuteOperandChunk;
+    private static readonly Action<int, int, PairState> pairAction = ExecutePairChunk;
+    private static readonly Action<int, ReduceState> reduceAction = ExecuteReduce;
 
     private unsafe struct OperandState
     {
@@ -436,7 +499,7 @@ internal sealed class ParallelNumberOperation<T> : ISpanNumberOperation<T> where
         fixed (T* dest = result)
         {
             var state = new OperandState {From = ptr, Operand = operand, To = dest, Op = op};
-            ParallelSimdExecutor.ParallelChunks(src.Length, state, ExecuteOperandChunk);
+            ParallelSimdExecutor.ParallelChunks(src.Length, state, operandAction);
         }
     }
 
@@ -447,7 +510,7 @@ internal sealed class ParallelNumberOperation<T> : ISpanNumberOperation<T> where
         fixed (T* dest = result)
         {
             var state = new PairState {Left = lsrc, Right = rsrc, To = dest, Op = op};
-            ParallelSimdExecutor.ParallelChunks(result.Length, state, ExecutePairChunk);
+            ParallelSimdExecutor.ParallelChunks(result.Length, state, pairAction);
         }
     }
 
@@ -459,7 +522,7 @@ internal sealed class ParallelNumberOperation<T> : ISpanNumberOperation<T> where
         }
 
         var partitionCount = Math.Min(src.Length, Math.Max(1, Environment.ProcessorCount));
-        var partials = ArrayPool<T>.Shared.Rent(partitionCount);
+        Span<T> partials = stackalloc T[partitionCount];
 
         fixed (T* ps = src)
         fixed (T* pp = partials)
@@ -473,7 +536,7 @@ internal sealed class ParallelNumberOperation<T> : ISpanNumberOperation<T> where
                 Op             = op
             };
 
-            ParallelExecutor.ForUnscaled(partitionCount, state, ExecuteReduce);
+            ParallelExecutor.ForUnscaled(partitionCount, state, reduceAction);
         }
 
         var result = partials[0];
@@ -520,6 +583,399 @@ internal sealed class ParallelNumberOperation<T> : ISpanNumberOperation<T> where
     /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public T GetMin(Span<T> src) => RunReduce(src, static (left, right) => Operations<T>.LessThan(left, right) ? left : right);
+
+    private const int MinimumElementsPerWorker = 32_768;
+
+    private static readonly Action<int, EqualityState> equalsAllAction = ExecuteEqualsAll;
+    private static readonly Action<int, EqualityState> equalsAnyAction = ExecuteEqualsAny;
+    private static readonly Action<int, CompareState> compareAction = ExecuteCompare;
+    private static readonly Action<int, int, MaskState> maskAction = ExecuteMask;
+    private static readonly Action<int, int, CompareWriterState> compareWriterAction = ExecuteCompareWriter;
+    private static readonly Action<int, int, MaskedOperandState> maskedOperandAction = ExecuteMaskedOperand;
+    private static readonly Action<int, int, MaskedPairState> maskedPairAction = ExecuteMaskedPair;
+
+    private unsafe struct EqualityState
+    {
+        public T*    Left;
+        public T*    Right;
+        public int   Length;
+        public int   PartitionCount;
+        public bool* Partials;
+    }
+
+    private unsafe struct CompareState
+    {
+        public T*   Left;
+        public T*   Right;
+        public int  Length;
+        public int  PartitionCount;
+        public int* Partials;
+    }
+
+    private unsafe struct MaskState
+    {
+        public T*         Left;
+        public T*         Right;
+        public bool*      Result;
+        public MaskWriter Writer;
+    }
+
+    private unsafe struct CompareWriterState
+    {
+        public T*            Left;
+        public T*            Right;
+        public int*          Result;
+        public CompareWriter Writer;
+    }
+
+    private unsafe struct MaskedOperandState
+    {
+        public T*                  Src;
+        public T                   Operand;
+        public T*                  Result;
+        public bool*               Mask;
+        public MaskedOperandWriter Writer;
+    }
+
+    private unsafe struct MaskedPairState
+    {
+        public T*               Left;
+        public T*               Right;
+        public T*               Result;
+        public bool*            Mask;
+        public MaskedPairWriter Writer;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static unsafe void ExecuteEqualsAll(int partition, EqualityState state)
+    {
+        var start = state.Length * partition / state.PartitionCount;
+        var end = state.Length * (partition + 1) / state.PartitionCount;
+        var equal = true;
+        for (var i = start; i < end; i++)
+        {
+            if (Operations<T>.Equals(state.Left[i], state.Right[i]))
+            {
+                continue;
+            }
+
+            equal = false;
+            break;
+        }
+
+        state.Partials[partition] = equal;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static unsafe void ExecuteEqualsAny(int partition, EqualityState state)
+    {
+        var start = state.Length * partition / state.PartitionCount;
+        var end = state.Length * (partition + 1) / state.PartitionCount;
+        var any = false;
+        for (var i = start; i < end; i++)
+        {
+            if (!Operations<T>.Equals(state.Left[i], state.Right[i]))
+            {
+                continue;
+            }
+
+            any = true;
+            break;
+        }
+
+        state.Partials[partition] = any;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static unsafe void ExecuteCompare(int partition, CompareState state)
+    {
+        var start = state.Length * partition / state.PartitionCount;
+        var end = state.Length * (partition + 1) / state.PartitionCount;
+        var length = end - start;
+        state.Partials[partition] = serial.Compare(
+            new ReadOnlySpan<T>(state.Left + start, length),
+            new ReadOnlySpan<T>(state.Right + start, length));
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static unsafe void ExecuteMask(int start, int length, MaskState state)
+        => state.Writer(
+            new Span<T>(state.Left + start, length),
+            new Span<T>(state.Right + start, length),
+            new Span<bool>(state.Result + start, length));
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static unsafe void ExecuteCompareWriter(int start, int length, CompareWriterState state)
+        => state.Writer(
+            new Span<T>(state.Left + start, length),
+            new Span<T>(state.Right + start, length),
+            new Span<int>(state.Result + start, length));
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static unsafe void ExecuteMaskedOperand(int start, int length, MaskedOperandState state)
+        => state.Writer(
+            new Span<T>(state.Src + start, length),
+            state.Operand,
+            new Span<T>(state.Result + start, length),
+            new ReadOnlySpan<bool>(state.Mask + start, length));
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static unsafe void ExecuteMaskedPair(int start, int length, MaskedPairState state)
+        => state.Writer(
+            new Span<T>(state.Left + start, length),
+            new Span<T>(state.Right + start, length),
+            new Span<T>(state.Result + start, length),
+            new ReadOnlySpan<bool>(state.Mask + start, length));
+
+    private static unsafe bool RunEqualsAll(ReadOnlySpan<T> left, ReadOnlySpan<T> right)
+    {
+        if (left.Length != right.Length)
+        {
+            return false;
+        }
+
+        if (left.Length == 0)
+        {
+            return true;
+        }
+
+        var workers = Math.Min(Environment.ProcessorCount, left.Length / MinimumElementsPerWorker);
+        if (workers <= 1)
+        {
+            return serial.EqualsAll(left, right);
+        }
+
+        Span<bool> partials = stackalloc bool[workers];
+        fixed (T* pl = left)
+        fixed (T* pr = right)
+        fixed (bool* pp = partials)
+        {
+            var state = new EqualityState
+            {
+                Left           = pl,
+                Right          = pr,
+                Length         = left.Length,
+                PartitionCount = workers,
+                Partials       = pp
+            };
+
+            ParallelExecutor.ForUnscaled(workers, state, equalsAllAction);
+        }
+
+        for (var i = 0; i < workers; i++)
+        {
+            if (!partials[i])
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static unsafe bool RunEqualsAny(ReadOnlySpan<T> left, ReadOnlySpan<T> right)
+    {
+        var length = Math.Min(left.Length, right.Length);
+        if (length == 0)
+        {
+            return false;
+        }
+
+        var workers = Math.Min(Environment.ProcessorCount, length / MinimumElementsPerWorker);
+        if (workers <= 1)
+        {
+            return serial.EqualsAny(left, right);
+        }
+
+        Span<bool> partials = stackalloc bool[workers];
+        fixed (T* pl = left)
+        fixed (T* pr = right)
+        fixed (bool* pp = partials)
+        {
+            var state = new EqualityState
+            {
+                Left           = pl,
+                Right          = pr,
+                Length         = length,
+                PartitionCount = workers,
+                Partials       = pp
+            };
+
+            ParallelExecutor.ForUnscaled(workers, state, equalsAnyAction);
+        }
+
+        for (var i = 0; i < workers; i++)
+        {
+            if (partials[i])
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static unsafe int RunCompare(ReadOnlySpan<T> left, ReadOnlySpan<T> right)
+    {
+        var length = Math.Min(left.Length, right.Length);
+        if (length == 0)
+        {
+            return left.Length.CompareTo(right.Length);
+        }
+
+        var workers = Math.Min(Environment.ProcessorCount, length / MinimumElementsPerWorker);
+        if (workers <= 1)
+        {
+            return serial.Compare(left, right);
+        }
+
+        Span<int> partials = stackalloc int[workers];
+        fixed (T* pl = left)
+        fixed (T* pr = right)
+        fixed (int* pp = partials)
+        {
+            var state = new CompareState
+            {
+                Left           = pl,
+                Right          = pr,
+                Length         = length,
+                PartitionCount = workers,
+                Partials       = pp
+            };
+
+            ParallelExecutor.ForUnscaled(workers, state, compareAction);
+        }
+
+        for (var i = 0; i < workers; i++)
+        {
+            if (partials[i] != 0)
+            {
+                return partials[i];
+            }
+        }
+
+        return left.Length.CompareTo(right.Length);
+    }
+
+    private static unsafe void RunMask(Span<T> left, Span<T> right, Span<bool> result, MaskWriter writer)
+    {
+        Operations<T>.ValidateMask(left, right, result);
+        fixed (T* pl = left)
+        fixed (T* pr = right)
+        fixed (bool* pd = result)
+        {
+            var state = new MaskState {Left = pl, Right = pr, Result = pd, Writer = writer};
+            ParallelSimdExecutor.ParallelChunks(result.Length, state, maskAction);
+        }
+    }
+
+    private static unsafe void RunCompareWriter(Span<T> left, Span<T> right, Span<int> result, CompareWriter writer)
+    {
+        Operations<T>.ValidateCompare(left, right, result);
+        fixed (T* pl = left)
+        fixed (T* pr = right)
+        fixed (int* pd = result)
+        {
+            var state = new CompareWriterState {Left = pl, Right = pr, Result = pd, Writer = writer};
+            ParallelSimdExecutor.ParallelChunks(result.Length, state, compareWriterAction);
+        }
+    }
+
+    private static unsafe void RunMaskedOperand(
+        Span<T> src,
+        T operand,
+        Span<T> result,
+        ReadOnlySpan<bool> mask,
+        MaskedOperandWriter writer)
+    {
+        Operations<T>.ValidateMaskedOperand(src, result, mask);
+        fixed (T* ps = src)
+        fixed (T* pd = result)
+        fixed (bool* pm = mask)
+        {
+            var state = new MaskedOperandState {Src = ps, Operand = operand, Result = pd, Mask = pm, Writer = writer};
+            ParallelSimdExecutor.ParallelChunks(result.Length, state, maskedOperandAction);
+        }
+    }
+
+    private static unsafe void RunMaskedPair(
+        Span<T> left,
+        Span<T> right,
+        Span<T> result,
+        ReadOnlySpan<bool> mask,
+        MaskedPairWriter writer)
+    {
+        Operations<T>.ValidateMaskedPair(left, right, result, mask);
+        fixed (T* pl = left)
+        fixed (T* pr = right)
+        fixed (T* pd = result)
+        fixed (bool* pm = mask)
+        {
+            var state = new MaskedPairState {Left = pl, Right = pr, Result = pd, Mask = pm, Writer = writer};
+            ParallelSimdExecutor.ParallelChunks(result.Length, state, maskedPairAction);
+        }
+    }
+
+    /// <inheritdoc />
+    public bool EqualsAll(ReadOnlySpan<T> left, ReadOnlySpan<T> right) => RunEqualsAll(left, right);
+
+    /// <inheritdoc />
+    public bool EqualsAny(ReadOnlySpan<T> left, ReadOnlySpan<T> right) => RunEqualsAny(left, right);
+
+    /// <inheritdoc />
+    public int Compare(ReadOnlySpan<T> left, ReadOnlySpan<T> right) => RunCompare(left, right);
+
+    /// <inheritdoc />
+    public void Compare(Span<T> left, Span<T> right, Span<int> result)
+        => RunCompareWriter(left, right, result, compare);
+
+    /// <inheritdoc />
+    public void Equals(Span<T> left, Span<T> right, Span<bool> result) => RunMask(left, right, result, equals);
+
+    /// <inheritdoc />
+    public void NotEquals(Span<T> left, Span<T> right, Span<bool> result) => RunMask(left, right, result, notEquals);
+
+    /// <inheritdoc />
+    public void GreaterThan(Span<T> left, Span<T> right, Span<bool> result) => RunMask(left, right, result, greaterThan);
+
+    /// <inheritdoc />
+    public void GreaterThanOrEquals(Span<T> left, Span<T> right, Span<bool> result)
+        => RunMask(left, right, result, greaterThanOrEquals);
+
+    /// <inheritdoc />
+    public void LessThan(Span<T> left, Span<T> right, Span<bool> result) => RunMask(left, right, result, lessThan);
+
+    /// <inheritdoc />
+    public void LessThanOrEquals(Span<T> left, Span<T> right, Span<bool> result)
+        => RunMask(left, right, result, lessThanOrEquals);
+
+    /// <inheritdoc />
+    public void AddMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask)
+        => RunMaskedOperand(src, operand, result, mask, addMasked);
+
+    /// <inheritdoc />
+    public void SubtractMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask)
+        => RunMaskedOperand(src, operand, result, mask, subtractMasked);
+
+    /// <inheritdoc />
+    public void MultiplyMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask)
+        => RunMaskedOperand(src, operand, result, mask, multiplyMasked);
+
+    /// <inheritdoc />
+    public void DivideMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask)
+        => RunMaskedOperand(src, operand, result, mask, divideMasked);
+
+    /// <inheritdoc />
+    public void ModuloMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask)
+        => RunMaskedOperand(src, operand, result, mask, moduloMasked);
+
+    /// <inheritdoc />
+    public void MaxMasked(Span<T> left, Span<T> right, Span<T> result, ReadOnlySpan<bool> mask)
+        => RunMaskedPair(left, right, result, mask, maxMasked);
+
+    /// <inheritdoc />
+    public void MinMasked(Span<T> left, Span<T> right, Span<T> result, ReadOnlySpan<bool> mask)
+        => RunMaskedPair(left, right, result, mask, minMasked);
 }
 
 internal sealed class ParallelIntOperation : ISpanShift<int>
@@ -539,6 +995,8 @@ internal sealed class ParallelIntOperation : ISpanShift<int>
         public ShiftOp Op;
     }
 
+    private static readonly Action<int, ShiftState> shiftAction = ExecuteShift;
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static unsafe void ExecuteShift(int i, ShiftState state) =>
         state.To[i] = state.Op(state.From[i], state.Count);
@@ -555,7 +1013,7 @@ internal sealed class ParallelIntOperation : ISpanShift<int>
         fixed (int* dest = result)
         {
             var state = new ShiftState {From = ptr, Count = count, To = dest, Op = op};
-            ParallelExecutor.For(result.Length, state, ExecuteShift);
+            ParallelExecutor.For(result.Length, state, shiftAction);
         }
     }
 
@@ -566,6 +1024,14 @@ internal sealed class ParallelIntOperation : ISpanShift<int>
     /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ShiftRight(Span<int> src, int count, Span<int> result) => RunShift(src, count, result, ShiftRightScalar);
+    /// <inheritdoc />
+    public void ShiftLeftMasked(Span<int> src, int count, Span<int> result, ReadOnlySpan<bool> mask) =>
+        ParallelExecutor.ForMaskedShift(src, count, result, mask, ShiftLeftScalar);
+
+    /// <inheritdoc />
+    public void ShiftRightMasked(Span<int> src, int count, Span<int> result, ReadOnlySpan<bool> mask) =>
+        ParallelExecutor.ForMaskedShift(src, count, result, mask, ShiftRightScalar);
+
 }
 
 /// <summary>
@@ -588,6 +1054,8 @@ internal sealed class ParallelLongOperation : ISpanShift<long>
         public ShiftOp Op;
     }
 
+    private static readonly Action<int, ShiftState> shiftAction = ExecuteShift;
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static unsafe void ExecuteShift(int i, ShiftState state) =>
         state.To[i] = state.Op(state.From[i], state.Count);
@@ -604,7 +1072,7 @@ internal sealed class ParallelLongOperation : ISpanShift<long>
         fixed (long* dest = result)
         {
             var state = new ShiftState {From = ptr, Count = count, To = dest, Op = op};
-            ParallelExecutor.For(result.Length, state, ExecuteShift);
+            ParallelExecutor.For(result.Length, state, shiftAction);
         }
     }
 
@@ -615,6 +1083,14 @@ internal sealed class ParallelLongOperation : ISpanShift<long>
     /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ShiftRight(Span<long> src, int count, Span<long> result) => RunShift(src, count, result, ShiftRightScalar);
+    /// <inheritdoc />
+    public void ShiftLeftMasked(Span<long> src, int count, Span<long> result, ReadOnlySpan<bool> mask) =>
+        ParallelExecutor.ForMaskedShift(src, count, result, mask, ShiftLeftScalar);
+
+    /// <inheritdoc />
+    public void ShiftRightMasked(Span<long> src, int count, Span<long> result, ReadOnlySpan<bool> mask) =>
+        ParallelExecutor.ForMaskedShift(src, count, result, mask, ShiftRightScalar);
+
 }
 
 /// <summary>
@@ -637,6 +1113,8 @@ internal sealed class ParallelUintOperation : ISpanShift<uint>
         public ShiftOp Op;
     }
 
+    private static readonly Action<int, ShiftState> shiftAction = ExecuteShift;
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static unsafe void ExecuteShift(int i, ShiftState state) =>
         state.To[i] = state.Op(state.From[i], state.Count);
@@ -653,7 +1131,7 @@ internal sealed class ParallelUintOperation : ISpanShift<uint>
         fixed (uint* dest = result)
         {
             var state = new ShiftState {From = ptr, Count = count, To = dest, Op = op};
-            ParallelExecutor.For(result.Length, state, ExecuteShift);
+            ParallelExecutor.For(result.Length, state, shiftAction);
         }
     }
 
@@ -664,6 +1142,14 @@ internal sealed class ParallelUintOperation : ISpanShift<uint>
     /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ShiftRight(Span<uint> src, int count, Span<uint> result) => RunShift(src, count, result, ShiftRightScalar);
+    /// <inheritdoc />
+    public void ShiftLeftMasked(Span<uint> src, int count, Span<uint> result, ReadOnlySpan<bool> mask) =>
+        ParallelExecutor.ForMaskedShift(src, count, result, mask, ShiftLeftScalar);
+
+    /// <inheritdoc />
+    public void ShiftRightMasked(Span<uint> src, int count, Span<uint> result, ReadOnlySpan<bool> mask) =>
+        ParallelExecutor.ForMaskedShift(src, count, result, mask, ShiftRightScalar);
+
 }
 
 /// <summary>
@@ -686,6 +1172,8 @@ internal sealed class ParallelUlongOperation : ISpanShift<ulong>
         public ShiftOp Op;
     }
 
+    private static readonly Action<int, ShiftState> shiftAction = ExecuteShift;
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static unsafe void ExecuteShift(int i, ShiftState state) =>
         state.To[i] = state.Op(state.From[i], state.Count);
@@ -702,7 +1190,7 @@ internal sealed class ParallelUlongOperation : ISpanShift<ulong>
         fixed (ulong* dest = result)
         {
             var state = new ShiftState {From = ptr, Count = count, To = dest, Op = op};
-            ParallelExecutor.For(result.Length, state, ExecuteShift);
+            ParallelExecutor.For(result.Length, state, shiftAction);
         }
     }
 
@@ -713,6 +1201,14 @@ internal sealed class ParallelUlongOperation : ISpanShift<ulong>
     /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ShiftRight(Span<ulong> src, int count, Span<ulong> result) => RunShift(src, count, result, ShiftRightScalar);
+    /// <inheritdoc />
+    public void ShiftLeftMasked(Span<ulong> src, int count, Span<ulong> result, ReadOnlySpan<bool> mask) =>
+        ParallelExecutor.ForMaskedShift(src, count, result, mask, ShiftLeftScalar);
+
+    /// <inheritdoc />
+    public void ShiftRightMasked(Span<ulong> src, int count, Span<ulong> result, ReadOnlySpan<bool> mask) =>
+        ParallelExecutor.ForMaskedShift(src, count, result, mask, ShiftRightScalar);
+
 }
 
 /// <summary>

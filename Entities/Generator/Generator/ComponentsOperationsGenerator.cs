@@ -187,8 +187,8 @@ public sealed class ComponentsOperationsGenerator : ISourceGenerator
         sb.AppendLine($"{outerIndent}[global::System.Runtime.CompilerServices.CompilerGenerated]");
         sb.AppendLine($"{outerIndent}public static class {className}");
         sb.AppendLine($"{outerIndent}{{");
-        sb.AppendLine($"{methodIndent}private static global::Gubbins.Span.IterationMode ResolveKernelMode(global::Gubbins.Span.IterationMode mask)");
-        sb.AppendLine($"{methodIndent}    => (mask & global::Gubbins.Span.IterationMode.Simd) != 0");
+        sb.AppendLine($"{methodIndent}private static global::Gubbins.Span.IterationMode ResolveKernelMode(global::Gubbins.Span.IterationMode mode)");
+        sb.AppendLine($"{methodIndent}    => (mode & global::Gubbins.Span.IterationMode.Simd) != 0");
         sb.AppendLine($"{methodIndent}        ? global::Gubbins.Span.IterationMode.Simd");
         sb.AppendLine($"{methodIndent}        : global::Gubbins.Span.IterationMode.Serial;");
         sb.AppendLine();
@@ -204,9 +204,14 @@ public sealed class ComponentsOperationsGenerator : ISourceGenerator
 
                 var methodName = ResolveMethodName(target, method);
                 var stateName = $"{target.RequestedInterface.Name}{method.Name}State";
+                var masked = layout.MaskIndex >= 0;
 
                 // The parallel path always allocates the state, so register it regardless of the operand shape.
-                stateTypes[stateName] = (kernelTypeName, valueTypeName);
+                // A masked method has no parallel path: its mask is aligned with the flat element order.
+                if (!masked)
+                {
+                    stateTypes[stateName] = (kernelTypeName, valueTypeName);
+                }
 
                 if (layout.ScalarIndexes.Length > 0)
                 {
@@ -227,7 +232,7 @@ public sealed class ComponentsOperationsGenerator : ISourceGenerator
                         _ => null
                     };
 
-                    if (!emittedSignatures.Add($"{methodName}({operandType ?? "none"})")) return;
+                    if (!emittedSignatures.Add($"{methodName}({operandType ?? "none"}, {masked})")) return;
 
                     var operandDeclaration = operandType == null ? string.Empty : $"{operandType} operand, ";
                     var operandValue = operandKind switch
@@ -239,22 +244,55 @@ public sealed class ComponentsOperationsGenerator : ISourceGenerator
                         _ => null
                     };
 
-                    var directArguments = BuildArguments(method, layout, "view", operandValue);
-                    var stateArguments = BuildArguments(method, layout, "view", "state.Operand");
+                    var directArguments = BuildArguments(method, layout, "view", operandValue, masked ? "mask.Slice(offset, view.Length)" : null);
+                    var stateArguments = BuildArguments(method, layout, "view", "state.Operand", null);
                     var stateValue = operandValue ?? $"default({valueTypeName})";
 
                     sb.AppendLine($"{methodIndent}/// <summary>");
                     sb.AppendLine($"{methodIndent}/// Applies <c>{method.Name}</c> in place to every element of the component column.");
+                    if (masked)
+                    {
+                        sb.AppendLine($"{methodIndent}/// The mask is aligned with the flat element order across all segments, and the");
+                        sb.AppendLine($"{methodIndent}/// method walks the segments on the calling thread.");
+                    }
+
                     sb.AppendLine($"{methodIndent}/// </summary>");
                     sb.AppendLine($"{methodIndent}public static void {methodName}(");
                     sb.AppendLine($"{methodIndent}    this global::Gubbins.Entities.ChunkLayout<{componentTypeName}> components,");
-                    sb.AppendLine($"{methodIndent}    global::Gubbins.Span.IterationMode mask,");
-                    sb.AppendLine($"{methodIndent}    {operandDeclaration}int workerCount = 0)");
+                    sb.AppendLine($"{methodIndent}    global::Gubbins.Span.IterationMode mode,");
+                    if (masked)
+                    {
+                        sb.AppendLine($"{methodIndent}    {operandDeclaration}global::System.ReadOnlySpan<bool> mask)");
+                    }
+                    else
+                    {
+                        sb.AppendLine($"{methodIndent}    {operandDeclaration}int workerCount = 0)");
+                    }
+
                     sb.AppendLine($"{methodIndent}{{");
-                    sb.AppendLine($"{bodyIndent}var kernel = global::Gubbins.Span.SpanOperations.GetOperation<{valueTypeName}, {kernelTypeName}>(ResolveKernelMode(mask));");
+                    sb.AppendLine($"{bodyIndent}var kernel = global::Gubbins.Span.SpanOperations.GetOperation<{valueTypeName}, {kernelTypeName}>(ResolveKernelMode(mode));");
                     sb.AppendLine($"{bodyIndent}if (kernel is null) return;");
                     sb.AppendLine();
-                    sb.AppendLine($"{bodyIndent}if ((mask & global::Gubbins.Span.IterationMode.Parallel) == 0)");
+
+                    if (masked)
+                    {
+                        sb.AppendLine($"{bodyIndent}if (mask.Length != components.Elements.Count)");
+                        sb.AppendLine($"{bodyIndent}    throw new global::System.ArgumentException(\"The mask must have one element per component.\", nameof(mask));");
+                        sb.AppendLine();
+                        sb.AppendLine($"{bodyIndent}var segments = components.Segments;");
+                        sb.AppendLine($"{bodyIndent}var offset = 0;");
+                        sb.AppendLine($"{bodyIndent}for (var i = 0; i < segments.Count; i++)");
+                        sb.AppendLine($"{bodyIndent}{{");
+                        sb.AppendLine($"{bodyIndent}    var view = MemoryMarshal.Cast<{componentTypeName}, {valueTypeName}>(segments[i]);");
+                        sb.AppendLine($"{bodyIndent}    kernel.{method.Name}({directArguments});");
+                        sb.AppendLine($"{bodyIndent}    offset += view.Length;");
+                        sb.AppendLine($"{bodyIndent}}}");
+                        sb.AppendLine($"{methodIndent}}}");
+                        sb.AppendLine();
+                        return;
+                    }
+
+                    sb.AppendLine($"{bodyIndent}if ((mode & global::Gubbins.Span.IterationMode.Parallel) == 0)");
                     sb.AppendLine($"{bodyIndent}{{");
                     sb.AppendLine($"{bodyIndent}    var segments = components.Segments;");
                     sb.AppendLine($"{bodyIndent}    for (var i = 0; i < segments.Count; i++)");
@@ -304,10 +342,14 @@ public sealed class ComponentsOperationsGenerator : ISourceGenerator
     /// <summary>
     /// Describes the parameter layout of a method that can be applied in place to a single component column.
     /// </summary>
-    private readonly struct ColumnLayout(int[] columnIndexes, int[] scalarIndexes)
+    private readonly struct ColumnLayout(int[] columnIndexes, int[] scalarIndexes, int maskIndex)
     {
         public int[] ColumnIndexes { get; } = columnIndexes;
+
         public int[] ScalarIndexes { get; } = scalarIndexes;
+
+        /// <summary>The <c>ReadOnlySpan&lt;bool&gt;</c> parameter, or -1 when the method is unmasked.</summary>
+        public int MaskIndex { get; } = maskIndex;
     }
 
     private static bool TryDescribeSurface(IMethodSymbol method, ITypeSymbol valueType, out ColumnLayout layout)
@@ -318,6 +360,7 @@ public sealed class ComponentsOperationsGenerator : ISourceGenerator
 
         var columns = new List<int>();
         var scalars = new List<int>();
+        var maskIndex = -1;
 
         for (var index = 0; index < method.Parameters.Length; index++)
         {
@@ -326,10 +369,21 @@ public sealed class ComponentsOperationsGenerator : ISourceGenerator
 
             if (TryGetSpanElementType(parameter.Type, out var elementType))
             {
-                if (!SymbolEqualityComparer.Default.Equals(elementType, valueType)) return false;
-                if ((parameter.Type as INamedTypeSymbol)?.Name != "Span") return false;
-                columns.Add(index);
-                continue;
+                var spanName = (parameter.Type as INamedTypeSymbol)?.Name;
+                if (SymbolEqualityComparer.Default.Equals(elementType, valueType) && spanName == "Span")
+                {
+                    columns.Add(index);
+                    continue;
+                }
+
+                if (elementType.SpecialType == SpecialType.System_Boolean && spanName == "ReadOnlySpan")
+                {
+                    if (maskIndex >= 0) return false;
+                    maskIndex = index;
+                    continue;
+                }
+
+                return false;
             }
 
             if (SymbolEqualityComparer.Default.Equals(parameter.Type, valueType))
@@ -342,17 +396,23 @@ public sealed class ComponentsOperationsGenerator : ISourceGenerator
         }
 
         if (columns.Count is 0 or > 2) return false;
-        if (columns.Count == 2 && columns[1] != method.Parameters.Length - 1) return false;
+        if (columns.Count == 2 && maskIndex < 0 && columns[1] != method.Parameters.Length - 1) return false;
 
-        layout = new ColumnLayout(columns.ToArray(), scalars.ToArray());
+        layout = new ColumnLayout(columns.ToArray(), scalars.ToArray(), maskIndex);
         return true;
     }
 
-    private static string BuildArguments(IMethodSymbol method, ColumnLayout layout, string viewExpression, string? scalarExpression)
+    private static string BuildArguments(
+        IMethodSymbol method,
+        ColumnLayout layout,
+        string viewExpression,
+        string? scalarExpression,
+        string? maskExpression)
     {
         var arguments = new string[method.Parameters.Length];
         foreach (var index in layout.ColumnIndexes) arguments[index] = viewExpression;
         foreach (var index in layout.ScalarIndexes) arguments[index] = scalarExpression ?? viewExpression;
+        if (layout.MaskIndex >= 0) arguments[layout.MaskIndex] = maskExpression ?? viewExpression;
         return string.Join(", ", arguments);
     }
 

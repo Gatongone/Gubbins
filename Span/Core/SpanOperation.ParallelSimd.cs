@@ -1,5 +1,4 @@
 ﻿using System.Numerics;
-using System.Buffers;
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 
@@ -143,6 +142,8 @@ internal static class ParallelSimdSpanRunner
 
     public delegate void ShiftOp<T>(Span<T> src, int count, Span<T> result) where T : unmanaged;
 
+    public delegate void MaskedShiftOp<T>(Span<T> src, int count, Span<T> result, ReadOnlySpan<bool> mask) where T : unmanaged;
+
     public delegate void SpanTwoScalarOp<T>(Span<T> src, T a, T b, Span<T> result) where T : unmanaged;
 
     public delegate void SpanScalarTernaryOp<T>(Span<T> x, T y, Span<T> z, Span<T> result) where T : unmanaged;
@@ -210,6 +211,15 @@ internal static class ParallelSimdSpanRunner
         public int        Count;
         public T*         Dst;
         public ShiftOp<T> Op;
+    }
+
+    private unsafe struct MaskedShiftState<T> where T : unmanaged
+    {
+        public T*               Src;
+        public int              Count;
+        public T*               Dst;
+        public bool*            Mask;
+        public MaskedShiftOp<T> Op;
     }
 
     private unsafe struct SpanTwoScalarsState<T> where T : unmanaged
@@ -296,6 +306,14 @@ internal static class ParallelSimdSpanRunner
         state.Op(new Span<T>(state.Src + start, len), state.Count, new Span<T>(state.Dst + start, len));
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static unsafe void ExecuteMaskedShiftChunk<T>(int start, int len, MaskedShiftState<T> state) where T : unmanaged =>
+        state.Op(
+            new Span<T>(state.Src + start, len),
+            state.Count,
+            new Span<T>(state.Dst + start, len),
+            new ReadOnlySpan<bool>(state.Mask + start, len));
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static unsafe void ExecuteSpanTwoScalarsChunk<T>(int start, int len, SpanTwoScalarsState<T> state) where T : unmanaged =>
         state.Op(new Span<T>(state.Src + start, len), state.A, state.B, new Span<T>(state.Dst + start, len));
 
@@ -333,31 +351,25 @@ internal static class ParallelSimdSpanRunner
 
         var workers = Math.Min(Environment.ProcessorCount, src.Length);
         var chunkSize = (src.Length + workers - 1) / workers;
-        var partials = ArrayPool<T>.Shared.Rent(workers);
-        try
-        {
-            fixed (T* ps = src)
-            fixed (T* pp = partials)
-            {
-                var state = new ReduceState<T> {Src = ps, ChunkSize = chunkSize, Partials = pp, Reduce = reduceOp};
-                ParallelSimdExecutor.ParallelChunks(src.Length, state, ExecuteReduceChunk);
-            }
+        Span<T> partials = stackalloc T[workers];
 
-            var result = partials[0];
-            for (var index = 1; index < workers; index++)
-            {
-                if (compareOp(partials[index], result))
-                {
-                    result = partials[index];
-                }
-            }
-
-            return result;
-        }
-        finally
+        fixed (T* ps = src)
+        fixed (T* pp = partials)
         {
-            ArrayPool<T>.Shared.Return(partials);
+            var state = new ReduceState<T> {Src = ps, ChunkSize = chunkSize, Partials = pp, Reduce = reduceOp};
+            ParallelSimdExecutor.ParallelChunks(src.Length, state, ExecuteReduceChunk);
         }
+
+        var result = partials[0];
+        for (var index = 1; index < workers; index++)
+        {
+            if (compareOp(partials[index], result))
+            {
+                result = partials[index];
+            }
+        }
+
+        return result;
     }
 
     public static unsafe void RunOperand<T>(Span<T> src, T operand, Span<T> result, OperandOp<T> op) where T : unmanaged
@@ -434,6 +446,25 @@ internal static class ParallelSimdSpanRunner
         }
     }
 
+    public static unsafe void RunMaskedShift<T>(
+        Span<T> src,
+        int count,
+        Span<T> result,
+        ReadOnlySpan<bool> mask,
+        MaskedShiftOp<T> op)
+        where T : unmanaged
+    {
+        Operations<T>.ValidateMaskedOperand(src, result, mask);
+
+        fixed (T* ps = src)
+        fixed (T* pd = result)
+        fixed (bool* pm = mask)
+        {
+            var state = new MaskedShiftState<T> {Src = ps, Count = count, Dst = pd, Mask = pm, Op = op};
+            ParallelSimdExecutor.ParallelChunks(result.Length, state, ExecuteMaskedShiftChunk);
+        }
+    }
+
     public static unsafe void RunSpanTwoScalars<T>(Span<T> src, T a, T b, Span<T> result, SpanTwoScalarOp<T> op) where T : unmanaged
     {
         fixed (T* ps = src)
@@ -503,7 +534,7 @@ internal static class ParallelSimdSpanRunner
 /// <summary>
 /// Parallel SIMD span operation.
 /// </summary>
-internal sealed class ParallelSimdNumberOperation<T> : ISpanNumberOperation<T> where T : unmanaged
+internal sealed class ParallelSimdNumberOperation<T> : ISpanNumberOperation<T>, ISpanEquals<T>, ISpanCompare<T> where T : unmanaged
 {
     private static readonly bool                                   supported = Environment.ProcessorCount > 1 && Vector.IsHardwareAccelerated;
     private static readonly SimdNumberOperation<T>                 simd      = new();
@@ -518,6 +549,9 @@ internal sealed class ParallelSimdNumberOperation<T> : ISpanNumberOperation<T> w
     private static readonly ParallelSimdSpanRunner.SimdReduceOp<T> getMin    = simd.GetMin;
     private static readonly ParallelSimdSpanRunner.CompareOp<T>    greater   = Operations<T>.GreaterThan;
     private static readonly ParallelSimdSpanRunner.CompareOp<T>    less      = Operations<T>.LessThan;
+
+    private static readonly ParallelNumberOperation<T> parallel = new();
+
 
     /// <inheritdoc />
     public bool Supported => supported;
@@ -548,6 +582,71 @@ internal sealed class ParallelSimdNumberOperation<T> : ISpanNumberOperation<T> w
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public T GetMin(Span<T> src) => ParallelSimdSpanRunner.RunReduce(src, getMin, less);
+
+    /// <inheritdoc />
+    public bool EqualsAll(ReadOnlySpan<T> left, ReadOnlySpan<T> right) => parallel.EqualsAll(left, right);
+
+    /// <inheritdoc />
+    public bool EqualsAny(ReadOnlySpan<T> left, ReadOnlySpan<T> right) => parallel.EqualsAny(left, right);
+
+    /// <inheritdoc />
+    public int Compare(ReadOnlySpan<T> left, ReadOnlySpan<T> right) => parallel.Compare(left, right);
+
+    /// <inheritdoc />
+    public void Compare(Span<T> left, Span<T> right, Span<int> result)
+        => parallel.Compare(left, right, result);
+
+    /// <inheritdoc />
+    public void Equals(Span<T> left, Span<T> right, Span<bool> result)
+        => parallel.Equals(left, right, result);
+
+    /// <inheritdoc />
+    public void NotEquals(Span<T> left, Span<T> right, Span<bool> result)
+        => parallel.NotEquals(left, right, result);
+
+    /// <inheritdoc />
+    public void GreaterThan(Span<T> left, Span<T> right, Span<bool> result)
+        => parallel.GreaterThan(left, right, result);
+
+    /// <inheritdoc />
+    public void GreaterThanOrEquals(Span<T> left, Span<T> right, Span<bool> result)
+        => parallel.GreaterThanOrEquals(left, right, result);
+
+    /// <inheritdoc />
+    public void LessThan(Span<T> left, Span<T> right, Span<bool> result)
+        => parallel.LessThan(left, right, result);
+
+    /// <inheritdoc />
+    public void LessThanOrEquals(Span<T> left, Span<T> right, Span<bool> result)
+        => parallel.LessThanOrEquals(left, right, result);
+
+    /// <inheritdoc />
+    public void AddMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask)
+        => parallel.AddMasked(src, operand, result, mask);
+
+    /// <inheritdoc />
+    public void SubtractMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask)
+        => parallel.SubtractMasked(src, operand, result, mask);
+
+    /// <inheritdoc />
+    public void MultiplyMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask)
+        => parallel.MultiplyMasked(src, operand, result, mask);
+
+    /// <inheritdoc />
+    public void DivideMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask)
+        => parallel.DivideMasked(src, operand, result, mask);
+
+    /// <inheritdoc />
+    public void ModuloMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask)
+        => parallel.ModuloMasked(src, operand, result, mask);
+
+    /// <inheritdoc />
+    public void MaxMasked(Span<T> left, Span<T> right, Span<T> result, ReadOnlySpan<bool> mask)
+        => parallel.MaxMasked(left, right, result, mask);
+
+    /// <inheritdoc />
+    public void MinMasked(Span<T> left, Span<T> right, Span<T> result, ReadOnlySpan<bool> mask)
+        => parallel.MinMasked(left, right, result, mask);
 }
 
 #if NET7_0_OR_GREATER
@@ -561,12 +660,22 @@ internal sealed class ParallelSimdIntOperation : ISpanShift<int>
     private static readonly SimdIntOperation                    simd       = new();
     private static readonly ParallelSimdSpanRunner.ShiftOp<int> shiftLeft  = simd.ShiftLeft;
     private static readonly ParallelSimdSpanRunner.ShiftOp<int> shiftRight = simd.ShiftRight;
+    private static readonly ParallelSimdSpanRunner.MaskedShiftOp<int> shiftLeftMasked  = simd.ShiftLeftMasked;
+    private static readonly ParallelSimdSpanRunner.MaskedShiftOp<int> shiftRightMasked = simd.ShiftRightMasked;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ShiftLeft(Span<int> src, int count, Span<int> result) => ParallelSimdSpanRunner.RunShift(src, count, result, shiftLeft);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ShiftRight(Span<int> src, int count, Span<int> result) => ParallelSimdSpanRunner.RunShift(src, count, result, shiftRight);
+
+    /// <inheritdoc />
+    public void ShiftLeftMasked(Span<int> src, int count, Span<int> result, ReadOnlySpan<bool> mask) =>
+        ParallelSimdSpanRunner.RunMaskedShift(src, count, result, mask, shiftLeftMasked);
+
+    /// <inheritdoc />
+    public void ShiftRightMasked(Span<int> src, int count, Span<int> result, ReadOnlySpan<bool> mask) =>
+        ParallelSimdSpanRunner.RunMaskedShift(src, count, result, mask, shiftRightMasked);
 }
 
 /// <summary>
@@ -579,12 +688,22 @@ internal sealed class ParallelSimdLongOperation : ISpanShift<long>
     private static readonly SimdLongOperation                    simd       = new();
     private static readonly ParallelSimdSpanRunner.ShiftOp<long> shiftLeft  = simd.ShiftLeft;
     private static readonly ParallelSimdSpanRunner.ShiftOp<long> shiftRight = simd.ShiftRight;
+    private static readonly ParallelSimdSpanRunner.MaskedShiftOp<long> shiftLeftMasked  = simd.ShiftLeftMasked;
+    private static readonly ParallelSimdSpanRunner.MaskedShiftOp<long> shiftRightMasked = simd.ShiftRightMasked;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ShiftLeft(Span<long> src, int count, Span<long> result) => ParallelSimdSpanRunner.RunShift(src, count, result, shiftLeft);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ShiftRight(Span<long> src, int count, Span<long> result) => ParallelSimdSpanRunner.RunShift(src, count, result, shiftRight);
+
+    /// <inheritdoc />
+    public void ShiftLeftMasked(Span<long> src, int count, Span<long> result, ReadOnlySpan<bool> mask) =>
+        ParallelSimdSpanRunner.RunMaskedShift(src, count, result, mask, shiftLeftMasked);
+
+    /// <inheritdoc />
+    public void ShiftRightMasked(Span<long> src, int count, Span<long> result, ReadOnlySpan<bool> mask) =>
+        ParallelSimdSpanRunner.RunMaskedShift(src, count, result, mask, shiftRightMasked);
 }
 
 /// <summary>
@@ -597,12 +716,22 @@ internal sealed class ParallelSimdUintOperation : ISpanShift<uint>
     private static readonly SimdUintOperation                    simd       = new();
     private static readonly ParallelSimdSpanRunner.ShiftOp<uint> shiftLeft  = simd.ShiftLeft;
     private static readonly ParallelSimdSpanRunner.ShiftOp<uint> shiftRight = simd.ShiftRight;
+    private static readonly ParallelSimdSpanRunner.MaskedShiftOp<uint> shiftLeftMasked  = simd.ShiftLeftMasked;
+    private static readonly ParallelSimdSpanRunner.MaskedShiftOp<uint> shiftRightMasked = simd.ShiftRightMasked;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ShiftLeft(Span<uint> src, int count, Span<uint> result) => ParallelSimdSpanRunner.RunShift(src, count, result, shiftLeft);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ShiftRight(Span<uint> src, int count, Span<uint> result) => ParallelSimdSpanRunner.RunShift(src, count, result, shiftRight);
+
+    /// <inheritdoc />
+    public void ShiftLeftMasked(Span<uint> src, int count, Span<uint> result, ReadOnlySpan<bool> mask) =>
+        ParallelSimdSpanRunner.RunMaskedShift(src, count, result, mask, shiftLeftMasked);
+
+    /// <inheritdoc />
+    public void ShiftRightMasked(Span<uint> src, int count, Span<uint> result, ReadOnlySpan<bool> mask) =>
+        ParallelSimdSpanRunner.RunMaskedShift(src, count, result, mask, shiftRightMasked);
 }
 
 /// <summary>
@@ -615,12 +744,22 @@ internal sealed class ParallelSimdUlongOperation : ISpanShift<ulong>
     private static readonly SimdUlongOperation                    simd       = new();
     private static readonly ParallelSimdSpanRunner.ShiftOp<ulong> shiftLeft  = simd.ShiftLeft;
     private static readonly ParallelSimdSpanRunner.ShiftOp<ulong> shiftRight = simd.ShiftRight;
+    private static readonly ParallelSimdSpanRunner.MaskedShiftOp<ulong> shiftLeftMasked  = simd.ShiftLeftMasked;
+    private static readonly ParallelSimdSpanRunner.MaskedShiftOp<ulong> shiftRightMasked = simd.ShiftRightMasked;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ShiftLeft(Span<ulong> src, int count, Span<ulong> result) => ParallelSimdSpanRunner.RunShift(src, count, result, shiftLeft);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ShiftRight(Span<ulong> src, int count, Span<ulong> result) => ParallelSimdSpanRunner.RunShift(src, count, result, shiftRight);
+
+    /// <inheritdoc />
+    public void ShiftLeftMasked(Span<ulong> src, int count, Span<ulong> result, ReadOnlySpan<bool> mask) =>
+        ParallelSimdSpanRunner.RunMaskedShift(src, count, result, mask, shiftLeftMasked);
+
+    /// <inheritdoc />
+    public void ShiftRightMasked(Span<ulong> src, int count, Span<ulong> result, ReadOnlySpan<bool> mask) =>
+        ParallelSimdSpanRunner.RunMaskedShift(src, count, result, mask, shiftRightMasked);
 }
 #endif
 

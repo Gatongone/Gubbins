@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Span;
+namespace Gubbins.Span;
 
 public interface ISpanOperation<T>
 {
@@ -8,24 +8,97 @@ public interface ISpanOperation<T>
     bool Supported { get; }
 }
 
-#region Number
+#region Comparison
 
 public interface ISpanEquals<T> : ISpanOperation<T> where T : struct
 {
     /// <summary>
-    /// Apply equals all operation to the span.
+    /// Whether both spans have the same length and every same-index element pair is equal.
     /// </summary>
     /// <param name="left">Left operand.</param>
     /// <param name="right">Right operand.</param>
     bool EqualsAll(ReadOnlySpan<T> left, ReadOnlySpan<T> right);
 
     /// <summary>
-    /// Apply equals any operation to the span.
+    /// Whether any same-index element pair is equal. Only the overlapping prefix is inspected, so spans of
+    /// different lengths are compared up to the shorter one.
     /// </summary>
     /// <param name="left">Left operand.</param>
     /// <param name="right">Right operand.</param>
     bool EqualsAny(ReadOnlySpan<T> left, ReadOnlySpan<T> right);
+
+    /// <summary>
+    /// Writes <see langword="true"/> for every same-index element pair that is equal.
+    /// </summary>
+    /// <param name="left">Left operand.</param>
+    /// <param name="right">Right operand.</param>
+    /// <param name="result">One mask lane per comparison.</param>
+    void Equals(Span<T> left, Span<T> right, Span<bool> result);
+
+    /// <summary>
+    /// Writes <see langword="true"/> for every same-index element pair that is not equal.
+    /// </summary>
+    /// <param name="left">Left operand.</param>
+    /// <param name="right">Right operand.</param>
+    /// <param name="result">One mask lane per comparison.</param>
+    void NotEquals(Span<T> left, Span<T> right, Span<bool> result);
 }
+
+public interface ISpanCompare<T> : ISpanOperation<T> where T : struct
+{
+    /// <summary>
+    /// Lexicographic sequence comparison: a negative value when <paramref name="left"/> sorts before
+    /// <paramref name="right"/>, a positive value when it sorts after, and zero when both spans are equal,
+    /// lengths included.
+    /// </summary>
+    /// <param name="left">Left operand.</param>
+    /// <param name="right">Right operand.</param>
+    int Compare(ReadOnlySpan<T> left, ReadOnlySpan<T> right);
+
+    /// <summary>
+    /// Writes -1, 0 or 1 for every same-index element pair.
+    /// </summary>
+    /// <param name="left">Left operand.</param>
+    /// <param name="right">Right operand.</param>
+    /// <param name="result">One element per comparison.</param>
+    void Compare(Span<T> left, Span<T> right, Span<int> result);
+
+    /// <summary>
+    /// Writes <see langword="true"/> where the left element is greater than the right element.
+    /// </summary>
+    /// <param name="left">Left operand.</param>
+    /// <param name="right">Right operand.</param>
+    /// <param name="result">One mask lane per comparison.</param>
+    void GreaterThan(Span<T> left, Span<T> right, Span<bool> result);
+
+    /// <summary>
+    /// Writes <see langword="true"/> where the left element is greater than or equal to the right element.
+    /// </summary>
+    /// <param name="left">Left operand.</param>
+    /// <param name="right">Right operand.</param>
+    /// <param name="result">One mask lane per comparison.</param>
+    void GreaterThanOrEquals(Span<T> left, Span<T> right, Span<bool> result);
+
+    /// <summary>
+    /// Writes <see langword="true"/> where the left element is less than the right element.
+    /// </summary>
+    /// <param name="left">Left operand.</param>
+    /// <param name="right">Right operand.</param>
+    /// <param name="result">One mask lane per comparison.</param>
+    void LessThan(Span<T> left, Span<T> right, Span<bool> result);
+
+    /// <summary>
+    /// Writes <see langword="true"/> where the left element is less than or equal to the right element.
+    /// </summary>
+    /// <param name="left">Left operand.</param>
+    /// <param name="right">Right operand.</param>
+    /// <param name="result">One mask lane per comparison.</param>
+    void LessThanOrEquals(Span<T> left, Span<T> right, Span<bool> result);
+}
+
+#endregion
+
+#region Number
 
 public interface ISpanAddition<T> : ISpanOperation<T> where T : struct
 {
@@ -36,6 +109,16 @@ public interface ISpanAddition<T> : ISpanOperation<T> where T : struct
     /// <param name="operand">Object of the operation.</param>
     /// <param name="result">Result.</param>
     void Add(Span<T> src, T operand, Span<T> result);
+
+    /// <summary>
+    /// Adds <paramref name="operand"/> to the elements selected by <paramref name="mask"/>.
+    /// Lanes whose mask element is <see langword="false"/> leave <paramref name="result"/> untouched.
+    /// </summary>
+    /// <param name="src">Source span.</param>
+    /// <param name="operand">Object of the operation.</param>
+    /// <param name="result">Result; false lanes keep whatever the caller stored there.</param>
+    /// <param name="mask">One selector per element; the same length as <paramref name="src"/>.</param>
+    void AddMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask);
 }
 
 public interface ISpanSubtraction<T> : ISpanOperation<T> where T : struct
@@ -47,6 +130,16 @@ public interface ISpanSubtraction<T> : ISpanOperation<T> where T : struct
     /// <param name="operand">Object of the operation.</param>
     /// <param name="result">Result.</param>
     void Subtract(Span<T> src, T operand, Span<T> result);
+
+    /// <summary>
+    /// Subtracts <paramref name="operand"/> from the elements selected by <paramref name="mask"/>.
+    /// Lanes whose mask element is <see langword="false"/> leave <paramref name="result"/> untouched.
+    /// </summary>
+    /// <param name="src">Source span.</param>
+    /// <param name="operand">Object of the operation.</param>
+    /// <param name="result">Result; false lanes keep whatever the caller stored there.</param>
+    /// <param name="mask">One selector per element; the same length as <paramref name="src"/>.</param>
+    void SubtractMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask);
 }
 
 public interface ISpanMultiply<T> : ISpanOperation<T> where T : struct
@@ -58,6 +151,16 @@ public interface ISpanMultiply<T> : ISpanOperation<T> where T : struct
     /// <param name="operand">Object of the operation.</param>
     /// <param name="result">Result.</param>
     void Multiply(Span<T> src, T operand, Span<T> result);
+
+    /// <summary>
+    /// Multiplies the elements selected by <paramref name="mask"/> by <paramref name="operand"/>.
+    /// Lanes whose mask element is <see langword="false"/> leave <paramref name="result"/> untouched.
+    /// </summary>
+    /// <param name="src">Source span.</param>
+    /// <param name="operand">Object of the operation.</param>
+    /// <param name="result">Result; false lanes keep whatever the caller stored there.</param>
+    /// <param name="mask">One selector per element; the same length as <paramref name="src"/>.</param>
+    void MultiplyMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask);
 }
 
 public interface ISpanDivision<T> : ISpanOperation<T> where T : struct
@@ -69,6 +172,16 @@ public interface ISpanDivision<T> : ISpanOperation<T> where T : struct
     /// <param name="operand">Object of the operation.</param>
     /// <param name="result">Result.</param>
     void Divide(Span<T> src, T operand, Span<T> result);
+
+    /// <summary>
+    /// Divides the elements selected by <paramref name="mask"/> by <paramref name="operand"/>.
+    /// Lanes whose mask element is <see langword="false"/> leave <paramref name="result"/> untouched.
+    /// </summary>
+    /// <param name="src">Source span.</param>
+    /// <param name="operand">Object of the operation.</param>
+    /// <param name="result">Result; false lanes keep whatever the caller stored there.</param>
+    /// <param name="mask">One selector per element; the same length as <paramref name="src"/>.</param>
+    void DivideMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask);
 }
 
 public interface ISpanModulus<T> : ISpanOperation<T> where T : struct
@@ -80,6 +193,16 @@ public interface ISpanModulus<T> : ISpanOperation<T> where T : struct
     /// <param name="operand">Object of the operation.</param>
     /// <param name="result">Result.</param>
     void Modulo(Span<T> src, T operand, Span<T> result);
+
+    /// <summary>
+    /// Replaces the elements selected by <paramref name="mask"/> with their remainder modulo <paramref name="operand"/>.
+    /// Lanes whose mask element is <see langword="false"/> leave <paramref name="result"/> untouched.
+    /// </summary>
+    /// <param name="src">Source span.</param>
+    /// <param name="operand">Object of the operation.</param>
+    /// <param name="result">Result; false lanes keep whatever the caller stored there.</param>
+    /// <param name="mask">One selector per element; the same length as <paramref name="src"/>.</param>
+    void ModuloMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask);
 }
 
 public interface ISpanSqrt<T> : ISpanOperation<T> where T : struct
@@ -103,6 +226,16 @@ public interface ISpanMax<T> : ISpanOperation<T> where T : struct
     void Max(Span<T> left, Span<T> right, Span<T> result);
 
     /// <summary>
+    /// Takes the larger of the two elements where <paramref name="mask"/> is <see langword="true"/>.
+    /// Lanes whose mask element is <see langword="false"/> leave <paramref name="result"/> untouched.
+    /// </summary>
+    /// <param name="left">Left operand.</param>
+    /// <param name="right">Right operand.</param>
+    /// <param name="result">Result; false lanes keep whatever the caller stored there.</param>
+    /// <param name="mask">One selector per element.</param>
+    void MaxMasked(Span<T> left, Span<T> right, Span<T> result, ReadOnlySpan<bool> mask);
+
+    /// <summary>
     /// Get a max element from the span.
     /// </summary>
     /// <param name="src">Span.</param>
@@ -118,6 +251,16 @@ public interface ISpanMin<T> : ISpanOperation<T> where T : struct
     /// <param name="right">Span that has the same length with <c>left</c>.</param>
     /// <param name="result">Result.</param>
     void Min(Span<T> left, Span<T> right, Span<T> result);
+
+    /// <summary>
+    /// Takes the smaller of the two elements where <paramref name="mask"/> is <see langword="true"/>.
+    /// Lanes whose mask element is <see langword="false"/> leave <paramref name="result"/> untouched.
+    /// </summary>
+    /// <param name="left">Left operand.</param>
+    /// <param name="right">Right operand.</param>
+    /// <param name="result">Result; false lanes keep whatever the caller stored there.</param>
+    /// <param name="mask">One selector per element.</param>
+    void MinMasked(Span<T> left, Span<T> right, Span<T> result, ReadOnlySpan<bool> mask);
 
     /// <summary>
     /// Get a min element from the span.
@@ -515,6 +658,16 @@ public interface ISpanShiftLeft<T> : ISpanOperation<T> where T : struct
     /// <param name="count">Shift length.</param>
     /// <param name="result">Result.</param>
     void ShiftLeft(Span<T> src, int count, Span<T> result);
+
+    /// <summary>
+    /// Applies the left shift to the elements selected by <paramref name="mask"/>.
+    /// Lanes whose mask element is <see langword="false"/> leave <paramref name="result"/> untouched.
+    /// </summary>
+    /// <param name="src">Source span.</param>
+    /// <param name="count">Shift length.</param>
+    /// <param name="result">Result; false lanes keep whatever the caller stored there.</param>
+    /// <param name="mask">One selector per element; the same length as <paramref name="src"/>.</param>
+    void ShiftLeftMasked(Span<T> src, int count, Span<T> result, ReadOnlySpan<bool> mask);
 }
 
 public interface ISpanShiftRight<T> : ISpanOperation<T> where T : struct
@@ -526,6 +679,16 @@ public interface ISpanShiftRight<T> : ISpanOperation<T> where T : struct
     /// <param name="count">Shift length.</param>
     /// <param name="result">Result.</param>
     void ShiftRight(Span<T> src, int count, Span<T> result);
+
+    /// <summary>
+    /// Applies the right shift to the elements selected by <paramref name="mask"/>.
+    /// Lanes whose mask element is <see langword="false"/> leave <paramref name="result"/> untouched.
+    /// </summary>
+    /// <param name="src">Source span.</param>
+    /// <param name="count">Shift length.</param>
+    /// <param name="result">Result; false lanes keep whatever the caller stored there.</param>
+    /// <param name="mask">One selector per element; the same length as <paramref name="src"/>.</param>
+    void ShiftRightMasked(Span<T> src, int count, Span<T> result, ReadOnlySpan<bool> mask);
 }
 
 public interface ISpanShift<T> : ISpanShiftLeft<T>, ISpanShiftRight<T> where T : struct;

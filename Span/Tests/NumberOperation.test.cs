@@ -440,3 +440,1115 @@ public class ParallelSimdDoubleNumberOperationTests : DoubleNumberOperationTests
 {
     protected override ISpanNumberOperation<double> CreateOperation() => new ParallelSimdNumberOperation<double>();
 }
+
+/// <summary>
+/// Exercises the comparison surface that now lives on the number operation interfaces: whole-span equality,
+/// sequence ordering, the element-wise masks and the masked arithmetic that consumes those masks.
+/// </summary>
+public abstract class ComparisonOperationTestsBase<T> where T : unmanaged
+{
+    protected abstract ISpanEquals<T> CreateEquals();
+
+    protected abstract ISpanCompare<T> CreateCompare();
+
+    protected abstract ISpanNumberOperation<T> CreateNumber();
+
+    /// <summary>The registry mask this fixture's implementation was registered under.</summary>
+    protected abstract IterationMode Mode { get; }
+
+    protected abstract T[] CreateLeft();
+
+    protected abstract T[] CreateRight();
+
+    protected abstract T Operand { get; }
+
+    protected abstract T Sentinel { get; }
+
+    protected abstract T Add(T left, T right);
+
+    protected abstract T Subtract(T left, T right);
+
+    protected abstract T Multiply(T left, T right);
+
+    protected abstract T Divide(T left, T right);
+
+    protected abstract T Modulo(T left, T right);
+
+    private static bool[] CreateMask(int length)
+    {
+        var mask = new bool[length];
+        for (var i = 0; i < length; i++)
+        {
+            mask[i] = i % 3 != 0;
+        }
+
+        return mask;
+    }
+
+    private static T[] WithoutLast(T[] values)
+    {
+        var shorter = new T[values.Length - 1];
+        Array.Copy(values, shorter, shorter.Length);
+        return shorter;
+    }
+
+    private static bool Equals(T left, T right) => EqualityComparer<T>.Default.Equals(left, right);
+
+    private static int Compare(T left, T right) => Comparer<T>.Default.Compare(left, right);
+
+    private static bool IsGreaterThan(T left, T right) => Compare(left, right) > 0;
+
+    private static bool IsGreaterThanOrEquals(T left, T right) => Compare(left, right) >= 0;
+
+    private static bool IsLessThan(T left, T right) => Compare(left, right) < 0;
+
+    private static bool IsLessThanOrEquals(T left, T right) => Compare(left, right) <= 0;
+
+    private delegate void MaskedOperandApply(
+        ISpanNumberOperation<T> operation,
+        T[] src,
+        T[] result,
+        T operand,
+        bool[] mask);
+
+    private delegate void MaskedPairApply(
+        ISpanNumberOperation<T> operation,
+        T[] left,
+        T[] right,
+        T[] result,
+        bool[] mask);
+
+    [Test]
+    public void EqualsAll_ShouldMatchScalar()
+    {
+        var op = CreateEquals();
+        var left = CreateLeft();
+        var right = CreateRight();
+
+        Assert.That(op.EqualsAll(left, right), Is.False);
+        Assert.That(op.EqualsAll(left, left), Is.True);
+        Assert.That(op.EqualsAll(left, WithoutLast(right)), Is.False);
+    }
+
+    [Test]
+    public void EqualsAll_EmptySpans_ShouldBeEqual()
+    {
+        var op = CreateEquals();
+
+        Assert.That(op.EqualsAll(Array.Empty<T>(), Array.Empty<T>()), Is.True);
+        Assert.That(op.EqualsAll(Array.Empty<T>(), CreateLeft()), Is.False);
+    }
+
+    [Test]
+    public void EqualsAny_ShouldMatchScalar()
+    {
+        var op = CreateEquals();
+        var left = CreateLeft();
+        var right = CreateRight();
+
+        var expected = false;
+        for (var i = 0; i < Math.Min(left.Length, right.Length); i++)
+        {
+            if (!Equals(left[i], right[i]))
+            {
+                continue;
+            }
+
+            expected = true;
+            break;
+        }
+
+        Assert.That(op.EqualsAny(left, right), Is.EqualTo(expected));
+        Assert.That(op.EqualsAny(left, CreateSentinelArray(left.Length)), Is.False);
+        Assert.That(op.EqualsAny(left, left), Is.True);
+    }
+
+    [Test]
+    public void Compare_Sequence_ShouldMatchScalarLexicographicOrder()
+    {
+        var op = CreateCompare();
+        var left = CreateLeft();
+        var right = CreateRight();
+
+        Assert.That(op.Compare(left, right), Is.EqualTo(ExpectedCompare(left, right)));
+        Assert.That(op.Compare(right, left), Is.EqualTo(ExpectedCompare(right, left)));
+        Assert.That(op.Compare(left, left), Is.Zero);
+        Assert.That(op.Compare(left, WithoutLast(left)), Is.Positive);
+        Assert.That(op.Compare(WithoutLast(left), left), Is.Negative);
+    }
+
+    [Test]
+    public void Compare_ElementWise_ShouldMatchScalar()
+    {
+        var op = CreateCompare();
+        var left = CreateLeft();
+        var right = CreateRight();
+        var result = new int[left.Length];
+
+        op.Compare(left, right, result);
+
+        var expected = new int[left.Length];
+        for (var i = 0; i < left.Length; i++)
+        {
+            expected[i] = Math.Sign(Compare(left[i], right[i]));
+        }
+
+        Assert.That(result, Is.EqualTo(expected).AsCollection);
+    }
+
+    [Test]
+    public void EqualsMask_ShouldMatchScalar()
+    {
+        var op = CreateEquals();
+        var left = CreateLeft();
+        var right = CreateRight();
+        var result = new bool[left.Length];
+
+        op.Equals(left, right, result);
+
+        var expected = new bool[left.Length];
+        for (var i = 0; i < left.Length; i++)
+        {
+            expected[i] = Equals(left[i], right[i]);
+        }
+
+        Assert.That(result, Is.EqualTo(expected).AsCollection);
+    }
+
+    [Test]
+    public void NotEqualsMask_ShouldMatchScalar()
+    {
+        var op = CreateEquals();
+        var left = CreateLeft();
+        var right = CreateRight();
+        var result = new bool[left.Length];
+
+        op.NotEquals(left, right, result);
+
+        var expected = new bool[left.Length];
+        for (var i = 0; i < left.Length; i++)
+        {
+            expected[i] = !Equals(left[i], right[i]);
+        }
+
+        Assert.That(result, Is.EqualTo(expected).AsCollection);
+    }
+
+    [Test]
+    public void GreaterThanMask_ShouldMatchScalar()
+    {
+        var op = CreateCompare();
+        var left = CreateLeft();
+        var right = CreateRight();
+        var result = new bool[left.Length];
+
+        op.GreaterThan(left, right, result);
+
+        var expected = new bool[left.Length];
+        for (var i = 0; i < left.Length; i++)
+        {
+            expected[i] = IsGreaterThan(left[i], right[i]);
+        }
+
+        Assert.That(result, Is.EqualTo(expected).AsCollection);
+    }
+
+    [Test]
+    public void GreaterThanOrEqualsMask_ShouldMatchScalar()
+    {
+        var op = CreateCompare();
+        var left = CreateLeft();
+        var right = CreateRight();
+        var result = new bool[left.Length];
+
+        op.GreaterThanOrEquals(left, right, result);
+
+        var expected = new bool[left.Length];
+        for (var i = 0; i < left.Length; i++)
+        {
+            expected[i] = IsGreaterThanOrEquals(left[i], right[i]);
+        }
+
+        Assert.That(result, Is.EqualTo(expected).AsCollection);
+    }
+
+    [Test]
+    public void LessThanMask_ShouldMatchScalar()
+    {
+        var op = CreateCompare();
+        var left = CreateLeft();
+        var right = CreateRight();
+        var result = new bool[left.Length];
+
+        op.LessThan(left, right, result);
+
+        var expected = new bool[left.Length];
+        for (var i = 0; i < left.Length; i++)
+        {
+            expected[i] = IsLessThan(left[i], right[i]);
+        }
+
+        Assert.That(result, Is.EqualTo(expected).AsCollection);
+    }
+
+    [Test]
+    public void LessThanOrEqualsMask_ShouldMatchScalar()
+    {
+        var op = CreateCompare();
+        var left = CreateLeft();
+        var right = CreateRight();
+        var result = new bool[left.Length];
+
+        op.LessThanOrEquals(left, right, result);
+
+        var expected = new bool[left.Length];
+        for (var i = 0; i < left.Length; i++)
+        {
+            expected[i] = IsLessThanOrEquals(left[i], right[i]);
+        }
+
+        Assert.That(result, Is.EqualTo(expected).AsCollection);
+    }
+
+    [Test]
+    public void AddMasked_ShouldOnlyWriteSelectedLanes()
+    {
+        AssertMaskedOperand(
+            static (op, src, result, operand, mask) => op.AddMasked(src, operand, result, mask),
+            Add);
+    }
+
+    [Test]
+    public void SubtractMasked_ShouldOnlyWriteSelectedLanes()
+    {
+        AssertMaskedOperand(
+            static (op, src, result, operand, mask) => op.SubtractMasked(src, operand, result, mask),
+            Subtract);
+    }
+
+    [Test]
+    public void MultiplyMasked_ShouldOnlyWriteSelectedLanes()
+    {
+        AssertMaskedOperand(
+            static (op, src, result, operand, mask) => op.MultiplyMasked(src, operand, result, mask),
+            Multiply);
+    }
+
+    [Test]
+    public void DivideMasked_ShouldOnlyWriteSelectedLanes()
+    {
+        AssertMaskedOperand(
+            static (op, src, result, operand, mask) => op.DivideMasked(src, operand, result, mask),
+            Divide);
+    }
+
+    [Test]
+    public void ModuloMasked_ShouldOnlyWriteSelectedLanes()
+    {
+        AssertMaskedOperand(
+            static (op, src, result, operand, mask) => op.ModuloMasked(src, operand, result, mask),
+            Modulo);
+    }
+
+    [Test]
+    public void MaxMasked_ShouldOnlyWriteSelectedLanes()
+    {
+        AssertMaskedPair(
+            static (op, left, right, result, mask) => op.MaxMasked(left, right, result, mask),
+            static (left, right) => IsGreaterThan(left, right) ? left : right);
+    }
+
+    [Test]
+    public void MinMasked_ShouldOnlyWriteSelectedLanes()
+    {
+        AssertMaskedPair(
+            static (op, left, right, result, mask) => op.MinMasked(left, right, result, mask),
+            static (left, right) => IsLessThan(left, right) ? left : right);
+    }
+
+    [Test]
+    public void MaskedOperand_WithInPlaceResult_ShouldUpdateSelectedLanesOnly()
+    {
+        var op = CreateNumber();
+        var values = CreateLeft();
+        var mask = CreateMask(values.Length);
+        var expected = (T[])values.Clone();
+        for (var i = 0; i < expected.Length; i++)
+        {
+            if (mask[i])
+            {
+                expected[i] = Add(expected[i], Operand);
+            }
+        }
+
+        op.AddMasked(values, Operand, values, mask);
+
+        Assert.That(values, Is.EqualTo(expected).AsCollection);
+    }
+
+    [Test]
+    public void MaskedOperand_WithShortMask_ShouldThrow()
+    {
+        var op = CreateNumber();
+        var src = CreateLeft();
+        var result = new T[src.Length];
+
+        Assert.Throws<ArgumentException>(() => op.AddMasked(src, Operand, result, new bool[src.Length - 1]));
+    }
+
+    [Test]
+    public void Mask_WithDifferentLengths_ShouldThrow()
+    {
+        var op = CreateEquals();
+        var left = CreateLeft();
+        var right = CreateRight();
+        var result = new bool[left.Length];
+
+        Assert.Throws<ArgumentException>(() => op.Equals(left, WithoutLast(right), result));
+        Assert.Throws<ArgumentException>(() => op.Equals(left, right, new bool[left.Length - 1]));
+    }
+
+    [Test]
+    public void LargeSpans_ShouldMatchScalarAcrossChunkBoundaries()
+    {
+        const int count = 70_000;
+
+        var equals = CreateEquals();
+        var compare = CreateCompare();
+        var number = CreateNumber();
+        var leftTemplate = CreateLeft();
+        var rightTemplate = CreateRight();
+        var left = new T[count];
+        var right = new T[count];
+        for (var i = 0; i < count; i++)
+        {
+            left[i] = leftTemplate[i % leftTemplate.Length];
+            right[i] = rightTemplate[i % rightTemplate.Length];
+        }
+
+        Assert.That(equals.EqualsAll(left, left), Is.True);
+        Assert.That(equals.EqualsAll(left, right), Is.False);
+        Assert.That(equals.EqualsAny(left, right), Is.True);
+        Assert.That(compare.Compare(left, right), Is.EqualTo(ExpectedCompare(left, right)));
+
+        var mask = CreateMask(count);
+        var greater = new bool[count];
+        compare.GreaterThan(left, right, greater);
+
+        var result = CreateSentinelArray(count);
+        number.AddMasked(left, Operand, result, mask);
+
+        // Sampling keeps the test quick while still covering both sides of several worker chunk boundaries.
+        for (var i = 0; i < count; i += 997)
+        {
+            Assert.That(greater[i], Is.EqualTo(IsGreaterThan(left[i], right[i])));
+            Assert.That(result[i], Is.EqualTo(mask[i] ? Add(left[i], Operand) : Sentinel));
+        }
+    }
+
+    [Test]
+    public void Registry_ShouldResolveComparisonAndMaskedOperations()
+    {
+        Assert.That(SpanOperations.GetOperation<T, ISpanEquals<T>>(Mode), Is.Not.Null);
+        Assert.That(SpanOperations.GetOperation<T, ISpanCompare<T>>(Mode), Is.Not.Null);
+        Assert.That(SpanOperations.GetOperation<T, ISpanNumberOperation<T>>(Mode), Is.Not.Null);
+    }
+
+    private static int ExpectedCompare(T[] left, T[] right)
+    {
+        var length = Math.Min(left.Length, right.Length);
+        for (var i = 0; i < length; i++)
+        {
+            var comparison = Compare(left[i], right[i]);
+            if (comparison != 0)
+            {
+                return Math.Sign(comparison);
+            }
+        }
+
+        return left.Length.CompareTo(right.Length);
+    }
+
+    private T[] CreateSentinelArray(int length)
+    {
+        var values = new T[length];
+        for (var i = 0; i < values.Length; i++)
+        {
+            values[i] = Sentinel;
+        }
+
+        return values;
+    }
+
+    private void AssertMaskedOperand(MaskedOperandApply apply, Func<T, T, T> scalar)
+    {
+        var op = CreateNumber();
+        var src = CreateLeft();
+        var mask = CreateMask(src.Length);
+        var result = CreateSentinelArray(src.Length);
+
+        apply(op, src, result, Operand, mask);
+
+        var expected = CreateSentinelArray(src.Length);
+        for (var i = 0; i < src.Length; i++)
+        {
+            if (mask[i])
+            {
+                expected[i] = scalar(src[i], Operand);
+            }
+        }
+
+        Assert.That(result, Is.EqualTo(expected).AsCollection);
+    }
+
+    private void AssertMaskedPair(MaskedPairApply apply, Func<T, T, T> scalar)
+    {
+        var op = CreateNumber();
+        var left = CreateLeft();
+        var right = CreateRight();
+        var mask = CreateMask(left.Length);
+        var result = CreateSentinelArray(left.Length);
+
+        apply(op, left, right, result, mask);
+
+        var expected = CreateSentinelArray(left.Length);
+        for (var i = 0; i < left.Length; i++)
+        {
+            if (mask[i])
+            {
+                expected[i] = scalar(left[i], right[i]);
+            }
+        }
+
+        Assert.That(result, Is.EqualTo(expected).AsCollection);
+    }
+}
+
+public abstract class IntComparisonTestsBase : ComparisonOperationTestsBase<int>
+{
+    protected override int[] CreateLeft() => [1, -2, 3, 0, 5, -6, 7, 8, -9, 10, 11, 12];
+
+    protected override int[] CreateRight() => [1, 2, 3, 9, 5, -7, 7, 0, -9, 10, 12, 12];
+
+    protected override int Operand => 3;
+
+    protected override int Sentinel => 99;
+
+    protected override int Add(int left, int right) => left + right;
+
+    protected override int Subtract(int left, int right) => left - right;
+
+    protected override int Multiply(int left, int right) => left * right;
+
+    protected override int Divide(int left, int right) => left / right;
+
+    protected override int Modulo(int left, int right) => left % right;
+}
+
+public abstract class UintComparisonTestsBase : ComparisonOperationTestsBase<uint>
+{
+    protected override uint[] CreateLeft() => [1u, 2u, 3u, 0u, 5u, 6u, 7u, 8u, 9u, 10u, 11u, 12u];
+
+    protected override uint[] CreateRight() => [1u, 2u, 3u, 9u, 5u, 7u, 7u, 0u, 9u, 10u, 12u, 12u];
+
+    protected override uint Operand => 3u;
+
+    protected override uint Sentinel => 99u;
+
+    protected override uint Add(uint left, uint right) => left + right;
+
+    protected override uint Subtract(uint left, uint right) => left - right;
+
+    protected override uint Multiply(uint left, uint right) => left * right;
+
+    protected override uint Divide(uint left, uint right) => left / right;
+
+    protected override uint Modulo(uint left, uint right) => left % right;
+}
+
+public abstract class LongComparisonTestsBase : ComparisonOperationTestsBase<long>
+{
+    protected override long[] CreateLeft() => [1L, -2L, 3L, 0L, 5L, -6L, 7L, 8L, -9L, 10L, 11L, 12L];
+
+    protected override long[] CreateRight() => [1L, 2L, 3L, 9L, 5L, -7L, 7L, 0L, -9L, 10L, 12L, 12L];
+
+    protected override long Operand => 3L;
+
+    protected override long Sentinel => 99L;
+
+    protected override long Add(long left, long right) => left + right;
+
+    protected override long Subtract(long left, long right) => left - right;
+
+    protected override long Multiply(long left, long right) => left * right;
+
+    protected override long Divide(long left, long right) => left / right;
+
+    protected override long Modulo(long left, long right) => left % right;
+}
+
+public abstract class UlongComparisonTestsBase : ComparisonOperationTestsBase<ulong>
+{
+    protected override ulong[] CreateLeft() => [1ul, 2ul, 3ul, 0ul, 5ul, 6ul, 7ul, 8ul, 9ul, 10ul, 11ul, 12ul];
+
+    protected override ulong[] CreateRight() => [1ul, 2ul, 3ul, 9ul, 5ul, 7ul, 7ul, 0ul, 9ul, 10ul, 12ul, 12ul];
+
+    protected override ulong Operand => 3ul;
+
+    protected override ulong Sentinel => 99ul;
+
+    protected override ulong Add(ulong left, ulong right) => left + right;
+
+    protected override ulong Subtract(ulong left, ulong right) => left - right;
+
+    protected override ulong Multiply(ulong left, ulong right) => left * right;
+
+    protected override ulong Divide(ulong left, ulong right) => left / right;
+
+    protected override ulong Modulo(ulong left, ulong right) => left % right;
+}
+
+public abstract class FloatComparisonTestsBase : ComparisonOperationTestsBase<float>
+{
+    protected override float[] CreateLeft() => [1.5f, -2.25f, 3f, 0f, 5.5f, -6.5f, 7f, 8.25f, -9f, 10f, 11.5f, 12f];
+
+    protected override float[] CreateRight() => [1.5f, 2.25f, 3f, 9f, 5.5f, -7f, 7f, 0f, -9f, 10f, 12f, 12f];
+
+    protected override float Operand => 2.5f;
+
+    protected override float Sentinel => 99f;
+
+    protected override float Add(float left, float right) => left + right;
+
+    protected override float Subtract(float left, float right) => left - right;
+
+    protected override float Multiply(float left, float right) => left * right;
+
+    protected override float Divide(float left, float right) => left / right;
+
+    protected override float Modulo(float left, float right) => left % right;
+
+    [Test]
+    public void EqualsMask_WithNaN_TreatsNaNAsEqual()
+    {
+        var op = CreateEquals();
+        var mask = new bool[2];
+
+        op.Equals([float.NaN, 1f], [float.NaN, float.NaN], mask);
+
+        Assert.That(mask, Is.EqualTo(new[] { true, false }).AsCollection);
+        Assert.That(op.EqualsAll([float.NaN, 1f], [float.NaN, 1f]), Is.True);
+        Assert.That(op.EqualsAny([float.NaN], [float.NaN]), Is.True);
+    }
+}
+
+public abstract class DoubleComparisonTestsBase : ComparisonOperationTestsBase<double>
+{
+    protected override double[] CreateLeft() => [1.5, -2.25, 3.0, 0.0, 5.5, -6.5, 7.0, 8.25, -9.0, 10.0, 11.5, 12.0];
+
+    protected override double[] CreateRight() => [1.5, 2.25, 3.0, 9.0, 5.5, -7.0, 7.0, 0.0, -9.0, 10.0, 12.0, 12.0];
+
+    protected override double Operand => 2.5;
+
+    protected override double Sentinel => 99.0;
+
+    protected override double Add(double left, double right) => left + right;
+
+    protected override double Subtract(double left, double right) => left - right;
+
+    protected override double Multiply(double left, double right) => left * right;
+
+    protected override double Divide(double left, double right) => left / right;
+
+    protected override double Modulo(double left, double right) => left % right;
+
+    [Test]
+    public void EqualsMask_WithNaN_TreatsNaNAsEqual()
+    {
+        var op = CreateEquals();
+        var mask = new bool[2];
+
+        op.Equals([double.NaN, 1d], [double.NaN, double.NaN], mask);
+
+        Assert.That(mask, Is.EqualTo(new[] { true, false }).AsCollection);
+        Assert.That(op.EqualsAll([double.NaN, 1d], [double.NaN, 1d]), Is.True);
+        Assert.That(op.EqualsAny([double.NaN], [double.NaN]), Is.True);
+    }
+}
+
+[TestFixture]
+public class SerialIntComparisonTests : IntComparisonTestsBase
+{
+    private readonly SerialNumberOperation<int> operation = new();
+
+    protected override ISpanEquals<int> CreateEquals() => operation;
+
+    protected override ISpanCompare<int> CreateCompare() => operation;
+
+    protected override ISpanNumberOperation<int> CreateNumber() => operation;
+
+    protected override IterationMode Mode => IterationMode.Serial;
+}
+
+[TestFixture]
+public class ParallelIntComparisonTests : IntComparisonTestsBase
+{
+    private readonly ParallelNumberOperation<int> operation = new();
+
+    protected override ISpanEquals<int> CreateEquals() => operation;
+
+    protected override ISpanCompare<int> CreateCompare() => operation;
+
+    protected override ISpanNumberOperation<int> CreateNumber() => operation;
+
+    protected override IterationMode Mode => IterationMode.Parallel;
+}
+
+[TestFixture]
+public class SimdIntComparisonTests : IntComparisonTestsBase
+{
+    private readonly SimdNumberOperation<int> operation = new();
+
+    protected override ISpanEquals<int> CreateEquals() => operation;
+
+    protected override ISpanCompare<int> CreateCompare() => operation;
+
+    protected override ISpanNumberOperation<int> CreateNumber() => operation;
+
+    protected override IterationMode Mode => IterationMode.Simd;
+}
+
+[TestFixture]
+public class ParallelSimdIntComparisonTests : IntComparisonTestsBase
+{
+    private readonly ParallelSimdNumberOperation<int> operation = new();
+
+    protected override ISpanEquals<int> CreateEquals() => operation;
+
+    protected override ISpanCompare<int> CreateCompare() => operation;
+
+    protected override ISpanNumberOperation<int> CreateNumber() => operation;
+
+    protected override IterationMode Mode => IterationMode.Parallel | IterationMode.Simd;
+}
+
+[TestFixture]
+public class SerialUintComparisonTests : UintComparisonTestsBase
+{
+    private readonly SerialNumberOperation<uint> operation = new();
+
+    protected override ISpanEquals<uint> CreateEquals() => operation;
+
+    protected override ISpanCompare<uint> CreateCompare() => operation;
+
+    protected override ISpanNumberOperation<uint> CreateNumber() => operation;
+
+    protected override IterationMode Mode => IterationMode.Serial;
+}
+
+[TestFixture]
+public class ParallelUintComparisonTests : UintComparisonTestsBase
+{
+    private readonly ParallelNumberOperation<uint> operation = new();
+
+    protected override ISpanEquals<uint> CreateEquals() => operation;
+
+    protected override ISpanCompare<uint> CreateCompare() => operation;
+
+    protected override ISpanNumberOperation<uint> CreateNumber() => operation;
+
+    protected override IterationMode Mode => IterationMode.Parallel;
+}
+
+[TestFixture]
+public class SimdUintComparisonTests : UintComparisonTestsBase
+{
+    private readonly SimdNumberOperation<uint> operation = new();
+
+    protected override ISpanEquals<uint> CreateEquals() => operation;
+
+    protected override ISpanCompare<uint> CreateCompare() => operation;
+
+    protected override ISpanNumberOperation<uint> CreateNumber() => operation;
+
+    protected override IterationMode Mode => IterationMode.Simd;
+}
+
+[TestFixture]
+public class ParallelSimdUintComparisonTests : UintComparisonTestsBase
+{
+    private readonly ParallelSimdNumberOperation<uint> operation = new();
+
+    protected override ISpanEquals<uint> CreateEquals() => operation;
+
+    protected override ISpanCompare<uint> CreateCompare() => operation;
+
+    protected override ISpanNumberOperation<uint> CreateNumber() => operation;
+
+    protected override IterationMode Mode => IterationMode.Parallel | IterationMode.Simd;
+}
+
+[TestFixture]
+public class SerialLongComparisonTests : LongComparisonTestsBase
+{
+    private readonly SerialNumberOperation<long> operation = new();
+
+    protected override ISpanEquals<long> CreateEquals() => operation;
+
+    protected override ISpanCompare<long> CreateCompare() => operation;
+
+    protected override ISpanNumberOperation<long> CreateNumber() => operation;
+
+    protected override IterationMode Mode => IterationMode.Serial;
+}
+
+[TestFixture]
+public class ParallelLongComparisonTests : LongComparisonTestsBase
+{
+    private readonly ParallelNumberOperation<long> operation = new();
+
+    protected override ISpanEquals<long> CreateEquals() => operation;
+
+    protected override ISpanCompare<long> CreateCompare() => operation;
+
+    protected override ISpanNumberOperation<long> CreateNumber() => operation;
+
+    protected override IterationMode Mode => IterationMode.Parallel;
+}
+
+[TestFixture]
+public class SimdLongComparisonTests : LongComparisonTestsBase
+{
+    private readonly SimdNumberOperation<long> operation = new();
+
+    protected override ISpanEquals<long> CreateEquals() => operation;
+
+    protected override ISpanCompare<long> CreateCompare() => operation;
+
+    protected override ISpanNumberOperation<long> CreateNumber() => operation;
+
+    protected override IterationMode Mode => IterationMode.Simd;
+}
+
+[TestFixture]
+public class ParallelSimdLongComparisonTests : LongComparisonTestsBase
+{
+    private readonly ParallelSimdNumberOperation<long> operation = new();
+
+    protected override ISpanEquals<long> CreateEquals() => operation;
+
+    protected override ISpanCompare<long> CreateCompare() => operation;
+
+    protected override ISpanNumberOperation<long> CreateNumber() => operation;
+
+    protected override IterationMode Mode => IterationMode.Parallel | IterationMode.Simd;
+}
+
+[TestFixture]
+public class SerialUlongComparisonTests : UlongComparisonTestsBase
+{
+    private readonly SerialNumberOperation<ulong> operation = new();
+
+    protected override ISpanEquals<ulong> CreateEquals() => operation;
+
+    protected override ISpanCompare<ulong> CreateCompare() => operation;
+
+    protected override ISpanNumberOperation<ulong> CreateNumber() => operation;
+
+    protected override IterationMode Mode => IterationMode.Serial;
+}
+
+[TestFixture]
+public class ParallelUlongComparisonTests : UlongComparisonTestsBase
+{
+    private readonly ParallelNumberOperation<ulong> operation = new();
+
+    protected override ISpanEquals<ulong> CreateEquals() => operation;
+
+    protected override ISpanCompare<ulong> CreateCompare() => operation;
+
+    protected override ISpanNumberOperation<ulong> CreateNumber() => operation;
+
+    protected override IterationMode Mode => IterationMode.Parallel;
+}
+
+[TestFixture]
+public class SimdUlongComparisonTests : UlongComparisonTestsBase
+{
+    private readonly SimdNumberOperation<ulong> operation = new();
+
+    protected override ISpanEquals<ulong> CreateEquals() => operation;
+
+    protected override ISpanCompare<ulong> CreateCompare() => operation;
+
+    protected override ISpanNumberOperation<ulong> CreateNumber() => operation;
+
+    protected override IterationMode Mode => IterationMode.Simd;
+}
+
+[TestFixture]
+public class ParallelSimdUlongComparisonTests : UlongComparisonTestsBase
+{
+    private readonly ParallelSimdNumberOperation<ulong> operation = new();
+
+    protected override ISpanEquals<ulong> CreateEquals() => operation;
+
+    protected override ISpanCompare<ulong> CreateCompare() => operation;
+
+    protected override ISpanNumberOperation<ulong> CreateNumber() => operation;
+
+    protected override IterationMode Mode => IterationMode.Parallel | IterationMode.Simd;
+}
+
+[TestFixture]
+public class SerialFloatComparisonTests : FloatComparisonTestsBase
+{
+    private readonly SerialNumberOperation<float> operation = new();
+
+    protected override ISpanEquals<float> CreateEquals() => operation;
+
+    protected override ISpanCompare<float> CreateCompare() => operation;
+
+    protected override ISpanNumberOperation<float> CreateNumber() => operation;
+
+    protected override IterationMode Mode => IterationMode.Serial;
+}
+
+[TestFixture]
+public class ParallelFloatComparisonTests : FloatComparisonTestsBase
+{
+    private readonly ParallelNumberOperation<float> operation = new();
+
+    protected override ISpanEquals<float> CreateEquals() => operation;
+
+    protected override ISpanCompare<float> CreateCompare() => operation;
+
+    protected override ISpanNumberOperation<float> CreateNumber() => operation;
+
+    protected override IterationMode Mode => IterationMode.Parallel;
+}
+
+[TestFixture]
+public class SimdFloatComparisonTests : FloatComparisonTestsBase
+{
+    private readonly SimdNumberOperation<float> operation = new();
+
+    protected override ISpanEquals<float> CreateEquals() => operation;
+
+    protected override ISpanCompare<float> CreateCompare() => operation;
+
+    protected override ISpanNumberOperation<float> CreateNumber() => operation;
+
+    protected override IterationMode Mode => IterationMode.Simd;
+}
+
+[TestFixture]
+public class ParallelSimdFloatComparisonTests : FloatComparisonTestsBase
+{
+    private readonly ParallelSimdNumberOperation<float> operation = new();
+
+    protected override ISpanEquals<float> CreateEquals() => operation;
+
+    protected override ISpanCompare<float> CreateCompare() => operation;
+
+    protected override ISpanNumberOperation<float> CreateNumber() => operation;
+
+    protected override IterationMode Mode => IterationMode.Parallel | IterationMode.Simd;
+}
+
+[TestFixture]
+public class SerialDoubleComparisonTests : DoubleComparisonTestsBase
+{
+    private readonly SerialNumberOperation<double> operation = new();
+
+    protected override ISpanEquals<double> CreateEquals() => operation;
+
+    protected override ISpanCompare<double> CreateCompare() => operation;
+
+    protected override ISpanNumberOperation<double> CreateNumber() => operation;
+
+    protected override IterationMode Mode => IterationMode.Serial;
+}
+
+[TestFixture]
+public class ParallelDoubleComparisonTests : DoubleComparisonTestsBase
+{
+    private readonly ParallelNumberOperation<double> operation = new();
+
+    protected override ISpanEquals<double> CreateEquals() => operation;
+
+    protected override ISpanCompare<double> CreateCompare() => operation;
+
+    protected override ISpanNumberOperation<double> CreateNumber() => operation;
+
+    protected override IterationMode Mode => IterationMode.Parallel;
+}
+
+[TestFixture]
+public class SimdDoubleComparisonTests : DoubleComparisonTestsBase
+{
+    private readonly SimdNumberOperation<double> operation = new();
+
+    protected override ISpanEquals<double> CreateEquals() => operation;
+
+    protected override ISpanCompare<double> CreateCompare() => operation;
+
+    protected override ISpanNumberOperation<double> CreateNumber() => operation;
+
+    protected override IterationMode Mode => IterationMode.Simd;
+}
+
+[TestFixture]
+public class ParallelSimdDoubleComparisonTests : DoubleComparisonTestsBase
+{
+    private readonly ParallelSimdNumberOperation<double> operation = new();
+
+    protected override ISpanEquals<double> CreateEquals() => operation;
+
+    protected override ISpanCompare<double> CreateCompare() => operation;
+
+    protected override ISpanNumberOperation<double> CreateNumber() => operation;
+
+    protected override IterationMode Mode => IterationMode.Parallel | IterationMode.Simd;
+}
+
+[TestFixture]
+public class SpanOperationsRegistrationTests
+{
+    private struct FrontMarker
+    {
+    }
+
+    private sealed class MarkerOperation : ISpanOperation<FrontMarker>
+    {
+        public bool Supported => true;
+    }
+
+    [Test]
+    public void RegisterSpanOperation_Front_IsResolvedBeforeEarlierRegistrations()
+    {
+        var earlier = new MarkerOperation();
+        var front = new MarkerOperation();
+
+        SpanOperations.RegisterSpanOperation(earlier, IterationMode.Serial);
+        SpanOperations.RegisterSpanOperation(front, IterationMode.Serial, front: true);
+
+        Assert.That(
+            SpanOperations.GetOperation<FrontMarker, ISpanOperation<FrontMarker>>(IterationMode.Serial),
+            Is.SameAs(front));
+    }
+}
+
+#if NET8_0_OR_GREATER
+[TestFixture]
+public class SpanOperationAllocationTests
+{
+    [Test]
+    public void ComparisonAndMaskedCalls_ShouldNotAllocatePerCall()
+    {
+        var serial = new SerialNumberOperation<int>();
+        var simd = new SimdNumberOperation<int>();
+        var parallel = new ParallelNumberOperation<int>();
+        var parallelSimd = new ParallelSimdNumberOperation<int>();
+
+        var left = new int[64];
+        var right = new int[64];
+        var result = new int[64];
+        var mask = new bool[64];
+        var comparisonResult = new int[64];
+        for (var i = 0; i < left.Length; i++)
+        {
+            left[i] = i;
+            right[i] = 63 - i;
+            mask[i] = i % 3 == 0;
+        }
+
+        // Warm up JIT, static fields and the delegate caches before measuring.
+        for (var i = 0; i < 16; i++)
+        {
+            serial.EqualsAll(left, right);
+            simd.Equals(left, right, mask);
+            simd.NotEquals(left, right, mask);
+            simd.GreaterThan(left, right, mask);
+            simd.GreaterThanOrEquals(left, right, mask);
+            simd.LessThan(left, right, mask);
+            simd.LessThanOrEquals(left, right, mask);
+            simd.Compare(left, right, comparisonResult);
+            simd.EqualsAll(left, right);
+            simd.AddMasked(left, 1, result, mask);
+            simd.MaxMasked(left, right, result, mask);
+            parallel.Compare(left, right);
+            parallel.Add(left, 1, result);
+            parallelSimd.AddMasked(left, 1, result, mask);
+        }
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 1000; i++)
+        {
+            serial.EqualsAll(left, right);
+            simd.Equals(left, right, mask);
+            simd.NotEquals(left, right, mask);
+            simd.GreaterThan(left, right, mask);
+            simd.GreaterThanOrEquals(left, right, mask);
+            simd.LessThan(left, right, mask);
+            simd.LessThanOrEquals(left, right, mask);
+            simd.Compare(left, right, comparisonResult);
+            simd.EqualsAll(left, right);
+            simd.AddMasked(left, 1, result, mask);
+            simd.MaxMasked(left, right, result, mask);
+            parallel.Compare(left, right);
+            parallel.Add(left, 1, result);
+            parallelSimd.AddMasked(left, 1, result, mask);
+        }
+
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.That(allocated, Is.Zero);
+    }
+}
+#endif
+
+#if NET8_0_OR_GREATER
+[TestFixture]
+public class SpanOperationLargeAllocationTests
+{
+    [Test]
+    public void ParallelComparisonCalls_ShouldNotAllocatePerCallAfterWarmUp()
+    {
+        const int count = 70_000;
+        var parallel = new ParallelNumberOperation<int>();
+        var left = new int[count];
+        var right = new int[count];
+        var result = new int[count];
+        var mask = new bool[count];
+        for (var i = 0; i < count; i++)
+        {
+            left[i] = i;
+            right[i] = count - i;
+            mask[i] = i % 3 == 0;
+        }
+
+        // The first dispatch rents worker state from the pools; measure only after that warm-up.
+        parallel.EqualsAll(left, left);
+        parallel.Compare(left, right);
+        parallel.Add(left, 1, result);
+        parallel.AddMasked(left, 1, result, mask);
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        parallel.EqualsAll(left, left);
+        var afterEquals = GC.GetAllocatedBytesForCurrentThread();
+        parallel.Compare(left, right);
+        var afterCompare = GC.GetAllocatedBytesForCurrentThread();
+        parallel.Add(left, 1, result);
+        var afterAdd = GC.GetAllocatedBytesForCurrentThread();
+        parallel.AddMasked(left, 1, result, mask);
+        var afterAddMasked = GC.GetAllocatedBytesForCurrentThread();
+
+        TestContext.WriteLine(
+            $"EqualsAll={afterEquals - before} Compare={afterCompare - afterEquals} " +
+            $"Add={afterAdd - afterCompare} AddMasked={afterAddMasked - afterAdd}");
+
+        var allocated = afterAddMasked - before;
+        Assert.That(allocated, Is.Zero);
+    }
+}
+#endif

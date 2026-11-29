@@ -184,7 +184,7 @@ public static class SpanOperations
     /// </summary>
     private static class Simd<T>
     {
-        internal static readonly Queue<ISpanOperation<T>> Operations = new();
+        internal static readonly List<ISpanOperation<T>> Operations = new();
     }
 
     /// <summary>
@@ -193,7 +193,7 @@ public static class SpanOperations
     /// <typeparam name="T"></typeparam>
     private static class Serial<T>
     {
-        internal static readonly Queue<ISpanOperation<T>> Operations = new();
+        internal static readonly List<ISpanOperation<T>> Operations = new();
     }
 
     /// <summary>
@@ -201,7 +201,7 @@ public static class SpanOperations
     /// </summary>
     private static class Parallel<T>
     {
-        internal static readonly Queue<ISpanOperation<T>> Operations = new();
+        internal static readonly List<ISpanOperation<T>> Operations = new();
     }
 
     /// <summary>
@@ -209,7 +209,7 @@ public static class SpanOperations
     /// </summary>
     private static class SimdParallel<T>
     {
-        internal static readonly Queue<ISpanOperation<T>> Operations = new();
+        internal static readonly List<ISpanOperation<T>> Operations = new();
     }
 
     static SpanOperations()
@@ -284,6 +284,21 @@ public static class SpanOperations
     }
 
     /// <summary>
+    /// Appends an operation to a registration queue, or inserts it at the front when <paramref name="front"/> is set.
+    /// </summary>
+    private static void AddOperation<T>(List<ISpanOperation<T>> operations, ISpanOperation<T> operation, bool front)
+    {
+        if (front)
+        {
+            operations.Insert(0, operation);
+        }
+        else
+        {
+            operations.Add(operation);
+        }
+    }
+
+    /// <summary>
     /// Registers a span operation implementation for a component type and execution mask.
     /// </summary>
     /// <typeparam name="T">The component type the operation applies to.</typeparam>
@@ -292,30 +307,34 @@ public static class SpanOperations
     /// The strategy flags that determine which internal queue receives the operation.
     /// If no explicit SIMD/Parallel match is found, registration falls back to the serial queue.
     /// </param>
-    public static void RegisterSpanOperation<T>(ISpanOperation<T> operation, IterationMode mask)
+    /// <param name="front">
+    /// Registers ahead of the already registered implementations, so a platform-specific backend can take priority
+    /// while the built-in implementation stays available as a fallback.
+    /// </param>
+    public static void RegisterSpanOperation<T>(ISpanOperation<T> operation, IterationMode mask, bool front = false)
     {
         if ((mask & IterationMode.Simd) == IterationMode.Simd)
         {
             if ((mask & IterationMode.Parallel) == IterationMode.Parallel)
             {
-                SimdParallel<T>.Operations.Enqueue(operation);
+                AddOperation(SimdParallel<T>.Operations, operation, front);
             }
             else
             {
-                Simd<T>.Operations.Enqueue(operation);
+                AddOperation(Simd<T>.Operations, operation, front);
             }
         }
         else if (mask == IterationMode.Serial)
         {
-            Serial<T>.Operations.Enqueue(operation);
+            AddOperation(Serial<T>.Operations, operation, front);
         }
         else if ((mask & IterationMode.Parallel) == IterationMode.Parallel)
         {
-            Parallel<T>.Operations.Enqueue(operation);
+            AddOperation(Parallel<T>.Operations, operation, front);
         }
         else
         {
-            Serial<T>.Operations.Enqueue(operation);
+            AddOperation(Serial<T>.Operations, operation, front);
         }
     }
 

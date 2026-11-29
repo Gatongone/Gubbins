@@ -2012,4 +2012,83 @@ internal static class Operations<T> where T : struct
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static bool NotEquals(T a, T b) => !EqualityComparer<T>.Default.Equals(a, b);
+
+    /// <summary>Validates a comparison that writes a boolean mask.</summary>
+    internal static void ValidateMask(ReadOnlySpan<T> left, ReadOnlySpan<T> right, ReadOnlySpan<bool> result)
+    {
+        if (left.Length != right.Length)
+        {
+            throw new ArgumentException("Left and right spans must have the same length.", nameof(right));
+        }
+
+        if (result.Length != left.Length)
+        {
+            throw new ArgumentException("The result span must have the same length as the operands.", nameof(result));
+        }
+    }
+
+    /// <summary>Validates a comparison that writes one -1, 0 or 1 per element.</summary>
+    internal static void ValidateCompare(ReadOnlySpan<T> left, ReadOnlySpan<T> right, ReadOnlySpan<int> result)
+    {
+        if (left.Length != right.Length)
+        {
+            throw new ArgumentException("Left and right spans must have the same length.", nameof(right));
+        }
+
+        if (result.Length != left.Length)
+        {
+            throw new ArgumentException("The result span must have the same length as the operands.", nameof(result));
+        }
+    }
+
+    /// <summary>Validates an operation that consumes a mask and a single source span.</summary>
+    internal static void ValidateMaskedOperand(ReadOnlySpan<T> src, ReadOnlySpan<T> result, ReadOnlySpan<bool> mask)
+    {
+        if (result.Length != src.Length)
+        {
+            throw new ArgumentException("The result span must have the same length as the source span.", nameof(result));
+        }
+
+        if (mask.Length != src.Length)
+        {
+            throw new ArgumentException("The mask span must have the same length as the source span.", nameof(mask));
+        }
+    }
+
+    /// <summary>Validates an operation that consumes a mask and two operand spans.</summary>
+    internal static void ValidateMaskedPair(ReadOnlySpan<T> left, ReadOnlySpan<T> right, ReadOnlySpan<T> result, ReadOnlySpan<bool> mask)
+    {
+        if (left.Length != right.Length)
+        {
+            throw new ArgumentException("Left and right spans must have the same length.", nameof(right));
+        }
+
+        if (result.Length != left.Length)
+        {
+            throw new ArgumentException("The result span must have the same length as the operands.", nameof(result));
+        }
+
+        if (mask.Length != left.Length)
+        {
+            throw new ArgumentException("The mask span must have the same length as the operands.", nameof(mask));
+        }
+    }
+
+    /// <summary>Applies a shift to the lanes selected by <paramref name="mask"/> on the calling thread.</summary>
+    internal static void RunMaskedShift(
+        Span<T> src,
+        int count,
+        Span<T> result,
+        ReadOnlySpan<bool> mask,
+        Func<T, int, T> operation)
+    {
+        ValidateMaskedOperand(src, result, mask);
+        for (var i = 0; i < src.Length; i++)
+        {
+            if (mask[i])
+            {
+                result[i] = operation(src[i], count);
+            }
+        }
+    }
 }

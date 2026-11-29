@@ -28,6 +28,20 @@ public partial class SpanOperationTests
         public int Value;
     }
 
+    /// <summary>Component surface for the comparison operations: masks and whole-span equality.</summary>
+    [SpanAs(typeof(ISpanEquals<float>), typeof(ISpanCompare<float>))]
+    public partial struct ComparedBox
+    {
+        public float Value;
+    }
+
+    /// <summary>Component surface for the mask-consuming arithmetic operations.</summary>
+    [SpanAs(typeof(ISpanNumberOperation<float>))]
+    public partial struct MaskedBox
+    {
+        public float Value;
+    }
+
     private static SpeedBox[] CreateSpeeds(int count)
     {
         var values = new SpeedBox[count];
@@ -118,6 +132,60 @@ public partial class SpanOperationTests
         Assert.That(values[1023].Value, Is.EqualTo(1024f));
     }
 
+    [Test]
+    public void GeneratedExtension_CompareAndMasks_AreAvailable()
+    {
+        var left = new ComparedBox[8];
+        var right = new ComparedBox[8];
+        for (var i = 0; i < left.Length; i++)
+        {
+            left[i].Value = i;
+            right[i].Value = 7 - i;
+        }
+
+        var greater = new bool[left.Length];
+        left.AsSpan().GreaterThan(right.AsSpan(), greater);
+        for (var i = 0; i < left.Length; i++)
+        {
+            Assert.That(greater[i], Is.EqualTo(left[i].Value > right[i].Value));
+        }
+
+        var ordering = new int[left.Length];
+        left.AsSpan().Compare(right.AsSpan(), ordering);
+        for (var i = 0; i < left.Length; i++)
+        {
+            Assert.That(ordering[i], Is.EqualTo(Math.Sign(left[i].Value.CompareTo(right[i].Value))));
+        }
+
+        Assert.That(left.AsSpan().EqualsAll(left.AsSpan()), Is.True);
+        Assert.That(left.AsSpan().EqualsAll(right.AsSpan()), Is.False);
+        Assert.That(left.AsSpan().EqualsAny(left.AsSpan()), Is.True);
+
+        // 0..7 vs 7..0: the first element decides, so left sorts before right.
+        Assert.That(left.AsSpan().Compare(right.AsSpan()), Is.Negative);
+    }
+
+    [Test]
+    public void GeneratedExtension_MaskedArithmetic_LeavesUnselectedLanesUntouched()
+    {
+        var values = new MaskedBox[8];
+        var result = new MaskedBox[8];
+        var mask = new bool[values.Length];
+        for (var i = 0; i < values.Length; i++)
+        {
+            values[i].Value = i;
+            result[i].Value = 100f;
+            mask[i] = i % 2 == 0;
+        }
+
+        values.AsSpan().AddMasked(10f, result, mask);
+
+        for (var i = 0; i < values.Length; i++)
+        {
+            Assert.That(result[i].Value, Is.EqualTo(mask[i] ? i + 10f : 100f));
+        }
+    }
+
     // ------------------------------------------------------------------
     // ChunkLayout<T> 层：与 ComponentsParallelExtensions 同形的 chunk 级扩展
     // ------------------------------------------------------------------
@@ -206,6 +274,44 @@ public partial class SpanOperationTests
         using var components = chunks.GetLayout<SpeedBox>();
         components.Add(IterationMode.Serial, 3f);
         Assert.That(SumSpeed(repository, filter), Is.EqualTo(count * (count - 1) / 2f + count * 3f));
+    }
+
+    [Test]
+    public void ComponentsExtension_AddMasked_UsesFlatElementMask()
+    {
+        const int count = 5000;
+        using var repository = new EntityRepository(TestAllocator.Shared);
+        for (var i = 0; i < count; i++)
+        {
+            repository.Insert(new MaskedBox { Value = i });
+        }
+
+        var filter = new ComponentFilter().Include<MaskedBox>();
+        var chunks = repository.Command(filter);
+        using var components = chunks.GetLayout<MaskedBox>();
+
+        var mask = new bool[components.Elements.Count];
+        for (var i = 0; i < mask.Length; i++)
+        {
+            mask[i] = i % 3 == 0;
+        }
+
+        components.AddMasked(IterationMode.Simd, 10f, mask);
+
+        var segments = components.Segments;
+        var offset = 0;
+        for (var s = 0; s < segments.Count; s++)
+        {
+            var span = segments[s];
+            for (var j = 0; j < span.Length; j++)
+            {
+                var index = offset + j;
+                var expected = mask[index] ? index + 10f : index;
+                Assert.That(span[j].Value, Is.EqualTo(expected), $"masked chunk add failed at {index}");
+            }
+
+            offset += span.Length;
+        }
     }
 
     // ------------------------------------------------------------------

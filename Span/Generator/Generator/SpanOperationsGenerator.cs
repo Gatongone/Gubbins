@@ -1164,9 +1164,9 @@ public sealed class SpanOperationsGenerator : ISourceGenerator
             var signatureKey = $"{spec.MethodName}({parameterDeclarations})";
             if (!emittedSet.Add(signatureKey)) return;
 
-            builder.AppendLine($"{methodIndentation}public static {returnType} {spec.MethodName}({parameterDeclarations}, IterationMode mask = IterationMode.Auto)");
+            builder.AppendLine($"{methodIndentation}public static {returnType} {spec.MethodName}({parameterDeclarations}, IterationMode mode = IterationMode.Auto)");
             builder.AppendLine($"{methodIndentation}{{");
-            builder.AppendLine($"{bodyIndentation}var op = SpanOperations.GetOperation<{ToQualifiedName(spec.Target.Member.Type)}, {ToQualifiedName(spec.Target.RequestedInterface)}>(mask);");
+            builder.AppendLine($"{bodyIndentation}var op = SpanOperations.GetOperation<{ToQualifiedName(spec.Target.Member.Type)}, {ToQualifiedName(spec.Target.RequestedInterface)}>(mode);");
 
             if (spec.OperationMethod.ReturnsVoid)
             {

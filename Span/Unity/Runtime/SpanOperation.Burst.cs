@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 using Unity.Burst;
 using Unity.Mathematics;
@@ -9,7 +10,7 @@ namespace Gubbins.Span
     /// Burst-compiled integer span operation.
     /// </summary>
     [BurstCompile]
-    internal unsafe class BurstIntOperation : ISpanNumberOperation<int>, ISpanShift<int>
+    internal unsafe class BurstIntOperation : ISpanNumberOperation<int>, ISpanShift<int>, ISpanEquals<int>, ISpanCompare<int>
     {
         /// <inheritdoc/>
         public bool Supported => BurstCompiler.IsEnabled;
@@ -212,13 +213,154 @@ namespace Gubbins.Span
                 result[i] = src[i] >> count;
             }
         }
+
+        /// <inheritdoc/>
+        public void AddMasked(Span<int> src, int operand, Span<int> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] + operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void SubtractMasked(Span<int> src, int operand, Span<int> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] - operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void MultiplyMasked(Span<int> src, int operand, Span<int> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] * operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void DivideMasked(Span<int> src, int operand, Span<int> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] / operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void ModuloMasked(Span<int> src, int operand, Span<int> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] % operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void MaxMasked(Span<int> left, Span<int> right, Span<int> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < left.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = left[i] > right[i] ? left[i] : right[i];
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void MinMasked(Span<int> left, Span<int> right, Span<int> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < left.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = left[i] < right[i] ? left[i] : right[i];
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void ShiftLeftMasked(Span<int> src, int count, Span<int> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] << count;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void ShiftRightMasked(Span<int> src, int count, Span<int> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] >> count;
+                }
+            }
+        }
+
+
+        private static readonly SimdNumberOperation<int> comparison = new();
+
+        /// <inheritdoc/>
+        public bool EqualsAll(ReadOnlySpan<int> left, ReadOnlySpan<int> right) => comparison.EqualsAll(left, right);
+
+        /// <inheritdoc/>
+        public bool EqualsAny(ReadOnlySpan<int> left, ReadOnlySpan<int> right) => comparison.EqualsAny(left, right);
+
+        /// <inheritdoc/>
+        public int Compare(ReadOnlySpan<int> left, ReadOnlySpan<int> right) => comparison.Compare(left, right);
+
+        /// <inheritdoc/>
+        public void Compare(Span<int> left, Span<int> right, Span<int> result) => comparison.Compare(left, right, result);
+
+        /// <inheritdoc/>
+        public void Equals(Span<int> left, Span<int> right, Span<bool> result) => comparison.Equals(left, right, result);
+
+        /// <inheritdoc/>
+        public void NotEquals(Span<int> left, Span<int> right, Span<bool> result) => comparison.NotEquals(left, right, result);
+
+        /// <inheritdoc/>
+        public void GreaterThan(Span<int> left, Span<int> right, Span<bool> result) => comparison.GreaterThan(left, right, result);
+
+        /// <inheritdoc/>
+        public void GreaterThanOrEquals(Span<int> left, Span<int> right, Span<bool> result) => comparison.GreaterThanOrEquals(left, right, result);
+
+        /// <inheritdoc/>
+        public void LessThan(Span<int> left, Span<int> right, Span<bool> result) => comparison.LessThan(left, right, result);
+
+        /// <inheritdoc/>
+        public void LessThanOrEquals(Span<int> left, Span<int> right, Span<bool> result) => comparison.LessThanOrEquals(left, right, result);
     }
 
     /// <summary>
     /// Burst-compiled unsigned integer span operation.
     /// </summary>
     [BurstCompile]
-    internal unsafe class BurstUintOperation : ISpanNumberOperation<uint>, ISpanShift<uint>
+    internal unsafe class BurstUintOperation : ISpanNumberOperation<uint>, ISpanShift<uint>, ISpanEquals<uint>, ISpanCompare<uint>
     {
         /// <inheritdoc/>
         public bool Supported => BurstCompiler.IsEnabled;
@@ -421,13 +563,154 @@ namespace Gubbins.Span
                 result[i] = src[i] >> count;
             }
         }
+
+        /// <inheritdoc/>
+        public void AddMasked(Span<uint> src, uint operand, Span<uint> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] + operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void SubtractMasked(Span<uint> src, uint operand, Span<uint> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] - operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void MultiplyMasked(Span<uint> src, uint operand, Span<uint> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] * operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void DivideMasked(Span<uint> src, uint operand, Span<uint> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] / operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void ModuloMasked(Span<uint> src, uint operand, Span<uint> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] % operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void MaxMasked(Span<uint> left, Span<uint> right, Span<uint> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < left.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = left[i] > right[i] ? left[i] : right[i];
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void MinMasked(Span<uint> left, Span<uint> right, Span<uint> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < left.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = left[i] < right[i] ? left[i] : right[i];
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void ShiftLeftMasked(Span<uint> src, int count, Span<uint> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] << count;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void ShiftRightMasked(Span<uint> src, int count, Span<uint> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] >> count;
+                }
+            }
+        }
+
+
+        private static readonly SimdNumberOperation<uint> comparison = new();
+
+        /// <inheritdoc/>
+        public bool EqualsAll(ReadOnlySpan<uint> left, ReadOnlySpan<uint> right) => comparison.EqualsAll(left, right);
+
+        /// <inheritdoc/>
+        public bool EqualsAny(ReadOnlySpan<uint> left, ReadOnlySpan<uint> right) => comparison.EqualsAny(left, right);
+
+        /// <inheritdoc/>
+        public int Compare(ReadOnlySpan<uint> left, ReadOnlySpan<uint> right) => comparison.Compare(left, right);
+
+        /// <inheritdoc/>
+        public void Compare(Span<uint> left, Span<uint> right, Span<int> result) => comparison.Compare(left, right, result);
+
+        /// <inheritdoc/>
+        public void Equals(Span<uint> left, Span<uint> right, Span<bool> result) => comparison.Equals(left, right, result);
+
+        /// <inheritdoc/>
+        public void NotEquals(Span<uint> left, Span<uint> right, Span<bool> result) => comparison.NotEquals(left, right, result);
+
+        /// <inheritdoc/>
+        public void GreaterThan(Span<uint> left, Span<uint> right, Span<bool> result) => comparison.GreaterThan(left, right, result);
+
+        /// <inheritdoc/>
+        public void GreaterThanOrEquals(Span<uint> left, Span<uint> right, Span<bool> result) => comparison.GreaterThanOrEquals(left, right, result);
+
+        /// <inheritdoc/>
+        public void LessThan(Span<uint> left, Span<uint> right, Span<bool> result) => comparison.LessThan(left, right, result);
+
+        /// <inheritdoc/>
+        public void LessThanOrEquals(Span<uint> left, Span<uint> right, Span<bool> result) => comparison.LessThanOrEquals(left, right, result);
     }
 
     /// <summary>
     /// Burst-compiled long integer span operation.
     /// </summary>
     [BurstCompile]
-    internal unsafe class BurstLongOperation : ISpanNumberOperation<long>, ISpanShift<long>
+    internal unsafe class BurstLongOperation : ISpanNumberOperation<long>, ISpanShift<long>, ISpanEquals<long>, ISpanCompare<long>
     {
         /// <inheritdoc/>
         public bool Supported => BurstCompiler.IsEnabled;
@@ -630,13 +913,154 @@ namespace Gubbins.Span
                 result[i] = src[i] >> count;
             }
         }
+
+        /// <inheritdoc/>
+        public void AddMasked(Span<long> src, long operand, Span<long> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] + operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void SubtractMasked(Span<long> src, long operand, Span<long> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] - operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void MultiplyMasked(Span<long> src, long operand, Span<long> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] * operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void DivideMasked(Span<long> src, long operand, Span<long> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] / operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void ModuloMasked(Span<long> src, long operand, Span<long> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] % operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void MaxMasked(Span<long> left, Span<long> right, Span<long> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < left.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = left[i] > right[i] ? left[i] : right[i];
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void MinMasked(Span<long> left, Span<long> right, Span<long> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < left.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = left[i] < right[i] ? left[i] : right[i];
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void ShiftLeftMasked(Span<long> src, int count, Span<long> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] << count;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void ShiftRightMasked(Span<long> src, int count, Span<long> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] >> count;
+                }
+            }
+        }
+
+
+        private static readonly SimdNumberOperation<long> comparison = new();
+
+        /// <inheritdoc/>
+        public bool EqualsAll(ReadOnlySpan<long> left, ReadOnlySpan<long> right) => comparison.EqualsAll(left, right);
+
+        /// <inheritdoc/>
+        public bool EqualsAny(ReadOnlySpan<long> left, ReadOnlySpan<long> right) => comparison.EqualsAny(left, right);
+
+        /// <inheritdoc/>
+        public int Compare(ReadOnlySpan<long> left, ReadOnlySpan<long> right) => comparison.Compare(left, right);
+
+        /// <inheritdoc/>
+        public void Compare(Span<long> left, Span<long> right, Span<int> result) => comparison.Compare(left, right, result);
+
+        /// <inheritdoc/>
+        public void Equals(Span<long> left, Span<long> right, Span<bool> result) => comparison.Equals(left, right, result);
+
+        /// <inheritdoc/>
+        public void NotEquals(Span<long> left, Span<long> right, Span<bool> result) => comparison.NotEquals(left, right, result);
+
+        /// <inheritdoc/>
+        public void GreaterThan(Span<long> left, Span<long> right, Span<bool> result) => comparison.GreaterThan(left, right, result);
+
+        /// <inheritdoc/>
+        public void GreaterThanOrEquals(Span<long> left, Span<long> right, Span<bool> result) => comparison.GreaterThanOrEquals(left, right, result);
+
+        /// <inheritdoc/>
+        public void LessThan(Span<long> left, Span<long> right, Span<bool> result) => comparison.LessThan(left, right, result);
+
+        /// <inheritdoc/>
+        public void LessThanOrEquals(Span<long> left, Span<long> right, Span<bool> result) => comparison.LessThanOrEquals(left, right, result);
     }
 
     /// <summary>
     /// Burst-compiled unsigned long integer span operation.
     /// </summary>
     [BurstCompile]
-    internal unsafe class BurstUlongOperation : ISpanNumberOperation<ulong>, ISpanShift<ulong>
+    internal unsafe class BurstUlongOperation : ISpanNumberOperation<ulong>, ISpanShift<ulong>, ISpanEquals<ulong>, ISpanCompare<ulong>
     {
         /// <inheritdoc/>
         public bool Supported => BurstCompiler.IsEnabled;
@@ -839,13 +1263,154 @@ namespace Gubbins.Span
                 result[i] = src[i] >> count;
             }
         }
+
+        /// <inheritdoc/>
+        public void AddMasked(Span<ulong> src, ulong operand, Span<ulong> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] + operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void SubtractMasked(Span<ulong> src, ulong operand, Span<ulong> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] - operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void MultiplyMasked(Span<ulong> src, ulong operand, Span<ulong> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] * operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void DivideMasked(Span<ulong> src, ulong operand, Span<ulong> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] / operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void ModuloMasked(Span<ulong> src, ulong operand, Span<ulong> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] % operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void MaxMasked(Span<ulong> left, Span<ulong> right, Span<ulong> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < left.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = left[i] > right[i] ? left[i] : right[i];
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void MinMasked(Span<ulong> left, Span<ulong> right, Span<ulong> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < left.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = left[i] < right[i] ? left[i] : right[i];
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void ShiftLeftMasked(Span<ulong> src, int count, Span<ulong> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] << count;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void ShiftRightMasked(Span<ulong> src, int count, Span<ulong> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] >> count;
+                }
+            }
+        }
+
+
+        private static readonly SimdNumberOperation<ulong> comparison = new();
+
+        /// <inheritdoc/>
+        public bool EqualsAll(ReadOnlySpan<ulong> left, ReadOnlySpan<ulong> right) => comparison.EqualsAll(left, right);
+
+        /// <inheritdoc/>
+        public bool EqualsAny(ReadOnlySpan<ulong> left, ReadOnlySpan<ulong> right) => comparison.EqualsAny(left, right);
+
+        /// <inheritdoc/>
+        public int Compare(ReadOnlySpan<ulong> left, ReadOnlySpan<ulong> right) => comparison.Compare(left, right);
+
+        /// <inheritdoc/>
+        public void Compare(Span<ulong> left, Span<ulong> right, Span<int> result) => comparison.Compare(left, right, result);
+
+        /// <inheritdoc/>
+        public void Equals(Span<ulong> left, Span<ulong> right, Span<bool> result) => comparison.Equals(left, right, result);
+
+        /// <inheritdoc/>
+        public void NotEquals(Span<ulong> left, Span<ulong> right, Span<bool> result) => comparison.NotEquals(left, right, result);
+
+        /// <inheritdoc/>
+        public void GreaterThan(Span<ulong> left, Span<ulong> right, Span<bool> result) => comparison.GreaterThan(left, right, result);
+
+        /// <inheritdoc/>
+        public void GreaterThanOrEquals(Span<ulong> left, Span<ulong> right, Span<bool> result) => comparison.GreaterThanOrEquals(left, right, result);
+
+        /// <inheritdoc/>
+        public void LessThan(Span<ulong> left, Span<ulong> right, Span<bool> result) => comparison.LessThan(left, right, result);
+
+        /// <inheritdoc/>
+        public void LessThanOrEquals(Span<ulong> left, Span<ulong> right, Span<bool> result) => comparison.LessThanOrEquals(left, right, result);
     }
 
     /// <summary>
     /// Burst-compiled floating-point span operation.
     /// </summary>
     [BurstCompile]
-    internal unsafe class BurstFloatOperation : ISpanNumberOperation<float>, ISpanRealOperation<float>
+    internal unsafe class BurstFloatOperation : ISpanNumberOperation<float>, ISpanRealOperation<float>, ISpanEquals<float>, ISpanCompare<float>
     {
         /// <inheritdoc/>
         public bool Supported => BurstCompiler.IsEnabled;
@@ -1474,13 +2039,130 @@ namespace Gubbins.Span
 
             return min;
         }
+
+        /// <inheritdoc/>
+        public void AddMasked(Span<float> src, float operand, Span<float> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] + operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void SubtractMasked(Span<float> src, float operand, Span<float> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] - operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void MultiplyMasked(Span<float> src, float operand, Span<float> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] * operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void DivideMasked(Span<float> src, float operand, Span<float> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] / operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void ModuloMasked(Span<float> src, float operand, Span<float> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] % operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void MaxMasked(Span<float> left, Span<float> right, Span<float> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < left.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = left[i] > right[i] ? left[i] : right[i];
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void MinMasked(Span<float> left, Span<float> right, Span<float> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < left.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = left[i] < right[i] ? left[i] : right[i];
+                }
+            }
+        }
+
+
+        private static readonly SimdNumberOperation<float> comparison = new();
+
+        /// <inheritdoc/>
+        public bool EqualsAll(ReadOnlySpan<float> left, ReadOnlySpan<float> right) => comparison.EqualsAll(left, right);
+
+        /// <inheritdoc/>
+        public bool EqualsAny(ReadOnlySpan<float> left, ReadOnlySpan<float> right) => comparison.EqualsAny(left, right);
+
+        /// <inheritdoc/>
+        public int Compare(ReadOnlySpan<float> left, ReadOnlySpan<float> right) => comparison.Compare(left, right);
+
+        /// <inheritdoc/>
+        public void Compare(Span<float> left, Span<float> right, Span<int> result) => comparison.Compare(left, right, result);
+
+        /// <inheritdoc/>
+        public void Equals(Span<float> left, Span<float> right, Span<bool> result) => comparison.Equals(left, right, result);
+
+        /// <inheritdoc/>
+        public void NotEquals(Span<float> left, Span<float> right, Span<bool> result) => comparison.NotEquals(left, right, result);
+
+        /// <inheritdoc/>
+        public void GreaterThan(Span<float> left, Span<float> right, Span<bool> result) => comparison.GreaterThan(left, right, result);
+
+        /// <inheritdoc/>
+        public void GreaterThanOrEquals(Span<float> left, Span<float> right, Span<bool> result) => comparison.GreaterThanOrEquals(left, right, result);
+
+        /// <inheritdoc/>
+        public void LessThan(Span<float> left, Span<float> right, Span<bool> result) => comparison.LessThan(left, right, result);
+
+        /// <inheritdoc/>
+        public void LessThanOrEquals(Span<float> left, Span<float> right, Span<bool> result) => comparison.LessThanOrEquals(left, right, result);
     }
 
     /// <summary>
     /// Burst-compiled double-precision floating-point span operation.
     /// </summary>
     [BurstCompile]
-    internal unsafe class BurstDoubleOperation : ISpanNumberOperation<double>, ISpanRealOperation<double>
+    internal unsafe class BurstDoubleOperation : ISpanNumberOperation<double>, ISpanRealOperation<double>, ISpanEquals<double>, ISpanCompare<double>
     {
         /// <inheritdoc/>
         public bool Supported => BurstCompiler.IsEnabled;
@@ -2109,5 +2791,275 @@ namespace Gubbins.Span
 
             return min;
         }
+
+        /// <inheritdoc/>
+        public void AddMasked(Span<double> src, double operand, Span<double> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] + operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void SubtractMasked(Span<double> src, double operand, Span<double> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] - operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void MultiplyMasked(Span<double> src, double operand, Span<double> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] * operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void DivideMasked(Span<double> src, double operand, Span<double> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] / operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void ModuloMasked(Span<double> src, double operand, Span<double> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < src.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = src[i] % operand;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void MaxMasked(Span<double> left, Span<double> right, Span<double> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < left.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = left[i] > right[i] ? left[i] : right[i];
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void MinMasked(Span<double> left, Span<double> right, Span<double> result, ReadOnlySpan<bool> mask)
+        {
+            for (var i = 0; i < left.Length; i++)
+            {
+                if (mask[i])
+                {
+                    result[i] = left[i] < right[i] ? left[i] : right[i];
+                }
+            }
+        }
+
+
+        private static readonly SimdNumberOperation<double> comparison = new();
+
+        /// <inheritdoc/>
+        public bool EqualsAll(ReadOnlySpan<double> left, ReadOnlySpan<double> right) => comparison.EqualsAll(left, right);
+
+        /// <inheritdoc/>
+        public bool EqualsAny(ReadOnlySpan<double> left, ReadOnlySpan<double> right) => comparison.EqualsAny(left, right);
+
+        /// <inheritdoc/>
+        public int Compare(ReadOnlySpan<double> left, ReadOnlySpan<double> right) => comparison.Compare(left, right);
+
+        /// <inheritdoc/>
+        public void Compare(Span<double> left, Span<double> right, Span<int> result) => comparison.Compare(left, right, result);
+
+        /// <inheritdoc/>
+        public void Equals(Span<double> left, Span<double> right, Span<bool> result) => comparison.Equals(left, right, result);
+
+        /// <inheritdoc/>
+        public void NotEquals(Span<double> left, Span<double> right, Span<bool> result) => comparison.NotEquals(left, right, result);
+
+        /// <inheritdoc/>
+        public void GreaterThan(Span<double> left, Span<double> right, Span<bool> result) => comparison.GreaterThan(left, right, result);
+
+        /// <inheritdoc/>
+        public void GreaterThanOrEquals(Span<double> left, Span<double> right, Span<bool> result) => comparison.GreaterThanOrEquals(left, right, result);
+
+        /// <inheritdoc/>
+        public void LessThan(Span<double> left, Span<double> right, Span<bool> result) => comparison.LessThan(left, right, result);
+
+        /// <inheritdoc/>
+        public void LessThanOrEquals(Span<double> left, Span<double> right, Span<bool> result) => comparison.LessThanOrEquals(left, right, result);
     }
+    /// <summary>
+    /// Burst Vector2 span operation.
+    /// </summary>
+    [BurstCompile]
+    internal sealed class BurstVector2Operation : ISpanVectorOperation<Vector2>
+    {
+        private static readonly SimdVector2Operation operation = new();
+
+        /// <inheritdoc/>
+        public bool Supported => BurstCompiler.IsEnabled;
+
+        /// <inheritdoc/>
+        public void Dot(Span<Vector2> left, Span<Vector2> right, Span<Vector2> result) => operation.Dot(left, right, result);
+
+        /// <inheritdoc/>
+        public void Cross(Span<Vector2> left, Span<Vector2> right, Span<Vector2> result) => operation.Cross(left, right, result);
+
+        /// <inheritdoc/>
+        public void Normalize(Span<Vector2> src, Span<Vector2> result) => operation.Normalize(src, result);
+
+        /// <inheritdoc/>
+        public void Length(Span<Vector2> src, Span<float> result) => operation.Length(src, result);
+
+        /// <inheritdoc/>
+        public void LengthSquared(Span<Vector2> src, Span<float> result) => operation.LengthSquared(src, result);
+
+        /// <inheritdoc/>
+        public void Distance(Span<Vector2> left, Span<Vector2> right, Span<float> result) => operation.Distance(left, right, result);
+
+        /// <inheritdoc/>
+        public void DistanceSquared(Span<Vector2> left, Span<Vector2> right, Span<float> result) => operation.DistanceSquared(left, right, result);
+
+        /// <inheritdoc/>
+        public void Angle(Span<Vector2> left, Span<Vector2> right, Span<float> result) => operation.Angle(left, right, result);
+
+        /// <inheritdoc/>
+        public void Reflect(Span<Vector2> src, Span<Vector2> normal, Span<Vector2> result) => operation.Reflect(src, normal, result);
+
+        /// <inheritdoc/>
+        public void Refract(Span<Vector2> src, Span<Vector2> normal, Vector2 eta, Span<Vector2> result) => operation.Refract(src, normal, eta, result);
+
+        /// <inheritdoc/>
+        public void FaceForward(Span<Vector2> src, Span<Vector2> normal, Span<float> incident, Span<Vector2> result) => operation.FaceForward(src, normal, incident, result);
+
+        /// <inheritdoc/>
+        public void FaceForward(Span<Vector2> src, Span<Vector2> normal, Span<Vector2> result) => operation.FaceForward(src, normal, result);
+
+        /// <inheritdoc/>
+        public void MoveTowards(Span<Vector2> src, Span<Vector2> target, Span<float> maxDistanceDelta, Span<Vector2> result) => operation.MoveTowards(src, target, maxDistanceDelta, result);
+    }
+
+    /// <summary>
+    /// Burst Vector3 span operation.
+    /// </summary>
+    [BurstCompile]
+    internal sealed class BurstVector3Operation : ISpanVectorOperation<Vector3>
+    {
+        private static readonly SimdVector3Operation operation = new();
+
+        /// <inheritdoc/>
+        public bool Supported => BurstCompiler.IsEnabled;
+
+        /// <inheritdoc/>
+        public void Dot(Span<Vector3> left, Span<Vector3> right, Span<Vector3> result) => operation.Dot(left, right, result);
+
+        /// <inheritdoc/>
+        public void Cross(Span<Vector3> left, Span<Vector3> right, Span<Vector3> result) => operation.Cross(left, right, result);
+
+        /// <inheritdoc/>
+        public void Normalize(Span<Vector3> src, Span<Vector3> result) => operation.Normalize(src, result);
+
+        /// <inheritdoc/>
+        public void Length(Span<Vector3> src, Span<float> result) => operation.Length(src, result);
+
+        /// <inheritdoc/>
+        public void LengthSquared(Span<Vector3> src, Span<float> result) => operation.LengthSquared(src, result);
+
+        /// <inheritdoc/>
+        public void Distance(Span<Vector3> left, Span<Vector3> right, Span<float> result) => operation.Distance(left, right, result);
+
+        /// <inheritdoc/>
+        public void DistanceSquared(Span<Vector3> left, Span<Vector3> right, Span<float> result) => operation.DistanceSquared(left, right, result);
+
+        /// <inheritdoc/>
+        public void Angle(Span<Vector3> left, Span<Vector3> right, Span<float> result) => operation.Angle(left, right, result);
+
+        /// <inheritdoc/>
+        public void Reflect(Span<Vector3> src, Span<Vector3> normal, Span<Vector3> result) => operation.Reflect(src, normal, result);
+
+        /// <inheritdoc/>
+        public void Refract(Span<Vector3> src, Span<Vector3> normal, Vector3 eta, Span<Vector3> result) => operation.Refract(src, normal, eta, result);
+
+        /// <inheritdoc/>
+        public void FaceForward(Span<Vector3> src, Span<Vector3> normal, Span<float> incident, Span<Vector3> result) => operation.FaceForward(src, normal, incident, result);
+
+        /// <inheritdoc/>
+        public void FaceForward(Span<Vector3> src, Span<Vector3> normal, Span<Vector3> result) => operation.FaceForward(src, normal, result);
+
+        /// <inheritdoc/>
+        public void MoveTowards(Span<Vector3> src, Span<Vector3> target, Span<float> maxDistanceDelta, Span<Vector3> result) => operation.MoveTowards(src, target, maxDistanceDelta, result);
+    }
+
+    /// <summary>
+    /// Burst Vector4 span operation.
+    /// </summary>
+    [BurstCompile]
+    internal sealed class BurstVector4Operation : ISpanVectorOperation<Vector4>
+    {
+        private static readonly SimdVector4Operation operation = new();
+
+        /// <inheritdoc/>
+        public bool Supported => BurstCompiler.IsEnabled;
+
+        /// <inheritdoc/>
+        public void Dot(Span<Vector4> left, Span<Vector4> right, Span<Vector4> result) => operation.Dot(left, right, result);
+
+        /// <inheritdoc/>
+        public void Cross(Span<Vector4> left, Span<Vector4> right, Span<Vector4> result) => operation.Cross(left, right, result);
+
+        /// <inheritdoc/>
+        public void Normalize(Span<Vector4> src, Span<Vector4> result) => operation.Normalize(src, result);
+
+        /// <inheritdoc/>
+        public void Length(Span<Vector4> src, Span<float> result) => operation.Length(src, result);
+
+        /// <inheritdoc/>
+        public void LengthSquared(Span<Vector4> src, Span<float> result) => operation.LengthSquared(src, result);
+
+        /// <inheritdoc/>
+        public void Distance(Span<Vector4> left, Span<Vector4> right, Span<float> result) => operation.Distance(left, right, result);
+
+        /// <inheritdoc/>
+        public void DistanceSquared(Span<Vector4> left, Span<Vector4> right, Span<float> result) => operation.DistanceSquared(left, right, result);
+
+        /// <inheritdoc/>
+        public void Angle(Span<Vector4> left, Span<Vector4> right, Span<float> result) => operation.Angle(left, right, result);
+
+        /// <inheritdoc/>
+        public void Reflect(Span<Vector4> src, Span<Vector4> normal, Span<Vector4> result) => operation.Reflect(src, normal, result);
+
+        /// <inheritdoc/>
+        public void Refract(Span<Vector4> src, Span<Vector4> normal, Vector4 eta, Span<Vector4> result) => operation.Refract(src, normal, eta, result);
+
+        /// <inheritdoc/>
+        public void FaceForward(Span<Vector4> src, Span<Vector4> normal, Span<float> incident, Span<Vector4> result) => operation.FaceForward(src, normal, incident, result);
+
+        /// <inheritdoc/>
+        public void FaceForward(Span<Vector4> src, Span<Vector4> normal, Span<Vector4> result) => operation.FaceForward(src, normal, result);
+
+        /// <inheritdoc/>
+        public void MoveTowards(Span<Vector4> src, Span<Vector4> target, Span<float> maxDistanceDelta, Span<Vector4> result) => operation.MoveTowards(src, target, maxDistanceDelta, result);
+    }
+
 }
