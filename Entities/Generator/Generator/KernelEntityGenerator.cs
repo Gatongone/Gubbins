@@ -374,14 +374,14 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         builder.AppendLine(indent + "#if NET8_0_OR_GREATER");
         builder.AppendLine(indent + "if (global::Gubbins.Span.SpanVectors.Accelerated)");
         builder.AppendLine(indent + "{");
-        builder.AppendLine(indent + "    var __width = global::System.Numerics.Vector<" + plan.Element + ">.Count;");
+        builder.AppendLine(indent + "    var __width = global::System.Numerics.Vector<" + plan.Lane + ">.Count;");
         builder.AppendLine(indent + "    var __end = length - length % __width;");
         builder.AppendLine();
         builder.AppendLine(indent + "    for (; __index < __end; __index += __width)");
         builder.AppendLine(indent + "    {");
         builder.AppendLine(indent + "        global::System.Numerics.Vector.StoreUnsafe(");
-        builder.AppendLine(indent + "            " + plan.Resolve(position => extras + kernel.Extras[position].Name) + ",");
-        builder.AppendLine(indent + "            ref global::System.Runtime.InteropServices.MemoryMarshal.GetReference(column" + plan.Target + "Segment),");
+        builder.AppendLine(indent + "            " + plan.Emit(column => Load(kernel, plan, column, "__index"), position => extras + kernel.Extras[position].Name) + ",");
+        builder.AppendLine(indent + "            ref global::System.Runtime.InteropServices.MemoryMarshal.GetReference(" + Lane(kernel, plan, plan.Target) + "),");
         builder.AppendLine(indent + "            (nuint)__index);");
         builder.AppendLine(indent + "    }");
         builder.AppendLine(indent + "}");
@@ -392,6 +392,25 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         builder.AppendLine(indent + "    " + method.Name + "(" + string.Join(", ", CallArguments(kernel, "__index", arguments)) + ");");
         builder.AppendLine(indent + "}");
     }
+
+    /// <summary>
+    /// The span of one column as the vector steps over it: the segment itself when the component is the lane, and the
+    /// segment cast to the field's type when the component holds a single primitive, because that field is the lane.
+    /// </summary>
+    /// <param name="plan">The vector form of the body.</param>
+    /// <param name="column">The column index.</param>
+    private static string Lane(Kernel kernel, VectorPlan plan, int column)
+    {
+        var segment = "column" + column + "Segment";
+        var element = kernel.Columns[column].Element.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+
+        return element == plan.Lane
+            ? segment
+            : "global::System.Runtime.InteropServices.MemoryMarshal.Cast<" + element + ", " + plan.Lane + ">(" + segment + ")";
+    }
+
+    private static string Load(Kernel kernel, VectorPlan plan, int column, string index)
+        => "global::System.Numerics.Vector.LoadUnsafe(ref global::System.Runtime.InteropServices.MemoryMarshal.GetReference(" + Lane(kernel, plan, column) + "), (nuint)" + index + ")";
 
     private static IEnumerable<string> CallArguments(Kernel kernel, string index, List<string> extras)
     {

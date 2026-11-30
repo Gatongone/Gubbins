@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -11,17 +12,32 @@ namespace Gubbins.Generator;
 /// <see cref="System.Numerics.Vector{T}"/> at a time over one segment.
 /// </summary>
 /// <remarks>
-/// The projection holds a segment of each column in a local named after the position of that column, so the
-/// expression reads the columns by position rather than by parameter name.
+/// <para>
+/// The expression carries a marker where each column is read, and the projection resolves it to a load of its own,
+/// because the columns are locals of that method.
+/// </para>
+/// <para>
+/// A component that holds one primitive field is walked as a vector of that primitive, because the segment of such a
+/// component is the segment of its field: the projection casts the span and steps it like a float span. That is what
+/// lets <c>distance[i] = new Distance { Value = ... }</c> run a vector at a time at all, which a span of the
+/// component type could not.
+/// </para>
 /// </remarks>
 internal sealed class VectorPlan
 {
-    public VectorPlan(int target, string element, string expression, int extras)
+    private const char OPEN = '\u0001';
+    private const char CLOSE = '\u0002';
+    private const char VALUE_OPEN = '\u0003';
+    private const char VALUE_CLOSE = '\u0004';
+
+    public VectorPlan(int target, string element, string lane, int columns, int extras, string expression)
     {
         Target = target;
         Element = element;
-        Expression = expression;
+        Lane = lane;
+        Columns = columns;
         Extras = extras;
+        Expression = expression;
     }
 
     /// <summary>
@@ -30,70 +46,96 @@ internal sealed class VectorPlan
     public int Target { get; }
 
     /// <summary>
-    /// The element type every operand of the expression has, as the projection spells it.
+    /// The component type of the columns, as the projection spells it.
     /// </summary>
     public string Element { get; }
 
     /// <summary>
-    /// The expression, with a marker where each value the kernel is given stands.
+    /// The type one lane of the vector holds, which is <see cref="Element"/> unless the component is one field of a
+    /// primitive, in which case it is that primitive.
+    /// </summary>
+    public string Lane { get; }
+
+    /// <summary>
+    /// The number of columns of the kernel, which is one more than the highest column the expression reads.
+    /// </summary>
+    public int Columns { get; }
+
+    /// <summary>
+    /// The expression, with a marker where each column is read.
     /// </summary>
     public string Expression { get; }
 
     /// <summary>
-    /// The number of values the kernel is given, which is the number of markers to resolve.
+    /// The number of values the kernel is given, which is the highest value the expression names, one more.
     /// </summary>
     public int Extras { get; }
 
     /// <summary>
-    /// Resolves every marker to the value at that position, so the same expression can be emitted inside a chunk,
-    /// where the value is reached through the state, and outside one, where it is the parameter itself.
+    /// Resolves every marker in the expression: a column to a load of it, a value to the way the projection reaches
+    /// it, which is the parameter itself outside a chunk and the state inside one.
     /// </summary>
+    /// <param name="load">Produces the load of one column.</param>
     /// <param name="value">Produces the value at one position.</param>
     /// <returns>The expression to emit.</returns>
-    public string Resolve(Func<int, string> value)
+    public string Emit(Func<int, string> load, Func<int, string> value)
     {
         var expression = Expression;
+
+        for (var index = 0; index < Columns; index++)
+        {
+            expression = expression.Replace(Marker(index), load(index));
+        }
+
         for (var index = 0; index < Extras; index++)
         {
-            expression = expression.Replace(Marker(index), value(index));
+            expression = expression.Replace(ValueMarker(index), value(index));
         }
 
         return expression;
     }
 
     /// <summary>
-    /// The text that stands for the value at a position until it is resolved.
+    /// The text that stands for a column until it is resolved.
+    /// </summary>
+    /// <param name="index">The column index.</param>
+    public static string Marker(int index) => OPEN + index.ToString() + CLOSE;
+
+    /// <summary>
+    /// The text that stands for a value until it is resolved.
     /// </summary>
     /// <param name="index">The value index.</param>
-    public static string Marker(int index) => '\u0001' + index.ToString() + '\u0002';
+    public static string ValueMarker(int index) => VALUE_OPEN + index.ToString() + VALUE_CLOSE;
 }
 
 /// <summary>
-/// Recognises the kernel bodies the entity projection can run a vector at a time: one assignment to
-/// <c>target[i]</c> whose right side is built only out of column reads, values, numeric literals and the operations
-/// a <see cref="System.Numerics.Vector{T}"/> supports.
+/// Recognises the kernel bodies the entity projection can run a vector at a time: one assignment to one element of a
+/// column, built only out of column reads, values, numeric literals and the operations a
+/// <see cref="System.Numerics.Vector{T}"/> supports.
 /// </summary>
 /// <remarks>
-/// The recognition is deliberately narrow. Anything it does not understand leaves the projection running the
-/// kernel one element at a time, which is always correct, so a body only needs to be simple enough to be
-/// translated, never rewritten to fit.
+/// <para>
+/// Two shapes are recognized. A column of a primitive takes the primitive: <c>value[i] = value[i] * 2</c>. A column of
+/// a component that holds a single primitive field takes that field, written either through the field or through a
+/// constructor: <c>distance[i].Value += step</c> and <c>distance[i] = new Distance { Value = ... }</c> are the same
+/// work, and both step a vector of the field's type.
+/// </para>
+/// <para>
+/// The recognition is deliberately narrow. Anything it does not understand leaves the projection running the kernel
+/// one element at a time, which is always correct, so a body only needs to be simple enough to be translated, never
+/// rewritten to fit.
+/// </para>
 /// </remarks>
 internal static class VectorAnalysis
 {
     private const string VECTOR = "global::System.Numerics.Vector";
-    private const string INDEX = "__index";
-    private const string LOAD = "global::System.Numerics.Vector.LoadUnsafe(ref global::System.Runtime.InteropServices.MemoryMarshal.GetReference(column";
 
     public static VectorPlan? Analyze(MethodDeclarationSyntax declaration, SemanticModel model)
     {
         if (model.GetDeclaredSymbol(declaration) is not IMethodSymbol method) return null;
-
         if (Assignment(declaration) is not { } assignment) return null;
-        if (assignment.Left is not ElementAccessExpressionSyntax target) return null;
+        if (Target(assignment.Left) is not { } target) return null;
         if (target.Expression is not IdentifierNameSyntax targetName) return null;
-        if (target.ArgumentList.Arguments.Count != 1) return null;
-        if (target.ArgumentList.Arguments[0].Expression is not IdentifierNameSyntax subscript) return null;
-        if (method.Parameters.Length == 0 || method.Parameters[0].Name != subscript.Identifier.Text) return null;
 
         var parameters = new Dictionary<string, IParameterSymbol>(StringComparer.Ordinal);
         foreach (var parameter in method.Parameters)
@@ -103,88 +145,64 @@ internal static class VectorAnalysis
 
         if (!parameters.TryGetValue(targetName.Identifier.Text, out var targetParameter)) return null;
         if (targetParameter.RefKind != RefKind.None) return null;
+        if (!IsWritable(targetParameter.Type)) return null;
+        if (ElementType(targetParameter) is not { } element) return null;
+        if (BackingOf(element) is not { } backing) return null;
+        if (assignment.Left is MemberAccessExpressionSyntax written && written.Name.Identifier.Text != backing.Field) return null;
+        if (Value(assignment, backing) is not { } value) return null;
 
         var columns = Columns(method);
         if (!columns.TryGetValue(targetParameter.Name, out var targetIndex)) return null;
-        if (!IsWritable(targetParameter.Type)) return null;
-        if (ElementType(targetParameter) is not { } element) return null;
-        if (!IsVectorElement(element)) return null;
 
-        var context = new Context(method, model, element, parameters, columns, Extras(method), IsReal(element));
-
-        string body;
+        var values = Values(method);
+        var context = new Context(method, model, backing.Lane, parameters, columns, values, backing.Field);
         var division = false;
+        var body = Translate(value, context, ref division);
 
-        switch (assignment.Kind())
-        {
-            case SyntaxKind.SimpleAssignmentExpression:
-                if (Translate(assignment.Right, context, ref division) is not { } right) return null;
-                body = right;
-                break;
+        if (body is null) return null;
+        if (division && !IsReal(backing.Lane)) return null;
 
-            case SyntaxKind.AddAssignmentExpression:
-            case SyntaxKind.SubtractAssignmentExpression:
-            case SyntaxKind.MultiplyAssignmentExpression:
-            case SyntaxKind.DivideAssignmentExpression:
-                if (Translate(assignment.Left, context, ref division) is not { } left) return null;
-                if (Translate(assignment.Right, context, ref division) is not { } value) return null;
-
-                var operation = assignment.Kind() switch
-                {
-                    SyntaxKind.AddAssignmentExpression      => "+",
-                    SyntaxKind.SubtractAssignmentExpression => "-",
-                    SyntaxKind.MultiplyAssignmentExpression => "*",
-                    _                                       => "/"
-                };
-
-                body = "(" + left + " " + operation + " " + value + ")";
-                break;
-
-            default:
-                return null;
-        }
-
-        if (division && !context.IsReal) return null;
-
-        return new VectorPlan(targetIndex, context.Element, body, context.Count);
+        return new VectorPlan(
+            targetIndex,
+            element.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+            backing.Lane.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+            columns.Count,
+            values.Count,
+            body);
     }
 
     /// <summary>
-    /// The span parameters of the kernel by name, in the order the projection declares a segment of each.
+    /// The element the assignment writes: the element access itself, or the field of the component it names.
     /// </summary>
-    private static Dictionary<string, int> Columns(IMethodSymbol method)
+    /// <param name="left">The left side of the assignment.</param>
+    private static ElementAccessExpressionSyntax? Target(ExpressionSyntax left) => left switch
     {
-        var columns = new Dictionary<string, int>(StringComparer.Ordinal);
-
-        for (var index = 1; index < method.Parameters.Length; index++)
-        {
-            var parameter = method.Parameters[index];
-            if (parameter.Type is INamedTypeSymbol named && ElementType(named) is not null)
-            {
-                columns[parameter.Name] = index - 1;
-            }
-        }
-
-        return columns;
-    }
+        ElementAccessExpressionSyntax access => access,
+        MemberAccessExpressionSyntax member when member.Expression is ElementAccessExpressionSyntax access => access,
+        _ => null
+    };
 
     /// <summary>
-    /// The values the kernel is given by name, in the order the projection takes them.
+    /// The expression the assignment writes, with the constructor of a component reduced to the expression its single
+    /// field is initialized with.
     /// </summary>
-    private static Dictionary<string, int> Extras(IMethodSymbol method)
+    /// <param name="assignment">The assignment.</param>
+    /// <param name="backing">The lane and field of the component.</param>
+    private static ExpressionSyntax? Value(AssignmentExpressionSyntax assignment, Backing backing)
     {
-        var extras = new Dictionary<string, int>(StringComparer.Ordinal);
-        var position = 0;
-
-        for (var index = 1; index < method.Parameters.Length; index++)
+        if (assignment.IsKind(SyntaxKind.SimpleAssignmentExpression) && assignment.Right is ObjectCreationExpressionSyntax creation)
         {
-            var parameter = method.Parameters[index];
-            if (parameter.Type is INamedTypeSymbol named && ElementType(named) is not null) continue;
+            if (creation.ArgumentList is { } arguments && arguments.Arguments.Count != 0) return null;
+            if (creation.Initializer is not { } initializer) return null;
+            if (initializer.Expressions.Count != 1) return null;
+            if (initializer.Expressions[0] is not AssignmentExpressionSyntax field) return null;
+            if (!field.IsKind(SyntaxKind.SimpleAssignmentExpression)) return null;
+            if (field.Left is not IdentifierNameSyntax name || name.Identifier.Text != backing.Field) return null;
 
-            extras[parameter.Name] = position++;
+            return field.Right;
         }
 
-        return extras;
+        return assignment.Right;
     }
 
     private static AssignmentExpressionSyntax? Assignment(MethodDeclarationSyntax declaration)
@@ -228,23 +246,13 @@ internal static class VectorAnalysis
             case PrefixUnaryExpressionSyntax unary when unary.IsKind(SyntaxKind.UnaryPlusExpression):
                 return Translate(unary.Operand, context, ref division);
 
-            case ElementAccessExpressionSyntax access when access.Expression is IdentifierNameSyntax column &&
-                                                            access.ArgumentList.Arguments.Count == 1 &&
-                                                            access.ArgumentList.Arguments[0].Expression is IdentifierNameSyntax subscript &&
-                                                            context.IsColumn(column.Identifier.Text, subscript.Identifier.Text, out var position):
-                return LOAD + position + "Segment), (nuint)" + INDEX + ")";
-
             case InvocationExpressionSyntax invocation:
                 return Invoke(invocation, context, ref division);
 
-            case IdentifierNameSyntax identifier when context.IsValue(identifier.Identifier.Text):
-                return Wrap(context, VectorPlan.Marker(context.Extra(identifier.Identifier.Text)));
-
-            case MemberAccessExpressionSyntax member when member.Expression is IdentifierNameSyntax owner &&
-                                                           context.IsValue(owner.Identifier.Text):
-                return Wrap(context, VectorPlan.Marker(context.Extra(owner.Identifier.Text)) + "." + member.Name);
-
             default:
+                if (context.IsRead(node, out var column)) return VectorPlan.Marker(column);
+                if (context.IsValue(node, out var value)) return Wrap(context, value);
+
                 return null;
         }
     }
@@ -276,7 +284,36 @@ internal static class VectorAnalysis
         _                             => null
     };
 
-    private static string Wrap(Context context, string value) => "new " + VECTOR + "<" + context.Element + ">(" + value + ")";
+    private static string Wrap(Context context, string value) => "new " + VECTOR + "<" + context.Lane + ">(" + value + ")";
+
+    /// <summary>
+    /// The type a column of <paramref name="element"/> steps over, and the field of the component that holds it.
+    /// </summary>
+    /// <param name="element">The component type of a column.</param>
+    private static Backing? BackingOf(ITypeSymbol element)
+    {
+        if (IsVectorElement(element)) return new Backing(element, null);
+        if (element is not INamedTypeSymbol named || named.TypeKind != TypeKind.Struct) return null;
+        if (named.IsRefLikeType) return null;
+        if (HasExplicitLayout(named)) return null;
+
+        var fields = named.GetMembers()
+            .OfType<IFieldSymbol>()
+            .Where(field => !field.IsStatic && !field.IsImplicitlyDeclared)
+            .ToArray();
+
+        if (fields.Length != 1) return null;
+        if (!IsVectorElement(fields[0].Type)) return null;
+
+        return new Backing(fields[0].Type, fields[0].Name);
+    }
+
+    private static bool HasExplicitLayout(INamedTypeSymbol type)
+        => type.GetAttributes().Any(attribute =>
+            attribute.AttributeClass?.ToDisplayString() == "System.Runtime.InteropServices.StructLayoutAttribute" &&
+            attribute.ConstructorArguments.Length > 0 &&
+            attribute.ConstructorArguments[0].Value is int kind &&
+            kind != 0);
 
     private static bool IsWritable(ITypeSymbol type) => type is INamedTypeSymbol named && named.OriginalDefinition.ToDisplayString() == "System.Span<T>";
 
@@ -290,6 +327,45 @@ internal static class VectorAnalysis
         if (definition != "System.Span<T>" && definition != "System.ReadOnlySpan<T>") return null;
 
         return named.TypeArguments[0] as INamedTypeSymbol;
+    }
+
+    /// <summary>
+    /// The span parameters of the kernel by name, in the order the projection declares a segment of each.
+    /// </summary>
+    private static Dictionary<string, int> Columns(IMethodSymbol method)
+    {
+        var columns = new Dictionary<string, int>(StringComparer.Ordinal);
+
+        for (var index = 1; index < method.Parameters.Length; index++)
+        {
+            var parameter = method.Parameters[index];
+            if (parameter.Type is INamedTypeSymbol named && ElementType(named) is not null)
+            {
+                columns[parameter.Name] = index - 1;
+            }
+        }
+
+        return columns;
+    }
+
+    /// <summary>
+    /// The values the kernel is given by name, in the order the projection takes them.
+    /// </summary>
+    /// <param name="method">The kernel.</param>
+    private static Dictionary<string, int> Values(IMethodSymbol method)
+    {
+        var values = new Dictionary<string, int>(StringComparer.Ordinal);
+        var position = 0;
+
+        for (var index = 1; index < method.Parameters.Length; index++)
+        {
+            var parameter = method.Parameters[index];
+            if (parameter.Type is INamedTypeSymbol named && ElementType(named) is not null) continue;
+
+            values[parameter.Name] = position++;
+        }
+
+        return values;
     }
 
     private static bool IsVectorElement(ITypeSymbol element) => element.SpecialType is
@@ -306,95 +382,146 @@ internal static class VectorAnalysis
 
     private static bool IsReal(ITypeSymbol element) => element.SpecialType is SpecialType.System_Single or SpecialType.System_Double;
 
+    /// <summary>
+    /// The type a column steps over, and the field of the component it names when the component is one primitive.
+    /// </summary>
+    private readonly struct Backing
+    {
+        public Backing(ITypeSymbol lane, string? field)
+        {
+            Lane = lane;
+            Field = field;
+        }
+
+        public ITypeSymbol Lane { get; }
+
+        public string? Field { get; }
+    }
+
     private sealed class Context
     {
         private readonly IMethodSymbol m_Method;
         private readonly SemanticModel m_Model;
-        private readonly ITypeSymbol m_Element;
+        private readonly ITypeSymbol m_Lane;
         private readonly Dictionary<string, IParameterSymbol> m_Parameters;
         private readonly Dictionary<string, int> m_Columns;
-        private readonly Dictionary<string, int> m_Extras;
+        private readonly Dictionary<string, int> m_Values;
+        private readonly string? m_Field;
 
         public Context(
             IMethodSymbol method,
             SemanticModel model,
-            ITypeSymbol element,
+            ITypeSymbol lane,
             Dictionary<string, IParameterSymbol> parameters,
             Dictionary<string, int> columns,
-            Dictionary<string, int> extras,
-            bool real)
+            Dictionary<string, int> values,
+            string? field)
         {
             m_Method     = method;
             m_Model      = model;
-            m_Element    = element;
+            m_Lane       = lane;
             m_Parameters = parameters;
             m_Columns    = columns;
-            m_Extras     = extras;
+            m_Values     = values;
+            m_Field      = field;
 
-            Element = element.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
-            IsReal  = real;
+            Lane   = lane.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+            IsReal = lane.SpecialType is SpecialType.System_Single or SpecialType.System_Double;
         }
 
-        public string Element { get; }
+        public string Lane { get; }
 
         public bool IsReal { get; }
 
         /// <summary>
-        /// The number of values the kernel is given.
+        /// Whether the expression holds one lane of the columns once it is converted where it stands.
         /// </summary>
-        public int Count => m_Extras.Count;
-
-        /// <summary>
-        /// The position of a value the kernel is given.
-        /// </summary>
-        /// <param name="name">The parameter name.</param>
-        public int Extra(string name) => m_Extras[name];
-
-        /// <summary>
-        /// Whether the expression holds one element of the column type once it is converted where it stands.
-        /// </summary>
+        /// <param name="node">The node to read.</param>
         public bool IsElement(ExpressionSyntax node)
         {
             var info = m_Model.GetTypeInfo(node);
             var type = info.ConvertedType ?? info.Type;
 
-            return type is not null && SymbolEqualityComparer.Default.Equals(type, m_Element);
+            return type is not null && SymbolEqualityComparer.Default.Equals(type, m_Lane);
         }
 
         /// <summary>
-        /// Whether <paramref name="name"/> is a span parameter, <paramref name="subscript"/> is the element index, and
-        /// what position that column holds in the projection.
+        /// Whether the node reads one element of a column, and which column it is.
         /// </summary>
-        public bool IsColumn(string name, string subscript, out int position)
+        /// <param name="node">The node to read.</param>
+        /// <param name="column">The column the node reads.</param>
+        public bool IsRead(ExpressionSyntax node, out int column)
         {
-            position = -1;
+            column = -1;
 
+            ElementAccessExpressionSyntax? access;
+            string? field = null;
+
+            switch (node)
+            {
+                case ElementAccessExpressionSyntax element:
+                    access = element;
+                    break;
+
+                case MemberAccessExpressionSyntax member when member.Expression is ElementAccessExpressionSyntax element:
+                    access = element;
+                    field = member.Name.Identifier.Text;
+                    break;
+
+                default:
+                    return false;
+            }
+
+            if (field != m_Field) return false;
+            if (access.Expression is not IdentifierNameSyntax name) return false;
+            if (access.ArgumentList.Arguments.Count != 1) return false;
+            if (access.ArgumentList.Arguments[0].Expression is not IdentifierNameSyntax subscript) return false;
             if (m_Method.Parameters.Length == 0) return false;
-            if (m_Method.Parameters[0].Name != subscript) return false;
-            if (!m_Columns.TryGetValue(name, out var column)) return false;
-            if (!m_Parameters.TryGetValue(name, out var parameter)) return false;
-            if (ElementType(parameter) is not { } element) return false;
-            if (!SymbolEqualityComparer.Default.Equals(element, m_Element)) return false;
+            if (m_Method.Parameters[0].Name != subscript.Identifier.Text) return false;
+            if (!m_Columns.TryGetValue(name.Identifier.Text, out var position)) return false;
 
-            position = column;
+            column = position;
             return true;
         }
 
         /// <summary>
-        /// Whether <paramref name="name"/> is something a whole element can be read from: a value parameter, or a
-        /// value this type holds that every caller sees the same way.
+        /// Whether the node is a value the kernel is given: a parameter of the lane type, or a field of one, and what
+        /// the expression reaches it with.
         /// </summary>
-        public bool IsValue(string name)
+        /// <param name="node">The node to read.</param>
+        /// <param name="text">The expression to emit in its place.</param>
+        public bool IsValue(ExpressionSyntax node, out string text)
         {
-            if (!m_Parameters.TryGetValue(name, out var parameter)) return false;
-            if (parameter.RefKind is RefKind.Ref or RefKind.Out) return false;
+            text = string.Empty;
 
-            return SymbolEqualityComparer.Default.Equals(parameter.Type, m_Element);
+            if (node is IdentifierNameSyntax identifier)
+            {
+                if (!m_Parameters.TryGetValue(identifier.Identifier.Text, out var parameter)) return false;
+                if (parameter.RefKind is RefKind.Ref or RefKind.Out) return false;
+                if (!SymbolEqualityComparer.Default.Equals(parameter.Type, m_Lane)) return false;
+                if (!m_Values.TryGetValue(identifier.Identifier.Text, out var position)) return false;
+
+                text = VectorPlan.ValueMarker(position);
+                return true;
+            }
+
+            if (node is MemberAccessExpressionSyntax member && member.Expression is IdentifierNameSyntax owner)
+            {
+                if (!m_Parameters.TryGetValue(owner.Identifier.Text, out var parameter)) return false;
+                if (parameter.RefKind is RefKind.Ref or RefKind.Out) return false;
+                if (!m_Values.TryGetValue(owner.Identifier.Text, out var position)) return false;
+
+                text = VectorPlan.ValueMarker(position) + "." + member.Name;
+                return true;
+            }
+
+            return false;
         }
 
         /// <summary>
         /// Whether <paramref name="name"/> is the receiver of a call that is translated to a vector operation.
         /// </summary>
+        /// <param name="name">The name of the receiver.</param>
         public bool IsOwner(string name) => name is "Math" or "MathF";
     }
 }
