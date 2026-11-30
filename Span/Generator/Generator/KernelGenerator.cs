@@ -9,7 +9,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Gubbins.Generator;
 
 /// <summary>
-/// Emits the span projection of every method marked with <c>[Pass]</c>: an overload that takes the spans the
+/// Emits the span projection of every method marked with <c>[Kernel]</c>: an overload that takes the spans the
 /// kernel declares and runs the body over the whole of the range, and an overload that takes the same columns as
 /// arrays and spreads the range over the worker pool.
 /// </summary>
@@ -28,8 +28,8 @@ namespace Gubbins.Generator;
 [Generator]
 public sealed class KernelGenerator : ISourceGenerator
 {
-    private const string PASS_ATTRIBUTE_NAME = "PassAttribute";
-    private const string PASS_ATTRIBUTE_NAMESPACE = "Gubbins.Span";
+    private const string KERNEL_ATTRIBUTE_NAME = "KernelAttribute";
+    private const string KERNEL_ATTRIBUTE_NAMESPACE = "Gubbins.Span";
     private const string FILE_SUFFIX = "Kernel.g.cs";
 
     private static readonly DiagnosticDescriptor NotStatic = new(
@@ -693,8 +693,8 @@ public sealed class KernelGenerator : ISourceGenerator
             if (context.SemanticModel.GetDeclaredSymbol(declaration) is not IMethodSymbol method) return;
 
             var hasKernel = method.GetAttributes().Any(attribute =>
-                attribute.AttributeClass?.Name == PASS_ATTRIBUTE_NAME &&
-                attribute.AttributeClass.ContainingNamespace.ToDisplayString() == PASS_ATTRIBUTE_NAMESPACE);
+                attribute.AttributeClass?.Name == KERNEL_ATTRIBUTE_NAME &&
+                attribute.AttributeClass.ContainingNamespace.ToDisplayString() == KERNEL_ATTRIBUTE_NAMESPACE);
 
             if (hasKernel)
             {

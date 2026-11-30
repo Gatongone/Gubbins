@@ -16,7 +16,7 @@ namespace Gubbins.Graphic;
 /// <see cref="GpuMemory.MarkWrittenByGpu"/> and is only readable after a synchronization point.
 /// <para>
 /// This is the primitive layer. The surface a program uses is <see cref="Kernel"/>, which the typed entry point the source
-/// generator writes beside a <c>[Pass]</c> method calls; this type is hidden from completion for that reason.
+/// generator writes beside a <c>[Kernel]</c> method calls; this type is hidden from completion for that reason.
 /// </para>
 /// </remarks>
 [EditorBrowsable(EditorBrowsableState.Never)]

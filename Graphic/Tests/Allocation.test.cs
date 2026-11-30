@@ -33,10 +33,16 @@ public sealed class AllocationTests
             return;
         }
 
+        if (!Directory.Exists(Gpu.KernelDirectory) || Directory.GetFiles(Gpu.KernelDirectory).Length == 0)
+        {
+            Assert.Ignore("The kernel artifacts were not built beside this test.");
+            return;
+        }
+
         using (gpu)
         {
-            var pair = gpu.LoadKernel("Gubbins.Graphic.Tests.KernelAuthoringTests.Motion.Integrate", 64, new KernelShape(2, false));
-            var buckets = gpu.LoadKernel("Gubbins.Graphic.Tests.ManyProbeKernels.Sum", 64, new KernelShape(3, false));
+            var pair = gpu.LoadKernel(KernelAuthoringTests.Motion.IntegrateArtifact, 64, KernelShape.WithBuffers(2));
+            var buckets = gpu.LoadKernel(ManyProbeKernels.SumArtifact, 64, KernelShape.WithBuffers(3));
 
             using var first = gpu.Upload(Fill(1024));
             using var second = gpu.Upload(Fill(1024));
@@ -52,9 +58,9 @@ public sealed class AllocationTests
             AssertZero("a dispatch over the buffers a kernel declares", () => buckets.Dispatch(three));
             gpu.Synchronize();
 
-            AssertZero("a kernel that takes a structure", () => KernelAuthoringTests.Motion.RunShift(gpu, values, results, new Gain(2f, 1f)));
-            AssertZero("a kernel of three buffers that takes a structure", () => ManyProbeKernels.RunWeighted(gpu, first, second, third, new Weight { Value = 3 }));
-            AssertZero("a kernel staged through spans", () => KernelAuthoringTests.Motion.RunIntegrate(gpu, values.AsSpan(), results.AsSpan()));
+            AssertZero("a kernel that takes a structure", () => KernelAuthoringTests.Motion.Shift(gpu, values, results, new Gain(2f, 1f)));
+            AssertZero("a kernel of three buffers that takes a structure", () => ManyProbeKernels.Weighted(gpu, first, second, third, new Weight { Value = 3 }));
+            AssertZero("a kernel staged through spans", () => KernelAuthoringTests.Motion.Integrate(gpu, values.AsSpan(), results.AsSpan()));
             AssertZero("the synchronization point", () => gpu.Synchronize());
         }
     }
@@ -68,6 +74,12 @@ public sealed class AllocationTests
         if (!Gpu.TryCreate(out var gpu) || gpu is null)
         {
             Assert.Ignore("This machine has no device the layer can use.");
+            return;
+        }
+
+        if (!Directory.Exists(Gpu.KernelDirectory) || Directory.GetFiles(Gpu.KernelDirectory).Length == 0)
+        {
+            Assert.Ignore("The kernel artifacts were not built beside this test.");
             return;
         }
 

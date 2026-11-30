@@ -24,7 +24,7 @@ public static partial class ManyProbeKernels
     /// <param name="left">The left column.</param>
     /// <param name="right">The right column.</param>
     /// <param name="result">The column written.</param>
-    [Pass]
+    [Kernel]
     public static void Sum(int index, ReadOnlySpan<int> left, ReadOnlySpan<int> right, Span<int> result)
     {
         var l = left[index];
@@ -40,7 +40,7 @@ public static partial class ManyProbeKernels
     /// <param name="right">The right column.</param>
     /// <param name="result">The column written.</param>
     /// <param name="weight">The weight every element is scaled by.</param>
-    [Pass]
+    [Kernel]
     public static void Weighted(int index, ReadOnlySpan<int> left, ReadOnlySpan<int> right, Span<int> result, in Weight weight)
     {
         var l = left[index];
@@ -68,7 +68,7 @@ public sealed class ManyBuffersTests
 
         using (gpu)
         {
-            if (!gpu.TryLoadKernel("Gubbins.Graphic.Tests.ManyProbeKernels.Sum", out var kernel, 64, new KernelShape(3, false)))
+            if (!gpu.TryLoadKernel(ManyProbeKernels.SumArtifact, out var kernel, 64, KernelShape.WithBuffers(3)))
             {
                 Assert.Ignore("The kernel artifact was not built for this backend.");
                 return;
@@ -118,7 +118,7 @@ public sealed class ManyBuffersTests
 
             try
             {
-                ManyProbeKernels.RunSum(gpu, left, right, result);
+                ManyProbeKernels.Sum(gpu, left, right, result);
             }
             catch (GpuExecutionException)
             {
@@ -156,7 +156,7 @@ public sealed class ManyBuffersTests
 
             try
             {
-                ManyProbeKernels.RunWeighted(gpu, left, right, result, new Weight { Value = 3 });
+                ManyProbeKernels.Weighted(gpu, left, right, result, new Weight { Value = 3 });
             }
             catch (GpuExecutionException)
             {

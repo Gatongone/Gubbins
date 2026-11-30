@@ -13,7 +13,7 @@ namespace Gubbins.Graphic;
 /// buffer, or which queue a dispatch ran on; the same code runs on every machine the layer supports.
 /// </para>
 /// <para>
-/// A kernel and the buffers it reads are declared once, in C#: the method carries <c>[Pass]</c> and compiles as an
+/// A kernel and the buffers it reads are declared once, in C#: the method carries <c>[Kernel]</c> and compiles as an
 /// ordinary method, so the central processor can call it directly as the reference the device result is compared
 /// against. The source generator produces the typed <c>Run</c> entry point beside it; this type is what that entry point
 /// dispatches through.
@@ -39,7 +39,7 @@ public sealed class Gpu : IDisposable
 
     private readonly GpuDevice m_Device;
     private readonly GpuMemory m_Memory;
-    private readonly Dictionary<string, Kernel> m_Kernels = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, LoadedKernel> m_Kernels = new(StringComparer.Ordinal);
     private readonly Dictionary<string, object> m_Shared = new(StringComparer.Ordinal);
     private bool m_Disposed;
 
@@ -158,7 +158,7 @@ public sealed class Gpu : IDisposable
     /// </param>
     /// <returns>The kernel, which this layer owns and releases with itself.</returns>
     /// <exception cref="GpuExecutionException">Thrown when the artifact for this device is missing or was refused.</exception>
-    public Kernel LoadKernel(string name, int threadsPerGroup = GpuIntrinsics.DefaultThreadsPerGroup, KernelShape shape = default)
+    public LoadedKernel LoadKernel(string name, int threadsPerGroup = GpuIntrinsics.DefaultThreadsPerGroup, KernelShape shape = default)
     {
         ThrowIfDisposed();
 
@@ -170,7 +170,7 @@ public sealed class Gpu : IDisposable
         var program = GpuKernel.LoadFromDirectory(m_Device, KernelDirectory, name, GpuKernel.KernelEntryPoint, shape)
             ?? throw new GpuExecutionException($"The kernel '{name}' has no artifact for {Description} in '{KernelDirectory}'.");
 
-        var kernel = new Kernel(this, name, program, threadsPerGroup, shape);
+        var kernel = new LoadedKernel(this, name, program, threadsPerGroup, shape);
         m_Kernels.Add(name, kernel);
 
         return kernel;
@@ -183,7 +183,7 @@ public sealed class Gpu : IDisposable
     /// <param name="kernel">When the method returns, the kernel, or <see langword="null"/> when it is not there.</param>
     /// <param name="threadsPerGroup">The threads in a group the kernel was written for.</param>
     /// <returns><see langword="true"/> when the kernel is loaded; otherwise, <see langword="false"/>.</returns>
-    public bool TryLoadKernel(string name, out Kernel? kernel, int threadsPerGroup = GpuIntrinsics.DefaultThreadsPerGroup, KernelShape shape = default)
+    public bool TryLoadKernel(string name, out LoadedKernel? kernel, int threadsPerGroup = GpuIntrinsics.DefaultThreadsPerGroup, KernelShape shape = default)
     {
         kernel = null;
 
@@ -204,7 +204,7 @@ public sealed class Gpu : IDisposable
             return false;
         }
 
-        kernel = new Kernel(this, name, program, threadsPerGroup, shape);
+        kernel = new LoadedKernel(this, name, program, threadsPerGroup, shape);
         m_Kernels.Add(name, kernel);
 
         return true;
