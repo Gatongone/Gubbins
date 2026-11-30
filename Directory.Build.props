@@ -5,4 +5,14 @@
         <Nullable>enable</Nullable>
         <DefaultTargetFrameworks>netstandard2.1;net8.0;net9.0;net10.0;net11.0</DefaultTargetFrameworks>
     </PropertyGroup>
+
+    <!--
+        A build for Unity defines UNITY, which is the symbol the sources read when a runtime's own answer differs
+        from what it can be shipped to do: Unity's managed runtimes report that they accelerate vectors while
+        shipping the portable implementation, and they have unsafe operations of their own. Build the plugin that
+        goes into a Unity package with -p:Unity=true.
+    -->
+    <PropertyGroup Condition="'$(Unity)' == 'true'">
+        <DefineConstants>$(DefineConstants);UNITY</DefineConstants>
+    </PropertyGroup>
 </Project>
