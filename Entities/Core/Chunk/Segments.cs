@@ -119,11 +119,15 @@ public partial struct Chunks
     /// <returns>A view over the segments of every chunk the query matched.</returns>
     /// <remarks>
     /// This is a write access and stamps the chunks the same way taking a layout does: one version for the whole set.
+    /// A <see cref="Deferred"/> query leaves them unstamped, because its writer reports the write itself once it lands.
     /// The view owns nothing, so a system can hold it for the length of a loop and never needs a <c>using</c>.
     /// </remarks>
     public ChunkSegments<T> Segments<T>() where T : unmanaged
     {
-        MarkWritten();
+        if (!m_Deferred)
+        {
+            MarkWritten();
+        }
 
         return new ChunkSegments<T>(this);
     }
@@ -318,8 +322,8 @@ public partial struct Chunks
             internal Enumerator(Chunks chunks)
             {
                 m_Segments = new SegmentEnumerator<T>(chunks);
-                m_Current  = default;
-                m_Index    = 0;
+                m_Current = default;
+                m_Index = 0;
             }
 
             /// <summary>
@@ -341,7 +345,7 @@ public partial struct Chunks
                     }
 
                     m_Current = m_Segments.Current;
-                    m_Index   = 0;
+                    m_Index = 0;
                 }
 
                 m_Index++;
@@ -364,11 +368,11 @@ public partial struct Chunks
 
         internal SegmentEnumerator(Chunks chunks)
         {
-            m_Chunks    = chunks;
+            m_Chunks = chunks;
             m_Archetype = 0;
-            m_Chunk     = -1;
-            m_Column    = -1;
-            m_Current   = default;
+            m_Chunk = -1;
+            m_Column = -1;
+            m_Current = default;
         }
 
         /// <summary>
@@ -421,7 +425,7 @@ public partial struct Chunks
                     }
 
                     m_Column = archetype.ResolveColumn<T>();
-                    m_Chunk  = 0;
+                    m_Chunk = 0;
                 }
 
                 var chunks = archetype.ChunkList;
@@ -439,7 +443,7 @@ public partial struct Chunks
                 }
 
                 m_Archetype++;
-                m_Chunk  = -1;
+                m_Chunk = -1;
                 m_Column = -1;
             }
 

@@ -35,7 +35,7 @@ public sealed class ComponentsParallelTests
     private static void AssertAllValues(EntityRepository repository, int expected)
     {
         var chunks = repository.Command(filter);
- var components = chunks.Segments<int>();
+        var components = chunks.Segments<int>();
         var elements = components.Elements;
 
         Assert.That(elements.Count, Is.EqualTo(ENTITY_COUNT));

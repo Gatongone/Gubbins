@@ -45,14 +45,13 @@ public sealed class ReadOnlyForeachAsyncTests
         var matches = 0;
         {
             var chunks = repository.Query(new ComponentFilter().Include<char>().Include<int>().Include<float>());
-            await chunks.ForEachAsync(
-                (in Entity _, in char c, in int i, in float f) =>
+            await chunks.ForEachAsync((in Entity _, in char c, in int i, in float f) =>
+            {
+                if (c == 'a' && i == 5 && Math.Abs(f - 1.5f) < float.Epsilon)
                 {
-                    if (c == 'a' && i == 5 && Math.Abs(f - 1.5f) < float.Epsilon)
-                    {
-                        Interlocked.Increment(ref matches);
-                    }
-                });
+                    Interlocked.Increment(ref matches);
+                }
+            });
         }
 
         Assert.That(matches, Is.EqualTo(100));
@@ -65,7 +64,6 @@ public sealed class ReadOnlyForeachAsyncTests
         var before = repository.Version;
 
         {
-
             var chunks = repository.Query(filter);
             await chunks.ForEachAsync(static (in Entity _, in int _) => { });
         }
@@ -119,7 +117,6 @@ public sealed class ReadOnlyForeachAsyncTests
         using var repository = CreateRepository();
 
         {
-
             var chunks = repository.Query(filter);
             var exception = Assert.ThrowsAsync<AggregateException>(async () =>
                 await chunks.ForEachAsync(static (in Entity _, in int _) =>

@@ -99,7 +99,7 @@ public sealed class KernelEntityProjectionTests
         KernelSystems.Integrate(repository, 3f);
 
         var chunks = repository.Command(new ComponentFilter().Include<KernelPosition>());
- var positions = chunks.Segments<KernelPosition>();
+        var positions = chunks.Segments<KernelPosition>();
         var elements = positions.Elements;
 
         Assert.That(elements.Count, Is.EqualTo(ENTITY_COUNT));
@@ -130,7 +130,7 @@ public sealed class KernelEntityProjectionTests
         KernelSystems.Integrate(repository, 1f);
 
         var chunks = repository.Command(new ComponentFilter().Include<KernelPosition>());
- var positions = chunks.Segments<KernelPosition>();
+        var positions = chunks.Segments<KernelPosition>();
         var elements = positions.Elements;
 
         Assert.That(elements.Count, Is.EqualTo(100));
@@ -186,7 +186,7 @@ public sealed class KernelEntityProjectionTests
         KernelSystems.Drift(repository, 2.5f);
 
         var chunks = repository.Command(new ComponentFilter().Include<float>());
- var values = chunks.Segments<float>();
+        var values = chunks.Segments<float>();
         var elements = values.Elements;
 
         Assert.That(elements.Count, Is.EqualTo(COUNT));
@@ -214,7 +214,7 @@ public sealed class KernelEntityProjectionTests
         KernelSystems.Integrate(repository, 3f);
 
         var chunks = repository.Command(new ComponentFilter().Include<KernelPosition>());
- var positions = chunks.Segments<KernelPosition>();
+        var positions = chunks.Segments<KernelPosition>();
         var elements = positions.Elements;
 
         Assert.That(elements.Count, Is.EqualTo(COUNT));

@@ -32,12 +32,11 @@ internal sealed class VectorPlan
     private const char SPLAT_OPEN = '\u0005';
     private const char SPLAT_CLOSE = '\u0006';
 
-    public VectorPlan(int target, string element, string lane, int lanes, int columns, int extras, IReadOnlyList<string> splats, string expression)
+    public VectorPlan(int target, string element, string lane, int columns, int extras, IReadOnlyList<string> splats, string expression)
     {
         Target = target;
         Element = element;
         Lane = lane;
-        Lanes = lanes;
         Columns = columns;
         Extras = extras;
         Splats = splats;
@@ -59,12 +58,6 @@ internal sealed class VectorPlan
     /// primitive, in which case it is that primitive.
     /// </summary>
     public string Lane { get; }
-
-    /// <summary>
-    /// How many lanes of <see cref="Lane"/> one component spans: one when the component is the lane, and the number of
-    /// fields it is worth when the component is equivalent to a value type of them.
-    /// </summary>
-    public int Lanes { get; }
 
     /// <summary>
     /// The number of columns of the kernel, which is one more than the highest column the expression reads.
@@ -180,7 +173,6 @@ internal static class VectorAnalysis
         if (ElementType(targetParameter) is not { } element) return null;
         if (BackingOf(element) is not { } backing) return null;
         if (assignment.Left is MemberAccessExpressionSyntax written && written.Name.Identifier.Text != backing.Field) return null;
-        if (Value(assignment, backing) is not { } value) return null;
 
         var columns = Columns(method);
         if (!columns.TryGetValue(targetParameter.Name, out var targetIndex)) return null;
@@ -188,7 +180,18 @@ internal static class VectorAnalysis
         var values = Values(method);
         var context = new Context(method, model, backing.Lane, parameters, columns, values, backing.Field, new List<string>());
         var division = false;
-        var body = Translate(value, context, ref division);
+        string? body;
+
+        if (assignment.IsKind(SyntaxKind.SimpleAssignmentExpression))
+        {
+            if (Value(assignment, backing) is not { } value) return null;
+
+            body = Translate(value, context, ref division);
+        }
+        else
+        {
+            body = Translate(assignment, context, ref division);
+        }
 
         if (body is null) return null;
         if (division && !IsReal(backing.Lane)) return null;
@@ -197,7 +200,6 @@ internal static class VectorAnalysis
             targetIndex,
             element.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
             backing.Lane.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
-            backing.Lanes,
             columns.Count,
             values.Count,
             context.Splats,
@@ -258,6 +260,17 @@ internal static class VectorAnalysis
 
         switch (node)
         {
+            // A compound assignment states its operation in its own kind and keeps only the operand on its right, so
+            // `value[i] *= factor` is read as the `value[i] * factor` it means rather than as `factor`.
+            case AssignmentExpressionSyntax assignment when Compound(assignment.Kind()) is { } compound:
+                {
+                    if (compound == "/") division = true;
+
+                    var left = Translate(assignment.Left, context, ref division);
+                    var right = Translate(assignment.Right, context, ref division);
+                    return left is null || right is null ? null : "(" + left + " " + compound + " " + right + ")";
+                }
+
             case LiteralExpressionSyntax literal when literal.IsKind(SyntaxKind.NumericLiteralExpression):
                 return context.Splat(literal.Token.Text);
 
@@ -265,13 +278,13 @@ internal static class VectorAnalysis
                 return Translate(parenthesized.Expression, context, ref division) is { } inner ? "(" + inner + ")" : null;
 
             case BinaryExpressionSyntax binary when Operator(binary.Kind()) is { } operation:
-            {
-                if (binary.Kind() == SyntaxKind.DivideExpression) division = true;
+                {
+                    if (binary.Kind() == SyntaxKind.DivideExpression) division = true;
 
-                var left = Translate(binary.Left, context, ref division);
-                var right = Translate(binary.Right, context, ref division);
-                return left is null || right is null ? null : "(" + left + " " + operation + " " + right + ")";
-            }
+                    var left = Translate(binary.Left, context, ref division);
+                    var right = Translate(binary.Right, context, ref division);
+                    return left is null || right is null ? null : "(" + left + " " + operation + " " + right + ")";
+                }
 
             case PrefixUnaryExpressionSyntax unary when unary.IsKind(SyntaxKind.UnaryMinusExpression):
                 return Translate(unary.Operand, context, ref division) is { } negated ? "(-" + negated + ")" : null;
@@ -310,14 +323,25 @@ internal static class VectorAnalysis
 
     private static string? Operator(SyntaxKind kind) => kind switch
     {
-        SyntaxKind.AddExpression      => "+",
+        SyntaxKind.AddExpression => "+",
         SyntaxKind.SubtractExpression => "-",
         SyntaxKind.MultiplyExpression => "*",
-        SyntaxKind.DivideExpression   => "/",
-        _                             => null
+        SyntaxKind.DivideExpression => "/",
+        _ => null
     };
 
-    private static string Wrap(Context context, string value) => "new " + VECTOR + "<" + context.Lane + ">(" + value + ")";
+    /// <summary>
+    /// The operation a compound assignment applies, as the operator that spells it.
+    /// </summary>
+    /// <param name="kind">The kind of the assignment.</param>
+    private static string? Compound(SyntaxKind kind) => kind switch
+    {
+        SyntaxKind.AddAssignmentExpression => "+",
+        SyntaxKind.SubtractAssignmentExpression => "-",
+        SyntaxKind.MultiplyAssignmentExpression => "*",
+        SyntaxKind.DivideAssignmentExpression => "/",
+        _ => null
+    };
 
     /// <summary>
     /// The type a column of <paramref name="element"/> steps over, and the field of the component that holds it.
@@ -325,7 +349,7 @@ internal static class VectorAnalysis
     /// <param name="element">The component type of a column.</param>
     private static Backing? BackingOf(ITypeSymbol element)
     {
-        if (IsVectorElement(element)) return new Backing(element, null, 1);
+        if (IsVectorElement(element)) return new Backing(element, null);
         if (element is not INamedTypeSymbol named || named.TypeKind != TypeKind.Struct) return null;
         if (named.IsRefLikeType) return null;
         if (HasExplicitLayout(named)) return null;
@@ -337,64 +361,26 @@ internal static class VectorAnalysis
         {
             if (attribute.AttributeClass is not { } declaration) continue;
             if (declaration.ContainingNamespace.ToDisplayString() != "Gubbins.Span") continue;
+            if (declaration.Name != "SpanAsAttribute") continue;
 
             var value = Bridged(attribute);
             if (value is null) continue;
+            if (!IsVectorElement(value)) continue;
 
-            if (declaration.Name == "SpanAsAttribute")
-            {
-                if (!IsVectorElement(value)) continue;
+            var members = named.GetMembers()
+                .OfType<IFieldSymbol>()
+                .Where(field => !field.IsStatic && !field.IsImplicitlyDeclared && SymbolEqualityComparer.Default.Equals(field.Type, value))
+                .ToArray();
 
-                var members = named.GetMembers()
-                    .OfType<IFieldSymbol>()
-                    .Where(field => !field.IsStatic && !field.IsImplicitlyDeclared && SymbolEqualityComparer.Default.Equals(field.Type, value))
-                    .ToArray();
+            if (members.Length != 1) continue;
 
-                if (members.Length != 1) continue;
-
-                return new Backing(value, members[0].Name, 1);
-            }
-
-            if (declaration.Name != "SpanToAttribute") continue;
-
-            // The bridge reinterprets the component as the value type, so one component spans that value's lanes. Only
-            // the numerics types are named here: their lane and count are known without asking for a layout.
-            if (Lanes(value) is not { } bridged) continue;
-
-            return new Backing(bridged.Lane, null, bridged.Count);
+            return new Backing(value, members[0].Name);
         }
 
+        // A SpanTo component is one whole value, so its lanes are the value's fields and a kernel writes them together:
+        // no single lane is an expression the body reads, and `position[i].X` over a component per element is a stride a
+        // vector cannot express. Such a component keeps the scalar path, which is always correct.
         return null;
-    }
-
-    /// <summary>
-    /// The lane type and lane count a bridged value type stands for.
-    /// </summary>
-    /// <param name="value">The value type a bridge names.</param>
-    private static (ITypeSymbol Lane, int Count)? Lanes(ITypeSymbol value)
-    {
-        if (IsVectorElement(value)) return (value, 1);
-        if (value is not INamedTypeSymbol named) return null;
-        if (named.ContainingNamespace.ToDisplayString() != "System.Numerics") return null;
-
-        var count = named.Name switch
-        {
-            "Vector2"    => 2,
-            "Vector3"    => 3,
-            "Vector4"    => 4,
-            "Quaternion" => 4,
-            _            => 0
-        };
-
-        if (count == 0) return null;
-
-        // Those types are built out of floats, so the lane is the first float field they declare.
-        var lane = named.GetMembers()
-            .OfType<IFieldSymbol>()
-            .Select(field => field.Type)
-            .FirstOrDefault(IsReal);
-
-        return lane is null ? null : (lane, count);
     }
 
     /// <summary>
@@ -499,18 +485,15 @@ internal static class VectorAnalysis
     /// </summary>
     private readonly struct Backing
     {
-        public Backing(ITypeSymbol lane, string? field, int lanes)
+        public Backing(ITypeSymbol lane, string? field)
         {
-            Lane  = lane;
+            Lane = lane;
             Field = field;
-            Lanes = lanes;
         }
 
         public ITypeSymbol Lane { get; }
 
         public string? Field { get; }
-
-        public int Lanes { get; }
     }
 
     private sealed class Context
@@ -534,16 +517,16 @@ internal static class VectorAnalysis
             string? field,
             List<string> splats)
         {
-            m_Method     = method;
-            m_Model      = model;
-            m_Lane       = lane;
+            m_Method = method;
+            m_Model = model;
+            m_Lane = lane;
             m_Parameters = parameters;
-            m_Columns    = columns;
-            m_Values     = values;
-            m_Field      = field;
-            m_Splats     = splats;
+            m_Columns = columns;
+            m_Values = values;
+            m_Field = field;
+            m_Splats = splats;
 
-            Lane   = lane.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+            Lane = lane.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
             IsReal = lane.SpecialType is SpecialType.System_Single or SpecialType.System_Double;
         }
 

@@ -12,14 +12,14 @@ public class ComponentFilterSemanticsTests
     private record struct CompD;
 
     private record struct CompE;
-    
+
     [Test]
     public void SimpleTest()
     {
         using var repository = new EntityRepository(TestAllocator.Shared);
-        var target = repository.Insert(new CompB {Value = 1});
+        var target = repository.Insert(new CompB { Value = 1 });
         var chunks = repository.Command(new ComponentFilter().Include<CompA>());
- var entities = chunks.Segments<Entity>();
+        var entities = chunks.Segments<Entity>();
         Assert.That(entities.Count, Is.Not.EqualTo(1), "the deleted chunk is not matched");
     }
 
@@ -28,12 +28,12 @@ public class ComponentFilterSemanticsTests
     {
         using var repository = new EntityRepository(TestAllocator.Shared);
 
-        var abc = repository.Insert(new CompA {Value = 1}, new CompB {Value = 2}, new CompC {Value = 3});
-        repository.Insert(new CompA {Value = 4}, new CompC {Value = 5});
+        var abc = repository.Insert(new CompA { Value = 1 }, new CompB { Value = 2 }, new CompC { Value = 3 });
+        repository.Insert(new CompA { Value = 4 }, new CompC { Value = 5 });
 
         var filter = new ComponentFilter().Include<CompA>().Include<CompB>().Include<CompC>();
         var chunks = repository.Command(filter);
- var entities = chunks.Segments<Entity>();
+        var entities = chunks.Segments<Entity>();
         Assert.That(entities.Count, Is.EqualTo(1), "only the matching chunk is visited");
     }
 
@@ -48,7 +48,7 @@ public class ComponentFilterSemanticsTests
 
         var filter = new ComponentFilter().Include<CompA, CompB, CompC>().Exclude<CompD, CompE>();
         var chunks = repository.Command(filter);
- var entities = chunks.Segments<Entity>();
+        var entities = chunks.Segments<Entity>();
         Assert.That(entities.Elements.Count, Is.EqualTo(1));
         Assert.That(entities.Count, Is.EqualTo(1), "only the matching chunk is visited");
     }
@@ -141,12 +141,12 @@ public class ComponentFilterSemanticsTests
         var result1 = chunks1.Segments<Entity>();
         var result2 = chunks2.Segments<Entity>();
 
-        var expected = new[] {target1.Index, target2.Index};
+        var expected = new[] { target1.Index, target2.Index };
 
         Assert.Multiple(() =>
         {
-            Assert.That(result1.Elements, Is.EquivalentTo(expected));
-            Assert.That(result2.Elements, Is.EquivalentTo(expected));
+            Assert.That(result1.GetIndexes(), Is.EquivalentTo(expected));
+            Assert.That(result2.GetIndexes(), Is.EquivalentTo(expected));
         });
     }
 

@@ -25,7 +25,7 @@ public class EnableDisableTests
         Assert.That(repository.Disable(target), Is.True);
 
         var chunks = repository.Query(new ComponentFilter().Include<CompA>());
- var entities = chunks.Segments<Entity>();
+        var entities = chunks.Segments<Entity>();
 
         Assert.Multiple(() =>
         {
@@ -47,9 +47,9 @@ public class EnableDisableTests
         Assert.That(repository.Enable(target), Is.True);
 
         var chunks = repository.Query(new ComponentFilter().Include<CompA>().Include<CompB>());
- var entities = chunks.Segments<Entity>();
- var valuesA = chunks.Segments<CompA>();
- var valuesB = chunks.Segments<CompB>();
+        var entities = chunks.Segments<Entity>();
+        var valuesA = chunks.Segments<CompA>();
+        var valuesB = chunks.Segments<CompB>();
 
         Assert.Multiple(() =>
         {
@@ -88,7 +88,7 @@ public class EnableDisableTests
         repository.Enable(target);
 
         var chunks = repository.Query(new ComponentFilter().Include<CompA>());
- var values = chunks.Segments<CompA>();
+        var values = chunks.Segments<CompA>();
 
         Assert.That(values.Elements[0].Value, Is.EqualTo(42));
     }
@@ -109,19 +109,19 @@ public class EnableDisableTests
         var filter = new ComponentFilter().Include<CompA>();
         Assert.Multiple(() =>
         {
-            Assert.That(ReadValues(repository, filter), Is.EquivalentTo(new[] {0, 2, 3, 5}));
-            Assert.That(AllEnabled(repository, entities), Is.EqualTo(new[] {true, false, true, true, false, true}));
+            Assert.That(ReadValues(repository, filter), Is.EquivalentTo(new[] { 0, 2, 3, 5 }));
+            Assert.That(AllEnabled(repository, entities), Is.EqualTo(new[] { true, false, true, true, false, true }));
         });
 
         // The survivors keep working after the source chunk compacted.
         repository.Update(entities[5], new CompA(55));
-        Assert.That(ReadValues(repository, filter), Is.EquivalentTo(new[] {0, 2, 3, 55}));
+        Assert.That(ReadValues(repository, filter), Is.EquivalentTo(new[] { 0, 2, 3, 55 }));
 
         repository.Enable(entities[1]);
         repository.Enable(entities[4]);
         Assert.Multiple(() =>
         {
-            Assert.That(ReadValues(repository, filter), Is.EquivalentTo(new[] {0, 1, 2, 3, 4, 55}));
+            Assert.That(ReadValues(repository, filter), Is.EquivalentTo(new[] { 0, 1, 2, 3, 4, 55 }));
             Assert.That(repository.IsEnabled(entities[1]), Is.True);
             Assert.That(repository.IsEnabled(entities[4]), Is.True);
         });
@@ -145,7 +145,7 @@ public class EnableDisableTests
         Assert.Multiple(() =>
         {
             Assert.That(enabledEntities.Elements.Count, Is.EqualTo(1));
-            Assert.That(disabledEntities.Count, Is.EqualTo(1), "only the matching chunk is visited");
+            Assert.That(disabledEntities.ElementCount, Is.EqualTo(1), "only the enabled entity is visible");
             Assert.That(allEntities.Elements.Count, Is.EqualTo(2));
             Assert.That(other.Index, Is.Not.EqualTo(target.Index));
         });
@@ -225,8 +225,8 @@ public class EnableDisableTests
 
         var filter = new ComponentFilter().Include<CompA>().Include<CompB>();
         var chunks = repository.Query(filter);
- var valuesA = chunks.Segments<CompA>();
- var valuesB = chunks.Segments<CompB>();
+        var valuesA = chunks.Segments<CompA>();
+        var valuesB = chunks.Segments<CompB>();
 
         Assert.Multiple(() =>
         {
@@ -262,11 +262,11 @@ public class EnableDisableTests
         using var repository = new EntityRepository(TestAllocator.Shared);
         var target = repository.Insert(new CompA(1));
 
-        Assert.That(repository.AddComponent(target, new HugeComp {Marker = 7}), Is.True);
+        Assert.That(repository.AddComponent(target, new HugeComp { Marker = 7 }), Is.True);
 
         var chunks = repository.Query(new ComponentFilter().Include<CompA>().Include<HugeComp>());
- var valuesA = chunks.Segments<CompA>();
- var valuesHuge = chunks.Segments<HugeComp>();
+        var valuesA = chunks.Segments<CompA>();
+        var valuesHuge = chunks.Segments<HugeComp>();
 
         Assert.Multiple(() =>
         {
@@ -299,7 +299,7 @@ public class EnableDisableTests
         Assert.Multiple(() =>
         {
             Assert.That(enabledEntities.Elements.Count, Is.EqualTo(0));
-            Assert.That(disabledEntities.Count, Is.EqualTo(1), "only the matching chunk is visited");
+            Assert.That(disabledEntities.ElementCount, Is.EqualTo(1), "only the enabled entity is visible");
         });
     }
 
@@ -309,7 +309,7 @@ public class EnableDisableTests
     private static List<int> ReadValues(EntityRepository repository, ComponentFilter filter)
     {
         var chunks = repository.Query(filter);
- var values = chunks.Segments<CompA>();
+        var values = chunks.Segments<CompA>();
         var result = new List<int>(values.Elements.Count);
         for (var i = 0; i < values.Elements.Count; i++)
         {

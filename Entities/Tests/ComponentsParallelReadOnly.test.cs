@@ -41,7 +41,7 @@ public sealed class ComponentsParallelReadOnlyTests
     {
         using var repository = CreateRepository();
         var chunks = repository.Query(filter);
- var values = chunks.Segments<int>();
+        var values = chunks.Segments<int>();
 
         Assert.That(Sum(values), Is.EqualTo(ENTITY_COUNT));
     }
@@ -51,7 +51,7 @@ public sealed class ComponentsParallelReadOnlyTests
     {
         using var repository = CreateRepository();
         var chunks = repository.Query(filter);
- var values = chunks.Segments<int>();
+        var values = chunks.Segments<int>();
 
         var accumulator = new int[1];
         values.ApplyParallel(accumulator, static (ReadOnlySpan<int> span, int[] sink) => Interlocked.Add(ref sink[0], span.Length), 4);
@@ -89,7 +89,7 @@ public sealed class ComponentsParallelReadOnlyTests
 
         var invoked = 0;
         var chunks = repository.Query(filter);
- var values = chunks.Segments<int>();
+        var values = chunks.Segments<int>();
         values.ApplyParallel(0, (ReadOnlySpan<int> span, int state) => invoked += span.Length);
 
         Assert.That(invoked, Is.Zero);

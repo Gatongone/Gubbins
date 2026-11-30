@@ -22,7 +22,7 @@ public class QueryCommandSeparationTests
         var before = repository.Version;
 
         ReadOnlyChunks chunks = query.Query(filter);
- var values = chunks.Segments<CompA>();
+        var values = chunks.Segments<CompA>();
 
         Assert.Multiple(() =>
         {
@@ -80,14 +80,14 @@ public class QueryCommandSeparationTests
         var hidden = query.Query(filter);
         var hiddenValues = hidden.Segments<CompA>();
         {
-            Assert.That(hiddenValues.Count, Is.Zero, "A disabled entity is invisible to the query role.");
+            Assert.That(hiddenValues.ElementCount, Is.Zero, "A disabled entity is invisible to the query role.");
         }
 
         command.SetEnabled(entity, true);
         command.AddComponent(entity, new CompB(3));
 
         var chunks = query.Query(new ComponentFilter().Include<CompA>().Include<CompB>());
- var values = chunks.Segments<CompA>();
+        var values = chunks.Segments<CompA>();
 
         Assert.Multiple(() =>
         {

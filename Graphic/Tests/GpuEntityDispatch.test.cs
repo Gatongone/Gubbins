@@ -64,7 +64,7 @@ public static partial class EntityProbeKernels
     public static void ScaleBy(int index, ReadOnlySpan<ProbePosition> position, Span<ProbePosition> target, float scale)
     {
         var p = position[index];
-        target[index] = new ProbePosition((int) (p.Value * scale));
+        target[index] = new ProbePosition((int)(p.Value * scale));
     }
 }
 

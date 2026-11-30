@@ -41,19 +41,19 @@ public class EntityQueryTests
     {
         using var repository = new EntityRepository(TestAllocator.Shared);
 
-        var onlyA1 = repository.Insert(new CompA {Value = 1});
-        var onlyA2 = repository.Insert(new CompA {Value = 2});
-        var withAb = repository.Insert(new CompA {Value = 3}, new CompB {Value = 30});
+        var onlyA1 = repository.Insert(new CompA { Value = 1 });
+        var onlyA2 = repository.Insert(new CompA { Value = 2 });
+        var withAb = repository.Insert(new CompA { Value = 3 }, new CompB { Value = 30 });
         var filter = new ComponentFilter().Include<CompA>();
         var chunks = repository.Query(filter);
- var entities = chunks.Segments<Entity>();
- var values = chunks.Segments<Entity>();
+        var entities = chunks.Segments<Entity>();
+        var values = chunks.Segments<Entity>();
 
         Assert.Multiple(() =>
         {
             Assert.That(entities.Elements.Count, Is.EqualTo(3));
             Assert.That(values.Elements.Count, Is.EqualTo(3));
-            CollectionAssert.AreEquivalent(new[] {onlyA1.Index, onlyA2.Index, withAb.Index}, SegmentHelpers.IndexesOf(entities));
+            CollectionAssert.AreEquivalent(new[] { onlyA1.Index, onlyA2.Index, withAb.Index }, SegmentHelpers.IndexesOf(entities));
         });
     }
 
@@ -62,14 +62,14 @@ public class EntityQueryTests
     {
         using var repository = new EntityRepository(TestAllocator.Shared);
 
-        var target = repository.Insert(new CompA {Value = 1}, new CompB {Value = 10});
-        repository.Insert(new CompA {Value = 2}, new CompB {Value = 20}, new CompC {Value = 200});
-        repository.Insert(new CompA {Value = 3});
+        var target = repository.Insert(new CompA { Value = 1 }, new CompB { Value = 10 });
+        repository.Insert(new CompA { Value = 2 }, new CompB { Value = 20 }, new CompC { Value = 200 });
+        repository.Insert(new CompA { Value = 3 });
 
         var filter = new ComponentFilter().Include<CompA>().Include<CompB>().Exclude<CompC>();
         var chunks = repository.Query(filter);
- var entities = chunks.Segments<Entity>();
- var valuesA = chunks.Segments<CompA>();
+        var entities = chunks.Segments<Entity>();
+        var valuesA = chunks.Segments<CompA>();
 
         Assert.Multiple(() =>
         {
@@ -88,14 +88,14 @@ public class EntityQueryTests
 
         for (var i = 0; i < 10; i++)
         {
-            var entity = repository.Insert(new HugeComp {Marker = (byte) i});
+            var entity = repository.Insert(new HugeComp { Marker = (byte)i });
             insertedIndexes.Add(entity.Index);
         }
 
         var filter = new ComponentFilter().Include<HugeComp>();
         var chunks = repository.Query(filter);
- var entities = chunks.Segments<Entity>();
- var values = chunks.Segments<HugeComp>();
+        var entities = chunks.Segments<Entity>();
+        var values = chunks.Segments<HugeComp>();
 
         Assert.Multiple(() =>
         {
@@ -110,7 +110,7 @@ public class EntityQueryTests
     public void Get_InvalidIndex_ShouldThrow()
     {
         using var repository = new EntityRepository(TestAllocator.Shared);
-        repository.Insert(new CompA {Value = 1});
+        repository.Insert(new CompA { Value = 1 });
 
         Assert.Throws<IndexOutOfRangeException>(() => _ = repository.GetRecord(-1));
         Assert.Throws<IndexOutOfRangeException>(() => _ = repository.GetRecord(10));

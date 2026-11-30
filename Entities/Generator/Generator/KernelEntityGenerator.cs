@@ -433,38 +433,15 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         }
 
         builder.AppendLine(indent + "    var __width = global::System.Numerics.Vector<" + plan.Lane + ">.Count;");
-        builder.AppendLine(indent + "    var __lanes = " + plan.Lanes + ";");
-
-        if (plan.Lanes > 1)
-        {
-            // A component that is a whole value type spans several lanes, so a block has to cover whole components: a
-            // partial one would leave the tail to redo elements the block already wrote.
-            builder.AppendLine(indent + "    var __step = __width - __width % __lanes;");
-            builder.AppendLine(indent + "    var __covered = length * __lanes;");
-            builder.AppendLine(indent + "    var __end = __covered - __covered % __step;");
-            builder.AppendLine();
-            builder.AppendLine(indent + "    for (var __lane = 0; __lane < __end; __lane += __step)");
-            builder.AppendLine(indent + "    {");
-            builder.AppendLine(indent + "        global::System.Numerics.Vector.StoreUnsafe(");
-            builder.AppendLine(indent + "            " + plan.Emit(column => Load(kernel, plan, column, "__lane"), position => extras + kernel.Extras[position].Name) + ",");
-            builder.AppendLine(indent + "            ref global::System.Runtime.InteropServices.MemoryMarshal.GetReference(" + Lane(kernel, plan, plan.Target) + "),");
-            builder.AppendLine(indent + "            (nuint)__lane);");
-            builder.AppendLine(indent + "    }");
-            builder.AppendLine();
-            builder.AppendLine(indent + "    __index = __end / __lanes;");
-        }
-        else
-        {
-            builder.AppendLine(indent + "    var __end = length - length % __width;");
-            builder.AppendLine();
-            builder.AppendLine(indent + "    for (; __index < __end; __index += __width)");
-            builder.AppendLine(indent + "    {");
-            builder.AppendLine(indent + "        global::System.Numerics.Vector.StoreUnsafe(");
-            builder.AppendLine(indent + "            " + plan.Emit(column => Load(kernel, plan, column, "__index"), position => extras + kernel.Extras[position].Name) + ",");
-            builder.AppendLine(indent + "            ref global::System.Runtime.InteropServices.MemoryMarshal.GetReference(" + Lane(kernel, plan, plan.Target) + "),");
-            builder.AppendLine(indent + "            (nuint)__index);");
-            builder.AppendLine(indent + "    }");
-        }
+        builder.AppendLine(indent + "    var __end = length - length % __width;");
+        builder.AppendLine();
+        builder.AppendLine(indent + "    for (; __index < __end; __index += __width)");
+        builder.AppendLine(indent + "    {");
+        builder.AppendLine(indent + "        global::System.Numerics.Vector.StoreUnsafe(");
+        builder.AppendLine(indent + "            " + plan.Emit(column => Load(kernel, plan, column, "__index"), position => extras + kernel.Extras[position].Name) + ",");
+        builder.AppendLine(indent + "            ref global::System.Runtime.InteropServices.MemoryMarshal.GetReference(" + Lane(kernel, plan, plan.Target) + "),");
+        builder.AppendLine(indent + "            (nuint)__index);");
+        builder.AppendLine(indent + "    }");
 
         builder.AppendLine(indent + "}");
         builder.AppendLine(indent + "#endif");
@@ -574,14 +551,6 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         }
     }
 
-    /// <summary>
-    /// The layout type the projection takes its segments from: the write side when the kernel writes a column, the
-    /// read side when it only reads, which is the side the repository interface it asks for hands out.
-    /// </summary>
-    private static string LayoutType(Kernel kernel)
-        => kernel.Columns.Any(column => column.Writable)
-            ? "global::Gubbins.Entities.ChunkLayout"
-            : "global::Gubbins.Entities.ReadOnlyChunkLayout";
 
     /// <summary>
     /// The segment view type the projection walks, which is the write side when the kernel writes a column and the read
@@ -778,7 +747,7 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         // to be one per projection rather than one per method name.
         var columns = string.Join("_", method.Parameters.Select(parameter => parameter.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)).Where(type => type.Contains("Span")));
 
-        return "__" + method.Name + "_" + (uint) columns.GetHashCode() + "Filter";
+        return "__" + method.Name + "_" + (uint)columns.GetHashCode() + "Filter";
     }
 
     /// <summary>

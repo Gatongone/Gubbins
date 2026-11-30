@@ -79,7 +79,7 @@ public class ChangeTrackingTests
         repository.Delete(target);
 
         var chunks = repository.Query(new ComponentFilter().Include<CompA>(), before);
- var entities = chunks.Segments<Entity>();
+        var entities = chunks.Segments<Entity>();
 
         Assert.Multiple(() =>
         {
@@ -175,7 +175,7 @@ public class ChangeTrackingTests
         Assert.Multiple(() =>
         {
             Assert.That(third.Count, Is.EqualTo(1), "Only the chunk the update touched is yielded.");
-            Assert.That(values.Count, Is.EqualTo(10));
+            Assert.That(values.ElementCount, Is.EqualTo(10));
         });
     }
 
@@ -194,7 +194,7 @@ public class ChangeTrackingTests
         repository.Update(entities[0], new CompA(1));
 
         var chunks = repository.Query(filter, since);
- var bodies = chunks.Segments<Entity>();
+        var bodies = chunks.Segments<Entity>();
 
         Assert.Multiple(() =>
         {
@@ -254,12 +254,12 @@ public class ChangeTrackingTests
         repository.Disable(entities[0]);
 
         var chunks = repository.Query(filter, since);
- var values = chunks.Segments<CompA>();
+        var values = chunks.Segments<CompA>();
 
         Assert.Multiple(() =>
         {
             Assert.That(chunks.Count, Is.EqualTo(1), "Only the chunk the move touched is yielded.");
-            Assert.That(values.Count, Is.EqualTo(9), "The disabled entity left that chunk for the disabled archetype.");
+            Assert.That(values.ElementCount, Is.EqualTo(9), "The disabled entity left that chunk for the disabled archetype.");
         });
     }
 
