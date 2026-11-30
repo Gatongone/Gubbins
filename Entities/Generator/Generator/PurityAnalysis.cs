@@ -122,6 +122,11 @@ internal static class PurityAnalysis
     /// <summary>
     /// Whether an assignment target is one this kernel owns: an element of a column, or a local.
     /// </summary>
+    /// <remarks>
+    /// A field of one element is part of that element, so <c>position[i].Value += step</c> writes the column exactly
+    /// the way <c>position[i] = value</c> does. Refusing it made the most natural way to write a kernel the one that
+    /// never got the chunked projection.
+    /// </remarks>
     private static bool IsWritable(ExpressionSyntax target, HashSet<string> locals, HashSet<string> columns)
     {
         switch (target)
@@ -134,6 +139,9 @@ internal static class PurityAnalysis
 
             case MemberAccessExpressionSyntax member when member.Expression is IdentifierNameSyntax owner:
                 return locals.Contains(owner.Identifier.Text);
+
+            case MemberAccessExpressionSyntax member when member.Expression is ElementAccessExpressionSyntax element:
+                return IsWritable(element, locals, columns);
 
             case ParenthesizedExpressionSyntax parenthesized:
                 return IsWritable(parenthesized.Expression, locals, columns);

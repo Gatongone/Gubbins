@@ -66,6 +66,19 @@ public static partial class KernelSystems
     {
         value[i] *= factor;
     }
+
+    /// <summary>
+    /// Writes one field of a component in place, which is the shape a parallel projection has to accept as a write to
+    /// the column rather than to something shared.
+    /// </summary>
+    /// <param name="i">The element index.</param>
+    /// <param name="position">The column written in place.</param>
+    /// <param name="step">The distance every element advances by.</param>
+    [Pass]
+    public static void Shift(int i, Span<KernelPosition> position, float step)
+    {
+        position[i].Value += step;
+    }
 }
 
 /// <summary>
@@ -235,5 +248,36 @@ public sealed class KernelEntityProjectionTests
 
         Assert.That(expected, Is.EqualTo(COUNT), "every entity is advanced exactly once");
         Assert.That(untouched, Is.Zero);
+    }
+
+    /// <summary>
+    /// A body that writes a field of the component writes the column, so it earns the same chunked projection: every
+    /// entity of a long world is advanced exactly once.
+    /// </summary>
+    [Test]
+    public void EntityProjection_ShouldChunkAFieldWrite()
+    {
+        const int COUNT = 300_000;
+        const float STEP = 2.5f;
+
+        using var repository = new EntityRepository(TestAllocator.Shared, CHUNK_SIZE);
+        for (var i = 0; i < COUNT; i++)
+        {
+            repository.Insert(new KernelPosition { Value = 10f });
+        }
+
+        KernelSystems.Shift(repository, STEP);
+
+        var chunks = repository.Command(new ComponentFilter().Include<KernelPosition>());
+        var elements = chunks.Segments<KernelPosition>().Elements;
+
+        var total = 0f;
+        foreach (ref readonly var position in elements)
+        {
+            total += position.Value;
+        }
+
+        Assert.That(elements.Count, Is.EqualTo(COUNT));
+        Assert.That(total, Is.EqualTo(COUNT * (10f + STEP)), "every entity is advanced exactly once");
     }
 }
