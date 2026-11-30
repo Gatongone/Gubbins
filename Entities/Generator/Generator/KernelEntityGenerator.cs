@@ -287,11 +287,11 @@ public sealed class KernelEntityGenerator : ISourceGenerator
             builder.AppendLine(body + "    __elements += segments0[segment].Length;");
             builder.AppendLine(body + "}");
             builder.AppendLine();
-            builder.AppendLine(body + "if (__elements >= global::Gubbins.Span.ParallelRange.ChunkingThreshold)");
+            builder.AppendLine(body + "if (__elements >= global::Gubbins.Span.ParallelRange.CHUNKING_THRESHOLD)");
             builder.AppendLine(body + "{");
             builder.AppendLine(body + "    global::Gubbins.Span.ParallelRange.For(");
             builder.AppendLine(body + "        " + segmentCount + ",");
-            builder.AppendLine(body + "        global::Gubbins.Span.ParallelRange.WorkersFor(__elements),");
+            builder.AppendLine(body + "        global::Gubbins.Span.ParallelRange.WorkersForBytes((long)__elements * " + Footprint(kernel) + "),");
             builder.AppendLine(body + "        new " + stateName + "(" + string.Join(", ", StateArguments(kernel)) + "),");
             builder.AppendLine(body + "        static (start, count, state) =>");
             builder.AppendLine(body + "        {");
@@ -481,6 +481,23 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         => kernel.Columns.Any(column => column.Writable)
             ? "global::Gubbins.Entities.ChunkLayout"
             : "global::Gubbins.Entities.ReadOnlyChunkLayout";
+
+    /// <summary>
+    /// The bytes one entity of every column costs, which is what decides how many workers are worth waking: a
+    /// projection moves its whole working set on every pass, so its split has to follow the memory it touches rather
+    /// than the number of entities.
+    /// </summary>
+    private static string Footprint(Kernel kernel)
+    {
+        var sizes = new List<string>();
+        foreach (var column in kernel.Columns)
+        {
+            var element = column.Element.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+            sizes.Add("global::Gubbins.Unsafe.Native.GetStackSize<" + element + ">()");
+        }
+
+        return sizes.Count == 1 ? sizes[0] : "(" + string.Join(" + ", sizes) + ")";
+    }
 
     /// <summary>
     /// A deterministic suffix derived from the kernel signature, so two overloads of the same name do not emit the

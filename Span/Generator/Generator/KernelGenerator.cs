@@ -347,10 +347,11 @@ public sealed class KernelGenerator : ISourceGenerator
         builder.AppendLine(indent + "{");
         builder.AppendLine(body + "var length = " + Length(kernel, ".Length") + ";");
         builder.AppendLine();
-        builder.AppendLine(body + "if (length >= global::Gubbins.Span.ParallelRange.ChunkingThreshold)");
+        builder.AppendLine(body + "if (length >= global::Gubbins.Span.ParallelRange.CHUNKING_THRESHOLD)");
         builder.AppendLine(body + "{");
         builder.AppendLine(body + "    global::Gubbins.Span.ParallelRange.For(");
         builder.AppendLine(body + "        length,");
+        builder.AppendLine(body + "        global::Gubbins.Span.ParallelRange.WorkersForBytes((long)length * " + Footprint(kernel) + "),");
         builder.AppendLine(body + "        new " + state.Name + "(" + string.Join(", ", state.Arguments) + "),");
         builder.AppendLine(body + "        static (start, count, state) =>");
         builder.AppendLine(body + "        {");
@@ -422,6 +423,26 @@ public sealed class KernelGenerator : ISourceGenerator
     {
         var modifier = extra.RefKind == RefKind.In ? "in " : extra.RefKind == RefKind.Ref ? "ref " : string.Empty;
         return modifier + prefix + extra.Name;
+    }
+
+    /// <summary>
+    /// The bytes one element of every column costs, which is what decides how many workers are worth waking: an
+    /// elementwise projection moves its whole working set on every pass, so its split has to follow the memory it
+    /// touches rather than the number of elements.
+    /// </summary>
+    private static string Footprint(Kernel kernel)
+    {
+        var sizes = new List<string>();
+        foreach (var column in kernel.Columns)
+        {
+            var element = column.Parameter.Type is INamedTypeSymbol named && named.TypeArguments.Length == 1
+                ? Element(named)
+                : "byte";
+
+            sizes.Add("global::Gubbins.Unsafe.Native.GetStackSize<" + element + ">()");
+        }
+
+        return sizes.Count == 1 ? sizes[0] : "(" + string.Join(" + ", sizes) + ")";
     }
 
     private static void AppendColumnParameterDocs(StringBuilder builder, string indent, Kernel kernel, string columnDoc)

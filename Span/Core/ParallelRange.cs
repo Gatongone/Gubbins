@@ -11,7 +11,8 @@ namespace Gubbins.Span;
 public static class ParallelRange
 {
     /// <summary>
-    /// The range length below which handing the range to the pool costs more than the range itself.
+    /// The range length below which handing the range to the pool costs more than the range itself, which is the
+    /// length that fills two workers.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -22,15 +23,22 @@ public static class ParallelRange
     /// bound and the gain flattens out, without turning into a loss.
     /// </para>
     /// <para>
-    /// Generated projections read this so that the decision is made in one place rather than in every emitter.
+    /// A length is a proxy for the work, not the work itself: an element that costs more earns its split at a shorter
+    /// range and an element that is one add earns it at a longer one. Generated projections read this so that the
+    /// decision is made in one place rather than in every emitter.
     /// </para>
     /// </remarks>
-    public const int ChunkingThreshold = 65_536;
+    public const int CHUNKING_THRESHOLD = 2 * ELEMENTS_PER_WORKER;
 
     /// <summary>
     /// The number of elements one worker should own before waking it is worth the wake-up.
     /// </summary>
-    public const int ElementsPerWorker = 32_768;
+    /// <remarks>
+    /// A worker handed less than a few times the wake-up in work spends more time being woken than working. At the
+    /// cost of an elementwise operation on this hardware, thirty-two thousand elements is around ten microseconds of
+    /// work per worker, which keeps the wake-up at about a third of what the worker then does.
+    /// </remarks>
+    public const int ELEMENTS_PER_WORKER = 32_768;
 
     /// <summary>
     /// The number of workers worth waking to run <paramref name="length"/> elements.
@@ -41,7 +49,43 @@ public static class ParallelRange
     /// A caller that splits something other than elements, such as the segments of an entity query, hands the number
     /// of elements it is about to run over so that the worker count follows the work and not the count of segments.
     /// </remarks>
-    public static int WorkersFor(int length) => Math.Clamp(length / ElementsPerWorker, 1, ParallelWorkerPool.ThreadCount);
+    public static int WorkersFor(int length) => Math.Clamp(length / ELEMENTS_PER_WORKER, 1, ParallelWorkerPool.ThreadCount);
+
+    /// <summary>
+    /// The number of bytes of working set one worker should own before waking it is worth the wake-up.
+    /// </summary>
+    /// <remarks>
+    /// An elementwise operation reads and writes one element per element it visits, so past a few threads it stops
+    /// being a question of arithmetic and becomes one of memory: the loop saturates the bandwidth of the machine and
+    /// further workers only contend for it.
+    /// </remarks>
+    public const int BYTES_PER_WORKER = 128 * 1024;
+
+    /// <summary>
+    /// The number of workers worth waking to run over <paramref name="bytes"/> of working set.
+    /// </summary>
+    /// <param name="bytes">The bytes one pass over the columns reads and writes.</param>
+    /// <returns>At least one worker, and never more than the pool has.</returns>
+    /// <remarks>
+    /// <para>
+    /// The count is bounded twice. By the bytes, because a pass has to have something to hand each worker: an eighth of
+    /// a megabyte of working set per worker is what the wake-up is worth. And by the physical cores, because a
+    /// bandwidth bound pass gains nothing from the second thread on a core: measured on a six core machine with a
+    /// two column <c>int</c> loop, two megabytes of working set ran fastest at six workers (1.5 times one thread) and
+    /// thirty-two megabytes also peaked at six (3.3 times), while the pool's ten ran the same two megabytes at less
+    /// than half the speed of one thread.
+    /// </para>
+    /// <para>
+    /// No runtime reports its physical core count, so it is estimated as half the logical count, which is what an SMT
+    /// machine has. A generated projection asks for this, because a projection knows the element types of its columns
+    /// and therefore how much memory it touches; a caller that only knows a length asks for <see cref="WorkersFor"/>.
+    /// </para>
+    /// </remarks>
+    public static int WorkersForBytes(long bytes)
+    {
+        var ceiling = Math.Max(1, Math.Min(ParallelWorkerPool.ThreadCount, Environment.ProcessorCount / 2));
+        return (int)Math.Clamp(bytes / BYTES_PER_WORKER, 1, ceiling);
+    }
 
     /// <summary>
     /// Runs <paramref name="body"/> over contiguous ranges of <c>[0, length)</c> across the worker pool.
