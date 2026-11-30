@@ -710,12 +710,7 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         builder.AppendLine(body + "var chunks = " + query + ";");
         for (var column = 0; column < kernel.Columns.Count; column++)
         {
-            builder.AppendLine(body + "using var column" + column + " = chunks.GetLayout<" + kernel.Columns[column].Element.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat) + ">();");
-        }
-
-        for (var column = 0; column < kernel.Columns.Count; column++)
-        {
-            builder.AppendLine(body + "var segments" + column + " = column" + column + ".Segments;");
+            builder.AppendLine(body + "var segments" + column + " = chunks.Segments<" + kernel.Columns[column].Element.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat) + ">();");
         }
 
         builder.AppendLine();

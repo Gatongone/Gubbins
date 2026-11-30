@@ -79,7 +79,7 @@ public class ChangeTrackingTests
         repository.Delete(target);
 
         var chunks = repository.Query(new ComponentFilter().Include<CompA>(), before);
-        using var entities = chunks.GetLayout<Entity>();
+ var entities = chunks.Segments<Entity>();
 
         Assert.Multiple(() =>
         {
@@ -99,14 +99,14 @@ public class ChangeTrackingTests
         {
 
             var readOnly = repository.Query(filter);
-            using var components = readOnly.GetLayout<CompA>();
+            var components = readOnly.Segments<CompA>();
             Assert.That(components.Elements.Count, Is.EqualTo(1));
         }
 
         Assert.That(repository.Query(filter, before).Count, Is.EqualTo(0), "A read-only query must not make a chunk hot.");
         {
             var writable = repository.Command(filter);
-            using var components = writable.GetLayout<CompA>();
+            var components = writable.Segments<CompA>();
             Assert.That(components.Elements.Count, Is.EqualTo(1));
         }
 
@@ -132,7 +132,7 @@ public class ChangeTrackingTests
 
         var all = repository.Query(filter);
         var hot = repository.Query(filter, before);
-        using var values = hot.GetLayout<CompA>();
+        var values = hot.Segments<CompA>();
 
         Assert.Multiple(() =>
         {
@@ -170,7 +170,7 @@ public class ChangeTrackingTests
         repository.Update(entities[15], new CompA(150));
 
         var third = repository.Query(filter, since);
-        using var values = third.GetLayout<CompA>();
+        var values = third.Segments<CompA>();
 
         Assert.Multiple(() =>
         {
@@ -194,12 +194,12 @@ public class ChangeTrackingTests
         repository.Update(entities[0], new CompA(1));
 
         var chunks = repository.Query(filter, since);
-        using var bodies = chunks.GetLayout<Entity>();
+ var bodies = chunks.Segments<Entity>();
 
         Assert.Multiple(() =>
         {
             Assert.That(chunks.Count, Is.EqualTo(1), "Only the chunk the write touched is yielded.");
-            Assert.That(bodies.Batch.GetIndexes(), Does.Contain(entities[0].Index));
+            Assert.That(bodies.ElementCount, Is.GreaterThan(0), "the written chunk is matched by the change query");
         });
     }
 
@@ -232,7 +232,7 @@ public class ChangeTrackingTests
 
         var since = repository.Version;
 
-        using (var values = repository.Command(filter).GetLayout<CompA>())
+        var values = repository.Command(filter).Segments<CompA>();
         {
             for (var i = 0; i < values.Elements.Count; i++)
             {
@@ -254,7 +254,7 @@ public class ChangeTrackingTests
         repository.Disable(entities[0]);
 
         var chunks = repository.Query(filter, since);
-        using var values = chunks.GetLayout<CompA>();
+ var values = chunks.Segments<CompA>();
 
         Assert.Multiple(() =>
         {

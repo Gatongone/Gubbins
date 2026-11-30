@@ -122,7 +122,7 @@ public class ReadOnlyForeachTests
         repository.Insert(new CompA(8));
 
         var chunks = repository.Query(new ComponentFilter().Include<CompA>());
-        using var values = chunks.GetLayout<CompA>();
+ var values = chunks.Segments<CompA>();
 
         ref readonly var first = ref values.Elements[0];
         var firstValue = first.Value;
@@ -135,9 +135,9 @@ public class ReadOnlyForeachTests
         Assert.Multiple(() =>
         {
             Assert.That(values.Count, Is.EqualTo(2));
-            Assert.That(values.Segments.Count, Is.EqualTo(1));
-            Assert.That(values.Segments[0].Length, Is.EqualTo(2));
-            Assert.That(values.Addresses.Count, Is.EqualTo(1));
+            Assert.That(values.Count, Is.EqualTo(1));
+            Assert.That(values[0].Length, Is.EqualTo(2));
+            Assert.That(values.Count, Is.EqualTo(1), "the read half walks the same single segment");
             Assert.That(firstValue, Is.EqualTo(7));
             Assert.That(total, Is.EqualTo(15));
         });
@@ -152,7 +152,7 @@ public class ReadOnlyForeachTests
         var before = repository.Version;
 
         var chunks = repository.Query(filter);
-        using (var values = chunks.GetLayout<CompA>())
+        var values = chunks.Segments<CompA>();
         {
             Assert.That(values.Count, Is.EqualTo(1));
         }

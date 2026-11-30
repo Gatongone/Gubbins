@@ -632,15 +632,15 @@ namespace Gubbins.Entities
             }
 
             var chunks = group.Query.Query(context);
-            using var entities = chunks.GetLayout<Entity>();
-            using var components = chunks.GetLayout<T>();
+            var entities = chunks.Segments<Entity>();
+            var components = chunks.Segments<T>();
 
             var map = group.SlotMap;
 
             for (var segment = 0; segment < chunks.Count; segment++)
             {
-                var ids = entities.Segments[segment];
-                var comps = components.Segments[segment];
+                var ids = entities[segment];
+                var comps = components[segment];
 
                 for (var j = 0; j < ids.Length; j++)
                 {
@@ -679,12 +679,12 @@ namespace Gubbins.Entities
             }
 
             var chunks = group.Query.Query(context);
-            using var entities = chunks.GetLayout<Entity>();
-            using var components = chunks.GetLayout<T>();
+            var entities = chunks.Segments<Entity>();
+            var components = chunks.Segments<T>();
 
             for (var segment = 0; segment < chunks.Count; segment++)
             {
-                var ids = entities.Segments[segment];
+                var ids = entities[segment];
                 var count = ids.Length;
                 if (count == 0)
                 {
@@ -694,7 +694,7 @@ namespace Gubbins.Entities
                 var job = new ScatterJob<T>
                 {
                     Entities          = ids.AsNativeArray(),
-                    Components        = components.Segments[segment].AsNativeArray(),
+                    Components        = components[segment].AsNativeArray(),
                     SlotByEntityIndex = group.SlotMap,
                     Snapshots         = s_Snapshots,
                 };

@@ -95,8 +95,7 @@ public static class ChunksForeachExtensions
         /// <param name="action">The action to perform on each element in chunks.</param>
         public void ForEach(ElementForeach action)
         {
-            using var entities = chunks.GetLayout<Entity>();
-            var segments = entities.Segments;
+            var segments = chunks.Segments<Entity>();
             for (var i = 0; i < segments.Count; i++)
             {
                 var span = segments[i];
@@ -113,10 +112,8 @@ public static class ChunksForeachExtensions
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T>(ElementForeach<T> action) where T : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components = chunks.GetLayout<T>();
-            var segments0 = entities.Segments;
-            var segments1 = components.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -133,12 +130,9 @@ public static class ChunksForeachExtensions
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2>(ElementForeach<T1, T2> action) where T1 : unmanaged where T2 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -156,14 +150,10 @@ var span2 = segments2[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3>(ElementForeach<T1, T2, T3> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
-var segments3 = components3.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
+var segments3 = chunks.Segments<T3>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -182,16 +172,11 @@ var span3 = segments3[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4>(ElementForeach<T1, T2, T3, T4> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
-var segments3 = components3.Segments;
-var segments4 = components4.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
+var segments3 = chunks.Segments<T3>();
+var segments4 = chunks.Segments<T4>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -211,18 +196,12 @@ var span4 = segments4[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5>(ElementForeach<T1, T2, T3, T4, T5> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
-var segments3 = components3.Segments;
-var segments4 = components4.Segments;
-var segments5 = components5.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
+var segments3 = chunks.Segments<T3>();
+var segments4 = chunks.Segments<T4>();
+var segments5 = chunks.Segments<T5>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -243,20 +222,13 @@ var span5 = segments5[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6>(ElementForeach<T1, T2, T3, T4, T5, T6> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
-var segments3 = components3.Segments;
-var segments4 = components4.Segments;
-var segments5 = components5.Segments;
-var segments6 = components6.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
+var segments3 = chunks.Segments<T3>();
+var segments4 = chunks.Segments<T4>();
+var segments5 = chunks.Segments<T5>();
+var segments6 = chunks.Segments<T6>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -278,22 +250,14 @@ var span6 = segments6[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7>(ElementForeach<T1, T2, T3, T4, T5, T6, T7> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
-var segments3 = components3.Segments;
-var segments4 = components4.Segments;
-var segments5 = components5.Segments;
-var segments6 = components6.Segments;
-var segments7 = components7.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
+var segments3 = chunks.Segments<T3>();
+var segments4 = chunks.Segments<T4>();
+var segments5 = chunks.Segments<T5>();
+var segments6 = chunks.Segments<T6>();
+var segments7 = chunks.Segments<T7>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -316,24 +280,15 @@ var span7 = segments7[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
-var segments3 = components3.Segments;
-var segments4 = components4.Segments;
-var segments5 = components5.Segments;
-var segments6 = components6.Segments;
-var segments7 = components7.Segments;
-var segments8 = components8.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
+var segments3 = chunks.Segments<T3>();
+var segments4 = chunks.Segments<T4>();
+var segments5 = chunks.Segments<T5>();
+var segments6 = chunks.Segments<T6>();
+var segments7 = chunks.Segments<T7>();
+var segments8 = chunks.Segments<T8>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -357,26 +312,16 @@ var span8 = segments8[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
-var segments3 = components3.Segments;
-var segments4 = components4.Segments;
-var segments5 = components5.Segments;
-var segments6 = components6.Segments;
-var segments7 = components7.Segments;
-var segments8 = components8.Segments;
-var segments9 = components9.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
+var segments3 = chunks.Segments<T3>();
+var segments4 = chunks.Segments<T4>();
+var segments5 = chunks.Segments<T5>();
+var segments6 = chunks.Segments<T6>();
+var segments7 = chunks.Segments<T7>();
+var segments8 = chunks.Segments<T8>();
+var segments9 = chunks.Segments<T9>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -401,28 +346,17 @@ var span9 = segments9[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-using var components10 = chunks.GetLayout<T10>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
-var segments3 = components3.Segments;
-var segments4 = components4.Segments;
-var segments5 = components5.Segments;
-var segments6 = components6.Segments;
-var segments7 = components7.Segments;
-var segments8 = components8.Segments;
-var segments9 = components9.Segments;
-var segments10 = components10.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
+var segments3 = chunks.Segments<T3>();
+var segments4 = chunks.Segments<T4>();
+var segments5 = chunks.Segments<T5>();
+var segments6 = chunks.Segments<T6>();
+var segments7 = chunks.Segments<T7>();
+var segments8 = chunks.Segments<T8>();
+var segments9 = chunks.Segments<T9>();
+var segments10 = chunks.Segments<T10>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -448,30 +382,18 @@ var span10 = segments10[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-using var components10 = chunks.GetLayout<T10>();
-using var components11 = chunks.GetLayout<T11>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
-var segments3 = components3.Segments;
-var segments4 = components4.Segments;
-var segments5 = components5.Segments;
-var segments6 = components6.Segments;
-var segments7 = components7.Segments;
-var segments8 = components8.Segments;
-var segments9 = components9.Segments;
-var segments10 = components10.Segments;
-var segments11 = components11.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
+var segments3 = chunks.Segments<T3>();
+var segments4 = chunks.Segments<T4>();
+var segments5 = chunks.Segments<T5>();
+var segments6 = chunks.Segments<T6>();
+var segments7 = chunks.Segments<T7>();
+var segments8 = chunks.Segments<T8>();
+var segments9 = chunks.Segments<T9>();
+var segments10 = chunks.Segments<T10>();
+var segments11 = chunks.Segments<T11>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -498,32 +420,19 @@ var span11 = segments11[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-using var components10 = chunks.GetLayout<T10>();
-using var components11 = chunks.GetLayout<T11>();
-using var components12 = chunks.GetLayout<T12>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
-var segments3 = components3.Segments;
-var segments4 = components4.Segments;
-var segments5 = components5.Segments;
-var segments6 = components6.Segments;
-var segments7 = components7.Segments;
-var segments8 = components8.Segments;
-var segments9 = components9.Segments;
-var segments10 = components10.Segments;
-var segments11 = components11.Segments;
-var segments12 = components12.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
+var segments3 = chunks.Segments<T3>();
+var segments4 = chunks.Segments<T4>();
+var segments5 = chunks.Segments<T5>();
+var segments6 = chunks.Segments<T6>();
+var segments7 = chunks.Segments<T7>();
+var segments8 = chunks.Segments<T8>();
+var segments9 = chunks.Segments<T9>();
+var segments10 = chunks.Segments<T10>();
+var segments11 = chunks.Segments<T11>();
+var segments12 = chunks.Segments<T12>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -551,34 +460,20 @@ var span12 = segments12[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-using var components10 = chunks.GetLayout<T10>();
-using var components11 = chunks.GetLayout<T11>();
-using var components12 = chunks.GetLayout<T12>();
-using var components13 = chunks.GetLayout<T13>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
-var segments3 = components3.Segments;
-var segments4 = components4.Segments;
-var segments5 = components5.Segments;
-var segments6 = components6.Segments;
-var segments7 = components7.Segments;
-var segments8 = components8.Segments;
-var segments9 = components9.Segments;
-var segments10 = components10.Segments;
-var segments11 = components11.Segments;
-var segments12 = components12.Segments;
-var segments13 = components13.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
+var segments3 = chunks.Segments<T3>();
+var segments4 = chunks.Segments<T4>();
+var segments5 = chunks.Segments<T5>();
+var segments6 = chunks.Segments<T6>();
+var segments7 = chunks.Segments<T7>();
+var segments8 = chunks.Segments<T8>();
+var segments9 = chunks.Segments<T9>();
+var segments10 = chunks.Segments<T10>();
+var segments11 = chunks.Segments<T11>();
+var segments12 = chunks.Segments<T12>();
+var segments13 = chunks.Segments<T13>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -607,36 +502,21 @@ var span13 = segments13[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-using var components10 = chunks.GetLayout<T10>();
-using var components11 = chunks.GetLayout<T11>();
-using var components12 = chunks.GetLayout<T12>();
-using var components13 = chunks.GetLayout<T13>();
-using var components14 = chunks.GetLayout<T14>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
-var segments3 = components3.Segments;
-var segments4 = components4.Segments;
-var segments5 = components5.Segments;
-var segments6 = components6.Segments;
-var segments7 = components7.Segments;
-var segments8 = components8.Segments;
-var segments9 = components9.Segments;
-var segments10 = components10.Segments;
-var segments11 = components11.Segments;
-var segments12 = components12.Segments;
-var segments13 = components13.Segments;
-var segments14 = components14.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
+var segments3 = chunks.Segments<T3>();
+var segments4 = chunks.Segments<T4>();
+var segments5 = chunks.Segments<T5>();
+var segments6 = chunks.Segments<T6>();
+var segments7 = chunks.Segments<T7>();
+var segments8 = chunks.Segments<T8>();
+var segments9 = chunks.Segments<T9>();
+var segments10 = chunks.Segments<T10>();
+var segments11 = chunks.Segments<T11>();
+var segments12 = chunks.Segments<T12>();
+var segments13 = chunks.Segments<T13>();
+var segments14 = chunks.Segments<T14>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -666,38 +546,22 @@ var span14 = segments14[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-using var components10 = chunks.GetLayout<T10>();
-using var components11 = chunks.GetLayout<T11>();
-using var components12 = chunks.GetLayout<T12>();
-using var components13 = chunks.GetLayout<T13>();
-using var components14 = chunks.GetLayout<T14>();
-using var components15 = chunks.GetLayout<T15>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
-var segments3 = components3.Segments;
-var segments4 = components4.Segments;
-var segments5 = components5.Segments;
-var segments6 = components6.Segments;
-var segments7 = components7.Segments;
-var segments8 = components8.Segments;
-var segments9 = components9.Segments;
-var segments10 = components10.Segments;
-var segments11 = components11.Segments;
-var segments12 = components12.Segments;
-var segments13 = components13.Segments;
-var segments14 = components14.Segments;
-var segments15 = components15.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
+var segments3 = chunks.Segments<T3>();
+var segments4 = chunks.Segments<T4>();
+var segments5 = chunks.Segments<T5>();
+var segments6 = chunks.Segments<T6>();
+var segments7 = chunks.Segments<T7>();
+var segments8 = chunks.Segments<T8>();
+var segments9 = chunks.Segments<T9>();
+var segments10 = chunks.Segments<T10>();
+var segments11 = chunks.Segments<T11>();
+var segments12 = chunks.Segments<T12>();
+var segments13 = chunks.Segments<T13>();
+var segments14 = chunks.Segments<T14>();
+var segments15 = chunks.Segments<T15>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -728,40 +592,23 @@ var span15 = segments15[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged where T16 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-using var components10 = chunks.GetLayout<T10>();
-using var components11 = chunks.GetLayout<T11>();
-using var components12 = chunks.GetLayout<T12>();
-using var components13 = chunks.GetLayout<T13>();
-using var components14 = chunks.GetLayout<T14>();
-using var components15 = chunks.GetLayout<T15>();
-using var components16 = chunks.GetLayout<T16>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
-var segments3 = components3.Segments;
-var segments4 = components4.Segments;
-var segments5 = components5.Segments;
-var segments6 = components6.Segments;
-var segments7 = components7.Segments;
-var segments8 = components8.Segments;
-var segments9 = components9.Segments;
-var segments10 = components10.Segments;
-var segments11 = components11.Segments;
-var segments12 = components12.Segments;
-var segments13 = components13.Segments;
-var segments14 = components14.Segments;
-var segments15 = components15.Segments;
-var segments16 = components16.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
+var segments3 = chunks.Segments<T3>();
+var segments4 = chunks.Segments<T4>();
+var segments5 = chunks.Segments<T5>();
+var segments6 = chunks.Segments<T6>();
+var segments7 = chunks.Segments<T7>();
+var segments8 = chunks.Segments<T8>();
+var segments9 = chunks.Segments<T9>();
+var segments10 = chunks.Segments<T10>();
+var segments11 = chunks.Segments<T11>();
+var segments12 = chunks.Segments<T12>();
+var segments13 = chunks.Segments<T13>();
+var segments14 = chunks.Segments<T14>();
+var segments15 = chunks.Segments<T15>();
+var segments16 = chunks.Segments<T16>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -793,8 +640,7 @@ var span16 = segments16[i];
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach(SegmentForeach action)
         {
-            using var entities = chunks.GetLayout<Entity>();
-            var segments = entities.Segments;
+            var segments = chunks.Segments<Entity>();
             for (var i = 0; i < segments.Count; i++)
             {
                 action(segments[i]);
@@ -807,10 +653,8 @@ var span16 = segments16[i];
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T>(SegmentForeach<T> action) where T : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components = chunks.GetLayout<T>();
-            var segment0 = entities.Segments;
-            var segment1 = components.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i]);
@@ -822,12 +666,9 @@ var span16 = segments16[i];
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2>(SegmentForeach<T1, T2> action) where T1 : unmanaged where T2 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i]);
@@ -839,14 +680,10 @@ var segment2 = components2.Segments;
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3>(SegmentForeach<T1, T2, T3> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
-var segment3 = components3.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
+var segment3 = chunks.Segments<T3>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i], segment3[i]);
@@ -858,16 +695,11 @@ var segment3 = components3.Segments;
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4>(SegmentForeach<T1, T2, T3, T4> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
-var segment3 = components3.Segments;
-var segment4 = components4.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
+var segment3 = chunks.Segments<T3>();
+var segment4 = chunks.Segments<T4>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i]);
@@ -879,18 +711,12 @@ var segment4 = components4.Segments;
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5>(SegmentForeach<T1, T2, T3, T4, T5> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
-var segment3 = components3.Segments;
-var segment4 = components4.Segments;
-var segment5 = components5.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
+var segment3 = chunks.Segments<T3>();
+var segment4 = chunks.Segments<T4>();
+var segment5 = chunks.Segments<T5>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i]);
@@ -902,20 +728,13 @@ var segment5 = components5.Segments;
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6>(SegmentForeach<T1, T2, T3, T4, T5, T6> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
-var segment3 = components3.Segments;
-var segment4 = components4.Segments;
-var segment5 = components5.Segments;
-var segment6 = components6.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
+var segment3 = chunks.Segments<T3>();
+var segment4 = chunks.Segments<T4>();
+var segment5 = chunks.Segments<T5>();
+var segment6 = chunks.Segments<T6>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i]);
@@ -927,22 +746,14 @@ var segment6 = components6.Segments;
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
-var segment3 = components3.Segments;
-var segment4 = components4.Segments;
-var segment5 = components5.Segments;
-var segment6 = components6.Segments;
-var segment7 = components7.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
+var segment3 = chunks.Segments<T3>();
+var segment4 = chunks.Segments<T4>();
+var segment5 = chunks.Segments<T5>();
+var segment6 = chunks.Segments<T6>();
+var segment7 = chunks.Segments<T7>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i]);
@@ -954,24 +765,15 @@ var segment7 = components7.Segments;
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
-var segment3 = components3.Segments;
-var segment4 = components4.Segments;
-var segment5 = components5.Segments;
-var segment6 = components6.Segments;
-var segment7 = components7.Segments;
-var segment8 = components8.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
+var segment3 = chunks.Segments<T3>();
+var segment4 = chunks.Segments<T4>();
+var segment5 = chunks.Segments<T5>();
+var segment6 = chunks.Segments<T6>();
+var segment7 = chunks.Segments<T7>();
+var segment8 = chunks.Segments<T8>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i]);
@@ -983,26 +785,16 @@ var segment8 = components8.Segments;
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
-var segment3 = components3.Segments;
-var segment4 = components4.Segments;
-var segment5 = components5.Segments;
-var segment6 = components6.Segments;
-var segment7 = components7.Segments;
-var segment8 = components8.Segments;
-var segment9 = components9.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
+var segment3 = chunks.Segments<T3>();
+var segment4 = chunks.Segments<T4>();
+var segment5 = chunks.Segments<T5>();
+var segment6 = chunks.Segments<T6>();
+var segment7 = chunks.Segments<T7>();
+var segment8 = chunks.Segments<T8>();
+var segment9 = chunks.Segments<T9>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i]);
@@ -1014,28 +806,17 @@ var segment9 = components9.Segments;
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-using var components10 = chunks.GetLayout<T10>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
-var segment3 = components3.Segments;
-var segment4 = components4.Segments;
-var segment5 = components5.Segments;
-var segment6 = components6.Segments;
-var segment7 = components7.Segments;
-var segment8 = components8.Segments;
-var segment9 = components9.Segments;
-var segment10 = components10.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
+var segment3 = chunks.Segments<T3>();
+var segment4 = chunks.Segments<T4>();
+var segment5 = chunks.Segments<T5>();
+var segment6 = chunks.Segments<T6>();
+var segment7 = chunks.Segments<T7>();
+var segment8 = chunks.Segments<T8>();
+var segment9 = chunks.Segments<T9>();
+var segment10 = chunks.Segments<T10>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i], segment10[i]);
@@ -1047,30 +828,18 @@ var segment10 = components10.Segments;
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-using var components10 = chunks.GetLayout<T10>();
-using var components11 = chunks.GetLayout<T11>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
-var segment3 = components3.Segments;
-var segment4 = components4.Segments;
-var segment5 = components5.Segments;
-var segment6 = components6.Segments;
-var segment7 = components7.Segments;
-var segment8 = components8.Segments;
-var segment9 = components9.Segments;
-var segment10 = components10.Segments;
-var segment11 = components11.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
+var segment3 = chunks.Segments<T3>();
+var segment4 = chunks.Segments<T4>();
+var segment5 = chunks.Segments<T5>();
+var segment6 = chunks.Segments<T6>();
+var segment7 = chunks.Segments<T7>();
+var segment8 = chunks.Segments<T8>();
+var segment9 = chunks.Segments<T9>();
+var segment10 = chunks.Segments<T10>();
+var segment11 = chunks.Segments<T11>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i], segment10[i], segment11[i]);
@@ -1082,32 +851,19 @@ var segment11 = components11.Segments;
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-using var components10 = chunks.GetLayout<T10>();
-using var components11 = chunks.GetLayout<T11>();
-using var components12 = chunks.GetLayout<T12>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
-var segment3 = components3.Segments;
-var segment4 = components4.Segments;
-var segment5 = components5.Segments;
-var segment6 = components6.Segments;
-var segment7 = components7.Segments;
-var segment8 = components8.Segments;
-var segment9 = components9.Segments;
-var segment10 = components10.Segments;
-var segment11 = components11.Segments;
-var segment12 = components12.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
+var segment3 = chunks.Segments<T3>();
+var segment4 = chunks.Segments<T4>();
+var segment5 = chunks.Segments<T5>();
+var segment6 = chunks.Segments<T6>();
+var segment7 = chunks.Segments<T7>();
+var segment8 = chunks.Segments<T8>();
+var segment9 = chunks.Segments<T9>();
+var segment10 = chunks.Segments<T10>();
+var segment11 = chunks.Segments<T11>();
+var segment12 = chunks.Segments<T12>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i], segment10[i], segment11[i], segment12[i]);
@@ -1119,34 +875,20 @@ var segment12 = components12.Segments;
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-using var components10 = chunks.GetLayout<T10>();
-using var components11 = chunks.GetLayout<T11>();
-using var components12 = chunks.GetLayout<T12>();
-using var components13 = chunks.GetLayout<T13>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
-var segment3 = components3.Segments;
-var segment4 = components4.Segments;
-var segment5 = components5.Segments;
-var segment6 = components6.Segments;
-var segment7 = components7.Segments;
-var segment8 = components8.Segments;
-var segment9 = components9.Segments;
-var segment10 = components10.Segments;
-var segment11 = components11.Segments;
-var segment12 = components12.Segments;
-var segment13 = components13.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
+var segment3 = chunks.Segments<T3>();
+var segment4 = chunks.Segments<T4>();
+var segment5 = chunks.Segments<T5>();
+var segment6 = chunks.Segments<T6>();
+var segment7 = chunks.Segments<T7>();
+var segment8 = chunks.Segments<T8>();
+var segment9 = chunks.Segments<T9>();
+var segment10 = chunks.Segments<T10>();
+var segment11 = chunks.Segments<T11>();
+var segment12 = chunks.Segments<T12>();
+var segment13 = chunks.Segments<T13>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i], segment10[i], segment11[i], segment12[i], segment13[i]);
@@ -1158,36 +900,21 @@ var segment13 = components13.Segments;
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-using var components10 = chunks.GetLayout<T10>();
-using var components11 = chunks.GetLayout<T11>();
-using var components12 = chunks.GetLayout<T12>();
-using var components13 = chunks.GetLayout<T13>();
-using var components14 = chunks.GetLayout<T14>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
-var segment3 = components3.Segments;
-var segment4 = components4.Segments;
-var segment5 = components5.Segments;
-var segment6 = components6.Segments;
-var segment7 = components7.Segments;
-var segment8 = components8.Segments;
-var segment9 = components9.Segments;
-var segment10 = components10.Segments;
-var segment11 = components11.Segments;
-var segment12 = components12.Segments;
-var segment13 = components13.Segments;
-var segment14 = components14.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
+var segment3 = chunks.Segments<T3>();
+var segment4 = chunks.Segments<T4>();
+var segment5 = chunks.Segments<T5>();
+var segment6 = chunks.Segments<T6>();
+var segment7 = chunks.Segments<T7>();
+var segment8 = chunks.Segments<T8>();
+var segment9 = chunks.Segments<T9>();
+var segment10 = chunks.Segments<T10>();
+var segment11 = chunks.Segments<T11>();
+var segment12 = chunks.Segments<T12>();
+var segment13 = chunks.Segments<T13>();
+var segment14 = chunks.Segments<T14>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i], segment10[i], segment11[i], segment12[i], segment13[i], segment14[i]);
@@ -1199,38 +926,22 @@ var segment14 = components14.Segments;
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-using var components10 = chunks.GetLayout<T10>();
-using var components11 = chunks.GetLayout<T11>();
-using var components12 = chunks.GetLayout<T12>();
-using var components13 = chunks.GetLayout<T13>();
-using var components14 = chunks.GetLayout<T14>();
-using var components15 = chunks.GetLayout<T15>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
-var segment3 = components3.Segments;
-var segment4 = components4.Segments;
-var segment5 = components5.Segments;
-var segment6 = components6.Segments;
-var segment7 = components7.Segments;
-var segment8 = components8.Segments;
-var segment9 = components9.Segments;
-var segment10 = components10.Segments;
-var segment11 = components11.Segments;
-var segment12 = components12.Segments;
-var segment13 = components13.Segments;
-var segment14 = components14.Segments;
-var segment15 = components15.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
+var segment3 = chunks.Segments<T3>();
+var segment4 = chunks.Segments<T4>();
+var segment5 = chunks.Segments<T5>();
+var segment6 = chunks.Segments<T6>();
+var segment7 = chunks.Segments<T7>();
+var segment8 = chunks.Segments<T8>();
+var segment9 = chunks.Segments<T9>();
+var segment10 = chunks.Segments<T10>();
+var segment11 = chunks.Segments<T11>();
+var segment12 = chunks.Segments<T12>();
+var segment13 = chunks.Segments<T13>();
+var segment14 = chunks.Segments<T14>();
+var segment15 = chunks.Segments<T15>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i], segment10[i], segment11[i], segment12[i], segment13[i], segment14[i], segment15[i]);
@@ -1242,40 +953,23 @@ var segment15 = components15.Segments;
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged where T16 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-using var components10 = chunks.GetLayout<T10>();
-using var components11 = chunks.GetLayout<T11>();
-using var components12 = chunks.GetLayout<T12>();
-using var components13 = chunks.GetLayout<T13>();
-using var components14 = chunks.GetLayout<T14>();
-using var components15 = chunks.GetLayout<T15>();
-using var components16 = chunks.GetLayout<T16>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
-var segment3 = components3.Segments;
-var segment4 = components4.Segments;
-var segment5 = components5.Segments;
-var segment6 = components6.Segments;
-var segment7 = components7.Segments;
-var segment8 = components8.Segments;
-var segment9 = components9.Segments;
-var segment10 = components10.Segments;
-var segment11 = components11.Segments;
-var segment12 = components12.Segments;
-var segment13 = components13.Segments;
-var segment14 = components14.Segments;
-var segment15 = components15.Segments;
-var segment16 = components16.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
+var segment3 = chunks.Segments<T3>();
+var segment4 = chunks.Segments<T4>();
+var segment5 = chunks.Segments<T5>();
+var segment6 = chunks.Segments<T6>();
+var segment7 = chunks.Segments<T7>();
+var segment8 = chunks.Segments<T8>();
+var segment9 = chunks.Segments<T9>();
+var segment10 = chunks.Segments<T10>();
+var segment11 = chunks.Segments<T11>();
+var segment12 = chunks.Segments<T12>();
+var segment13 = chunks.Segments<T13>();
+var segment14 = chunks.Segments<T14>();
+var segment15 = chunks.Segments<T15>();
+var segment16 = chunks.Segments<T16>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i], segment10[i], segment11[i], segment12[i], segment13[i], segment14[i], segment15[i], segment16[i]);
@@ -1295,8 +989,7 @@ public static class ChunksForeachReadOnlyExtensions
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach(ReadOnlyElementForeach action)
         {
-            using var entities = chunks.GetLayout<Entity>();
-            var segments = entities.Segments;
+            var segments = chunks.Segments<Entity>();
             for (var i = 0; i < segments.Count; i++)
             {
                 var span = segments[i];
@@ -1314,10 +1007,8 @@ public static class ChunksForeachReadOnlyExtensions
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T>(ReadOnlyElementForeach<T> action) where T : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components = chunks.GetLayout<T>();
-            var segments0 = entities.Segments;
-            var segments1 = components.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -1335,12 +1026,9 @@ public static class ChunksForeachReadOnlyExtensions
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2>(ReadOnlyElementForeach<T1, T2> action) where T1 : unmanaged where T2 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -1359,14 +1047,10 @@ var span2 = segments2[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3>(ReadOnlyElementForeach<T1, T2, T3> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
-var segments3 = components3.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
+var segments3 = chunks.Segments<T3>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -1386,16 +1070,11 @@ var span3 = segments3[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4>(ReadOnlyElementForeach<T1, T2, T3, T4> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
-var segments3 = components3.Segments;
-var segments4 = components4.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
+var segments3 = chunks.Segments<T3>();
+var segments4 = chunks.Segments<T4>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -1416,18 +1095,12 @@ var span4 = segments4[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5>(ReadOnlyElementForeach<T1, T2, T3, T4, T5> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
-var segments3 = components3.Segments;
-var segments4 = components4.Segments;
-var segments5 = components5.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
+var segments3 = chunks.Segments<T3>();
+var segments4 = chunks.Segments<T4>();
+var segments5 = chunks.Segments<T5>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -1449,20 +1122,13 @@ var span5 = segments5[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
-var segments3 = components3.Segments;
-var segments4 = components4.Segments;
-var segments5 = components5.Segments;
-var segments6 = components6.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
+var segments3 = chunks.Segments<T3>();
+var segments4 = chunks.Segments<T4>();
+var segments5 = chunks.Segments<T5>();
+var segments6 = chunks.Segments<T6>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -1485,22 +1151,14 @@ var span6 = segments6[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
-var segments3 = components3.Segments;
-var segments4 = components4.Segments;
-var segments5 = components5.Segments;
-var segments6 = components6.Segments;
-var segments7 = components7.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
+var segments3 = chunks.Segments<T3>();
+var segments4 = chunks.Segments<T4>();
+var segments5 = chunks.Segments<T5>();
+var segments6 = chunks.Segments<T6>();
+var segments7 = chunks.Segments<T7>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -1524,24 +1182,15 @@ var span7 = segments7[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
-var segments3 = components3.Segments;
-var segments4 = components4.Segments;
-var segments5 = components5.Segments;
-var segments6 = components6.Segments;
-var segments7 = components7.Segments;
-var segments8 = components8.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
+var segments3 = chunks.Segments<T3>();
+var segments4 = chunks.Segments<T4>();
+var segments5 = chunks.Segments<T5>();
+var segments6 = chunks.Segments<T6>();
+var segments7 = chunks.Segments<T7>();
+var segments8 = chunks.Segments<T8>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -1566,26 +1215,16 @@ var span8 = segments8[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
-var segments3 = components3.Segments;
-var segments4 = components4.Segments;
-var segments5 = components5.Segments;
-var segments6 = components6.Segments;
-var segments7 = components7.Segments;
-var segments8 = components8.Segments;
-var segments9 = components9.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
+var segments3 = chunks.Segments<T3>();
+var segments4 = chunks.Segments<T4>();
+var segments5 = chunks.Segments<T5>();
+var segments6 = chunks.Segments<T6>();
+var segments7 = chunks.Segments<T7>();
+var segments8 = chunks.Segments<T8>();
+var segments9 = chunks.Segments<T9>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -1611,28 +1250,17 @@ var span9 = segments9[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-using var components10 = chunks.GetLayout<T10>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
-var segments3 = components3.Segments;
-var segments4 = components4.Segments;
-var segments5 = components5.Segments;
-var segments6 = components6.Segments;
-var segments7 = components7.Segments;
-var segments8 = components8.Segments;
-var segments9 = components9.Segments;
-var segments10 = components10.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
+var segments3 = chunks.Segments<T3>();
+var segments4 = chunks.Segments<T4>();
+var segments5 = chunks.Segments<T5>();
+var segments6 = chunks.Segments<T6>();
+var segments7 = chunks.Segments<T7>();
+var segments8 = chunks.Segments<T8>();
+var segments9 = chunks.Segments<T9>();
+var segments10 = chunks.Segments<T10>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -1659,30 +1287,18 @@ var span10 = segments10[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-using var components10 = chunks.GetLayout<T10>();
-using var components11 = chunks.GetLayout<T11>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
-var segments3 = components3.Segments;
-var segments4 = components4.Segments;
-var segments5 = components5.Segments;
-var segments6 = components6.Segments;
-var segments7 = components7.Segments;
-var segments8 = components8.Segments;
-var segments9 = components9.Segments;
-var segments10 = components10.Segments;
-var segments11 = components11.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
+var segments3 = chunks.Segments<T3>();
+var segments4 = chunks.Segments<T4>();
+var segments5 = chunks.Segments<T5>();
+var segments6 = chunks.Segments<T6>();
+var segments7 = chunks.Segments<T7>();
+var segments8 = chunks.Segments<T8>();
+var segments9 = chunks.Segments<T9>();
+var segments10 = chunks.Segments<T10>();
+var segments11 = chunks.Segments<T11>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -1710,32 +1326,19 @@ var span11 = segments11[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-using var components10 = chunks.GetLayout<T10>();
-using var components11 = chunks.GetLayout<T11>();
-using var components12 = chunks.GetLayout<T12>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
-var segments3 = components3.Segments;
-var segments4 = components4.Segments;
-var segments5 = components5.Segments;
-var segments6 = components6.Segments;
-var segments7 = components7.Segments;
-var segments8 = components8.Segments;
-var segments9 = components9.Segments;
-var segments10 = components10.Segments;
-var segments11 = components11.Segments;
-var segments12 = components12.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
+var segments3 = chunks.Segments<T3>();
+var segments4 = chunks.Segments<T4>();
+var segments5 = chunks.Segments<T5>();
+var segments6 = chunks.Segments<T6>();
+var segments7 = chunks.Segments<T7>();
+var segments8 = chunks.Segments<T8>();
+var segments9 = chunks.Segments<T9>();
+var segments10 = chunks.Segments<T10>();
+var segments11 = chunks.Segments<T11>();
+var segments12 = chunks.Segments<T12>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -1764,34 +1367,20 @@ var span12 = segments12[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-using var components10 = chunks.GetLayout<T10>();
-using var components11 = chunks.GetLayout<T11>();
-using var components12 = chunks.GetLayout<T12>();
-using var components13 = chunks.GetLayout<T13>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
-var segments3 = components3.Segments;
-var segments4 = components4.Segments;
-var segments5 = components5.Segments;
-var segments6 = components6.Segments;
-var segments7 = components7.Segments;
-var segments8 = components8.Segments;
-var segments9 = components9.Segments;
-var segments10 = components10.Segments;
-var segments11 = components11.Segments;
-var segments12 = components12.Segments;
-var segments13 = components13.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
+var segments3 = chunks.Segments<T3>();
+var segments4 = chunks.Segments<T4>();
+var segments5 = chunks.Segments<T5>();
+var segments6 = chunks.Segments<T6>();
+var segments7 = chunks.Segments<T7>();
+var segments8 = chunks.Segments<T8>();
+var segments9 = chunks.Segments<T9>();
+var segments10 = chunks.Segments<T10>();
+var segments11 = chunks.Segments<T11>();
+var segments12 = chunks.Segments<T12>();
+var segments13 = chunks.Segments<T13>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -1821,36 +1410,21 @@ var span13 = segments13[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-using var components10 = chunks.GetLayout<T10>();
-using var components11 = chunks.GetLayout<T11>();
-using var components12 = chunks.GetLayout<T12>();
-using var components13 = chunks.GetLayout<T13>();
-using var components14 = chunks.GetLayout<T14>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
-var segments3 = components3.Segments;
-var segments4 = components4.Segments;
-var segments5 = components5.Segments;
-var segments6 = components6.Segments;
-var segments7 = components7.Segments;
-var segments8 = components8.Segments;
-var segments9 = components9.Segments;
-var segments10 = components10.Segments;
-var segments11 = components11.Segments;
-var segments12 = components12.Segments;
-var segments13 = components13.Segments;
-var segments14 = components14.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
+var segments3 = chunks.Segments<T3>();
+var segments4 = chunks.Segments<T4>();
+var segments5 = chunks.Segments<T5>();
+var segments6 = chunks.Segments<T6>();
+var segments7 = chunks.Segments<T7>();
+var segments8 = chunks.Segments<T8>();
+var segments9 = chunks.Segments<T9>();
+var segments10 = chunks.Segments<T10>();
+var segments11 = chunks.Segments<T11>();
+var segments12 = chunks.Segments<T12>();
+var segments13 = chunks.Segments<T13>();
+var segments14 = chunks.Segments<T14>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -1881,38 +1455,22 @@ var span14 = segments14[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-using var components10 = chunks.GetLayout<T10>();
-using var components11 = chunks.GetLayout<T11>();
-using var components12 = chunks.GetLayout<T12>();
-using var components13 = chunks.GetLayout<T13>();
-using var components14 = chunks.GetLayout<T14>();
-using var components15 = chunks.GetLayout<T15>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
-var segments3 = components3.Segments;
-var segments4 = components4.Segments;
-var segments5 = components5.Segments;
-var segments6 = components6.Segments;
-var segments7 = components7.Segments;
-var segments8 = components8.Segments;
-var segments9 = components9.Segments;
-var segments10 = components10.Segments;
-var segments11 = components11.Segments;
-var segments12 = components12.Segments;
-var segments13 = components13.Segments;
-var segments14 = components14.Segments;
-var segments15 = components15.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
+var segments3 = chunks.Segments<T3>();
+var segments4 = chunks.Segments<T4>();
+var segments5 = chunks.Segments<T5>();
+var segments6 = chunks.Segments<T6>();
+var segments7 = chunks.Segments<T7>();
+var segments8 = chunks.Segments<T8>();
+var segments9 = chunks.Segments<T9>();
+var segments10 = chunks.Segments<T10>();
+var segments11 = chunks.Segments<T11>();
+var segments12 = chunks.Segments<T12>();
+var segments13 = chunks.Segments<T13>();
+var segments14 = chunks.Segments<T14>();
+var segments15 = chunks.Segments<T15>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -1944,40 +1502,23 @@ var span15 = segments15[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged where T16 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-using var components10 = chunks.GetLayout<T10>();
-using var components11 = chunks.GetLayout<T11>();
-using var components12 = chunks.GetLayout<T12>();
-using var components13 = chunks.GetLayout<T13>();
-using var components14 = chunks.GetLayout<T14>();
-using var components15 = chunks.GetLayout<T15>();
-using var components16 = chunks.GetLayout<T16>();
-            var segments0 = entities.Segments;
-            var segments1 = components1.Segments;
-var segments2 = components2.Segments;
-var segments3 = components3.Segments;
-var segments4 = components4.Segments;
-var segments5 = components5.Segments;
-var segments6 = components6.Segments;
-var segments7 = components7.Segments;
-var segments8 = components8.Segments;
-var segments9 = components9.Segments;
-var segments10 = components10.Segments;
-var segments11 = components11.Segments;
-var segments12 = components12.Segments;
-var segments13 = components13.Segments;
-var segments14 = components14.Segments;
-var segments15 = components15.Segments;
-var segments16 = components16.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+var segments2 = chunks.Segments<T2>();
+var segments3 = chunks.Segments<T3>();
+var segments4 = chunks.Segments<T4>();
+var segments5 = chunks.Segments<T5>();
+var segments6 = chunks.Segments<T6>();
+var segments7 = chunks.Segments<T7>();
+var segments8 = chunks.Segments<T8>();
+var segments9 = chunks.Segments<T9>();
+var segments10 = chunks.Segments<T10>();
+var segments11 = chunks.Segments<T11>();
+var segments12 = chunks.Segments<T12>();
+var segments13 = chunks.Segments<T13>();
+var segments14 = chunks.Segments<T14>();
+var segments15 = chunks.Segments<T15>();
+var segments16 = chunks.Segments<T16>();
             for (var i = 0; i < segments0.Count; i++)
             {
                 var span0 = segments0[i];
@@ -2010,8 +1551,7 @@ var span16 = segments16[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach(ReadOnlySegmentForeach action)
         {
-            using var entities = chunks.GetLayout<Entity>();
-            var segments = entities.Segments;
+            var segments = chunks.Segments<Entity>();
             for (var i = 0; i < segments.Count; i++)
             {
                 action(segments[i]);
@@ -2025,10 +1565,8 @@ var span16 = segments16[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T>(ReadOnlySegmentForeach<T> action) where T : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components = chunks.GetLayout<T>();
-            var segment0 = entities.Segments;
-            var segment1 = components.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i]);
@@ -2041,12 +1579,9 @@ var span16 = segments16[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2>(ReadOnlySegmentForeach<T1, T2> action) where T1 : unmanaged where T2 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i]);
@@ -2059,14 +1594,10 @@ var segment2 = components2.Segments;
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3>(ReadOnlySegmentForeach<T1, T2, T3> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
-var segment3 = components3.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
+var segment3 = chunks.Segments<T3>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i], segment3[i]);
@@ -2079,16 +1610,11 @@ var segment3 = components3.Segments;
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4>(ReadOnlySegmentForeach<T1, T2, T3, T4> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
-var segment3 = components3.Segments;
-var segment4 = components4.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
+var segment3 = chunks.Segments<T3>();
+var segment4 = chunks.Segments<T4>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i]);
@@ -2101,18 +1627,12 @@ var segment4 = components4.Segments;
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
-var segment3 = components3.Segments;
-var segment4 = components4.Segments;
-var segment5 = components5.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
+var segment3 = chunks.Segments<T3>();
+var segment4 = chunks.Segments<T4>();
+var segment5 = chunks.Segments<T5>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i]);
@@ -2125,20 +1645,13 @@ var segment5 = components5.Segments;
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
-var segment3 = components3.Segments;
-var segment4 = components4.Segments;
-var segment5 = components5.Segments;
-var segment6 = components6.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
+var segment3 = chunks.Segments<T3>();
+var segment4 = chunks.Segments<T4>();
+var segment5 = chunks.Segments<T5>();
+var segment6 = chunks.Segments<T6>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i]);
@@ -2151,22 +1664,14 @@ var segment6 = components6.Segments;
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
-var segment3 = components3.Segments;
-var segment4 = components4.Segments;
-var segment5 = components5.Segments;
-var segment6 = components6.Segments;
-var segment7 = components7.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
+var segment3 = chunks.Segments<T3>();
+var segment4 = chunks.Segments<T4>();
+var segment5 = chunks.Segments<T5>();
+var segment6 = chunks.Segments<T6>();
+var segment7 = chunks.Segments<T7>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i]);
@@ -2179,24 +1684,15 @@ var segment7 = components7.Segments;
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
-var segment3 = components3.Segments;
-var segment4 = components4.Segments;
-var segment5 = components5.Segments;
-var segment6 = components6.Segments;
-var segment7 = components7.Segments;
-var segment8 = components8.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
+var segment3 = chunks.Segments<T3>();
+var segment4 = chunks.Segments<T4>();
+var segment5 = chunks.Segments<T5>();
+var segment6 = chunks.Segments<T6>();
+var segment7 = chunks.Segments<T7>();
+var segment8 = chunks.Segments<T8>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i]);
@@ -2209,26 +1705,16 @@ var segment8 = components8.Segments;
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
-var segment3 = components3.Segments;
-var segment4 = components4.Segments;
-var segment5 = components5.Segments;
-var segment6 = components6.Segments;
-var segment7 = components7.Segments;
-var segment8 = components8.Segments;
-var segment9 = components9.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
+var segment3 = chunks.Segments<T3>();
+var segment4 = chunks.Segments<T4>();
+var segment5 = chunks.Segments<T5>();
+var segment6 = chunks.Segments<T6>();
+var segment7 = chunks.Segments<T7>();
+var segment8 = chunks.Segments<T8>();
+var segment9 = chunks.Segments<T9>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i]);
@@ -2241,28 +1727,17 @@ var segment9 = components9.Segments;
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-using var components10 = chunks.GetLayout<T10>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
-var segment3 = components3.Segments;
-var segment4 = components4.Segments;
-var segment5 = components5.Segments;
-var segment6 = components6.Segments;
-var segment7 = components7.Segments;
-var segment8 = components8.Segments;
-var segment9 = components9.Segments;
-var segment10 = components10.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
+var segment3 = chunks.Segments<T3>();
+var segment4 = chunks.Segments<T4>();
+var segment5 = chunks.Segments<T5>();
+var segment6 = chunks.Segments<T6>();
+var segment7 = chunks.Segments<T7>();
+var segment8 = chunks.Segments<T8>();
+var segment9 = chunks.Segments<T9>();
+var segment10 = chunks.Segments<T10>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i], segment10[i]);
@@ -2275,30 +1750,18 @@ var segment10 = components10.Segments;
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-using var components10 = chunks.GetLayout<T10>();
-using var components11 = chunks.GetLayout<T11>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
-var segment3 = components3.Segments;
-var segment4 = components4.Segments;
-var segment5 = components5.Segments;
-var segment6 = components6.Segments;
-var segment7 = components7.Segments;
-var segment8 = components8.Segments;
-var segment9 = components9.Segments;
-var segment10 = components10.Segments;
-var segment11 = components11.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
+var segment3 = chunks.Segments<T3>();
+var segment4 = chunks.Segments<T4>();
+var segment5 = chunks.Segments<T5>();
+var segment6 = chunks.Segments<T6>();
+var segment7 = chunks.Segments<T7>();
+var segment8 = chunks.Segments<T8>();
+var segment9 = chunks.Segments<T9>();
+var segment10 = chunks.Segments<T10>();
+var segment11 = chunks.Segments<T11>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i], segment10[i], segment11[i]);
@@ -2311,32 +1774,19 @@ var segment11 = components11.Segments;
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-using var components10 = chunks.GetLayout<T10>();
-using var components11 = chunks.GetLayout<T11>();
-using var components12 = chunks.GetLayout<T12>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
-var segment3 = components3.Segments;
-var segment4 = components4.Segments;
-var segment5 = components5.Segments;
-var segment6 = components6.Segments;
-var segment7 = components7.Segments;
-var segment8 = components8.Segments;
-var segment9 = components9.Segments;
-var segment10 = components10.Segments;
-var segment11 = components11.Segments;
-var segment12 = components12.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
+var segment3 = chunks.Segments<T3>();
+var segment4 = chunks.Segments<T4>();
+var segment5 = chunks.Segments<T5>();
+var segment6 = chunks.Segments<T6>();
+var segment7 = chunks.Segments<T7>();
+var segment8 = chunks.Segments<T8>();
+var segment9 = chunks.Segments<T9>();
+var segment10 = chunks.Segments<T10>();
+var segment11 = chunks.Segments<T11>();
+var segment12 = chunks.Segments<T12>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i], segment10[i], segment11[i], segment12[i]);
@@ -2349,34 +1799,20 @@ var segment12 = components12.Segments;
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-using var components10 = chunks.GetLayout<T10>();
-using var components11 = chunks.GetLayout<T11>();
-using var components12 = chunks.GetLayout<T12>();
-using var components13 = chunks.GetLayout<T13>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
-var segment3 = components3.Segments;
-var segment4 = components4.Segments;
-var segment5 = components5.Segments;
-var segment6 = components6.Segments;
-var segment7 = components7.Segments;
-var segment8 = components8.Segments;
-var segment9 = components9.Segments;
-var segment10 = components10.Segments;
-var segment11 = components11.Segments;
-var segment12 = components12.Segments;
-var segment13 = components13.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
+var segment3 = chunks.Segments<T3>();
+var segment4 = chunks.Segments<T4>();
+var segment5 = chunks.Segments<T5>();
+var segment6 = chunks.Segments<T6>();
+var segment7 = chunks.Segments<T7>();
+var segment8 = chunks.Segments<T8>();
+var segment9 = chunks.Segments<T9>();
+var segment10 = chunks.Segments<T10>();
+var segment11 = chunks.Segments<T11>();
+var segment12 = chunks.Segments<T12>();
+var segment13 = chunks.Segments<T13>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i], segment10[i], segment11[i], segment12[i], segment13[i]);
@@ -2389,36 +1825,21 @@ var segment13 = components13.Segments;
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-using var components10 = chunks.GetLayout<T10>();
-using var components11 = chunks.GetLayout<T11>();
-using var components12 = chunks.GetLayout<T12>();
-using var components13 = chunks.GetLayout<T13>();
-using var components14 = chunks.GetLayout<T14>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
-var segment3 = components3.Segments;
-var segment4 = components4.Segments;
-var segment5 = components5.Segments;
-var segment6 = components6.Segments;
-var segment7 = components7.Segments;
-var segment8 = components8.Segments;
-var segment9 = components9.Segments;
-var segment10 = components10.Segments;
-var segment11 = components11.Segments;
-var segment12 = components12.Segments;
-var segment13 = components13.Segments;
-var segment14 = components14.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
+var segment3 = chunks.Segments<T3>();
+var segment4 = chunks.Segments<T4>();
+var segment5 = chunks.Segments<T5>();
+var segment6 = chunks.Segments<T6>();
+var segment7 = chunks.Segments<T7>();
+var segment8 = chunks.Segments<T8>();
+var segment9 = chunks.Segments<T9>();
+var segment10 = chunks.Segments<T10>();
+var segment11 = chunks.Segments<T11>();
+var segment12 = chunks.Segments<T12>();
+var segment13 = chunks.Segments<T13>();
+var segment14 = chunks.Segments<T14>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i], segment10[i], segment11[i], segment12[i], segment13[i], segment14[i]);
@@ -2431,38 +1852,22 @@ var segment14 = components14.Segments;
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-using var components10 = chunks.GetLayout<T10>();
-using var components11 = chunks.GetLayout<T11>();
-using var components12 = chunks.GetLayout<T12>();
-using var components13 = chunks.GetLayout<T13>();
-using var components14 = chunks.GetLayout<T14>();
-using var components15 = chunks.GetLayout<T15>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
-var segment3 = components3.Segments;
-var segment4 = components4.Segments;
-var segment5 = components5.Segments;
-var segment6 = components6.Segments;
-var segment7 = components7.Segments;
-var segment8 = components8.Segments;
-var segment9 = components9.Segments;
-var segment10 = components10.Segments;
-var segment11 = components11.Segments;
-var segment12 = components12.Segments;
-var segment13 = components13.Segments;
-var segment14 = components14.Segments;
-var segment15 = components15.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
+var segment3 = chunks.Segments<T3>();
+var segment4 = chunks.Segments<T4>();
+var segment5 = chunks.Segments<T5>();
+var segment6 = chunks.Segments<T6>();
+var segment7 = chunks.Segments<T7>();
+var segment8 = chunks.Segments<T8>();
+var segment9 = chunks.Segments<T9>();
+var segment10 = chunks.Segments<T10>();
+var segment11 = chunks.Segments<T11>();
+var segment12 = chunks.Segments<T12>();
+var segment13 = chunks.Segments<T13>();
+var segment14 = chunks.Segments<T14>();
+var segment15 = chunks.Segments<T15>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i], segment10[i], segment11[i], segment12[i], segment13[i], segment14[i], segment15[i]);
@@ -2475,40 +1880,23 @@ var segment15 = components15.Segments;
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged where T16 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-using var components2 = chunks.GetLayout<T2>();
-using var components3 = chunks.GetLayout<T3>();
-using var components4 = chunks.GetLayout<T4>();
-using var components5 = chunks.GetLayout<T5>();
-using var components6 = chunks.GetLayout<T6>();
-using var components7 = chunks.GetLayout<T7>();
-using var components8 = chunks.GetLayout<T8>();
-using var components9 = chunks.GetLayout<T9>();
-using var components10 = chunks.GetLayout<T10>();
-using var components11 = chunks.GetLayout<T11>();
-using var components12 = chunks.GetLayout<T12>();
-using var components13 = chunks.GetLayout<T13>();
-using var components14 = chunks.GetLayout<T14>();
-using var components15 = chunks.GetLayout<T15>();
-using var components16 = chunks.GetLayout<T16>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-var segment2 = components2.Segments;
-var segment3 = components3.Segments;
-var segment4 = components4.Segments;
-var segment5 = components5.Segments;
-var segment6 = components6.Segments;
-var segment7 = components7.Segments;
-var segment8 = components8.Segments;
-var segment9 = components9.Segments;
-var segment10 = components10.Segments;
-var segment11 = components11.Segments;
-var segment12 = components12.Segments;
-var segment13 = components13.Segments;
-var segment14 = components14.Segments;
-var segment15 = components15.Segments;
-var segment16 = components16.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+var segment2 = chunks.Segments<T2>();
+var segment3 = chunks.Segments<T3>();
+var segment4 = chunks.Segments<T4>();
+var segment5 = chunks.Segments<T5>();
+var segment6 = chunks.Segments<T6>();
+var segment7 = chunks.Segments<T7>();
+var segment8 = chunks.Segments<T8>();
+var segment9 = chunks.Segments<T9>();
+var segment10 = chunks.Segments<T10>();
+var segment11 = chunks.Segments<T11>();
+var segment12 = chunks.Segments<T12>();
+var segment13 = chunks.Segments<T13>();
+var segment14 = chunks.Segments<T14>();
+var segment15 = chunks.Segments<T15>();
+var segment16 = chunks.Segments<T16>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i], segment10[i], segment11[i], segment12[i], segment13[i], segment14[i], segment15[i], segment16[i]);

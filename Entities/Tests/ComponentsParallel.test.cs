@@ -35,7 +35,7 @@ public sealed class ComponentsParallelTests
     private static void AssertAllValues(EntityRepository repository, int expected)
     {
         var chunks = repository.Command(filter);
-        using var components = chunks.GetLayout<int>();
+ var components = chunks.Segments<int>();
         var elements = components.Elements;
 
         Assert.That(elements.Count, Is.EqualTo(ENTITY_COUNT));
@@ -51,7 +51,7 @@ public sealed class ComponentsParallelTests
         using var repository = CreateRepository();
 
         var chunks = repository.Command(filter);
-        using (var components = chunks.GetLayout<int>())
+        var components = chunks.Segments<int>();
         {
             components.Add(2);
         }
@@ -65,7 +65,7 @@ public sealed class ComponentsParallelTests
         using var repository = CreateRepository();
 
         var chunks = repository.Command(filter);
-        using (var components = chunks.GetLayout<int>())
+        var components = chunks.Segments<int>();
         {
             components.ApplyParallel(NumberOperation.Multiply, 3);
             components.ApplyParallel(NumberOperation.Subtract, 1);
@@ -82,7 +82,7 @@ public sealed class ComponentsParallelTests
         using var repository = CreateRepository();
 
         var chunks = repository.Command(filter);
-        using (var components = chunks.GetLayout<int>())
+        var components = chunks.Segments<int>();
         {
             components.ApplyParallel(NumberOperation.Add, 4);       // 5
             components.ApplyParallel(NumberOperation.Multiply, 4);  // 20
@@ -100,7 +100,7 @@ public sealed class ComponentsParallelTests
         using var repository = CreateRepository();
 
         var chunks = repository.Command(filter);
-        using (var components = chunks.GetLayout<int>())
+        var components = chunks.Segments<int>();
         {
             components.Add(4);       // 5
             components.Multiply(4);  // 20
@@ -119,7 +119,7 @@ public sealed class ComponentsParallelTests
         var operation = SpanOperations.GetOperation<int, ISpanNumberOperation<int>>()!;
 
         var chunks = repository.Command(filter);
-        using (var components = chunks.GetLayout<int>())
+        var components = chunks.Segments<int>();
         {
             components.ApplyParallel(
                 (Operation: operation, Operand: 3),
@@ -136,7 +136,7 @@ public sealed class ComponentsParallelTests
         using var repository = CreateRepository(4f);
 
         var chunks = repository.Command(new ComponentFilter().Include<float>());
-        using (var components = chunks.GetLayout<float>())
+        var components = chunks.Segments<float>();
         {
             components.ApplyReal(0, static (operation, span, _) => operation.Sqrt(span, span));
 
@@ -154,7 +154,7 @@ public sealed class ComponentsParallelTests
         using var repository = CreateRepository(3f);
 
         var chunks = repository.Command(new ComponentFilter().Include<float>());
-        using (var components = chunks.GetLayout<float>())
+        var components = chunks.Segments<float>();
         {
             components.ApplyReal(
                 (Min: 1f, Max: 2f),
@@ -174,7 +174,7 @@ public sealed class ComponentsParallelTests
         using var repository = CreateRepository(new Vector2(3f, 4f));
 
         var chunks = repository.Command(new ComponentFilter().Include<Vector2>());
-        using (var components = chunks.GetLayout<Vector2>())
+        var components = chunks.Segments<Vector2>();
         {
             components.ApplyVector(
                 Vector2.Zero,
@@ -195,7 +195,7 @@ public sealed class ComponentsParallelTests
         using var repository = CreateRepository(1);
 
         var chunks = repository.Command(filter);
-        using (var components = chunks.GetLayout<int>())
+        var components = chunks.Segments<int>();
         {
             components.ApplyShift(3, static (operation, span, count) => operation.ShiftLeft(span, count, span));
         }
@@ -209,7 +209,7 @@ public sealed class ComponentsParallelTests
         using var repository = CreateRepository();
 
         var chunks = repository.Command(filter);
-        using (var components = chunks.GetLayout<int>())
+        var components = chunks.Segments<int>();
         {
             components.ApplyNumber(
                 5,

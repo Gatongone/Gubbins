@@ -45,13 +45,13 @@ public static class ChunksForeachAsync
         var actionType = "ElementForeach" + typeArguments;
 
         var componentFields = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
-            Enumerable.Range(1, arity).Select(i => $"        private ChunkLayout<T{i}> m_Components{i};"));
+            Enumerable.Range(1, arity).Select(i => $"        private ChunkSegments<T{i}> m_Components{i};"));
         var segmentFields = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
-            Enumerable.Range(1, arity).Select(i => $"        private ChunkLayout<T{i}>.SegmentsEnumerable m_Segments{i};"));
+            Enumerable.Range(1, arity).Select(i => $"        private ChunkSegments<T{i}> m_Segments{i};"));
         var componentUsings = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
-            Enumerable.Range(1, arity).Select(i => $"            var components{i} = chunks.GetLayout<T{i}>();"));
+            Enumerable.Range(1, arity).Select(i => string.Empty));
         var segmentLocals = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
-            Enumerable.Range(1, arity).Select(i => $"            var segments{i} = components{i}.Segments;"));
+            Enumerable.Range(1, arity).Select(i => $"            var segments{i} = chunks.Segments<T{i}>();"));
         var assignments = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
             Enumerable.Range(1, arity).Select(i => $"            operation.m_Components{i} = components{i};{Environment.NewLine}            operation.m_Segments{i} = segments{i};"));
         // Dispose in reverse allocation order: arena-backed allocators can only reclaim the most recent
@@ -71,8 +71,8 @@ public static class ChunksForeachAsync
     internal sealed class ForEachAsyncOperation<#= typeArguments #> : PooledValueTaskSource<#= constraints #>
     {
         private <#= actionType #> m_Action = null!;
-        private ChunkLayout<Entity> m_Components0;
-        private ChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
+        private ChunkSegments<Entity> m_Components0;
+        private ChunkSegments<Entity> m_Segments0;
 <#= componentFields #>
 <#= segmentFields #>
 
@@ -83,9 +83,8 @@ public static class ChunksForeachAsync
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
 <#= componentUsings #>
-            var segments0 = components0.Segments;
+            var segments0 = chunks.Segments<Entity>();
 <#= segmentLocals #>
 
             var blockCount = segments0.Count;
@@ -100,7 +99,6 @@ public static class ChunksForeachAsync
 
             var operation = OperationPool<ForEachAsyncOperation<#= typeArguments #>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
 <#= assignments #>
 
@@ -153,7 +151,6 @@ public static class ChunksForeachAsync
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
 <#= clearFields #>
         }
@@ -198,13 +195,13 @@ public static class ChunksForeachAsyncReadOnly
         var operationType = "ReadOnlyForEachAsyncOperation" + typeArguments;
 
         var componentFields = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
-            Enumerable.Range(1, arity).Select(i => $"        private ReadOnlyChunkLayout<T{i}> m_Components{i};"));
+            Enumerable.Range(1, arity).Select(i => $"        private ReadOnlyChunkSegments<T{i}> m_Components{i};"));
         var segmentFields = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
-            Enumerable.Range(1, arity).Select(i => $"        private ReadOnlyChunkLayout<T{i}>.SegmentsEnumerable m_Segments{i};"));
+            Enumerable.Range(1, arity).Select(i => $"        private ReadOnlyChunkSegments<T{i}> m_Segments{i};"));
         var componentUsings = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
-            Enumerable.Range(1, arity).Select(i => $"            var components{i} = chunks.GetLayout<T{i}>();"));
+            Enumerable.Range(1, arity).Select(i => string.Empty));
         var segmentLocals = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
-            Enumerable.Range(1, arity).Select(i => $"            var segments{i} = components{i}.Segments;"));
+            Enumerable.Range(1, arity).Select(i => $"            var segments{i} = chunks.Segments<T{i}>();"));
         var assignments = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
             Enumerable.Range(1, arity).Select(i => $"            operation.m_Components{i} = components{i};{Environment.NewLine}            operation.m_Segments{i} = segments{i};"));
         // Dispose in reverse allocation order: arena-backed allocators can only reclaim the most recent
@@ -224,8 +221,8 @@ public static class ChunksForeachAsyncReadOnly
     internal sealed class <#= operationType #> : PooledValueTaskSource<#= constraints #>
     {
         private <#= actionType #> m_Action = null!;
-        private ReadOnlyChunkLayout<Entity> m_Components0;
-        private ReadOnlyChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
+        private ReadOnlyChunkSegments<Entity> m_Components0;
+        private ReadOnlyChunkSegments<Entity> m_Segments0;
 <#= componentFields #>
 <#= segmentFields #>
 
@@ -236,9 +233,8 @@ public static class ChunksForeachAsyncReadOnly
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
 <#= componentUsings #>
-            var segments0 = components0.Segments;
+            var segments0 = chunks.Segments<Entity>();
 <#= segmentLocals #>
 
             var blockCount = segments0.Count;
@@ -253,7 +249,6 @@ public static class ChunksForeachAsyncReadOnly
 
             var operation = OperationPool<<#= operationType #>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
 <#= assignments #>
 
@@ -306,7 +301,6 @@ public static class ChunksForeachAsyncReadOnly
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
 <#= clearFields #>
         }

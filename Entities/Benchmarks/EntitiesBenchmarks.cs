@@ -54,7 +54,7 @@ public class EntitiesForeachBenchmarks
     public void ForeachElementsWithForEach()
     {
         var chunks = m_Repository.Command(s_Filter);
-        using var num = chunks.GetLayout<int>();
+        var num = chunks.Segments<int>();
         var elements = num.Elements;
         foreach (ref var element in elements)
         {
@@ -70,8 +70,8 @@ public class EntitiesForeachBenchmarks
     public void ForeachSegmentsSpanWithScalar()
     {
         var chunks = m_Repository.Command(s_Filter);
-        using var num = chunks.GetLayout<int>();
-        var segments = num.Segments;
+        var num = chunks.Segments<int>();
+        var segments = num;
         for (var i = 0; i < segments.Count; i++)
         {
             var span = segments[i];
@@ -83,8 +83,8 @@ public class EntitiesForeachBenchmarks
     public void ForeachSegmentsSpanWithVector()
     {
         var chunks = m_Repository.Command(s_Filter);
-        using var num = chunks.GetLayout<int>();
-        var segments = num.Segments;
+        var num = chunks.Segments<int>();
+        var segments = num;
         for (var i = 0; i < segments.Count; i++)
         {
             var span = segments[i];
@@ -96,7 +96,7 @@ public class EntitiesForeachBenchmarks
     public void ForeachSegmentsSpanWithChunkedOperation()
     {
         var chunks = m_Repository.Command(s_Filter);
-        using var num = chunks.GetLayout<int>();
+        var num = chunks.Segments<int>();
         num.Add(1);
     }
 }

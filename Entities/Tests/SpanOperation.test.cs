@@ -193,8 +193,8 @@ public partial class SpanOperationTests
     private static float SumSpeed(EntityRepository repository, ComponentFilter filter)
     {
         var chunks = repository.Command(filter);
-        using var components = chunks.GetLayout<SpeedBox>();
-        var segments = components.Segments;
+ var components = chunks.Segments<SpeedBox>();
+        var segments = components;
         var sum = 0f;
         for (var i = 0; i < segments.Count; i++)
         {
@@ -223,7 +223,7 @@ public partial class SpanOperationTests
         using var repository = CreateSpeedRepository(count);
         var filter = new ComponentFilter().Include<SpeedBox>();
         var chunks = repository.Command(filter);
-        using var components = chunks.GetLayout<SpeedBox>();
+ var components = chunks.Segments<SpeedBox>();
         components.Add(new SpeedBox { Value = 10f });
         Assert.That(components.Elements.Count, Is.EqualTo(count));
         Assert.That(SumSpeed(repository, filter), Is.EqualTo(count * (count - 1) / 2f + count * 10f));
@@ -236,7 +236,7 @@ public partial class SpanOperationTests
         using var repository = CreateSpeedRepository(count);
         var filter = new ComponentFilter().Include<SpeedBox>();
         var chunks = repository.Command(filter);
-        using var components = chunks.GetLayout<SpeedBox>();
+ var components = chunks.Segments<SpeedBox>();
         components.Add(2.5f);
         Assert.That(SumSpeed(repository, filter), Is.EqualTo(count * (count - 1) / 2f + count * 2.5f));
     }
@@ -249,14 +249,14 @@ public partial class SpanOperationTests
 
         using var serialRepository = CreateSpeedRepository(count);
         var chunks = serialRepository.Command(filter);
-        using (var components = chunks.GetLayout<SpeedBox>())
+        var components = chunks.Segments<SpeedBox>();
         {
             components.Add(1.5f);
         }
 
         using var parallelRepository = CreateSpeedRepository(count);
         var parallelChunks = parallelRepository.Command(filter);
-        using (var components = parallelChunks.GetLayout<SpeedBox>())
+        var parallelComponents = parallelChunks.Segments<SpeedBox>();
         {
             components.Add(1.5f);
         }
@@ -271,7 +271,7 @@ public partial class SpanOperationTests
         using var repository = CreateSpeedRepository(count);
         var filter = new ComponentFilter().Include<SpeedBox>();
         var chunks = repository.Command(filter);
-        using var components = chunks.GetLayout<SpeedBox>();
+ var components = chunks.Segments<SpeedBox>();
         components.Add(3f);
         Assert.That(SumSpeed(repository, filter), Is.EqualTo(count * (count - 1) / 2f + count * 3f));
     }
@@ -288,7 +288,7 @@ public partial class SpanOperationTests
 
         var filter = new ComponentFilter().Include<MaskedBox>();
         var chunks = repository.Command(filter);
-        using var components = chunks.GetLayout<MaskedBox>();
+ var components = chunks.Segments<MaskedBox>();
 
         var mask = new bool[components.Elements.Count];
         for (var i = 0; i < mask.Length; i++)
@@ -298,7 +298,7 @@ public partial class SpanOperationTests
 
         components.AddMasked(10f, mask);
 
-        var segments = components.Segments;
+        var segments = components;
         var offset = 0;
         for (var s = 0; s < segments.Count; s++)
         {

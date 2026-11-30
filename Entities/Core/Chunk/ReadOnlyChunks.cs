@@ -58,18 +58,5 @@ public partial struct ReadOnlyChunks
     /// </remarks>
     public readonly ReadOnlyChunks IncludeDisabled() => new(m_Chunks.IncludeDisabled());
 
-    /// <summary>
-    /// Gets the components of type <typeparamref name="T"/> across all chunks in this view, as read-only spans.
-    /// </summary>
-    /// <typeparam name="T">Component or entity type.</typeparam>
-    /// <returns>A <see cref="ReadOnlyChunkLayout{T}"/> over the matching snippets.</returns>
-    /// <remarks>
-    /// This is a read access: no chunk is stamped as changed, and the spans it hands out cannot be written.
-    /// </remarks>
-    public readonly ReadOnlyChunkLayout<T> GetLayout<T>() where T : unmanaged => m_Chunks.GetReadOnlyLayout<T>();
-
-    /// <summary>
-    /// Nothing to release: the view is a lazy view and the snippet arrays are owned by
-    /// <see cref="ReadOnlyChunkLayout{T}"/>.
     /// </summary>
 }

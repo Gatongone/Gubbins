@@ -118,8 +118,8 @@ public sealed unsafe class GpuEntityDispatchTests
             }
 
             var chunks = repository.Command(new ComponentFilter().Include<ProbePosition>());
-            using var column = chunks.GetLayout<ProbePosition>();
-            var span = column.Segments[0];
+            var column = chunks.Segments<ProbePosition>();
+            var span = column[0];
 
             Assert.That(span[0].Value, Is.EqualTo(START + VELOCITY), "the device wrote the column where the ECS reads it");
             Assert.That(span[ENTITY_COUNT - 1].Value, Is.EqualTo(START + VELOCITY));
@@ -194,10 +194,10 @@ public sealed unsafe class GpuEntityDispatchTests
             using var repository = CreateRepository(memory);
 
             var chunks = repository.Command(new ComponentFilter().Include<ProbeVelocity, ProbePosition>());
-            using var velocityColumn = chunks.GetLayout<ProbeVelocity>();
-            using var positionColumn = chunks.GetLayout<ProbePosition>();
-            var velocity = velocityColumn.Segments[0];
-            var position = positionColumn.Segments[0];
+            var velocityColumn = chunks.Segments<ProbeVelocity>();
+            var positionColumn = chunks.Segments<ProbePosition>();
+            var velocity = velocityColumn[0];
+            var position = positionColumn[0];
 
             fixed (ProbeVelocity* velocities = velocity)
             fixed (ProbePosition* positions = position)
@@ -218,7 +218,7 @@ public sealed unsafe class GpuEntityDispatchTests
 
             // The repository still owns the memory: a further insert must work after the borrowed views are gone.
             repository.Insert(new ProbeVelocity(VELOCITY), new ProbePosition(START));
-            Assert.That(positionColumn.Segments.Count, Is.GreaterThan(0), "the column is still readable after the dispatch");
+            Assert.That(positionColumn.Count, Is.GreaterThan(0), "the column is still readable after the dispatch");
         }
     }
 

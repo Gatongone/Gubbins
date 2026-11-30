@@ -182,8 +182,8 @@ public static class ChunksForeachAsync
     internal sealed class ForEachAsyncOperation : PooledValueTaskSource
     {
         private ElementForeach m_Action = null!;
-        private ChunkLayout<Entity> m_Components0;
-        private ChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
+        private ChunkSegments<Entity> m_Components0;
+        private ChunkSegments<Entity> m_Segments0;
 
 
 
@@ -194,15 +194,12 @@ public static class ChunksForeachAsync
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-
-            var segments0 = components0.Segments;
+            var segments0 = chunks.Segments<Entity>();
 
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components0.Dispose();
                 return default;
             }
 
@@ -211,7 +208,6 @@ public static class ChunksForeachAsync
 
             var operation = OperationPool<ForEachAsyncOperation>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
 
 
@@ -222,7 +218,6 @@ public static class ChunksForeachAsync
             }
             catch
             {
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation>.Return(operation);
                 throw;
@@ -252,7 +247,6 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -264,7 +258,6 @@ public static class ChunksForeachAsync
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
 
         }
@@ -272,10 +265,10 @@ public static class ChunksForeachAsync
     internal sealed class ForEachAsyncOperation<T1> : PooledValueTaskSource where T1 : unmanaged
     {
         private ElementForeach<T1> m_Action = null!;
-        private ChunkLayout<Entity> m_Components0;
-        private ChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ChunkLayout<T1> m_Components1;
-        private ChunkLayout<T1>.SegmentsEnumerable m_Segments1;
+        private ChunkSegments<Entity> m_Components0;
+        private ChunkSegments<Entity> m_Segments0;
+        private ChunkSegments<T1> m_Components1;
+        private ChunkSegments<T1> m_Segments1;
 
         public static Asynchronous Start(Chunks chunks, ElementForeach<T1> action, CancellationToken cancellationToken)
         {
@@ -284,16 +277,12 @@ public static class ChunksForeachAsync
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -302,9 +291,7 @@ public static class ChunksForeachAsync
 
             var operation = OperationPool<ForEachAsyncOperation<T1>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
 
             try
@@ -314,8 +301,6 @@ public static class ChunksForeachAsync
             }
             catch
             {
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1>>.Return(operation);
                 throw;
@@ -345,8 +330,6 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -358,21 +341,19 @@ public static class ChunksForeachAsync
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
         }
     }
     internal sealed class ForEachAsyncOperation<T1, T2> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged
     {
         private ElementForeach<T1, T2> m_Action = null!;
-        private ChunkLayout<Entity> m_Components0;
-        private ChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ChunkLayout<T1> m_Components1;
-        private ChunkLayout<T2> m_Components2;
-        private ChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ChunkLayout<T2>.SegmentsEnumerable m_Segments2;
+        private ChunkSegments<Entity> m_Components0;
+        private ChunkSegments<Entity> m_Segments0;
+        private ChunkSegments<T1> m_Components1;
+        private ChunkSegments<T2> m_Components2;
+        private ChunkSegments<T1> m_Segments1;
+        private ChunkSegments<T2> m_Segments2;
 
         public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2> action, CancellationToken cancellationToken)
         {
@@ -381,19 +362,13 @@ public static class ChunksForeachAsync
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -402,11 +377,8 @@ public static class ChunksForeachAsync
 
             var operation = OperationPool<ForEachAsyncOperation<T1, T2>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
 
             try
@@ -416,9 +388,6 @@ public static class ChunksForeachAsync
             }
             catch
             {
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2>>.Return(operation);
                 throw;
@@ -449,9 +418,6 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -463,25 +429,22 @@ public static class ChunksForeachAsync
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
         }
     }
     internal sealed class ForEachAsyncOperation<T1, T2, T3> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged
     {
         private ElementForeach<T1, T2, T3> m_Action = null!;
-        private ChunkLayout<Entity> m_Components0;
-        private ChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ChunkLayout<T1> m_Components1;
-        private ChunkLayout<T2> m_Components2;
-        private ChunkLayout<T3> m_Components3;
-        private ChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ChunkLayout<T2>.SegmentsEnumerable m_Segments2;
-        private ChunkLayout<T3>.SegmentsEnumerable m_Segments3;
+        private ChunkSegments<Entity> m_Components0;
+        private ChunkSegments<Entity> m_Segments0;
+        private ChunkSegments<T1> m_Components1;
+        private ChunkSegments<T2> m_Components2;
+        private ChunkSegments<T3> m_Components3;
+        private ChunkSegments<T1> m_Segments1;
+        private ChunkSegments<T2> m_Segments2;
+        private ChunkSegments<T3> m_Segments3;
 
         public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2, T3> action, CancellationToken cancellationToken)
         {
@@ -490,22 +453,14 @@ public static class ChunksForeachAsync
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var components3 = chunks.GetLayout<T3>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
-            var segments3 = components3.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -514,13 +469,9 @@ public static class ChunksForeachAsync
 
             var operation = OperationPool<ForEachAsyncOperation<T1, T2, T3>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
-            operation.m_Components3 = components3;
             operation.m_Segments3 = segments3;
 
             try
@@ -530,10 +481,6 @@ public static class ChunksForeachAsync
             }
             catch
             {
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2, T3>>.Return(operation);
                 throw;
@@ -565,10 +512,6 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
-            m_Components3.Dispose();
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -580,29 +523,25 @@ public static class ChunksForeachAsync
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
-            m_Components3 = default;
             m_Segments3 = default;
         }
     }
     internal sealed class ForEachAsyncOperation<T1, T2, T3, T4> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged
     {
         private ElementForeach<T1, T2, T3, T4> m_Action = null!;
-        private ChunkLayout<Entity> m_Components0;
-        private ChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ChunkLayout<T1> m_Components1;
-        private ChunkLayout<T2> m_Components2;
-        private ChunkLayout<T3> m_Components3;
-        private ChunkLayout<T4> m_Components4;
-        private ChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ChunkLayout<T2>.SegmentsEnumerable m_Segments2;
-        private ChunkLayout<T3>.SegmentsEnumerable m_Segments3;
-        private ChunkLayout<T4>.SegmentsEnumerable m_Segments4;
+        private ChunkSegments<Entity> m_Components0;
+        private ChunkSegments<Entity> m_Segments0;
+        private ChunkSegments<T1> m_Components1;
+        private ChunkSegments<T2> m_Components2;
+        private ChunkSegments<T3> m_Components3;
+        private ChunkSegments<T4> m_Components4;
+        private ChunkSegments<T1> m_Segments1;
+        private ChunkSegments<T2> m_Segments2;
+        private ChunkSegments<T3> m_Segments3;
+        private ChunkSegments<T4> m_Segments4;
 
         public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2, T3, T4> action, CancellationToken cancellationToken)
         {
@@ -611,25 +550,15 @@ public static class ChunksForeachAsync
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var components3 = chunks.GetLayout<T3>();
-            var components4 = chunks.GetLayout<T4>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
-            var segments3 = components3.Segments;
-            var segments4 = components4.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -638,15 +567,10 @@ public static class ChunksForeachAsync
 
             var operation = OperationPool<ForEachAsyncOperation<T1, T2, T3, T4>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
-            operation.m_Components3 = components3;
             operation.m_Segments3 = segments3;
-            operation.m_Components4 = components4;
             operation.m_Segments4 = segments4;
 
             try
@@ -656,11 +580,6 @@ public static class ChunksForeachAsync
             }
             catch
             {
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2, T3, T4>>.Return(operation);
                 throw;
@@ -693,11 +612,6 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
-            m_Components4.Dispose();
-            m_Components3.Dispose();
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -709,33 +623,28 @@ public static class ChunksForeachAsync
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
-            m_Components3 = default;
             m_Segments3 = default;
-            m_Components4 = default;
             m_Segments4 = default;
         }
     }
     internal sealed class ForEachAsyncOperation<T1, T2, T3, T4, T5> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged
     {
         private ElementForeach<T1, T2, T3, T4, T5> m_Action = null!;
-        private ChunkLayout<Entity> m_Components0;
-        private ChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ChunkLayout<T1> m_Components1;
-        private ChunkLayout<T2> m_Components2;
-        private ChunkLayout<T3> m_Components3;
-        private ChunkLayout<T4> m_Components4;
-        private ChunkLayout<T5> m_Components5;
-        private ChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ChunkLayout<T2>.SegmentsEnumerable m_Segments2;
-        private ChunkLayout<T3>.SegmentsEnumerable m_Segments3;
-        private ChunkLayout<T4>.SegmentsEnumerable m_Segments4;
-        private ChunkLayout<T5>.SegmentsEnumerable m_Segments5;
+        private ChunkSegments<Entity> m_Components0;
+        private ChunkSegments<Entity> m_Segments0;
+        private ChunkSegments<T1> m_Components1;
+        private ChunkSegments<T2> m_Components2;
+        private ChunkSegments<T3> m_Components3;
+        private ChunkSegments<T4> m_Components4;
+        private ChunkSegments<T5> m_Components5;
+        private ChunkSegments<T1> m_Segments1;
+        private ChunkSegments<T2> m_Segments2;
+        private ChunkSegments<T3> m_Segments3;
+        private ChunkSegments<T4> m_Segments4;
+        private ChunkSegments<T5> m_Segments5;
 
         public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2, T3, T4, T5> action, CancellationToken cancellationToken)
         {
@@ -744,28 +653,16 @@ public static class ChunksForeachAsync
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var components3 = chunks.GetLayout<T3>();
-            var components4 = chunks.GetLayout<T4>();
-            var components5 = chunks.GetLayout<T5>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
-            var segments3 = components3.Segments;
-            var segments4 = components4.Segments;
-            var segments5 = components5.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -774,17 +671,11 @@ public static class ChunksForeachAsync
 
             var operation = OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
-            operation.m_Components3 = components3;
             operation.m_Segments3 = segments3;
-            operation.m_Components4 = components4;
             operation.m_Segments4 = segments4;
-            operation.m_Components5 = components5;
             operation.m_Segments5 = segments5;
 
             try
@@ -794,12 +685,6 @@ public static class ChunksForeachAsync
             }
             catch
             {
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5>>.Return(operation);
                 throw;
@@ -833,12 +718,6 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
-            m_Components5.Dispose();
-            m_Components4.Dispose();
-            m_Components3.Dispose();
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -850,37 +729,31 @@ public static class ChunksForeachAsync
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
-            m_Components3 = default;
             m_Segments3 = default;
-            m_Components4 = default;
             m_Segments4 = default;
-            m_Components5 = default;
             m_Segments5 = default;
         }
     }
     internal sealed class ForEachAsyncOperation<T1, T2, T3, T4, T5, T6> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged
     {
         private ElementForeach<T1, T2, T3, T4, T5, T6> m_Action = null!;
-        private ChunkLayout<Entity> m_Components0;
-        private ChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ChunkLayout<T1> m_Components1;
-        private ChunkLayout<T2> m_Components2;
-        private ChunkLayout<T3> m_Components3;
-        private ChunkLayout<T4> m_Components4;
-        private ChunkLayout<T5> m_Components5;
-        private ChunkLayout<T6> m_Components6;
-        private ChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ChunkLayout<T2>.SegmentsEnumerable m_Segments2;
-        private ChunkLayout<T3>.SegmentsEnumerable m_Segments3;
-        private ChunkLayout<T4>.SegmentsEnumerable m_Segments4;
-        private ChunkLayout<T5>.SegmentsEnumerable m_Segments5;
-        private ChunkLayout<T6>.SegmentsEnumerable m_Segments6;
+        private ChunkSegments<Entity> m_Components0;
+        private ChunkSegments<Entity> m_Segments0;
+        private ChunkSegments<T1> m_Components1;
+        private ChunkSegments<T2> m_Components2;
+        private ChunkSegments<T3> m_Components3;
+        private ChunkSegments<T4> m_Components4;
+        private ChunkSegments<T5> m_Components5;
+        private ChunkSegments<T6> m_Components6;
+        private ChunkSegments<T1> m_Segments1;
+        private ChunkSegments<T2> m_Segments2;
+        private ChunkSegments<T3> m_Segments3;
+        private ChunkSegments<T4> m_Segments4;
+        private ChunkSegments<T5> m_Segments5;
+        private ChunkSegments<T6> m_Segments6;
 
         public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2, T3, T4, T5, T6> action, CancellationToken cancellationToken)
         {
@@ -889,31 +762,17 @@ public static class ChunksForeachAsync
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var components3 = chunks.GetLayout<T3>();
-            var components4 = chunks.GetLayout<T4>();
-            var components5 = chunks.GetLayout<T5>();
-            var components6 = chunks.GetLayout<T6>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
-            var segments3 = components3.Segments;
-            var segments4 = components4.Segments;
-            var segments5 = components5.Segments;
-            var segments6 = components6.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -922,19 +781,12 @@ public static class ChunksForeachAsync
 
             var operation = OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
-            operation.m_Components3 = components3;
             operation.m_Segments3 = segments3;
-            operation.m_Components4 = components4;
             operation.m_Segments4 = segments4;
-            operation.m_Components5 = components5;
             operation.m_Segments5 = segments5;
-            operation.m_Components6 = components6;
             operation.m_Segments6 = segments6;
 
             try
@@ -944,13 +796,6 @@ public static class ChunksForeachAsync
             }
             catch
             {
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6>>.Return(operation);
                 throw;
@@ -985,13 +830,6 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
-            m_Components6.Dispose();
-            m_Components5.Dispose();
-            m_Components4.Dispose();
-            m_Components3.Dispose();
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -1003,41 +841,34 @@ public static class ChunksForeachAsync
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
-            m_Components3 = default;
             m_Segments3 = default;
-            m_Components4 = default;
             m_Segments4 = default;
-            m_Components5 = default;
             m_Segments5 = default;
-            m_Components6 = default;
             m_Segments6 = default;
         }
     }
     internal sealed class ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged
     {
         private ElementForeach<T1, T2, T3, T4, T5, T6, T7> m_Action = null!;
-        private ChunkLayout<Entity> m_Components0;
-        private ChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ChunkLayout<T1> m_Components1;
-        private ChunkLayout<T2> m_Components2;
-        private ChunkLayout<T3> m_Components3;
-        private ChunkLayout<T4> m_Components4;
-        private ChunkLayout<T5> m_Components5;
-        private ChunkLayout<T6> m_Components6;
-        private ChunkLayout<T7> m_Components7;
-        private ChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ChunkLayout<T2>.SegmentsEnumerable m_Segments2;
-        private ChunkLayout<T3>.SegmentsEnumerable m_Segments3;
-        private ChunkLayout<T4>.SegmentsEnumerable m_Segments4;
-        private ChunkLayout<T5>.SegmentsEnumerable m_Segments5;
-        private ChunkLayout<T6>.SegmentsEnumerable m_Segments6;
-        private ChunkLayout<T7>.SegmentsEnumerable m_Segments7;
+        private ChunkSegments<Entity> m_Components0;
+        private ChunkSegments<Entity> m_Segments0;
+        private ChunkSegments<T1> m_Components1;
+        private ChunkSegments<T2> m_Components2;
+        private ChunkSegments<T3> m_Components3;
+        private ChunkSegments<T4> m_Components4;
+        private ChunkSegments<T5> m_Components5;
+        private ChunkSegments<T6> m_Components6;
+        private ChunkSegments<T7> m_Components7;
+        private ChunkSegments<T1> m_Segments1;
+        private ChunkSegments<T2> m_Segments2;
+        private ChunkSegments<T3> m_Segments3;
+        private ChunkSegments<T4> m_Segments4;
+        private ChunkSegments<T5> m_Segments5;
+        private ChunkSegments<T6> m_Segments6;
+        private ChunkSegments<T7> m_Segments7;
 
         public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7> action, CancellationToken cancellationToken)
         {
@@ -1046,34 +877,18 @@ public static class ChunksForeachAsync
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var components3 = chunks.GetLayout<T3>();
-            var components4 = chunks.GetLayout<T4>();
-            var components5 = chunks.GetLayout<T5>();
-            var components6 = chunks.GetLayout<T6>();
-            var components7 = chunks.GetLayout<T7>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
-            var segments3 = components3.Segments;
-            var segments4 = components4.Segments;
-            var segments5 = components5.Segments;
-            var segments6 = components6.Segments;
-            var segments7 = components7.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -1082,21 +897,13 @@ public static class ChunksForeachAsync
 
             var operation = OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
-            operation.m_Components3 = components3;
             operation.m_Segments3 = segments3;
-            operation.m_Components4 = components4;
             operation.m_Segments4 = segments4;
-            operation.m_Components5 = components5;
             operation.m_Segments5 = segments5;
-            operation.m_Components6 = components6;
             operation.m_Segments6 = segments6;
-            operation.m_Components7 = components7;
             operation.m_Segments7 = segments7;
 
             try
@@ -1106,14 +913,6 @@ public static class ChunksForeachAsync
             }
             catch
             {
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7>>.Return(operation);
                 throw;
@@ -1149,14 +948,6 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
-            m_Components7.Dispose();
-            m_Components6.Dispose();
-            m_Components5.Dispose();
-            m_Components4.Dispose();
-            m_Components3.Dispose();
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -1168,45 +959,37 @@ public static class ChunksForeachAsync
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
-            m_Components3 = default;
             m_Segments3 = default;
-            m_Components4 = default;
             m_Segments4 = default;
-            m_Components5 = default;
             m_Segments5 = default;
-            m_Components6 = default;
             m_Segments6 = default;
-            m_Components7 = default;
             m_Segments7 = default;
         }
     }
     internal sealed class ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged
     {
         private ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8> m_Action = null!;
-        private ChunkLayout<Entity> m_Components0;
-        private ChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ChunkLayout<T1> m_Components1;
-        private ChunkLayout<T2> m_Components2;
-        private ChunkLayout<T3> m_Components3;
-        private ChunkLayout<T4> m_Components4;
-        private ChunkLayout<T5> m_Components5;
-        private ChunkLayout<T6> m_Components6;
-        private ChunkLayout<T7> m_Components7;
-        private ChunkLayout<T8> m_Components8;
-        private ChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ChunkLayout<T2>.SegmentsEnumerable m_Segments2;
-        private ChunkLayout<T3>.SegmentsEnumerable m_Segments3;
-        private ChunkLayout<T4>.SegmentsEnumerable m_Segments4;
-        private ChunkLayout<T5>.SegmentsEnumerable m_Segments5;
-        private ChunkLayout<T6>.SegmentsEnumerable m_Segments6;
-        private ChunkLayout<T7>.SegmentsEnumerable m_Segments7;
-        private ChunkLayout<T8>.SegmentsEnumerable m_Segments8;
+        private ChunkSegments<Entity> m_Components0;
+        private ChunkSegments<Entity> m_Segments0;
+        private ChunkSegments<T1> m_Components1;
+        private ChunkSegments<T2> m_Components2;
+        private ChunkSegments<T3> m_Components3;
+        private ChunkSegments<T4> m_Components4;
+        private ChunkSegments<T5> m_Components5;
+        private ChunkSegments<T6> m_Components6;
+        private ChunkSegments<T7> m_Components7;
+        private ChunkSegments<T8> m_Components8;
+        private ChunkSegments<T1> m_Segments1;
+        private ChunkSegments<T2> m_Segments2;
+        private ChunkSegments<T3> m_Segments3;
+        private ChunkSegments<T4> m_Segments4;
+        private ChunkSegments<T5> m_Segments5;
+        private ChunkSegments<T6> m_Segments6;
+        private ChunkSegments<T7> m_Segments7;
+        private ChunkSegments<T8> m_Segments8;
 
         public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8> action, CancellationToken cancellationToken)
         {
@@ -1215,37 +998,19 @@ public static class ChunksForeachAsync
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var components3 = chunks.GetLayout<T3>();
-            var components4 = chunks.GetLayout<T4>();
-            var components5 = chunks.GetLayout<T5>();
-            var components6 = chunks.GetLayout<T6>();
-            var components7 = chunks.GetLayout<T7>();
-            var components8 = chunks.GetLayout<T8>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
-            var segments3 = components3.Segments;
-            var segments4 = components4.Segments;
-            var segments5 = components5.Segments;
-            var segments6 = components6.Segments;
-            var segments7 = components7.Segments;
-            var segments8 = components8.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -1254,23 +1019,14 @@ public static class ChunksForeachAsync
 
             var operation = OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
-            operation.m_Components3 = components3;
             operation.m_Segments3 = segments3;
-            operation.m_Components4 = components4;
             operation.m_Segments4 = segments4;
-            operation.m_Components5 = components5;
             operation.m_Segments5 = segments5;
-            operation.m_Components6 = components6;
             operation.m_Segments6 = segments6;
-            operation.m_Components7 = components7;
             operation.m_Segments7 = segments7;
-            operation.m_Components8 = components8;
             operation.m_Segments8 = segments8;
 
             try
@@ -1280,15 +1036,6 @@ public static class ChunksForeachAsync
             }
             catch
             {
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8>>.Return(operation);
                 throw;
@@ -1325,15 +1072,6 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
-            m_Components8.Dispose();
-            m_Components7.Dispose();
-            m_Components6.Dispose();
-            m_Components5.Dispose();
-            m_Components4.Dispose();
-            m_Components3.Dispose();
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -1345,49 +1083,40 @@ public static class ChunksForeachAsync
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
-            m_Components3 = default;
             m_Segments3 = default;
-            m_Components4 = default;
             m_Segments4 = default;
-            m_Components5 = default;
             m_Segments5 = default;
-            m_Components6 = default;
             m_Segments6 = default;
-            m_Components7 = default;
             m_Segments7 = default;
-            m_Components8 = default;
             m_Segments8 = default;
         }
     }
     internal sealed class ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged
     {
         private ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> m_Action = null!;
-        private ChunkLayout<Entity> m_Components0;
-        private ChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ChunkLayout<T1> m_Components1;
-        private ChunkLayout<T2> m_Components2;
-        private ChunkLayout<T3> m_Components3;
-        private ChunkLayout<T4> m_Components4;
-        private ChunkLayout<T5> m_Components5;
-        private ChunkLayout<T6> m_Components6;
-        private ChunkLayout<T7> m_Components7;
-        private ChunkLayout<T8> m_Components8;
-        private ChunkLayout<T9> m_Components9;
-        private ChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ChunkLayout<T2>.SegmentsEnumerable m_Segments2;
-        private ChunkLayout<T3>.SegmentsEnumerable m_Segments3;
-        private ChunkLayout<T4>.SegmentsEnumerable m_Segments4;
-        private ChunkLayout<T5>.SegmentsEnumerable m_Segments5;
-        private ChunkLayout<T6>.SegmentsEnumerable m_Segments6;
-        private ChunkLayout<T7>.SegmentsEnumerable m_Segments7;
-        private ChunkLayout<T8>.SegmentsEnumerable m_Segments8;
-        private ChunkLayout<T9>.SegmentsEnumerable m_Segments9;
+        private ChunkSegments<Entity> m_Components0;
+        private ChunkSegments<Entity> m_Segments0;
+        private ChunkSegments<T1> m_Components1;
+        private ChunkSegments<T2> m_Components2;
+        private ChunkSegments<T3> m_Components3;
+        private ChunkSegments<T4> m_Components4;
+        private ChunkSegments<T5> m_Components5;
+        private ChunkSegments<T6> m_Components6;
+        private ChunkSegments<T7> m_Components7;
+        private ChunkSegments<T8> m_Components8;
+        private ChunkSegments<T9> m_Components9;
+        private ChunkSegments<T1> m_Segments1;
+        private ChunkSegments<T2> m_Segments2;
+        private ChunkSegments<T3> m_Segments3;
+        private ChunkSegments<T4> m_Segments4;
+        private ChunkSegments<T5> m_Segments5;
+        private ChunkSegments<T6> m_Segments6;
+        private ChunkSegments<T7> m_Segments7;
+        private ChunkSegments<T8> m_Segments8;
+        private ChunkSegments<T9> m_Segments9;
 
         public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> action, CancellationToken cancellationToken)
         {
@@ -1396,40 +1125,20 @@ public static class ChunksForeachAsync
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var components3 = chunks.GetLayout<T3>();
-            var components4 = chunks.GetLayout<T4>();
-            var components5 = chunks.GetLayout<T5>();
-            var components6 = chunks.GetLayout<T6>();
-            var components7 = chunks.GetLayout<T7>();
-            var components8 = chunks.GetLayout<T8>();
-            var components9 = chunks.GetLayout<T9>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
-            var segments3 = components3.Segments;
-            var segments4 = components4.Segments;
-            var segments5 = components5.Segments;
-            var segments6 = components6.Segments;
-            var segments7 = components7.Segments;
-            var segments8 = components8.Segments;
-            var segments9 = components9.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -1438,25 +1147,15 @@ public static class ChunksForeachAsync
 
             var operation = OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
-            operation.m_Components3 = components3;
             operation.m_Segments3 = segments3;
-            operation.m_Components4 = components4;
             operation.m_Segments4 = segments4;
-            operation.m_Components5 = components5;
             operation.m_Segments5 = segments5;
-            operation.m_Components6 = components6;
             operation.m_Segments6 = segments6;
-            operation.m_Components7 = components7;
             operation.m_Segments7 = segments7;
-            operation.m_Components8 = components8;
             operation.m_Segments8 = segments8;
-            operation.m_Components9 = components9;
             operation.m_Segments9 = segments9;
 
             try
@@ -1466,16 +1165,6 @@ public static class ChunksForeachAsync
             }
             catch
             {
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9>>.Return(operation);
                 throw;
@@ -1513,16 +1202,6 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
-            m_Components9.Dispose();
-            m_Components8.Dispose();
-            m_Components7.Dispose();
-            m_Components6.Dispose();
-            m_Components5.Dispose();
-            m_Components4.Dispose();
-            m_Components3.Dispose();
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -1534,53 +1213,43 @@ public static class ChunksForeachAsync
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
-            m_Components3 = default;
             m_Segments3 = default;
-            m_Components4 = default;
             m_Segments4 = default;
-            m_Components5 = default;
             m_Segments5 = default;
-            m_Components6 = default;
             m_Segments6 = default;
-            m_Components7 = default;
             m_Segments7 = default;
-            m_Components8 = default;
             m_Segments8 = default;
-            m_Components9 = default;
             m_Segments9 = default;
         }
     }
     internal sealed class ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged
     {
         private ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> m_Action = null!;
-        private ChunkLayout<Entity> m_Components0;
-        private ChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ChunkLayout<T1> m_Components1;
-        private ChunkLayout<T2> m_Components2;
-        private ChunkLayout<T3> m_Components3;
-        private ChunkLayout<T4> m_Components4;
-        private ChunkLayout<T5> m_Components5;
-        private ChunkLayout<T6> m_Components6;
-        private ChunkLayout<T7> m_Components7;
-        private ChunkLayout<T8> m_Components8;
-        private ChunkLayout<T9> m_Components9;
-        private ChunkLayout<T10> m_Components10;
-        private ChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ChunkLayout<T2>.SegmentsEnumerable m_Segments2;
-        private ChunkLayout<T3>.SegmentsEnumerable m_Segments3;
-        private ChunkLayout<T4>.SegmentsEnumerable m_Segments4;
-        private ChunkLayout<T5>.SegmentsEnumerable m_Segments5;
-        private ChunkLayout<T6>.SegmentsEnumerable m_Segments6;
-        private ChunkLayout<T7>.SegmentsEnumerable m_Segments7;
-        private ChunkLayout<T8>.SegmentsEnumerable m_Segments8;
-        private ChunkLayout<T9>.SegmentsEnumerable m_Segments9;
-        private ChunkLayout<T10>.SegmentsEnumerable m_Segments10;
+        private ChunkSegments<Entity> m_Components0;
+        private ChunkSegments<Entity> m_Segments0;
+        private ChunkSegments<T1> m_Components1;
+        private ChunkSegments<T2> m_Components2;
+        private ChunkSegments<T3> m_Components3;
+        private ChunkSegments<T4> m_Components4;
+        private ChunkSegments<T5> m_Components5;
+        private ChunkSegments<T6> m_Components6;
+        private ChunkSegments<T7> m_Components7;
+        private ChunkSegments<T8> m_Components8;
+        private ChunkSegments<T9> m_Components9;
+        private ChunkSegments<T10> m_Components10;
+        private ChunkSegments<T1> m_Segments1;
+        private ChunkSegments<T2> m_Segments2;
+        private ChunkSegments<T3> m_Segments3;
+        private ChunkSegments<T4> m_Segments4;
+        private ChunkSegments<T5> m_Segments5;
+        private ChunkSegments<T6> m_Segments6;
+        private ChunkSegments<T7> m_Segments7;
+        private ChunkSegments<T8> m_Segments8;
+        private ChunkSegments<T9> m_Segments9;
+        private ChunkSegments<T10> m_Segments10;
 
         public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> action, CancellationToken cancellationToken)
         {
@@ -1589,43 +1258,21 @@ public static class ChunksForeachAsync
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var components3 = chunks.GetLayout<T3>();
-            var components4 = chunks.GetLayout<T4>();
-            var components5 = chunks.GetLayout<T5>();
-            var components6 = chunks.GetLayout<T6>();
-            var components7 = chunks.GetLayout<T7>();
-            var components8 = chunks.GetLayout<T8>();
-            var components9 = chunks.GetLayout<T9>();
-            var components10 = chunks.GetLayout<T10>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
-            var segments3 = components3.Segments;
-            var segments4 = components4.Segments;
-            var segments5 = components5.Segments;
-            var segments6 = components6.Segments;
-            var segments7 = components7.Segments;
-            var segments8 = components8.Segments;
-            var segments9 = components9.Segments;
-            var segments10 = components10.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+            var segments10 = chunks.Segments<T10>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components10.Dispose();
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -1634,27 +1281,16 @@ public static class ChunksForeachAsync
 
             var operation = OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
-            operation.m_Components3 = components3;
             operation.m_Segments3 = segments3;
-            operation.m_Components4 = components4;
             operation.m_Segments4 = segments4;
-            operation.m_Components5 = components5;
             operation.m_Segments5 = segments5;
-            operation.m_Components6 = components6;
             operation.m_Segments6 = segments6;
-            operation.m_Components7 = components7;
             operation.m_Segments7 = segments7;
-            operation.m_Components8 = components8;
             operation.m_Segments8 = segments8;
-            operation.m_Components9 = components9;
             operation.m_Segments9 = segments9;
-            operation.m_Components10 = components10;
             operation.m_Segments10 = segments10;
 
             try
@@ -1664,17 +1300,6 @@ public static class ChunksForeachAsync
             }
             catch
             {
-                components10.Dispose();
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>>.Return(operation);
                 throw;
@@ -1713,17 +1338,6 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
-            m_Components10.Dispose();
-            m_Components9.Dispose();
-            m_Components8.Dispose();
-            m_Components7.Dispose();
-            m_Components6.Dispose();
-            m_Components5.Dispose();
-            m_Components4.Dispose();
-            m_Components3.Dispose();
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -1735,57 +1349,46 @@ public static class ChunksForeachAsync
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
-            m_Components3 = default;
             m_Segments3 = default;
-            m_Components4 = default;
             m_Segments4 = default;
-            m_Components5 = default;
             m_Segments5 = default;
-            m_Components6 = default;
             m_Segments6 = default;
-            m_Components7 = default;
             m_Segments7 = default;
-            m_Components8 = default;
             m_Segments8 = default;
-            m_Components9 = default;
             m_Segments9 = default;
-            m_Components10 = default;
             m_Segments10 = default;
         }
     }
     internal sealed class ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged
     {
         private ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> m_Action = null!;
-        private ChunkLayout<Entity> m_Components0;
-        private ChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ChunkLayout<T1> m_Components1;
-        private ChunkLayout<T2> m_Components2;
-        private ChunkLayout<T3> m_Components3;
-        private ChunkLayout<T4> m_Components4;
-        private ChunkLayout<T5> m_Components5;
-        private ChunkLayout<T6> m_Components6;
-        private ChunkLayout<T7> m_Components7;
-        private ChunkLayout<T8> m_Components8;
-        private ChunkLayout<T9> m_Components9;
-        private ChunkLayout<T10> m_Components10;
-        private ChunkLayout<T11> m_Components11;
-        private ChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ChunkLayout<T2>.SegmentsEnumerable m_Segments2;
-        private ChunkLayout<T3>.SegmentsEnumerable m_Segments3;
-        private ChunkLayout<T4>.SegmentsEnumerable m_Segments4;
-        private ChunkLayout<T5>.SegmentsEnumerable m_Segments5;
-        private ChunkLayout<T6>.SegmentsEnumerable m_Segments6;
-        private ChunkLayout<T7>.SegmentsEnumerable m_Segments7;
-        private ChunkLayout<T8>.SegmentsEnumerable m_Segments8;
-        private ChunkLayout<T9>.SegmentsEnumerable m_Segments9;
-        private ChunkLayout<T10>.SegmentsEnumerable m_Segments10;
-        private ChunkLayout<T11>.SegmentsEnumerable m_Segments11;
+        private ChunkSegments<Entity> m_Components0;
+        private ChunkSegments<Entity> m_Segments0;
+        private ChunkSegments<T1> m_Components1;
+        private ChunkSegments<T2> m_Components2;
+        private ChunkSegments<T3> m_Components3;
+        private ChunkSegments<T4> m_Components4;
+        private ChunkSegments<T5> m_Components5;
+        private ChunkSegments<T6> m_Components6;
+        private ChunkSegments<T7> m_Components7;
+        private ChunkSegments<T8> m_Components8;
+        private ChunkSegments<T9> m_Components9;
+        private ChunkSegments<T10> m_Components10;
+        private ChunkSegments<T11> m_Components11;
+        private ChunkSegments<T1> m_Segments1;
+        private ChunkSegments<T2> m_Segments2;
+        private ChunkSegments<T3> m_Segments3;
+        private ChunkSegments<T4> m_Segments4;
+        private ChunkSegments<T5> m_Segments5;
+        private ChunkSegments<T6> m_Segments6;
+        private ChunkSegments<T7> m_Segments7;
+        private ChunkSegments<T8> m_Segments8;
+        private ChunkSegments<T9> m_Segments9;
+        private ChunkSegments<T10> m_Segments10;
+        private ChunkSegments<T11> m_Segments11;
 
         public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> action, CancellationToken cancellationToken)
         {
@@ -1794,46 +1397,22 @@ public static class ChunksForeachAsync
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var components3 = chunks.GetLayout<T3>();
-            var components4 = chunks.GetLayout<T4>();
-            var components5 = chunks.GetLayout<T5>();
-            var components6 = chunks.GetLayout<T6>();
-            var components7 = chunks.GetLayout<T7>();
-            var components8 = chunks.GetLayout<T8>();
-            var components9 = chunks.GetLayout<T9>();
-            var components10 = chunks.GetLayout<T10>();
-            var components11 = chunks.GetLayout<T11>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
-            var segments3 = components3.Segments;
-            var segments4 = components4.Segments;
-            var segments5 = components5.Segments;
-            var segments6 = components6.Segments;
-            var segments7 = components7.Segments;
-            var segments8 = components8.Segments;
-            var segments9 = components9.Segments;
-            var segments10 = components10.Segments;
-            var segments11 = components11.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+            var segments10 = chunks.Segments<T10>();
+            var segments11 = chunks.Segments<T11>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components11.Dispose();
-                components10.Dispose();
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -1842,29 +1421,17 @@ public static class ChunksForeachAsync
 
             var operation = OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
-            operation.m_Components3 = components3;
             operation.m_Segments3 = segments3;
-            operation.m_Components4 = components4;
             operation.m_Segments4 = segments4;
-            operation.m_Components5 = components5;
             operation.m_Segments5 = segments5;
-            operation.m_Components6 = components6;
             operation.m_Segments6 = segments6;
-            operation.m_Components7 = components7;
             operation.m_Segments7 = segments7;
-            operation.m_Components8 = components8;
             operation.m_Segments8 = segments8;
-            operation.m_Components9 = components9;
             operation.m_Segments9 = segments9;
-            operation.m_Components10 = components10;
             operation.m_Segments10 = segments10;
-            operation.m_Components11 = components11;
             operation.m_Segments11 = segments11;
 
             try
@@ -1874,18 +1441,6 @@ public static class ChunksForeachAsync
             }
             catch
             {
-                components11.Dispose();
-                components10.Dispose();
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>>.Return(operation);
                 throw;
@@ -1925,18 +1480,6 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
-            m_Components11.Dispose();
-            m_Components10.Dispose();
-            m_Components9.Dispose();
-            m_Components8.Dispose();
-            m_Components7.Dispose();
-            m_Components6.Dispose();
-            m_Components5.Dispose();
-            m_Components4.Dispose();
-            m_Components3.Dispose();
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -1948,61 +1491,49 @@ public static class ChunksForeachAsync
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
-            m_Components3 = default;
             m_Segments3 = default;
-            m_Components4 = default;
             m_Segments4 = default;
-            m_Components5 = default;
             m_Segments5 = default;
-            m_Components6 = default;
             m_Segments6 = default;
-            m_Components7 = default;
             m_Segments7 = default;
-            m_Components8 = default;
             m_Segments8 = default;
-            m_Components9 = default;
             m_Segments9 = default;
-            m_Components10 = default;
             m_Segments10 = default;
-            m_Components11 = default;
             m_Segments11 = default;
         }
     }
     internal sealed class ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged
     {
         private ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> m_Action = null!;
-        private ChunkLayout<Entity> m_Components0;
-        private ChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ChunkLayout<T1> m_Components1;
-        private ChunkLayout<T2> m_Components2;
-        private ChunkLayout<T3> m_Components3;
-        private ChunkLayout<T4> m_Components4;
-        private ChunkLayout<T5> m_Components5;
-        private ChunkLayout<T6> m_Components6;
-        private ChunkLayout<T7> m_Components7;
-        private ChunkLayout<T8> m_Components8;
-        private ChunkLayout<T9> m_Components9;
-        private ChunkLayout<T10> m_Components10;
-        private ChunkLayout<T11> m_Components11;
-        private ChunkLayout<T12> m_Components12;
-        private ChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ChunkLayout<T2>.SegmentsEnumerable m_Segments2;
-        private ChunkLayout<T3>.SegmentsEnumerable m_Segments3;
-        private ChunkLayout<T4>.SegmentsEnumerable m_Segments4;
-        private ChunkLayout<T5>.SegmentsEnumerable m_Segments5;
-        private ChunkLayout<T6>.SegmentsEnumerable m_Segments6;
-        private ChunkLayout<T7>.SegmentsEnumerable m_Segments7;
-        private ChunkLayout<T8>.SegmentsEnumerable m_Segments8;
-        private ChunkLayout<T9>.SegmentsEnumerable m_Segments9;
-        private ChunkLayout<T10>.SegmentsEnumerable m_Segments10;
-        private ChunkLayout<T11>.SegmentsEnumerable m_Segments11;
-        private ChunkLayout<T12>.SegmentsEnumerable m_Segments12;
+        private ChunkSegments<Entity> m_Components0;
+        private ChunkSegments<Entity> m_Segments0;
+        private ChunkSegments<T1> m_Components1;
+        private ChunkSegments<T2> m_Components2;
+        private ChunkSegments<T3> m_Components3;
+        private ChunkSegments<T4> m_Components4;
+        private ChunkSegments<T5> m_Components5;
+        private ChunkSegments<T6> m_Components6;
+        private ChunkSegments<T7> m_Components7;
+        private ChunkSegments<T8> m_Components8;
+        private ChunkSegments<T9> m_Components9;
+        private ChunkSegments<T10> m_Components10;
+        private ChunkSegments<T11> m_Components11;
+        private ChunkSegments<T12> m_Components12;
+        private ChunkSegments<T1> m_Segments1;
+        private ChunkSegments<T2> m_Segments2;
+        private ChunkSegments<T3> m_Segments3;
+        private ChunkSegments<T4> m_Segments4;
+        private ChunkSegments<T5> m_Segments5;
+        private ChunkSegments<T6> m_Segments6;
+        private ChunkSegments<T7> m_Segments7;
+        private ChunkSegments<T8> m_Segments8;
+        private ChunkSegments<T9> m_Segments9;
+        private ChunkSegments<T10> m_Segments10;
+        private ChunkSegments<T11> m_Segments11;
+        private ChunkSegments<T12> m_Segments12;
 
         public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> action, CancellationToken cancellationToken)
         {
@@ -2011,49 +1542,23 @@ public static class ChunksForeachAsync
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var components3 = chunks.GetLayout<T3>();
-            var components4 = chunks.GetLayout<T4>();
-            var components5 = chunks.GetLayout<T5>();
-            var components6 = chunks.GetLayout<T6>();
-            var components7 = chunks.GetLayout<T7>();
-            var components8 = chunks.GetLayout<T8>();
-            var components9 = chunks.GetLayout<T9>();
-            var components10 = chunks.GetLayout<T10>();
-            var components11 = chunks.GetLayout<T11>();
-            var components12 = chunks.GetLayout<T12>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
-            var segments3 = components3.Segments;
-            var segments4 = components4.Segments;
-            var segments5 = components5.Segments;
-            var segments6 = components6.Segments;
-            var segments7 = components7.Segments;
-            var segments8 = components8.Segments;
-            var segments9 = components9.Segments;
-            var segments10 = components10.Segments;
-            var segments11 = components11.Segments;
-            var segments12 = components12.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+            var segments10 = chunks.Segments<T10>();
+            var segments11 = chunks.Segments<T11>();
+            var segments12 = chunks.Segments<T12>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components12.Dispose();
-                components11.Dispose();
-                components10.Dispose();
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -2062,31 +1567,18 @@ public static class ChunksForeachAsync
 
             var operation = OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
-            operation.m_Components3 = components3;
             operation.m_Segments3 = segments3;
-            operation.m_Components4 = components4;
             operation.m_Segments4 = segments4;
-            operation.m_Components5 = components5;
             operation.m_Segments5 = segments5;
-            operation.m_Components6 = components6;
             operation.m_Segments6 = segments6;
-            operation.m_Components7 = components7;
             operation.m_Segments7 = segments7;
-            operation.m_Components8 = components8;
             operation.m_Segments8 = segments8;
-            operation.m_Components9 = components9;
             operation.m_Segments9 = segments9;
-            operation.m_Components10 = components10;
             operation.m_Segments10 = segments10;
-            operation.m_Components11 = components11;
             operation.m_Segments11 = segments11;
-            operation.m_Components12 = components12;
             operation.m_Segments12 = segments12;
 
             try
@@ -2096,19 +1588,6 @@ public static class ChunksForeachAsync
             }
             catch
             {
-                components12.Dispose();
-                components11.Dispose();
-                components10.Dispose();
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>>.Return(operation);
                 throw;
@@ -2149,19 +1628,6 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
-            m_Components12.Dispose();
-            m_Components11.Dispose();
-            m_Components10.Dispose();
-            m_Components9.Dispose();
-            m_Components8.Dispose();
-            m_Components7.Dispose();
-            m_Components6.Dispose();
-            m_Components5.Dispose();
-            m_Components4.Dispose();
-            m_Components3.Dispose();
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -2173,65 +1639,52 @@ public static class ChunksForeachAsync
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
-            m_Components3 = default;
             m_Segments3 = default;
-            m_Components4 = default;
             m_Segments4 = default;
-            m_Components5 = default;
             m_Segments5 = default;
-            m_Components6 = default;
             m_Segments6 = default;
-            m_Components7 = default;
             m_Segments7 = default;
-            m_Components8 = default;
             m_Segments8 = default;
-            m_Components9 = default;
             m_Segments9 = default;
-            m_Components10 = default;
             m_Segments10 = default;
-            m_Components11 = default;
             m_Segments11 = default;
-            m_Components12 = default;
             m_Segments12 = default;
         }
     }
     internal sealed class ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged
     {
         private ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> m_Action = null!;
-        private ChunkLayout<Entity> m_Components0;
-        private ChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ChunkLayout<T1> m_Components1;
-        private ChunkLayout<T2> m_Components2;
-        private ChunkLayout<T3> m_Components3;
-        private ChunkLayout<T4> m_Components4;
-        private ChunkLayout<T5> m_Components5;
-        private ChunkLayout<T6> m_Components6;
-        private ChunkLayout<T7> m_Components7;
-        private ChunkLayout<T8> m_Components8;
-        private ChunkLayout<T9> m_Components9;
-        private ChunkLayout<T10> m_Components10;
-        private ChunkLayout<T11> m_Components11;
-        private ChunkLayout<T12> m_Components12;
-        private ChunkLayout<T13> m_Components13;
-        private ChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ChunkLayout<T2>.SegmentsEnumerable m_Segments2;
-        private ChunkLayout<T3>.SegmentsEnumerable m_Segments3;
-        private ChunkLayout<T4>.SegmentsEnumerable m_Segments4;
-        private ChunkLayout<T5>.SegmentsEnumerable m_Segments5;
-        private ChunkLayout<T6>.SegmentsEnumerable m_Segments6;
-        private ChunkLayout<T7>.SegmentsEnumerable m_Segments7;
-        private ChunkLayout<T8>.SegmentsEnumerable m_Segments8;
-        private ChunkLayout<T9>.SegmentsEnumerable m_Segments9;
-        private ChunkLayout<T10>.SegmentsEnumerable m_Segments10;
-        private ChunkLayout<T11>.SegmentsEnumerable m_Segments11;
-        private ChunkLayout<T12>.SegmentsEnumerable m_Segments12;
-        private ChunkLayout<T13>.SegmentsEnumerable m_Segments13;
+        private ChunkSegments<Entity> m_Components0;
+        private ChunkSegments<Entity> m_Segments0;
+        private ChunkSegments<T1> m_Components1;
+        private ChunkSegments<T2> m_Components2;
+        private ChunkSegments<T3> m_Components3;
+        private ChunkSegments<T4> m_Components4;
+        private ChunkSegments<T5> m_Components5;
+        private ChunkSegments<T6> m_Components6;
+        private ChunkSegments<T7> m_Components7;
+        private ChunkSegments<T8> m_Components8;
+        private ChunkSegments<T9> m_Components9;
+        private ChunkSegments<T10> m_Components10;
+        private ChunkSegments<T11> m_Components11;
+        private ChunkSegments<T12> m_Components12;
+        private ChunkSegments<T13> m_Components13;
+        private ChunkSegments<T1> m_Segments1;
+        private ChunkSegments<T2> m_Segments2;
+        private ChunkSegments<T3> m_Segments3;
+        private ChunkSegments<T4> m_Segments4;
+        private ChunkSegments<T5> m_Segments5;
+        private ChunkSegments<T6> m_Segments6;
+        private ChunkSegments<T7> m_Segments7;
+        private ChunkSegments<T8> m_Segments8;
+        private ChunkSegments<T9> m_Segments9;
+        private ChunkSegments<T10> m_Segments10;
+        private ChunkSegments<T11> m_Segments11;
+        private ChunkSegments<T12> m_Segments12;
+        private ChunkSegments<T13> m_Segments13;
 
         public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> action, CancellationToken cancellationToken)
         {
@@ -2240,52 +1693,24 @@ public static class ChunksForeachAsync
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var components3 = chunks.GetLayout<T3>();
-            var components4 = chunks.GetLayout<T4>();
-            var components5 = chunks.GetLayout<T5>();
-            var components6 = chunks.GetLayout<T6>();
-            var components7 = chunks.GetLayout<T7>();
-            var components8 = chunks.GetLayout<T8>();
-            var components9 = chunks.GetLayout<T9>();
-            var components10 = chunks.GetLayout<T10>();
-            var components11 = chunks.GetLayout<T11>();
-            var components12 = chunks.GetLayout<T12>();
-            var components13 = chunks.GetLayout<T13>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
-            var segments3 = components3.Segments;
-            var segments4 = components4.Segments;
-            var segments5 = components5.Segments;
-            var segments6 = components6.Segments;
-            var segments7 = components7.Segments;
-            var segments8 = components8.Segments;
-            var segments9 = components9.Segments;
-            var segments10 = components10.Segments;
-            var segments11 = components11.Segments;
-            var segments12 = components12.Segments;
-            var segments13 = components13.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+            var segments10 = chunks.Segments<T10>();
+            var segments11 = chunks.Segments<T11>();
+            var segments12 = chunks.Segments<T12>();
+            var segments13 = chunks.Segments<T13>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components13.Dispose();
-                components12.Dispose();
-                components11.Dispose();
-                components10.Dispose();
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -2294,33 +1719,19 @@ public static class ChunksForeachAsync
 
             var operation = OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
-            operation.m_Components3 = components3;
             operation.m_Segments3 = segments3;
-            operation.m_Components4 = components4;
             operation.m_Segments4 = segments4;
-            operation.m_Components5 = components5;
             operation.m_Segments5 = segments5;
-            operation.m_Components6 = components6;
             operation.m_Segments6 = segments6;
-            operation.m_Components7 = components7;
             operation.m_Segments7 = segments7;
-            operation.m_Components8 = components8;
             operation.m_Segments8 = segments8;
-            operation.m_Components9 = components9;
             operation.m_Segments9 = segments9;
-            operation.m_Components10 = components10;
             operation.m_Segments10 = segments10;
-            operation.m_Components11 = components11;
             operation.m_Segments11 = segments11;
-            operation.m_Components12 = components12;
             operation.m_Segments12 = segments12;
-            operation.m_Components13 = components13;
             operation.m_Segments13 = segments13;
 
             try
@@ -2330,20 +1741,6 @@ public static class ChunksForeachAsync
             }
             catch
             {
-                components13.Dispose();
-                components12.Dispose();
-                components11.Dispose();
-                components10.Dispose();
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>>.Return(operation);
                 throw;
@@ -2385,20 +1782,6 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
-            m_Components13.Dispose();
-            m_Components12.Dispose();
-            m_Components11.Dispose();
-            m_Components10.Dispose();
-            m_Components9.Dispose();
-            m_Components8.Dispose();
-            m_Components7.Dispose();
-            m_Components6.Dispose();
-            m_Components5.Dispose();
-            m_Components4.Dispose();
-            m_Components3.Dispose();
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -2410,69 +1793,55 @@ public static class ChunksForeachAsync
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
-            m_Components3 = default;
             m_Segments3 = default;
-            m_Components4 = default;
             m_Segments4 = default;
-            m_Components5 = default;
             m_Segments5 = default;
-            m_Components6 = default;
             m_Segments6 = default;
-            m_Components7 = default;
             m_Segments7 = default;
-            m_Components8 = default;
             m_Segments8 = default;
-            m_Components9 = default;
             m_Segments9 = default;
-            m_Components10 = default;
             m_Segments10 = default;
-            m_Components11 = default;
             m_Segments11 = default;
-            m_Components12 = default;
             m_Segments12 = default;
-            m_Components13 = default;
             m_Segments13 = default;
         }
     }
     internal sealed class ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged
     {
         private ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> m_Action = null!;
-        private ChunkLayout<Entity> m_Components0;
-        private ChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ChunkLayout<T1> m_Components1;
-        private ChunkLayout<T2> m_Components2;
-        private ChunkLayout<T3> m_Components3;
-        private ChunkLayout<T4> m_Components4;
-        private ChunkLayout<T5> m_Components5;
-        private ChunkLayout<T6> m_Components6;
-        private ChunkLayout<T7> m_Components7;
-        private ChunkLayout<T8> m_Components8;
-        private ChunkLayout<T9> m_Components9;
-        private ChunkLayout<T10> m_Components10;
-        private ChunkLayout<T11> m_Components11;
-        private ChunkLayout<T12> m_Components12;
-        private ChunkLayout<T13> m_Components13;
-        private ChunkLayout<T14> m_Components14;
-        private ChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ChunkLayout<T2>.SegmentsEnumerable m_Segments2;
-        private ChunkLayout<T3>.SegmentsEnumerable m_Segments3;
-        private ChunkLayout<T4>.SegmentsEnumerable m_Segments4;
-        private ChunkLayout<T5>.SegmentsEnumerable m_Segments5;
-        private ChunkLayout<T6>.SegmentsEnumerable m_Segments6;
-        private ChunkLayout<T7>.SegmentsEnumerable m_Segments7;
-        private ChunkLayout<T8>.SegmentsEnumerable m_Segments8;
-        private ChunkLayout<T9>.SegmentsEnumerable m_Segments9;
-        private ChunkLayout<T10>.SegmentsEnumerable m_Segments10;
-        private ChunkLayout<T11>.SegmentsEnumerable m_Segments11;
-        private ChunkLayout<T12>.SegmentsEnumerable m_Segments12;
-        private ChunkLayout<T13>.SegmentsEnumerable m_Segments13;
-        private ChunkLayout<T14>.SegmentsEnumerable m_Segments14;
+        private ChunkSegments<Entity> m_Components0;
+        private ChunkSegments<Entity> m_Segments0;
+        private ChunkSegments<T1> m_Components1;
+        private ChunkSegments<T2> m_Components2;
+        private ChunkSegments<T3> m_Components3;
+        private ChunkSegments<T4> m_Components4;
+        private ChunkSegments<T5> m_Components5;
+        private ChunkSegments<T6> m_Components6;
+        private ChunkSegments<T7> m_Components7;
+        private ChunkSegments<T8> m_Components8;
+        private ChunkSegments<T9> m_Components9;
+        private ChunkSegments<T10> m_Components10;
+        private ChunkSegments<T11> m_Components11;
+        private ChunkSegments<T12> m_Components12;
+        private ChunkSegments<T13> m_Components13;
+        private ChunkSegments<T14> m_Components14;
+        private ChunkSegments<T1> m_Segments1;
+        private ChunkSegments<T2> m_Segments2;
+        private ChunkSegments<T3> m_Segments3;
+        private ChunkSegments<T4> m_Segments4;
+        private ChunkSegments<T5> m_Segments5;
+        private ChunkSegments<T6> m_Segments6;
+        private ChunkSegments<T7> m_Segments7;
+        private ChunkSegments<T8> m_Segments8;
+        private ChunkSegments<T9> m_Segments9;
+        private ChunkSegments<T10> m_Segments10;
+        private ChunkSegments<T11> m_Segments11;
+        private ChunkSegments<T12> m_Segments12;
+        private ChunkSegments<T13> m_Segments13;
+        private ChunkSegments<T14> m_Segments14;
 
         public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> action, CancellationToken cancellationToken)
         {
@@ -2481,55 +1850,25 @@ public static class ChunksForeachAsync
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var components3 = chunks.GetLayout<T3>();
-            var components4 = chunks.GetLayout<T4>();
-            var components5 = chunks.GetLayout<T5>();
-            var components6 = chunks.GetLayout<T6>();
-            var components7 = chunks.GetLayout<T7>();
-            var components8 = chunks.GetLayout<T8>();
-            var components9 = chunks.GetLayout<T9>();
-            var components10 = chunks.GetLayout<T10>();
-            var components11 = chunks.GetLayout<T11>();
-            var components12 = chunks.GetLayout<T12>();
-            var components13 = chunks.GetLayout<T13>();
-            var components14 = chunks.GetLayout<T14>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
-            var segments3 = components3.Segments;
-            var segments4 = components4.Segments;
-            var segments5 = components5.Segments;
-            var segments6 = components6.Segments;
-            var segments7 = components7.Segments;
-            var segments8 = components8.Segments;
-            var segments9 = components9.Segments;
-            var segments10 = components10.Segments;
-            var segments11 = components11.Segments;
-            var segments12 = components12.Segments;
-            var segments13 = components13.Segments;
-            var segments14 = components14.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+            var segments10 = chunks.Segments<T10>();
+            var segments11 = chunks.Segments<T11>();
+            var segments12 = chunks.Segments<T12>();
+            var segments13 = chunks.Segments<T13>();
+            var segments14 = chunks.Segments<T14>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components14.Dispose();
-                components13.Dispose();
-                components12.Dispose();
-                components11.Dispose();
-                components10.Dispose();
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -2538,35 +1877,20 @@ public static class ChunksForeachAsync
 
             var operation = OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
-            operation.m_Components3 = components3;
             operation.m_Segments3 = segments3;
-            operation.m_Components4 = components4;
             operation.m_Segments4 = segments4;
-            operation.m_Components5 = components5;
             operation.m_Segments5 = segments5;
-            operation.m_Components6 = components6;
             operation.m_Segments6 = segments6;
-            operation.m_Components7 = components7;
             operation.m_Segments7 = segments7;
-            operation.m_Components8 = components8;
             operation.m_Segments8 = segments8;
-            operation.m_Components9 = components9;
             operation.m_Segments9 = segments9;
-            operation.m_Components10 = components10;
             operation.m_Segments10 = segments10;
-            operation.m_Components11 = components11;
             operation.m_Segments11 = segments11;
-            operation.m_Components12 = components12;
             operation.m_Segments12 = segments12;
-            operation.m_Components13 = components13;
             operation.m_Segments13 = segments13;
-            operation.m_Components14 = components14;
             operation.m_Segments14 = segments14;
 
             try
@@ -2576,21 +1900,6 @@ public static class ChunksForeachAsync
             }
             catch
             {
-                components14.Dispose();
-                components13.Dispose();
-                components12.Dispose();
-                components11.Dispose();
-                components10.Dispose();
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>>.Return(operation);
                 throw;
@@ -2633,21 +1942,6 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
-            m_Components14.Dispose();
-            m_Components13.Dispose();
-            m_Components12.Dispose();
-            m_Components11.Dispose();
-            m_Components10.Dispose();
-            m_Components9.Dispose();
-            m_Components8.Dispose();
-            m_Components7.Dispose();
-            m_Components6.Dispose();
-            m_Components5.Dispose();
-            m_Components4.Dispose();
-            m_Components3.Dispose();
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -2659,73 +1953,58 @@ public static class ChunksForeachAsync
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
-            m_Components3 = default;
             m_Segments3 = default;
-            m_Components4 = default;
             m_Segments4 = default;
-            m_Components5 = default;
             m_Segments5 = default;
-            m_Components6 = default;
             m_Segments6 = default;
-            m_Components7 = default;
             m_Segments7 = default;
-            m_Components8 = default;
             m_Segments8 = default;
-            m_Components9 = default;
             m_Segments9 = default;
-            m_Components10 = default;
             m_Segments10 = default;
-            m_Components11 = default;
             m_Segments11 = default;
-            m_Components12 = default;
             m_Segments12 = default;
-            m_Components13 = default;
             m_Segments13 = default;
-            m_Components14 = default;
             m_Segments14 = default;
         }
     }
     internal sealed class ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged
     {
         private ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> m_Action = null!;
-        private ChunkLayout<Entity> m_Components0;
-        private ChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ChunkLayout<T1> m_Components1;
-        private ChunkLayout<T2> m_Components2;
-        private ChunkLayout<T3> m_Components3;
-        private ChunkLayout<T4> m_Components4;
-        private ChunkLayout<T5> m_Components5;
-        private ChunkLayout<T6> m_Components6;
-        private ChunkLayout<T7> m_Components7;
-        private ChunkLayout<T8> m_Components8;
-        private ChunkLayout<T9> m_Components9;
-        private ChunkLayout<T10> m_Components10;
-        private ChunkLayout<T11> m_Components11;
-        private ChunkLayout<T12> m_Components12;
-        private ChunkLayout<T13> m_Components13;
-        private ChunkLayout<T14> m_Components14;
-        private ChunkLayout<T15> m_Components15;
-        private ChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ChunkLayout<T2>.SegmentsEnumerable m_Segments2;
-        private ChunkLayout<T3>.SegmentsEnumerable m_Segments3;
-        private ChunkLayout<T4>.SegmentsEnumerable m_Segments4;
-        private ChunkLayout<T5>.SegmentsEnumerable m_Segments5;
-        private ChunkLayout<T6>.SegmentsEnumerable m_Segments6;
-        private ChunkLayout<T7>.SegmentsEnumerable m_Segments7;
-        private ChunkLayout<T8>.SegmentsEnumerable m_Segments8;
-        private ChunkLayout<T9>.SegmentsEnumerable m_Segments9;
-        private ChunkLayout<T10>.SegmentsEnumerable m_Segments10;
-        private ChunkLayout<T11>.SegmentsEnumerable m_Segments11;
-        private ChunkLayout<T12>.SegmentsEnumerable m_Segments12;
-        private ChunkLayout<T13>.SegmentsEnumerable m_Segments13;
-        private ChunkLayout<T14>.SegmentsEnumerable m_Segments14;
-        private ChunkLayout<T15>.SegmentsEnumerable m_Segments15;
+        private ChunkSegments<Entity> m_Components0;
+        private ChunkSegments<Entity> m_Segments0;
+        private ChunkSegments<T1> m_Components1;
+        private ChunkSegments<T2> m_Components2;
+        private ChunkSegments<T3> m_Components3;
+        private ChunkSegments<T4> m_Components4;
+        private ChunkSegments<T5> m_Components5;
+        private ChunkSegments<T6> m_Components6;
+        private ChunkSegments<T7> m_Components7;
+        private ChunkSegments<T8> m_Components8;
+        private ChunkSegments<T9> m_Components9;
+        private ChunkSegments<T10> m_Components10;
+        private ChunkSegments<T11> m_Components11;
+        private ChunkSegments<T12> m_Components12;
+        private ChunkSegments<T13> m_Components13;
+        private ChunkSegments<T14> m_Components14;
+        private ChunkSegments<T15> m_Components15;
+        private ChunkSegments<T1> m_Segments1;
+        private ChunkSegments<T2> m_Segments2;
+        private ChunkSegments<T3> m_Segments3;
+        private ChunkSegments<T4> m_Segments4;
+        private ChunkSegments<T5> m_Segments5;
+        private ChunkSegments<T6> m_Segments6;
+        private ChunkSegments<T7> m_Segments7;
+        private ChunkSegments<T8> m_Segments8;
+        private ChunkSegments<T9> m_Segments9;
+        private ChunkSegments<T10> m_Segments10;
+        private ChunkSegments<T11> m_Segments11;
+        private ChunkSegments<T12> m_Segments12;
+        private ChunkSegments<T13> m_Segments13;
+        private ChunkSegments<T14> m_Segments14;
+        private ChunkSegments<T15> m_Segments15;
 
         public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> action, CancellationToken cancellationToken)
         {
@@ -2734,58 +2013,26 @@ public static class ChunksForeachAsync
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var components3 = chunks.GetLayout<T3>();
-            var components4 = chunks.GetLayout<T4>();
-            var components5 = chunks.GetLayout<T5>();
-            var components6 = chunks.GetLayout<T6>();
-            var components7 = chunks.GetLayout<T7>();
-            var components8 = chunks.GetLayout<T8>();
-            var components9 = chunks.GetLayout<T9>();
-            var components10 = chunks.GetLayout<T10>();
-            var components11 = chunks.GetLayout<T11>();
-            var components12 = chunks.GetLayout<T12>();
-            var components13 = chunks.GetLayout<T13>();
-            var components14 = chunks.GetLayout<T14>();
-            var components15 = chunks.GetLayout<T15>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
-            var segments3 = components3.Segments;
-            var segments4 = components4.Segments;
-            var segments5 = components5.Segments;
-            var segments6 = components6.Segments;
-            var segments7 = components7.Segments;
-            var segments8 = components8.Segments;
-            var segments9 = components9.Segments;
-            var segments10 = components10.Segments;
-            var segments11 = components11.Segments;
-            var segments12 = components12.Segments;
-            var segments13 = components13.Segments;
-            var segments14 = components14.Segments;
-            var segments15 = components15.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+            var segments10 = chunks.Segments<T10>();
+            var segments11 = chunks.Segments<T11>();
+            var segments12 = chunks.Segments<T12>();
+            var segments13 = chunks.Segments<T13>();
+            var segments14 = chunks.Segments<T14>();
+            var segments15 = chunks.Segments<T15>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components15.Dispose();
-                components14.Dispose();
-                components13.Dispose();
-                components12.Dispose();
-                components11.Dispose();
-                components10.Dispose();
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -2794,37 +2041,21 @@ public static class ChunksForeachAsync
 
             var operation = OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
-            operation.m_Components3 = components3;
             operation.m_Segments3 = segments3;
-            operation.m_Components4 = components4;
             operation.m_Segments4 = segments4;
-            operation.m_Components5 = components5;
             operation.m_Segments5 = segments5;
-            operation.m_Components6 = components6;
             operation.m_Segments6 = segments6;
-            operation.m_Components7 = components7;
             operation.m_Segments7 = segments7;
-            operation.m_Components8 = components8;
             operation.m_Segments8 = segments8;
-            operation.m_Components9 = components9;
             operation.m_Segments9 = segments9;
-            operation.m_Components10 = components10;
             operation.m_Segments10 = segments10;
-            operation.m_Components11 = components11;
             operation.m_Segments11 = segments11;
-            operation.m_Components12 = components12;
             operation.m_Segments12 = segments12;
-            operation.m_Components13 = components13;
             operation.m_Segments13 = segments13;
-            operation.m_Components14 = components14;
             operation.m_Segments14 = segments14;
-            operation.m_Components15 = components15;
             operation.m_Segments15 = segments15;
 
             try
@@ -2834,22 +2065,6 @@ public static class ChunksForeachAsync
             }
             catch
             {
-                components15.Dispose();
-                components14.Dispose();
-                components13.Dispose();
-                components12.Dispose();
-                components11.Dispose();
-                components10.Dispose();
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>>.Return(operation);
                 throw;
@@ -2893,22 +2108,6 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
-            m_Components15.Dispose();
-            m_Components14.Dispose();
-            m_Components13.Dispose();
-            m_Components12.Dispose();
-            m_Components11.Dispose();
-            m_Components10.Dispose();
-            m_Components9.Dispose();
-            m_Components8.Dispose();
-            m_Components7.Dispose();
-            m_Components6.Dispose();
-            m_Components5.Dispose();
-            m_Components4.Dispose();
-            m_Components3.Dispose();
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -2920,77 +2119,61 @@ public static class ChunksForeachAsync
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
-            m_Components3 = default;
             m_Segments3 = default;
-            m_Components4 = default;
             m_Segments4 = default;
-            m_Components5 = default;
             m_Segments5 = default;
-            m_Components6 = default;
             m_Segments6 = default;
-            m_Components7 = default;
             m_Segments7 = default;
-            m_Components8 = default;
             m_Segments8 = default;
-            m_Components9 = default;
             m_Segments9 = default;
-            m_Components10 = default;
             m_Segments10 = default;
-            m_Components11 = default;
             m_Segments11 = default;
-            m_Components12 = default;
             m_Segments12 = default;
-            m_Components13 = default;
             m_Segments13 = default;
-            m_Components14 = default;
             m_Segments14 = default;
-            m_Components15 = default;
             m_Segments15 = default;
         }
     }
     internal sealed class ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged where T16 : unmanaged
     {
         private ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> m_Action = null!;
-        private ChunkLayout<Entity> m_Components0;
-        private ChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ChunkLayout<T1> m_Components1;
-        private ChunkLayout<T2> m_Components2;
-        private ChunkLayout<T3> m_Components3;
-        private ChunkLayout<T4> m_Components4;
-        private ChunkLayout<T5> m_Components5;
-        private ChunkLayout<T6> m_Components6;
-        private ChunkLayout<T7> m_Components7;
-        private ChunkLayout<T8> m_Components8;
-        private ChunkLayout<T9> m_Components9;
-        private ChunkLayout<T10> m_Components10;
-        private ChunkLayout<T11> m_Components11;
-        private ChunkLayout<T12> m_Components12;
-        private ChunkLayout<T13> m_Components13;
-        private ChunkLayout<T14> m_Components14;
-        private ChunkLayout<T15> m_Components15;
-        private ChunkLayout<T16> m_Components16;
-        private ChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ChunkLayout<T2>.SegmentsEnumerable m_Segments2;
-        private ChunkLayout<T3>.SegmentsEnumerable m_Segments3;
-        private ChunkLayout<T4>.SegmentsEnumerable m_Segments4;
-        private ChunkLayout<T5>.SegmentsEnumerable m_Segments5;
-        private ChunkLayout<T6>.SegmentsEnumerable m_Segments6;
-        private ChunkLayout<T7>.SegmentsEnumerable m_Segments7;
-        private ChunkLayout<T8>.SegmentsEnumerable m_Segments8;
-        private ChunkLayout<T9>.SegmentsEnumerable m_Segments9;
-        private ChunkLayout<T10>.SegmentsEnumerable m_Segments10;
-        private ChunkLayout<T11>.SegmentsEnumerable m_Segments11;
-        private ChunkLayout<T12>.SegmentsEnumerable m_Segments12;
-        private ChunkLayout<T13>.SegmentsEnumerable m_Segments13;
-        private ChunkLayout<T14>.SegmentsEnumerable m_Segments14;
-        private ChunkLayout<T15>.SegmentsEnumerable m_Segments15;
-        private ChunkLayout<T16>.SegmentsEnumerable m_Segments16;
+        private ChunkSegments<Entity> m_Components0;
+        private ChunkSegments<Entity> m_Segments0;
+        private ChunkSegments<T1> m_Components1;
+        private ChunkSegments<T2> m_Components2;
+        private ChunkSegments<T3> m_Components3;
+        private ChunkSegments<T4> m_Components4;
+        private ChunkSegments<T5> m_Components5;
+        private ChunkSegments<T6> m_Components6;
+        private ChunkSegments<T7> m_Components7;
+        private ChunkSegments<T8> m_Components8;
+        private ChunkSegments<T9> m_Components9;
+        private ChunkSegments<T10> m_Components10;
+        private ChunkSegments<T11> m_Components11;
+        private ChunkSegments<T12> m_Components12;
+        private ChunkSegments<T13> m_Components13;
+        private ChunkSegments<T14> m_Components14;
+        private ChunkSegments<T15> m_Components15;
+        private ChunkSegments<T16> m_Components16;
+        private ChunkSegments<T1> m_Segments1;
+        private ChunkSegments<T2> m_Segments2;
+        private ChunkSegments<T3> m_Segments3;
+        private ChunkSegments<T4> m_Segments4;
+        private ChunkSegments<T5> m_Segments5;
+        private ChunkSegments<T6> m_Segments6;
+        private ChunkSegments<T7> m_Segments7;
+        private ChunkSegments<T8> m_Segments8;
+        private ChunkSegments<T9> m_Segments9;
+        private ChunkSegments<T10> m_Segments10;
+        private ChunkSegments<T11> m_Segments11;
+        private ChunkSegments<T12> m_Segments12;
+        private ChunkSegments<T13> m_Segments13;
+        private ChunkSegments<T14> m_Segments14;
+        private ChunkSegments<T15> m_Segments15;
+        private ChunkSegments<T16> m_Segments16;
 
         public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> action, CancellationToken cancellationToken)
         {
@@ -2999,61 +2182,27 @@ public static class ChunksForeachAsync
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var components3 = chunks.GetLayout<T3>();
-            var components4 = chunks.GetLayout<T4>();
-            var components5 = chunks.GetLayout<T5>();
-            var components6 = chunks.GetLayout<T6>();
-            var components7 = chunks.GetLayout<T7>();
-            var components8 = chunks.GetLayout<T8>();
-            var components9 = chunks.GetLayout<T9>();
-            var components10 = chunks.GetLayout<T10>();
-            var components11 = chunks.GetLayout<T11>();
-            var components12 = chunks.GetLayout<T12>();
-            var components13 = chunks.GetLayout<T13>();
-            var components14 = chunks.GetLayout<T14>();
-            var components15 = chunks.GetLayout<T15>();
-            var components16 = chunks.GetLayout<T16>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
-            var segments3 = components3.Segments;
-            var segments4 = components4.Segments;
-            var segments5 = components5.Segments;
-            var segments6 = components6.Segments;
-            var segments7 = components7.Segments;
-            var segments8 = components8.Segments;
-            var segments9 = components9.Segments;
-            var segments10 = components10.Segments;
-            var segments11 = components11.Segments;
-            var segments12 = components12.Segments;
-            var segments13 = components13.Segments;
-            var segments14 = components14.Segments;
-            var segments15 = components15.Segments;
-            var segments16 = components16.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+            var segments10 = chunks.Segments<T10>();
+            var segments11 = chunks.Segments<T11>();
+            var segments12 = chunks.Segments<T12>();
+            var segments13 = chunks.Segments<T13>();
+            var segments14 = chunks.Segments<T14>();
+            var segments15 = chunks.Segments<T15>();
+            var segments16 = chunks.Segments<T16>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components16.Dispose();
-                components15.Dispose();
-                components14.Dispose();
-                components13.Dispose();
-                components12.Dispose();
-                components11.Dispose();
-                components10.Dispose();
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -3062,39 +2211,22 @@ public static class ChunksForeachAsync
 
             var operation = OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
-            operation.m_Components3 = components3;
             operation.m_Segments3 = segments3;
-            operation.m_Components4 = components4;
             operation.m_Segments4 = segments4;
-            operation.m_Components5 = components5;
             operation.m_Segments5 = segments5;
-            operation.m_Components6 = components6;
             operation.m_Segments6 = segments6;
-            operation.m_Components7 = components7;
             operation.m_Segments7 = segments7;
-            operation.m_Components8 = components8;
             operation.m_Segments8 = segments8;
-            operation.m_Components9 = components9;
             operation.m_Segments9 = segments9;
-            operation.m_Components10 = components10;
             operation.m_Segments10 = segments10;
-            operation.m_Components11 = components11;
             operation.m_Segments11 = segments11;
-            operation.m_Components12 = components12;
             operation.m_Segments12 = segments12;
-            operation.m_Components13 = components13;
             operation.m_Segments13 = segments13;
-            operation.m_Components14 = components14;
             operation.m_Segments14 = segments14;
-            operation.m_Components15 = components15;
             operation.m_Segments15 = segments15;
-            operation.m_Components16 = components16;
             operation.m_Segments16 = segments16;
 
             try
@@ -3104,23 +2236,6 @@ public static class ChunksForeachAsync
             }
             catch
             {
-                components16.Dispose();
-                components15.Dispose();
-                components14.Dispose();
-                components13.Dispose();
-                components12.Dispose();
-                components11.Dispose();
-                components10.Dispose();
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>>.Return(operation);
                 throw;
@@ -3165,23 +2280,6 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
-            m_Components16.Dispose();
-            m_Components15.Dispose();
-            m_Components14.Dispose();
-            m_Components13.Dispose();
-            m_Components12.Dispose();
-            m_Components11.Dispose();
-            m_Components10.Dispose();
-            m_Components9.Dispose();
-            m_Components8.Dispose();
-            m_Components7.Dispose();
-            m_Components6.Dispose();
-            m_Components5.Dispose();
-            m_Components4.Dispose();
-            m_Components3.Dispose();
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -3193,39 +2291,22 @@ public static class ChunksForeachAsync
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
-            m_Components3 = default;
             m_Segments3 = default;
-            m_Components4 = default;
             m_Segments4 = default;
-            m_Components5 = default;
             m_Segments5 = default;
-            m_Components6 = default;
             m_Segments6 = default;
-            m_Components7 = default;
             m_Segments7 = default;
-            m_Components8 = default;
             m_Segments8 = default;
-            m_Components9 = default;
             m_Segments9 = default;
-            m_Components10 = default;
             m_Segments10 = default;
-            m_Components11 = default;
             m_Segments11 = default;
-            m_Components12 = default;
             m_Segments12 = default;
-            m_Components13 = default;
             m_Segments13 = default;
-            m_Components14 = default;
             m_Segments14 = default;
-            m_Components15 = default;
             m_Segments15 = default;
-            m_Components16 = default;
             m_Segments16 = default;
         }
     }
@@ -3410,8 +2491,8 @@ public static class ChunksForeachAsyncReadOnly
     internal sealed class ReadOnlyForEachAsyncOperation : PooledValueTaskSource
     {
         private ReadOnlyElementForeach m_Action = null!;
-        private ReadOnlyChunkLayout<Entity> m_Components0;
-        private ReadOnlyChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
+        private ReadOnlyChunkSegments<Entity> m_Components0;
+        private ReadOnlyChunkSegments<Entity> m_Segments0;
 
 
 
@@ -3422,15 +2503,12 @@ public static class ChunksForeachAsyncReadOnly
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-
-            var segments0 = components0.Segments;
+            var segments0 = chunks.Segments<Entity>();
 
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components0.Dispose();
                 return default;
             }
 
@@ -3439,7 +2517,6 @@ public static class ChunksForeachAsyncReadOnly
 
             var operation = OperationPool<ReadOnlyForEachAsyncOperation>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
 
 
@@ -3450,7 +2527,6 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation>.Return(operation);
                 throw;
@@ -3480,7 +2556,6 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -3492,7 +2567,6 @@ public static class ChunksForeachAsyncReadOnly
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
 
         }
@@ -3500,10 +2574,10 @@ public static class ChunksForeachAsyncReadOnly
     internal sealed class ReadOnlyForEachAsyncOperation<T1> : PooledValueTaskSource where T1 : unmanaged
     {
         private ReadOnlyElementForeach<T1> m_Action = null!;
-        private ReadOnlyChunkLayout<Entity> m_Components0;
-        private ReadOnlyChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ReadOnlyChunkLayout<T1> m_Components1;
-        private ReadOnlyChunkLayout<T1>.SegmentsEnumerable m_Segments1;
+        private ReadOnlyChunkSegments<Entity> m_Components0;
+        private ReadOnlyChunkSegments<Entity> m_Segments0;
+        private ReadOnlyChunkSegments<T1> m_Components1;
+        private ReadOnlyChunkSegments<T1> m_Segments1;
 
         public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1> action, CancellationToken cancellationToken)
         {
@@ -3512,16 +2586,12 @@ public static class ChunksForeachAsyncReadOnly
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -3530,9 +2600,7 @@ public static class ChunksForeachAsyncReadOnly
 
             var operation = OperationPool<ReadOnlyForEachAsyncOperation<T1>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
 
             try
@@ -3542,8 +2610,6 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1>>.Return(operation);
                 throw;
@@ -3573,8 +2639,6 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -3586,21 +2650,19 @@ public static class ChunksForeachAsyncReadOnly
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
         }
     }
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2> m_Action = null!;
-        private ReadOnlyChunkLayout<Entity> m_Components0;
-        private ReadOnlyChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ReadOnlyChunkLayout<T1> m_Components1;
-        private ReadOnlyChunkLayout<T2> m_Components2;
-        private ReadOnlyChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ReadOnlyChunkLayout<T2>.SegmentsEnumerable m_Segments2;
+        private ReadOnlyChunkSegments<Entity> m_Components0;
+        private ReadOnlyChunkSegments<Entity> m_Segments0;
+        private ReadOnlyChunkSegments<T1> m_Components1;
+        private ReadOnlyChunkSegments<T2> m_Components2;
+        private ReadOnlyChunkSegments<T1> m_Segments1;
+        private ReadOnlyChunkSegments<T2> m_Segments2;
 
         public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2> action, CancellationToken cancellationToken)
         {
@@ -3609,19 +2671,13 @@ public static class ChunksForeachAsyncReadOnly
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -3630,11 +2686,8 @@ public static class ChunksForeachAsyncReadOnly
 
             var operation = OperationPool<ReadOnlyForEachAsyncOperation<T1, T2>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
 
             try
@@ -3644,9 +2697,6 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2>>.Return(operation);
                 throw;
@@ -3677,9 +2727,6 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -3691,25 +2738,22 @@ public static class ChunksForeachAsyncReadOnly
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
         }
     }
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2, T3> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2, T3> m_Action = null!;
-        private ReadOnlyChunkLayout<Entity> m_Components0;
-        private ReadOnlyChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ReadOnlyChunkLayout<T1> m_Components1;
-        private ReadOnlyChunkLayout<T2> m_Components2;
-        private ReadOnlyChunkLayout<T3> m_Components3;
-        private ReadOnlyChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ReadOnlyChunkLayout<T2>.SegmentsEnumerable m_Segments2;
-        private ReadOnlyChunkLayout<T3>.SegmentsEnumerable m_Segments3;
+        private ReadOnlyChunkSegments<Entity> m_Components0;
+        private ReadOnlyChunkSegments<Entity> m_Segments0;
+        private ReadOnlyChunkSegments<T1> m_Components1;
+        private ReadOnlyChunkSegments<T2> m_Components2;
+        private ReadOnlyChunkSegments<T3> m_Components3;
+        private ReadOnlyChunkSegments<T1> m_Segments1;
+        private ReadOnlyChunkSegments<T2> m_Segments2;
+        private ReadOnlyChunkSegments<T3> m_Segments3;
 
         public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2, T3> action, CancellationToken cancellationToken)
         {
@@ -3718,22 +2762,14 @@ public static class ChunksForeachAsyncReadOnly
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var components3 = chunks.GetLayout<T3>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
-            var segments3 = components3.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -3742,13 +2778,9 @@ public static class ChunksForeachAsyncReadOnly
 
             var operation = OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
-            operation.m_Components3 = components3;
             operation.m_Segments3 = segments3;
 
             try
@@ -3758,10 +2790,6 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3>>.Return(operation);
                 throw;
@@ -3793,10 +2821,6 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
-            m_Components3.Dispose();
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -3808,29 +2832,25 @@ public static class ChunksForeachAsyncReadOnly
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
-            m_Components3 = default;
             m_Segments3 = default;
         }
     }
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2, T3, T4> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2, T3, T4> m_Action = null!;
-        private ReadOnlyChunkLayout<Entity> m_Components0;
-        private ReadOnlyChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ReadOnlyChunkLayout<T1> m_Components1;
-        private ReadOnlyChunkLayout<T2> m_Components2;
-        private ReadOnlyChunkLayout<T3> m_Components3;
-        private ReadOnlyChunkLayout<T4> m_Components4;
-        private ReadOnlyChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ReadOnlyChunkLayout<T2>.SegmentsEnumerable m_Segments2;
-        private ReadOnlyChunkLayout<T3>.SegmentsEnumerable m_Segments3;
-        private ReadOnlyChunkLayout<T4>.SegmentsEnumerable m_Segments4;
+        private ReadOnlyChunkSegments<Entity> m_Components0;
+        private ReadOnlyChunkSegments<Entity> m_Segments0;
+        private ReadOnlyChunkSegments<T1> m_Components1;
+        private ReadOnlyChunkSegments<T2> m_Components2;
+        private ReadOnlyChunkSegments<T3> m_Components3;
+        private ReadOnlyChunkSegments<T4> m_Components4;
+        private ReadOnlyChunkSegments<T1> m_Segments1;
+        private ReadOnlyChunkSegments<T2> m_Segments2;
+        private ReadOnlyChunkSegments<T3> m_Segments3;
+        private ReadOnlyChunkSegments<T4> m_Segments4;
 
         public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2, T3, T4> action, CancellationToken cancellationToken)
         {
@@ -3839,25 +2859,15 @@ public static class ChunksForeachAsyncReadOnly
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var components3 = chunks.GetLayout<T3>();
-            var components4 = chunks.GetLayout<T4>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
-            var segments3 = components3.Segments;
-            var segments4 = components4.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -3866,15 +2876,10 @@ public static class ChunksForeachAsyncReadOnly
 
             var operation = OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
-            operation.m_Components3 = components3;
             operation.m_Segments3 = segments3;
-            operation.m_Components4 = components4;
             operation.m_Segments4 = segments4;
 
             try
@@ -3884,11 +2889,6 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4>>.Return(operation);
                 throw;
@@ -3921,11 +2921,6 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
-            m_Components4.Dispose();
-            m_Components3.Dispose();
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -3937,33 +2932,28 @@ public static class ChunksForeachAsyncReadOnly
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
-            m_Components3 = default;
             m_Segments3 = default;
-            m_Components4 = default;
             m_Segments4 = default;
         }
     }
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2, T3, T4, T5> m_Action = null!;
-        private ReadOnlyChunkLayout<Entity> m_Components0;
-        private ReadOnlyChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ReadOnlyChunkLayout<T1> m_Components1;
-        private ReadOnlyChunkLayout<T2> m_Components2;
-        private ReadOnlyChunkLayout<T3> m_Components3;
-        private ReadOnlyChunkLayout<T4> m_Components4;
-        private ReadOnlyChunkLayout<T5> m_Components5;
-        private ReadOnlyChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ReadOnlyChunkLayout<T2>.SegmentsEnumerable m_Segments2;
-        private ReadOnlyChunkLayout<T3>.SegmentsEnumerable m_Segments3;
-        private ReadOnlyChunkLayout<T4>.SegmentsEnumerable m_Segments4;
-        private ReadOnlyChunkLayout<T5>.SegmentsEnumerable m_Segments5;
+        private ReadOnlyChunkSegments<Entity> m_Components0;
+        private ReadOnlyChunkSegments<Entity> m_Segments0;
+        private ReadOnlyChunkSegments<T1> m_Components1;
+        private ReadOnlyChunkSegments<T2> m_Components2;
+        private ReadOnlyChunkSegments<T3> m_Components3;
+        private ReadOnlyChunkSegments<T4> m_Components4;
+        private ReadOnlyChunkSegments<T5> m_Components5;
+        private ReadOnlyChunkSegments<T1> m_Segments1;
+        private ReadOnlyChunkSegments<T2> m_Segments2;
+        private ReadOnlyChunkSegments<T3> m_Segments3;
+        private ReadOnlyChunkSegments<T4> m_Segments4;
+        private ReadOnlyChunkSegments<T5> m_Segments5;
 
         public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5> action, CancellationToken cancellationToken)
         {
@@ -3972,28 +2962,16 @@ public static class ChunksForeachAsyncReadOnly
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var components3 = chunks.GetLayout<T3>();
-            var components4 = chunks.GetLayout<T4>();
-            var components5 = chunks.GetLayout<T5>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
-            var segments3 = components3.Segments;
-            var segments4 = components4.Segments;
-            var segments5 = components5.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -4002,17 +2980,11 @@ public static class ChunksForeachAsyncReadOnly
 
             var operation = OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
-            operation.m_Components3 = components3;
             operation.m_Segments3 = segments3;
-            operation.m_Components4 = components4;
             operation.m_Segments4 = segments4;
-            operation.m_Components5 = components5;
             operation.m_Segments5 = segments5;
 
             try
@@ -4022,12 +2994,6 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5>>.Return(operation);
                 throw;
@@ -4061,12 +3027,6 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
-            m_Components5.Dispose();
-            m_Components4.Dispose();
-            m_Components3.Dispose();
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -4078,37 +3038,31 @@ public static class ChunksForeachAsyncReadOnly
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
-            m_Components3 = default;
             m_Segments3 = default;
-            m_Components4 = default;
             m_Segments4 = default;
-            m_Components5 = default;
             m_Segments5 = default;
         }
     }
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6> m_Action = null!;
-        private ReadOnlyChunkLayout<Entity> m_Components0;
-        private ReadOnlyChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ReadOnlyChunkLayout<T1> m_Components1;
-        private ReadOnlyChunkLayout<T2> m_Components2;
-        private ReadOnlyChunkLayout<T3> m_Components3;
-        private ReadOnlyChunkLayout<T4> m_Components4;
-        private ReadOnlyChunkLayout<T5> m_Components5;
-        private ReadOnlyChunkLayout<T6> m_Components6;
-        private ReadOnlyChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ReadOnlyChunkLayout<T2>.SegmentsEnumerable m_Segments2;
-        private ReadOnlyChunkLayout<T3>.SegmentsEnumerable m_Segments3;
-        private ReadOnlyChunkLayout<T4>.SegmentsEnumerable m_Segments4;
-        private ReadOnlyChunkLayout<T5>.SegmentsEnumerable m_Segments5;
-        private ReadOnlyChunkLayout<T6>.SegmentsEnumerable m_Segments6;
+        private ReadOnlyChunkSegments<Entity> m_Components0;
+        private ReadOnlyChunkSegments<Entity> m_Segments0;
+        private ReadOnlyChunkSegments<T1> m_Components1;
+        private ReadOnlyChunkSegments<T2> m_Components2;
+        private ReadOnlyChunkSegments<T3> m_Components3;
+        private ReadOnlyChunkSegments<T4> m_Components4;
+        private ReadOnlyChunkSegments<T5> m_Components5;
+        private ReadOnlyChunkSegments<T6> m_Components6;
+        private ReadOnlyChunkSegments<T1> m_Segments1;
+        private ReadOnlyChunkSegments<T2> m_Segments2;
+        private ReadOnlyChunkSegments<T3> m_Segments3;
+        private ReadOnlyChunkSegments<T4> m_Segments4;
+        private ReadOnlyChunkSegments<T5> m_Segments5;
+        private ReadOnlyChunkSegments<T6> m_Segments6;
 
         public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6> action, CancellationToken cancellationToken)
         {
@@ -4117,31 +3071,17 @@ public static class ChunksForeachAsyncReadOnly
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var components3 = chunks.GetLayout<T3>();
-            var components4 = chunks.GetLayout<T4>();
-            var components5 = chunks.GetLayout<T5>();
-            var components6 = chunks.GetLayout<T6>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
-            var segments3 = components3.Segments;
-            var segments4 = components4.Segments;
-            var segments5 = components5.Segments;
-            var segments6 = components6.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -4150,19 +3090,12 @@ public static class ChunksForeachAsyncReadOnly
 
             var operation = OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
-            operation.m_Components3 = components3;
             operation.m_Segments3 = segments3;
-            operation.m_Components4 = components4;
             operation.m_Segments4 = segments4;
-            operation.m_Components5 = components5;
             operation.m_Segments5 = segments5;
-            operation.m_Components6 = components6;
             operation.m_Segments6 = segments6;
 
             try
@@ -4172,13 +3105,6 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6>>.Return(operation);
                 throw;
@@ -4213,13 +3139,6 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
-            m_Components6.Dispose();
-            m_Components5.Dispose();
-            m_Components4.Dispose();
-            m_Components3.Dispose();
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -4231,41 +3150,34 @@ public static class ChunksForeachAsyncReadOnly
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
-            m_Components3 = default;
             m_Segments3 = default;
-            m_Components4 = default;
             m_Segments4 = default;
-            m_Components5 = default;
             m_Segments5 = default;
-            m_Components6 = default;
             m_Segments6 = default;
         }
     }
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7> m_Action = null!;
-        private ReadOnlyChunkLayout<Entity> m_Components0;
-        private ReadOnlyChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ReadOnlyChunkLayout<T1> m_Components1;
-        private ReadOnlyChunkLayout<T2> m_Components2;
-        private ReadOnlyChunkLayout<T3> m_Components3;
-        private ReadOnlyChunkLayout<T4> m_Components4;
-        private ReadOnlyChunkLayout<T5> m_Components5;
-        private ReadOnlyChunkLayout<T6> m_Components6;
-        private ReadOnlyChunkLayout<T7> m_Components7;
-        private ReadOnlyChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ReadOnlyChunkLayout<T2>.SegmentsEnumerable m_Segments2;
-        private ReadOnlyChunkLayout<T3>.SegmentsEnumerable m_Segments3;
-        private ReadOnlyChunkLayout<T4>.SegmentsEnumerable m_Segments4;
-        private ReadOnlyChunkLayout<T5>.SegmentsEnumerable m_Segments5;
-        private ReadOnlyChunkLayout<T6>.SegmentsEnumerable m_Segments6;
-        private ReadOnlyChunkLayout<T7>.SegmentsEnumerable m_Segments7;
+        private ReadOnlyChunkSegments<Entity> m_Components0;
+        private ReadOnlyChunkSegments<Entity> m_Segments0;
+        private ReadOnlyChunkSegments<T1> m_Components1;
+        private ReadOnlyChunkSegments<T2> m_Components2;
+        private ReadOnlyChunkSegments<T3> m_Components3;
+        private ReadOnlyChunkSegments<T4> m_Components4;
+        private ReadOnlyChunkSegments<T5> m_Components5;
+        private ReadOnlyChunkSegments<T6> m_Components6;
+        private ReadOnlyChunkSegments<T7> m_Components7;
+        private ReadOnlyChunkSegments<T1> m_Segments1;
+        private ReadOnlyChunkSegments<T2> m_Segments2;
+        private ReadOnlyChunkSegments<T3> m_Segments3;
+        private ReadOnlyChunkSegments<T4> m_Segments4;
+        private ReadOnlyChunkSegments<T5> m_Segments5;
+        private ReadOnlyChunkSegments<T6> m_Segments6;
+        private ReadOnlyChunkSegments<T7> m_Segments7;
 
         public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7> action, CancellationToken cancellationToken)
         {
@@ -4274,34 +3186,18 @@ public static class ChunksForeachAsyncReadOnly
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var components3 = chunks.GetLayout<T3>();
-            var components4 = chunks.GetLayout<T4>();
-            var components5 = chunks.GetLayout<T5>();
-            var components6 = chunks.GetLayout<T6>();
-            var components7 = chunks.GetLayout<T7>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
-            var segments3 = components3.Segments;
-            var segments4 = components4.Segments;
-            var segments5 = components5.Segments;
-            var segments6 = components6.Segments;
-            var segments7 = components7.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -4310,21 +3206,13 @@ public static class ChunksForeachAsyncReadOnly
 
             var operation = OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
-            operation.m_Components3 = components3;
             operation.m_Segments3 = segments3;
-            operation.m_Components4 = components4;
             operation.m_Segments4 = segments4;
-            operation.m_Components5 = components5;
             operation.m_Segments5 = segments5;
-            operation.m_Components6 = components6;
             operation.m_Segments6 = segments6;
-            operation.m_Components7 = components7;
             operation.m_Segments7 = segments7;
 
             try
@@ -4334,14 +3222,6 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7>>.Return(operation);
                 throw;
@@ -4377,14 +3257,6 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
-            m_Components7.Dispose();
-            m_Components6.Dispose();
-            m_Components5.Dispose();
-            m_Components4.Dispose();
-            m_Components3.Dispose();
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -4396,45 +3268,37 @@ public static class ChunksForeachAsyncReadOnly
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
-            m_Components3 = default;
             m_Segments3 = default;
-            m_Components4 = default;
             m_Segments4 = default;
-            m_Components5 = default;
             m_Segments5 = default;
-            m_Components6 = default;
             m_Segments6 = default;
-            m_Components7 = default;
             m_Segments7 = default;
         }
     }
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8> m_Action = null!;
-        private ReadOnlyChunkLayout<Entity> m_Components0;
-        private ReadOnlyChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ReadOnlyChunkLayout<T1> m_Components1;
-        private ReadOnlyChunkLayout<T2> m_Components2;
-        private ReadOnlyChunkLayout<T3> m_Components3;
-        private ReadOnlyChunkLayout<T4> m_Components4;
-        private ReadOnlyChunkLayout<T5> m_Components5;
-        private ReadOnlyChunkLayout<T6> m_Components6;
-        private ReadOnlyChunkLayout<T7> m_Components7;
-        private ReadOnlyChunkLayout<T8> m_Components8;
-        private ReadOnlyChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ReadOnlyChunkLayout<T2>.SegmentsEnumerable m_Segments2;
-        private ReadOnlyChunkLayout<T3>.SegmentsEnumerable m_Segments3;
-        private ReadOnlyChunkLayout<T4>.SegmentsEnumerable m_Segments4;
-        private ReadOnlyChunkLayout<T5>.SegmentsEnumerable m_Segments5;
-        private ReadOnlyChunkLayout<T6>.SegmentsEnumerable m_Segments6;
-        private ReadOnlyChunkLayout<T7>.SegmentsEnumerable m_Segments7;
-        private ReadOnlyChunkLayout<T8>.SegmentsEnumerable m_Segments8;
+        private ReadOnlyChunkSegments<Entity> m_Components0;
+        private ReadOnlyChunkSegments<Entity> m_Segments0;
+        private ReadOnlyChunkSegments<T1> m_Components1;
+        private ReadOnlyChunkSegments<T2> m_Components2;
+        private ReadOnlyChunkSegments<T3> m_Components3;
+        private ReadOnlyChunkSegments<T4> m_Components4;
+        private ReadOnlyChunkSegments<T5> m_Components5;
+        private ReadOnlyChunkSegments<T6> m_Components6;
+        private ReadOnlyChunkSegments<T7> m_Components7;
+        private ReadOnlyChunkSegments<T8> m_Components8;
+        private ReadOnlyChunkSegments<T1> m_Segments1;
+        private ReadOnlyChunkSegments<T2> m_Segments2;
+        private ReadOnlyChunkSegments<T3> m_Segments3;
+        private ReadOnlyChunkSegments<T4> m_Segments4;
+        private ReadOnlyChunkSegments<T5> m_Segments5;
+        private ReadOnlyChunkSegments<T6> m_Segments6;
+        private ReadOnlyChunkSegments<T7> m_Segments7;
+        private ReadOnlyChunkSegments<T8> m_Segments8;
 
         public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8> action, CancellationToken cancellationToken)
         {
@@ -4443,37 +3307,19 @@ public static class ChunksForeachAsyncReadOnly
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var components3 = chunks.GetLayout<T3>();
-            var components4 = chunks.GetLayout<T4>();
-            var components5 = chunks.GetLayout<T5>();
-            var components6 = chunks.GetLayout<T6>();
-            var components7 = chunks.GetLayout<T7>();
-            var components8 = chunks.GetLayout<T8>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
-            var segments3 = components3.Segments;
-            var segments4 = components4.Segments;
-            var segments5 = components5.Segments;
-            var segments6 = components6.Segments;
-            var segments7 = components7.Segments;
-            var segments8 = components8.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -4482,23 +3328,14 @@ public static class ChunksForeachAsyncReadOnly
 
             var operation = OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
-            operation.m_Components3 = components3;
             operation.m_Segments3 = segments3;
-            operation.m_Components4 = components4;
             operation.m_Segments4 = segments4;
-            operation.m_Components5 = components5;
             operation.m_Segments5 = segments5;
-            operation.m_Components6 = components6;
             operation.m_Segments6 = segments6;
-            operation.m_Components7 = components7;
             operation.m_Segments7 = segments7;
-            operation.m_Components8 = components8;
             operation.m_Segments8 = segments8;
 
             try
@@ -4508,15 +3345,6 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8>>.Return(operation);
                 throw;
@@ -4553,15 +3381,6 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
-            m_Components8.Dispose();
-            m_Components7.Dispose();
-            m_Components6.Dispose();
-            m_Components5.Dispose();
-            m_Components4.Dispose();
-            m_Components3.Dispose();
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -4573,49 +3392,40 @@ public static class ChunksForeachAsyncReadOnly
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
-            m_Components3 = default;
             m_Segments3 = default;
-            m_Components4 = default;
             m_Segments4 = default;
-            m_Components5 = default;
             m_Segments5 = default;
-            m_Components6 = default;
             m_Segments6 = default;
-            m_Components7 = default;
             m_Segments7 = default;
-            m_Components8 = default;
             m_Segments8 = default;
         }
     }
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> m_Action = null!;
-        private ReadOnlyChunkLayout<Entity> m_Components0;
-        private ReadOnlyChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ReadOnlyChunkLayout<T1> m_Components1;
-        private ReadOnlyChunkLayout<T2> m_Components2;
-        private ReadOnlyChunkLayout<T3> m_Components3;
-        private ReadOnlyChunkLayout<T4> m_Components4;
-        private ReadOnlyChunkLayout<T5> m_Components5;
-        private ReadOnlyChunkLayout<T6> m_Components6;
-        private ReadOnlyChunkLayout<T7> m_Components7;
-        private ReadOnlyChunkLayout<T8> m_Components8;
-        private ReadOnlyChunkLayout<T9> m_Components9;
-        private ReadOnlyChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ReadOnlyChunkLayout<T2>.SegmentsEnumerable m_Segments2;
-        private ReadOnlyChunkLayout<T3>.SegmentsEnumerable m_Segments3;
-        private ReadOnlyChunkLayout<T4>.SegmentsEnumerable m_Segments4;
-        private ReadOnlyChunkLayout<T5>.SegmentsEnumerable m_Segments5;
-        private ReadOnlyChunkLayout<T6>.SegmentsEnumerable m_Segments6;
-        private ReadOnlyChunkLayout<T7>.SegmentsEnumerable m_Segments7;
-        private ReadOnlyChunkLayout<T8>.SegmentsEnumerable m_Segments8;
-        private ReadOnlyChunkLayout<T9>.SegmentsEnumerable m_Segments9;
+        private ReadOnlyChunkSegments<Entity> m_Components0;
+        private ReadOnlyChunkSegments<Entity> m_Segments0;
+        private ReadOnlyChunkSegments<T1> m_Components1;
+        private ReadOnlyChunkSegments<T2> m_Components2;
+        private ReadOnlyChunkSegments<T3> m_Components3;
+        private ReadOnlyChunkSegments<T4> m_Components4;
+        private ReadOnlyChunkSegments<T5> m_Components5;
+        private ReadOnlyChunkSegments<T6> m_Components6;
+        private ReadOnlyChunkSegments<T7> m_Components7;
+        private ReadOnlyChunkSegments<T8> m_Components8;
+        private ReadOnlyChunkSegments<T9> m_Components9;
+        private ReadOnlyChunkSegments<T1> m_Segments1;
+        private ReadOnlyChunkSegments<T2> m_Segments2;
+        private ReadOnlyChunkSegments<T3> m_Segments3;
+        private ReadOnlyChunkSegments<T4> m_Segments4;
+        private ReadOnlyChunkSegments<T5> m_Segments5;
+        private ReadOnlyChunkSegments<T6> m_Segments6;
+        private ReadOnlyChunkSegments<T7> m_Segments7;
+        private ReadOnlyChunkSegments<T8> m_Segments8;
+        private ReadOnlyChunkSegments<T9> m_Segments9;
 
         public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> action, CancellationToken cancellationToken)
         {
@@ -4624,40 +3434,20 @@ public static class ChunksForeachAsyncReadOnly
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var components3 = chunks.GetLayout<T3>();
-            var components4 = chunks.GetLayout<T4>();
-            var components5 = chunks.GetLayout<T5>();
-            var components6 = chunks.GetLayout<T6>();
-            var components7 = chunks.GetLayout<T7>();
-            var components8 = chunks.GetLayout<T8>();
-            var components9 = chunks.GetLayout<T9>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
-            var segments3 = components3.Segments;
-            var segments4 = components4.Segments;
-            var segments5 = components5.Segments;
-            var segments6 = components6.Segments;
-            var segments7 = components7.Segments;
-            var segments8 = components8.Segments;
-            var segments9 = components9.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -4666,25 +3456,15 @@ public static class ChunksForeachAsyncReadOnly
 
             var operation = OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
-            operation.m_Components3 = components3;
             operation.m_Segments3 = segments3;
-            operation.m_Components4 = components4;
             operation.m_Segments4 = segments4;
-            operation.m_Components5 = components5;
             operation.m_Segments5 = segments5;
-            operation.m_Components6 = components6;
             operation.m_Segments6 = segments6;
-            operation.m_Components7 = components7;
             operation.m_Segments7 = segments7;
-            operation.m_Components8 = components8;
             operation.m_Segments8 = segments8;
-            operation.m_Components9 = components9;
             operation.m_Segments9 = segments9;
 
             try
@@ -4694,16 +3474,6 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9>>.Return(operation);
                 throw;
@@ -4741,16 +3511,6 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
-            m_Components9.Dispose();
-            m_Components8.Dispose();
-            m_Components7.Dispose();
-            m_Components6.Dispose();
-            m_Components5.Dispose();
-            m_Components4.Dispose();
-            m_Components3.Dispose();
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -4762,53 +3522,43 @@ public static class ChunksForeachAsyncReadOnly
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
-            m_Components3 = default;
             m_Segments3 = default;
-            m_Components4 = default;
             m_Segments4 = default;
-            m_Components5 = default;
             m_Segments5 = default;
-            m_Components6 = default;
             m_Segments6 = default;
-            m_Components7 = default;
             m_Segments7 = default;
-            m_Components8 = default;
             m_Segments8 = default;
-            m_Components9 = default;
             m_Segments9 = default;
         }
     }
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> m_Action = null!;
-        private ReadOnlyChunkLayout<Entity> m_Components0;
-        private ReadOnlyChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ReadOnlyChunkLayout<T1> m_Components1;
-        private ReadOnlyChunkLayout<T2> m_Components2;
-        private ReadOnlyChunkLayout<T3> m_Components3;
-        private ReadOnlyChunkLayout<T4> m_Components4;
-        private ReadOnlyChunkLayout<T5> m_Components5;
-        private ReadOnlyChunkLayout<T6> m_Components6;
-        private ReadOnlyChunkLayout<T7> m_Components7;
-        private ReadOnlyChunkLayout<T8> m_Components8;
-        private ReadOnlyChunkLayout<T9> m_Components9;
-        private ReadOnlyChunkLayout<T10> m_Components10;
-        private ReadOnlyChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ReadOnlyChunkLayout<T2>.SegmentsEnumerable m_Segments2;
-        private ReadOnlyChunkLayout<T3>.SegmentsEnumerable m_Segments3;
-        private ReadOnlyChunkLayout<T4>.SegmentsEnumerable m_Segments4;
-        private ReadOnlyChunkLayout<T5>.SegmentsEnumerable m_Segments5;
-        private ReadOnlyChunkLayout<T6>.SegmentsEnumerable m_Segments6;
-        private ReadOnlyChunkLayout<T7>.SegmentsEnumerable m_Segments7;
-        private ReadOnlyChunkLayout<T8>.SegmentsEnumerable m_Segments8;
-        private ReadOnlyChunkLayout<T9>.SegmentsEnumerable m_Segments9;
-        private ReadOnlyChunkLayout<T10>.SegmentsEnumerable m_Segments10;
+        private ReadOnlyChunkSegments<Entity> m_Components0;
+        private ReadOnlyChunkSegments<Entity> m_Segments0;
+        private ReadOnlyChunkSegments<T1> m_Components1;
+        private ReadOnlyChunkSegments<T2> m_Components2;
+        private ReadOnlyChunkSegments<T3> m_Components3;
+        private ReadOnlyChunkSegments<T4> m_Components4;
+        private ReadOnlyChunkSegments<T5> m_Components5;
+        private ReadOnlyChunkSegments<T6> m_Components6;
+        private ReadOnlyChunkSegments<T7> m_Components7;
+        private ReadOnlyChunkSegments<T8> m_Components8;
+        private ReadOnlyChunkSegments<T9> m_Components9;
+        private ReadOnlyChunkSegments<T10> m_Components10;
+        private ReadOnlyChunkSegments<T1> m_Segments1;
+        private ReadOnlyChunkSegments<T2> m_Segments2;
+        private ReadOnlyChunkSegments<T3> m_Segments3;
+        private ReadOnlyChunkSegments<T4> m_Segments4;
+        private ReadOnlyChunkSegments<T5> m_Segments5;
+        private ReadOnlyChunkSegments<T6> m_Segments6;
+        private ReadOnlyChunkSegments<T7> m_Segments7;
+        private ReadOnlyChunkSegments<T8> m_Segments8;
+        private ReadOnlyChunkSegments<T9> m_Segments9;
+        private ReadOnlyChunkSegments<T10> m_Segments10;
 
         public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> action, CancellationToken cancellationToken)
         {
@@ -4817,43 +3567,21 @@ public static class ChunksForeachAsyncReadOnly
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var components3 = chunks.GetLayout<T3>();
-            var components4 = chunks.GetLayout<T4>();
-            var components5 = chunks.GetLayout<T5>();
-            var components6 = chunks.GetLayout<T6>();
-            var components7 = chunks.GetLayout<T7>();
-            var components8 = chunks.GetLayout<T8>();
-            var components9 = chunks.GetLayout<T9>();
-            var components10 = chunks.GetLayout<T10>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
-            var segments3 = components3.Segments;
-            var segments4 = components4.Segments;
-            var segments5 = components5.Segments;
-            var segments6 = components6.Segments;
-            var segments7 = components7.Segments;
-            var segments8 = components8.Segments;
-            var segments9 = components9.Segments;
-            var segments10 = components10.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+            var segments10 = chunks.Segments<T10>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components10.Dispose();
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -4862,27 +3590,16 @@ public static class ChunksForeachAsyncReadOnly
 
             var operation = OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
-            operation.m_Components3 = components3;
             operation.m_Segments3 = segments3;
-            operation.m_Components4 = components4;
             operation.m_Segments4 = segments4;
-            operation.m_Components5 = components5;
             operation.m_Segments5 = segments5;
-            operation.m_Components6 = components6;
             operation.m_Segments6 = segments6;
-            operation.m_Components7 = components7;
             operation.m_Segments7 = segments7;
-            operation.m_Components8 = components8;
             operation.m_Segments8 = segments8;
-            operation.m_Components9 = components9;
             operation.m_Segments9 = segments9;
-            operation.m_Components10 = components10;
             operation.m_Segments10 = segments10;
 
             try
@@ -4892,17 +3609,6 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
-                components10.Dispose();
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>>.Return(operation);
                 throw;
@@ -4941,17 +3647,6 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
-            m_Components10.Dispose();
-            m_Components9.Dispose();
-            m_Components8.Dispose();
-            m_Components7.Dispose();
-            m_Components6.Dispose();
-            m_Components5.Dispose();
-            m_Components4.Dispose();
-            m_Components3.Dispose();
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -4963,57 +3658,46 @@ public static class ChunksForeachAsyncReadOnly
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
-            m_Components3 = default;
             m_Segments3 = default;
-            m_Components4 = default;
             m_Segments4 = default;
-            m_Components5 = default;
             m_Segments5 = default;
-            m_Components6 = default;
             m_Segments6 = default;
-            m_Components7 = default;
             m_Segments7 = default;
-            m_Components8 = default;
             m_Segments8 = default;
-            m_Components9 = default;
             m_Segments9 = default;
-            m_Components10 = default;
             m_Segments10 = default;
         }
     }
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> m_Action = null!;
-        private ReadOnlyChunkLayout<Entity> m_Components0;
-        private ReadOnlyChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ReadOnlyChunkLayout<T1> m_Components1;
-        private ReadOnlyChunkLayout<T2> m_Components2;
-        private ReadOnlyChunkLayout<T3> m_Components3;
-        private ReadOnlyChunkLayout<T4> m_Components4;
-        private ReadOnlyChunkLayout<T5> m_Components5;
-        private ReadOnlyChunkLayout<T6> m_Components6;
-        private ReadOnlyChunkLayout<T7> m_Components7;
-        private ReadOnlyChunkLayout<T8> m_Components8;
-        private ReadOnlyChunkLayout<T9> m_Components9;
-        private ReadOnlyChunkLayout<T10> m_Components10;
-        private ReadOnlyChunkLayout<T11> m_Components11;
-        private ReadOnlyChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ReadOnlyChunkLayout<T2>.SegmentsEnumerable m_Segments2;
-        private ReadOnlyChunkLayout<T3>.SegmentsEnumerable m_Segments3;
-        private ReadOnlyChunkLayout<T4>.SegmentsEnumerable m_Segments4;
-        private ReadOnlyChunkLayout<T5>.SegmentsEnumerable m_Segments5;
-        private ReadOnlyChunkLayout<T6>.SegmentsEnumerable m_Segments6;
-        private ReadOnlyChunkLayout<T7>.SegmentsEnumerable m_Segments7;
-        private ReadOnlyChunkLayout<T8>.SegmentsEnumerable m_Segments8;
-        private ReadOnlyChunkLayout<T9>.SegmentsEnumerable m_Segments9;
-        private ReadOnlyChunkLayout<T10>.SegmentsEnumerable m_Segments10;
-        private ReadOnlyChunkLayout<T11>.SegmentsEnumerable m_Segments11;
+        private ReadOnlyChunkSegments<Entity> m_Components0;
+        private ReadOnlyChunkSegments<Entity> m_Segments0;
+        private ReadOnlyChunkSegments<T1> m_Components1;
+        private ReadOnlyChunkSegments<T2> m_Components2;
+        private ReadOnlyChunkSegments<T3> m_Components3;
+        private ReadOnlyChunkSegments<T4> m_Components4;
+        private ReadOnlyChunkSegments<T5> m_Components5;
+        private ReadOnlyChunkSegments<T6> m_Components6;
+        private ReadOnlyChunkSegments<T7> m_Components7;
+        private ReadOnlyChunkSegments<T8> m_Components8;
+        private ReadOnlyChunkSegments<T9> m_Components9;
+        private ReadOnlyChunkSegments<T10> m_Components10;
+        private ReadOnlyChunkSegments<T11> m_Components11;
+        private ReadOnlyChunkSegments<T1> m_Segments1;
+        private ReadOnlyChunkSegments<T2> m_Segments2;
+        private ReadOnlyChunkSegments<T3> m_Segments3;
+        private ReadOnlyChunkSegments<T4> m_Segments4;
+        private ReadOnlyChunkSegments<T5> m_Segments5;
+        private ReadOnlyChunkSegments<T6> m_Segments6;
+        private ReadOnlyChunkSegments<T7> m_Segments7;
+        private ReadOnlyChunkSegments<T8> m_Segments8;
+        private ReadOnlyChunkSegments<T9> m_Segments9;
+        private ReadOnlyChunkSegments<T10> m_Segments10;
+        private ReadOnlyChunkSegments<T11> m_Segments11;
 
         public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> action, CancellationToken cancellationToken)
         {
@@ -5022,46 +3706,22 @@ public static class ChunksForeachAsyncReadOnly
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var components3 = chunks.GetLayout<T3>();
-            var components4 = chunks.GetLayout<T4>();
-            var components5 = chunks.GetLayout<T5>();
-            var components6 = chunks.GetLayout<T6>();
-            var components7 = chunks.GetLayout<T7>();
-            var components8 = chunks.GetLayout<T8>();
-            var components9 = chunks.GetLayout<T9>();
-            var components10 = chunks.GetLayout<T10>();
-            var components11 = chunks.GetLayout<T11>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
-            var segments3 = components3.Segments;
-            var segments4 = components4.Segments;
-            var segments5 = components5.Segments;
-            var segments6 = components6.Segments;
-            var segments7 = components7.Segments;
-            var segments8 = components8.Segments;
-            var segments9 = components9.Segments;
-            var segments10 = components10.Segments;
-            var segments11 = components11.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+            var segments10 = chunks.Segments<T10>();
+            var segments11 = chunks.Segments<T11>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components11.Dispose();
-                components10.Dispose();
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -5070,29 +3730,17 @@ public static class ChunksForeachAsyncReadOnly
 
             var operation = OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
-            operation.m_Components3 = components3;
             operation.m_Segments3 = segments3;
-            operation.m_Components4 = components4;
             operation.m_Segments4 = segments4;
-            operation.m_Components5 = components5;
             operation.m_Segments5 = segments5;
-            operation.m_Components6 = components6;
             operation.m_Segments6 = segments6;
-            operation.m_Components7 = components7;
             operation.m_Segments7 = segments7;
-            operation.m_Components8 = components8;
             operation.m_Segments8 = segments8;
-            operation.m_Components9 = components9;
             operation.m_Segments9 = segments9;
-            operation.m_Components10 = components10;
             operation.m_Segments10 = segments10;
-            operation.m_Components11 = components11;
             operation.m_Segments11 = segments11;
 
             try
@@ -5102,18 +3750,6 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
-                components11.Dispose();
-                components10.Dispose();
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>>.Return(operation);
                 throw;
@@ -5153,18 +3789,6 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
-            m_Components11.Dispose();
-            m_Components10.Dispose();
-            m_Components9.Dispose();
-            m_Components8.Dispose();
-            m_Components7.Dispose();
-            m_Components6.Dispose();
-            m_Components5.Dispose();
-            m_Components4.Dispose();
-            m_Components3.Dispose();
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -5176,61 +3800,49 @@ public static class ChunksForeachAsyncReadOnly
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
-            m_Components3 = default;
             m_Segments3 = default;
-            m_Components4 = default;
             m_Segments4 = default;
-            m_Components5 = default;
             m_Segments5 = default;
-            m_Components6 = default;
             m_Segments6 = default;
-            m_Components7 = default;
             m_Segments7 = default;
-            m_Components8 = default;
             m_Segments8 = default;
-            m_Components9 = default;
             m_Segments9 = default;
-            m_Components10 = default;
             m_Segments10 = default;
-            m_Components11 = default;
             m_Segments11 = default;
         }
     }
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> m_Action = null!;
-        private ReadOnlyChunkLayout<Entity> m_Components0;
-        private ReadOnlyChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ReadOnlyChunkLayout<T1> m_Components1;
-        private ReadOnlyChunkLayout<T2> m_Components2;
-        private ReadOnlyChunkLayout<T3> m_Components3;
-        private ReadOnlyChunkLayout<T4> m_Components4;
-        private ReadOnlyChunkLayout<T5> m_Components5;
-        private ReadOnlyChunkLayout<T6> m_Components6;
-        private ReadOnlyChunkLayout<T7> m_Components7;
-        private ReadOnlyChunkLayout<T8> m_Components8;
-        private ReadOnlyChunkLayout<T9> m_Components9;
-        private ReadOnlyChunkLayout<T10> m_Components10;
-        private ReadOnlyChunkLayout<T11> m_Components11;
-        private ReadOnlyChunkLayout<T12> m_Components12;
-        private ReadOnlyChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ReadOnlyChunkLayout<T2>.SegmentsEnumerable m_Segments2;
-        private ReadOnlyChunkLayout<T3>.SegmentsEnumerable m_Segments3;
-        private ReadOnlyChunkLayout<T4>.SegmentsEnumerable m_Segments4;
-        private ReadOnlyChunkLayout<T5>.SegmentsEnumerable m_Segments5;
-        private ReadOnlyChunkLayout<T6>.SegmentsEnumerable m_Segments6;
-        private ReadOnlyChunkLayout<T7>.SegmentsEnumerable m_Segments7;
-        private ReadOnlyChunkLayout<T8>.SegmentsEnumerable m_Segments8;
-        private ReadOnlyChunkLayout<T9>.SegmentsEnumerable m_Segments9;
-        private ReadOnlyChunkLayout<T10>.SegmentsEnumerable m_Segments10;
-        private ReadOnlyChunkLayout<T11>.SegmentsEnumerable m_Segments11;
-        private ReadOnlyChunkLayout<T12>.SegmentsEnumerable m_Segments12;
+        private ReadOnlyChunkSegments<Entity> m_Components0;
+        private ReadOnlyChunkSegments<Entity> m_Segments0;
+        private ReadOnlyChunkSegments<T1> m_Components1;
+        private ReadOnlyChunkSegments<T2> m_Components2;
+        private ReadOnlyChunkSegments<T3> m_Components3;
+        private ReadOnlyChunkSegments<T4> m_Components4;
+        private ReadOnlyChunkSegments<T5> m_Components5;
+        private ReadOnlyChunkSegments<T6> m_Components6;
+        private ReadOnlyChunkSegments<T7> m_Components7;
+        private ReadOnlyChunkSegments<T8> m_Components8;
+        private ReadOnlyChunkSegments<T9> m_Components9;
+        private ReadOnlyChunkSegments<T10> m_Components10;
+        private ReadOnlyChunkSegments<T11> m_Components11;
+        private ReadOnlyChunkSegments<T12> m_Components12;
+        private ReadOnlyChunkSegments<T1> m_Segments1;
+        private ReadOnlyChunkSegments<T2> m_Segments2;
+        private ReadOnlyChunkSegments<T3> m_Segments3;
+        private ReadOnlyChunkSegments<T4> m_Segments4;
+        private ReadOnlyChunkSegments<T5> m_Segments5;
+        private ReadOnlyChunkSegments<T6> m_Segments6;
+        private ReadOnlyChunkSegments<T7> m_Segments7;
+        private ReadOnlyChunkSegments<T8> m_Segments8;
+        private ReadOnlyChunkSegments<T9> m_Segments9;
+        private ReadOnlyChunkSegments<T10> m_Segments10;
+        private ReadOnlyChunkSegments<T11> m_Segments11;
+        private ReadOnlyChunkSegments<T12> m_Segments12;
 
         public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> action, CancellationToken cancellationToken)
         {
@@ -5239,49 +3851,23 @@ public static class ChunksForeachAsyncReadOnly
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var components3 = chunks.GetLayout<T3>();
-            var components4 = chunks.GetLayout<T4>();
-            var components5 = chunks.GetLayout<T5>();
-            var components6 = chunks.GetLayout<T6>();
-            var components7 = chunks.GetLayout<T7>();
-            var components8 = chunks.GetLayout<T8>();
-            var components9 = chunks.GetLayout<T9>();
-            var components10 = chunks.GetLayout<T10>();
-            var components11 = chunks.GetLayout<T11>();
-            var components12 = chunks.GetLayout<T12>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
-            var segments3 = components3.Segments;
-            var segments4 = components4.Segments;
-            var segments5 = components5.Segments;
-            var segments6 = components6.Segments;
-            var segments7 = components7.Segments;
-            var segments8 = components8.Segments;
-            var segments9 = components9.Segments;
-            var segments10 = components10.Segments;
-            var segments11 = components11.Segments;
-            var segments12 = components12.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+            var segments10 = chunks.Segments<T10>();
+            var segments11 = chunks.Segments<T11>();
+            var segments12 = chunks.Segments<T12>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components12.Dispose();
-                components11.Dispose();
-                components10.Dispose();
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -5290,31 +3876,18 @@ public static class ChunksForeachAsyncReadOnly
 
             var operation = OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
-            operation.m_Components3 = components3;
             operation.m_Segments3 = segments3;
-            operation.m_Components4 = components4;
             operation.m_Segments4 = segments4;
-            operation.m_Components5 = components5;
             operation.m_Segments5 = segments5;
-            operation.m_Components6 = components6;
             operation.m_Segments6 = segments6;
-            operation.m_Components7 = components7;
             operation.m_Segments7 = segments7;
-            operation.m_Components8 = components8;
             operation.m_Segments8 = segments8;
-            operation.m_Components9 = components9;
             operation.m_Segments9 = segments9;
-            operation.m_Components10 = components10;
             operation.m_Segments10 = segments10;
-            operation.m_Components11 = components11;
             operation.m_Segments11 = segments11;
-            operation.m_Components12 = components12;
             operation.m_Segments12 = segments12;
 
             try
@@ -5324,19 +3897,6 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
-                components12.Dispose();
-                components11.Dispose();
-                components10.Dispose();
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>>.Return(operation);
                 throw;
@@ -5377,19 +3937,6 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
-            m_Components12.Dispose();
-            m_Components11.Dispose();
-            m_Components10.Dispose();
-            m_Components9.Dispose();
-            m_Components8.Dispose();
-            m_Components7.Dispose();
-            m_Components6.Dispose();
-            m_Components5.Dispose();
-            m_Components4.Dispose();
-            m_Components3.Dispose();
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -5401,65 +3948,52 @@ public static class ChunksForeachAsyncReadOnly
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
-            m_Components3 = default;
             m_Segments3 = default;
-            m_Components4 = default;
             m_Segments4 = default;
-            m_Components5 = default;
             m_Segments5 = default;
-            m_Components6 = default;
             m_Segments6 = default;
-            m_Components7 = default;
             m_Segments7 = default;
-            m_Components8 = default;
             m_Segments8 = default;
-            m_Components9 = default;
             m_Segments9 = default;
-            m_Components10 = default;
             m_Segments10 = default;
-            m_Components11 = default;
             m_Segments11 = default;
-            m_Components12 = default;
             m_Segments12 = default;
         }
     }
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> m_Action = null!;
-        private ReadOnlyChunkLayout<Entity> m_Components0;
-        private ReadOnlyChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ReadOnlyChunkLayout<T1> m_Components1;
-        private ReadOnlyChunkLayout<T2> m_Components2;
-        private ReadOnlyChunkLayout<T3> m_Components3;
-        private ReadOnlyChunkLayout<T4> m_Components4;
-        private ReadOnlyChunkLayout<T5> m_Components5;
-        private ReadOnlyChunkLayout<T6> m_Components6;
-        private ReadOnlyChunkLayout<T7> m_Components7;
-        private ReadOnlyChunkLayout<T8> m_Components8;
-        private ReadOnlyChunkLayout<T9> m_Components9;
-        private ReadOnlyChunkLayout<T10> m_Components10;
-        private ReadOnlyChunkLayout<T11> m_Components11;
-        private ReadOnlyChunkLayout<T12> m_Components12;
-        private ReadOnlyChunkLayout<T13> m_Components13;
-        private ReadOnlyChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ReadOnlyChunkLayout<T2>.SegmentsEnumerable m_Segments2;
-        private ReadOnlyChunkLayout<T3>.SegmentsEnumerable m_Segments3;
-        private ReadOnlyChunkLayout<T4>.SegmentsEnumerable m_Segments4;
-        private ReadOnlyChunkLayout<T5>.SegmentsEnumerable m_Segments5;
-        private ReadOnlyChunkLayout<T6>.SegmentsEnumerable m_Segments6;
-        private ReadOnlyChunkLayout<T7>.SegmentsEnumerable m_Segments7;
-        private ReadOnlyChunkLayout<T8>.SegmentsEnumerable m_Segments8;
-        private ReadOnlyChunkLayout<T9>.SegmentsEnumerable m_Segments9;
-        private ReadOnlyChunkLayout<T10>.SegmentsEnumerable m_Segments10;
-        private ReadOnlyChunkLayout<T11>.SegmentsEnumerable m_Segments11;
-        private ReadOnlyChunkLayout<T12>.SegmentsEnumerable m_Segments12;
-        private ReadOnlyChunkLayout<T13>.SegmentsEnumerable m_Segments13;
+        private ReadOnlyChunkSegments<Entity> m_Components0;
+        private ReadOnlyChunkSegments<Entity> m_Segments0;
+        private ReadOnlyChunkSegments<T1> m_Components1;
+        private ReadOnlyChunkSegments<T2> m_Components2;
+        private ReadOnlyChunkSegments<T3> m_Components3;
+        private ReadOnlyChunkSegments<T4> m_Components4;
+        private ReadOnlyChunkSegments<T5> m_Components5;
+        private ReadOnlyChunkSegments<T6> m_Components6;
+        private ReadOnlyChunkSegments<T7> m_Components7;
+        private ReadOnlyChunkSegments<T8> m_Components8;
+        private ReadOnlyChunkSegments<T9> m_Components9;
+        private ReadOnlyChunkSegments<T10> m_Components10;
+        private ReadOnlyChunkSegments<T11> m_Components11;
+        private ReadOnlyChunkSegments<T12> m_Components12;
+        private ReadOnlyChunkSegments<T13> m_Components13;
+        private ReadOnlyChunkSegments<T1> m_Segments1;
+        private ReadOnlyChunkSegments<T2> m_Segments2;
+        private ReadOnlyChunkSegments<T3> m_Segments3;
+        private ReadOnlyChunkSegments<T4> m_Segments4;
+        private ReadOnlyChunkSegments<T5> m_Segments5;
+        private ReadOnlyChunkSegments<T6> m_Segments6;
+        private ReadOnlyChunkSegments<T7> m_Segments7;
+        private ReadOnlyChunkSegments<T8> m_Segments8;
+        private ReadOnlyChunkSegments<T9> m_Segments9;
+        private ReadOnlyChunkSegments<T10> m_Segments10;
+        private ReadOnlyChunkSegments<T11> m_Segments11;
+        private ReadOnlyChunkSegments<T12> m_Segments12;
+        private ReadOnlyChunkSegments<T13> m_Segments13;
 
         public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> action, CancellationToken cancellationToken)
         {
@@ -5468,52 +4002,24 @@ public static class ChunksForeachAsyncReadOnly
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var components3 = chunks.GetLayout<T3>();
-            var components4 = chunks.GetLayout<T4>();
-            var components5 = chunks.GetLayout<T5>();
-            var components6 = chunks.GetLayout<T6>();
-            var components7 = chunks.GetLayout<T7>();
-            var components8 = chunks.GetLayout<T8>();
-            var components9 = chunks.GetLayout<T9>();
-            var components10 = chunks.GetLayout<T10>();
-            var components11 = chunks.GetLayout<T11>();
-            var components12 = chunks.GetLayout<T12>();
-            var components13 = chunks.GetLayout<T13>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
-            var segments3 = components3.Segments;
-            var segments4 = components4.Segments;
-            var segments5 = components5.Segments;
-            var segments6 = components6.Segments;
-            var segments7 = components7.Segments;
-            var segments8 = components8.Segments;
-            var segments9 = components9.Segments;
-            var segments10 = components10.Segments;
-            var segments11 = components11.Segments;
-            var segments12 = components12.Segments;
-            var segments13 = components13.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+            var segments10 = chunks.Segments<T10>();
+            var segments11 = chunks.Segments<T11>();
+            var segments12 = chunks.Segments<T12>();
+            var segments13 = chunks.Segments<T13>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components13.Dispose();
-                components12.Dispose();
-                components11.Dispose();
-                components10.Dispose();
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -5522,33 +4028,19 @@ public static class ChunksForeachAsyncReadOnly
 
             var operation = OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
-            operation.m_Components3 = components3;
             operation.m_Segments3 = segments3;
-            operation.m_Components4 = components4;
             operation.m_Segments4 = segments4;
-            operation.m_Components5 = components5;
             operation.m_Segments5 = segments5;
-            operation.m_Components6 = components6;
             operation.m_Segments6 = segments6;
-            operation.m_Components7 = components7;
             operation.m_Segments7 = segments7;
-            operation.m_Components8 = components8;
             operation.m_Segments8 = segments8;
-            operation.m_Components9 = components9;
             operation.m_Segments9 = segments9;
-            operation.m_Components10 = components10;
             operation.m_Segments10 = segments10;
-            operation.m_Components11 = components11;
             operation.m_Segments11 = segments11;
-            operation.m_Components12 = components12;
             operation.m_Segments12 = segments12;
-            operation.m_Components13 = components13;
             operation.m_Segments13 = segments13;
 
             try
@@ -5558,20 +4050,6 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
-                components13.Dispose();
-                components12.Dispose();
-                components11.Dispose();
-                components10.Dispose();
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>>.Return(operation);
                 throw;
@@ -5613,20 +4091,6 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
-            m_Components13.Dispose();
-            m_Components12.Dispose();
-            m_Components11.Dispose();
-            m_Components10.Dispose();
-            m_Components9.Dispose();
-            m_Components8.Dispose();
-            m_Components7.Dispose();
-            m_Components6.Dispose();
-            m_Components5.Dispose();
-            m_Components4.Dispose();
-            m_Components3.Dispose();
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -5638,69 +4102,55 @@ public static class ChunksForeachAsyncReadOnly
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
-            m_Components3 = default;
             m_Segments3 = default;
-            m_Components4 = default;
             m_Segments4 = default;
-            m_Components5 = default;
             m_Segments5 = default;
-            m_Components6 = default;
             m_Segments6 = default;
-            m_Components7 = default;
             m_Segments7 = default;
-            m_Components8 = default;
             m_Segments8 = default;
-            m_Components9 = default;
             m_Segments9 = default;
-            m_Components10 = default;
             m_Segments10 = default;
-            m_Components11 = default;
             m_Segments11 = default;
-            m_Components12 = default;
             m_Segments12 = default;
-            m_Components13 = default;
             m_Segments13 = default;
         }
     }
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> m_Action = null!;
-        private ReadOnlyChunkLayout<Entity> m_Components0;
-        private ReadOnlyChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ReadOnlyChunkLayout<T1> m_Components1;
-        private ReadOnlyChunkLayout<T2> m_Components2;
-        private ReadOnlyChunkLayout<T3> m_Components3;
-        private ReadOnlyChunkLayout<T4> m_Components4;
-        private ReadOnlyChunkLayout<T5> m_Components5;
-        private ReadOnlyChunkLayout<T6> m_Components6;
-        private ReadOnlyChunkLayout<T7> m_Components7;
-        private ReadOnlyChunkLayout<T8> m_Components8;
-        private ReadOnlyChunkLayout<T9> m_Components9;
-        private ReadOnlyChunkLayout<T10> m_Components10;
-        private ReadOnlyChunkLayout<T11> m_Components11;
-        private ReadOnlyChunkLayout<T12> m_Components12;
-        private ReadOnlyChunkLayout<T13> m_Components13;
-        private ReadOnlyChunkLayout<T14> m_Components14;
-        private ReadOnlyChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ReadOnlyChunkLayout<T2>.SegmentsEnumerable m_Segments2;
-        private ReadOnlyChunkLayout<T3>.SegmentsEnumerable m_Segments3;
-        private ReadOnlyChunkLayout<T4>.SegmentsEnumerable m_Segments4;
-        private ReadOnlyChunkLayout<T5>.SegmentsEnumerable m_Segments5;
-        private ReadOnlyChunkLayout<T6>.SegmentsEnumerable m_Segments6;
-        private ReadOnlyChunkLayout<T7>.SegmentsEnumerable m_Segments7;
-        private ReadOnlyChunkLayout<T8>.SegmentsEnumerable m_Segments8;
-        private ReadOnlyChunkLayout<T9>.SegmentsEnumerable m_Segments9;
-        private ReadOnlyChunkLayout<T10>.SegmentsEnumerable m_Segments10;
-        private ReadOnlyChunkLayout<T11>.SegmentsEnumerable m_Segments11;
-        private ReadOnlyChunkLayout<T12>.SegmentsEnumerable m_Segments12;
-        private ReadOnlyChunkLayout<T13>.SegmentsEnumerable m_Segments13;
-        private ReadOnlyChunkLayout<T14>.SegmentsEnumerable m_Segments14;
+        private ReadOnlyChunkSegments<Entity> m_Components0;
+        private ReadOnlyChunkSegments<Entity> m_Segments0;
+        private ReadOnlyChunkSegments<T1> m_Components1;
+        private ReadOnlyChunkSegments<T2> m_Components2;
+        private ReadOnlyChunkSegments<T3> m_Components3;
+        private ReadOnlyChunkSegments<T4> m_Components4;
+        private ReadOnlyChunkSegments<T5> m_Components5;
+        private ReadOnlyChunkSegments<T6> m_Components6;
+        private ReadOnlyChunkSegments<T7> m_Components7;
+        private ReadOnlyChunkSegments<T8> m_Components8;
+        private ReadOnlyChunkSegments<T9> m_Components9;
+        private ReadOnlyChunkSegments<T10> m_Components10;
+        private ReadOnlyChunkSegments<T11> m_Components11;
+        private ReadOnlyChunkSegments<T12> m_Components12;
+        private ReadOnlyChunkSegments<T13> m_Components13;
+        private ReadOnlyChunkSegments<T14> m_Components14;
+        private ReadOnlyChunkSegments<T1> m_Segments1;
+        private ReadOnlyChunkSegments<T2> m_Segments2;
+        private ReadOnlyChunkSegments<T3> m_Segments3;
+        private ReadOnlyChunkSegments<T4> m_Segments4;
+        private ReadOnlyChunkSegments<T5> m_Segments5;
+        private ReadOnlyChunkSegments<T6> m_Segments6;
+        private ReadOnlyChunkSegments<T7> m_Segments7;
+        private ReadOnlyChunkSegments<T8> m_Segments8;
+        private ReadOnlyChunkSegments<T9> m_Segments9;
+        private ReadOnlyChunkSegments<T10> m_Segments10;
+        private ReadOnlyChunkSegments<T11> m_Segments11;
+        private ReadOnlyChunkSegments<T12> m_Segments12;
+        private ReadOnlyChunkSegments<T13> m_Segments13;
+        private ReadOnlyChunkSegments<T14> m_Segments14;
 
         public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> action, CancellationToken cancellationToken)
         {
@@ -5709,55 +4159,25 @@ public static class ChunksForeachAsyncReadOnly
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var components3 = chunks.GetLayout<T3>();
-            var components4 = chunks.GetLayout<T4>();
-            var components5 = chunks.GetLayout<T5>();
-            var components6 = chunks.GetLayout<T6>();
-            var components7 = chunks.GetLayout<T7>();
-            var components8 = chunks.GetLayout<T8>();
-            var components9 = chunks.GetLayout<T9>();
-            var components10 = chunks.GetLayout<T10>();
-            var components11 = chunks.GetLayout<T11>();
-            var components12 = chunks.GetLayout<T12>();
-            var components13 = chunks.GetLayout<T13>();
-            var components14 = chunks.GetLayout<T14>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
-            var segments3 = components3.Segments;
-            var segments4 = components4.Segments;
-            var segments5 = components5.Segments;
-            var segments6 = components6.Segments;
-            var segments7 = components7.Segments;
-            var segments8 = components8.Segments;
-            var segments9 = components9.Segments;
-            var segments10 = components10.Segments;
-            var segments11 = components11.Segments;
-            var segments12 = components12.Segments;
-            var segments13 = components13.Segments;
-            var segments14 = components14.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+            var segments10 = chunks.Segments<T10>();
+            var segments11 = chunks.Segments<T11>();
+            var segments12 = chunks.Segments<T12>();
+            var segments13 = chunks.Segments<T13>();
+            var segments14 = chunks.Segments<T14>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components14.Dispose();
-                components13.Dispose();
-                components12.Dispose();
-                components11.Dispose();
-                components10.Dispose();
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -5766,35 +4186,20 @@ public static class ChunksForeachAsyncReadOnly
 
             var operation = OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
-            operation.m_Components3 = components3;
             operation.m_Segments3 = segments3;
-            operation.m_Components4 = components4;
             operation.m_Segments4 = segments4;
-            operation.m_Components5 = components5;
             operation.m_Segments5 = segments5;
-            operation.m_Components6 = components6;
             operation.m_Segments6 = segments6;
-            operation.m_Components7 = components7;
             operation.m_Segments7 = segments7;
-            operation.m_Components8 = components8;
             operation.m_Segments8 = segments8;
-            operation.m_Components9 = components9;
             operation.m_Segments9 = segments9;
-            operation.m_Components10 = components10;
             operation.m_Segments10 = segments10;
-            operation.m_Components11 = components11;
             operation.m_Segments11 = segments11;
-            operation.m_Components12 = components12;
             operation.m_Segments12 = segments12;
-            operation.m_Components13 = components13;
             operation.m_Segments13 = segments13;
-            operation.m_Components14 = components14;
             operation.m_Segments14 = segments14;
 
             try
@@ -5804,21 +4209,6 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
-                components14.Dispose();
-                components13.Dispose();
-                components12.Dispose();
-                components11.Dispose();
-                components10.Dispose();
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>>.Return(operation);
                 throw;
@@ -5861,21 +4251,6 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
-            m_Components14.Dispose();
-            m_Components13.Dispose();
-            m_Components12.Dispose();
-            m_Components11.Dispose();
-            m_Components10.Dispose();
-            m_Components9.Dispose();
-            m_Components8.Dispose();
-            m_Components7.Dispose();
-            m_Components6.Dispose();
-            m_Components5.Dispose();
-            m_Components4.Dispose();
-            m_Components3.Dispose();
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -5887,73 +4262,58 @@ public static class ChunksForeachAsyncReadOnly
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
-            m_Components3 = default;
             m_Segments3 = default;
-            m_Components4 = default;
             m_Segments4 = default;
-            m_Components5 = default;
             m_Segments5 = default;
-            m_Components6 = default;
             m_Segments6 = default;
-            m_Components7 = default;
             m_Segments7 = default;
-            m_Components8 = default;
             m_Segments8 = default;
-            m_Components9 = default;
             m_Segments9 = default;
-            m_Components10 = default;
             m_Segments10 = default;
-            m_Components11 = default;
             m_Segments11 = default;
-            m_Components12 = default;
             m_Segments12 = default;
-            m_Components13 = default;
             m_Segments13 = default;
-            m_Components14 = default;
             m_Segments14 = default;
         }
     }
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> m_Action = null!;
-        private ReadOnlyChunkLayout<Entity> m_Components0;
-        private ReadOnlyChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ReadOnlyChunkLayout<T1> m_Components1;
-        private ReadOnlyChunkLayout<T2> m_Components2;
-        private ReadOnlyChunkLayout<T3> m_Components3;
-        private ReadOnlyChunkLayout<T4> m_Components4;
-        private ReadOnlyChunkLayout<T5> m_Components5;
-        private ReadOnlyChunkLayout<T6> m_Components6;
-        private ReadOnlyChunkLayout<T7> m_Components7;
-        private ReadOnlyChunkLayout<T8> m_Components8;
-        private ReadOnlyChunkLayout<T9> m_Components9;
-        private ReadOnlyChunkLayout<T10> m_Components10;
-        private ReadOnlyChunkLayout<T11> m_Components11;
-        private ReadOnlyChunkLayout<T12> m_Components12;
-        private ReadOnlyChunkLayout<T13> m_Components13;
-        private ReadOnlyChunkLayout<T14> m_Components14;
-        private ReadOnlyChunkLayout<T15> m_Components15;
-        private ReadOnlyChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ReadOnlyChunkLayout<T2>.SegmentsEnumerable m_Segments2;
-        private ReadOnlyChunkLayout<T3>.SegmentsEnumerable m_Segments3;
-        private ReadOnlyChunkLayout<T4>.SegmentsEnumerable m_Segments4;
-        private ReadOnlyChunkLayout<T5>.SegmentsEnumerable m_Segments5;
-        private ReadOnlyChunkLayout<T6>.SegmentsEnumerable m_Segments6;
-        private ReadOnlyChunkLayout<T7>.SegmentsEnumerable m_Segments7;
-        private ReadOnlyChunkLayout<T8>.SegmentsEnumerable m_Segments8;
-        private ReadOnlyChunkLayout<T9>.SegmentsEnumerable m_Segments9;
-        private ReadOnlyChunkLayout<T10>.SegmentsEnumerable m_Segments10;
-        private ReadOnlyChunkLayout<T11>.SegmentsEnumerable m_Segments11;
-        private ReadOnlyChunkLayout<T12>.SegmentsEnumerable m_Segments12;
-        private ReadOnlyChunkLayout<T13>.SegmentsEnumerable m_Segments13;
-        private ReadOnlyChunkLayout<T14>.SegmentsEnumerable m_Segments14;
-        private ReadOnlyChunkLayout<T15>.SegmentsEnumerable m_Segments15;
+        private ReadOnlyChunkSegments<Entity> m_Components0;
+        private ReadOnlyChunkSegments<Entity> m_Segments0;
+        private ReadOnlyChunkSegments<T1> m_Components1;
+        private ReadOnlyChunkSegments<T2> m_Components2;
+        private ReadOnlyChunkSegments<T3> m_Components3;
+        private ReadOnlyChunkSegments<T4> m_Components4;
+        private ReadOnlyChunkSegments<T5> m_Components5;
+        private ReadOnlyChunkSegments<T6> m_Components6;
+        private ReadOnlyChunkSegments<T7> m_Components7;
+        private ReadOnlyChunkSegments<T8> m_Components8;
+        private ReadOnlyChunkSegments<T9> m_Components9;
+        private ReadOnlyChunkSegments<T10> m_Components10;
+        private ReadOnlyChunkSegments<T11> m_Components11;
+        private ReadOnlyChunkSegments<T12> m_Components12;
+        private ReadOnlyChunkSegments<T13> m_Components13;
+        private ReadOnlyChunkSegments<T14> m_Components14;
+        private ReadOnlyChunkSegments<T15> m_Components15;
+        private ReadOnlyChunkSegments<T1> m_Segments1;
+        private ReadOnlyChunkSegments<T2> m_Segments2;
+        private ReadOnlyChunkSegments<T3> m_Segments3;
+        private ReadOnlyChunkSegments<T4> m_Segments4;
+        private ReadOnlyChunkSegments<T5> m_Segments5;
+        private ReadOnlyChunkSegments<T6> m_Segments6;
+        private ReadOnlyChunkSegments<T7> m_Segments7;
+        private ReadOnlyChunkSegments<T8> m_Segments8;
+        private ReadOnlyChunkSegments<T9> m_Segments9;
+        private ReadOnlyChunkSegments<T10> m_Segments10;
+        private ReadOnlyChunkSegments<T11> m_Segments11;
+        private ReadOnlyChunkSegments<T12> m_Segments12;
+        private ReadOnlyChunkSegments<T13> m_Segments13;
+        private ReadOnlyChunkSegments<T14> m_Segments14;
+        private ReadOnlyChunkSegments<T15> m_Segments15;
 
         public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> action, CancellationToken cancellationToken)
         {
@@ -5962,58 +4322,26 @@ public static class ChunksForeachAsyncReadOnly
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var components3 = chunks.GetLayout<T3>();
-            var components4 = chunks.GetLayout<T4>();
-            var components5 = chunks.GetLayout<T5>();
-            var components6 = chunks.GetLayout<T6>();
-            var components7 = chunks.GetLayout<T7>();
-            var components8 = chunks.GetLayout<T8>();
-            var components9 = chunks.GetLayout<T9>();
-            var components10 = chunks.GetLayout<T10>();
-            var components11 = chunks.GetLayout<T11>();
-            var components12 = chunks.GetLayout<T12>();
-            var components13 = chunks.GetLayout<T13>();
-            var components14 = chunks.GetLayout<T14>();
-            var components15 = chunks.GetLayout<T15>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
-            var segments3 = components3.Segments;
-            var segments4 = components4.Segments;
-            var segments5 = components5.Segments;
-            var segments6 = components6.Segments;
-            var segments7 = components7.Segments;
-            var segments8 = components8.Segments;
-            var segments9 = components9.Segments;
-            var segments10 = components10.Segments;
-            var segments11 = components11.Segments;
-            var segments12 = components12.Segments;
-            var segments13 = components13.Segments;
-            var segments14 = components14.Segments;
-            var segments15 = components15.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+            var segments10 = chunks.Segments<T10>();
+            var segments11 = chunks.Segments<T11>();
+            var segments12 = chunks.Segments<T12>();
+            var segments13 = chunks.Segments<T13>();
+            var segments14 = chunks.Segments<T14>();
+            var segments15 = chunks.Segments<T15>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components15.Dispose();
-                components14.Dispose();
-                components13.Dispose();
-                components12.Dispose();
-                components11.Dispose();
-                components10.Dispose();
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -6022,37 +4350,21 @@ public static class ChunksForeachAsyncReadOnly
 
             var operation = OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
-            operation.m_Components3 = components3;
             operation.m_Segments3 = segments3;
-            operation.m_Components4 = components4;
             operation.m_Segments4 = segments4;
-            operation.m_Components5 = components5;
             operation.m_Segments5 = segments5;
-            operation.m_Components6 = components6;
             operation.m_Segments6 = segments6;
-            operation.m_Components7 = components7;
             operation.m_Segments7 = segments7;
-            operation.m_Components8 = components8;
             operation.m_Segments8 = segments8;
-            operation.m_Components9 = components9;
             operation.m_Segments9 = segments9;
-            operation.m_Components10 = components10;
             operation.m_Segments10 = segments10;
-            operation.m_Components11 = components11;
             operation.m_Segments11 = segments11;
-            operation.m_Components12 = components12;
             operation.m_Segments12 = segments12;
-            operation.m_Components13 = components13;
             operation.m_Segments13 = segments13;
-            operation.m_Components14 = components14;
             operation.m_Segments14 = segments14;
-            operation.m_Components15 = components15;
             operation.m_Segments15 = segments15;
 
             try
@@ -6062,22 +4374,6 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
-                components15.Dispose();
-                components14.Dispose();
-                components13.Dispose();
-                components12.Dispose();
-                components11.Dispose();
-                components10.Dispose();
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>>.Return(operation);
                 throw;
@@ -6121,22 +4417,6 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
-            m_Components15.Dispose();
-            m_Components14.Dispose();
-            m_Components13.Dispose();
-            m_Components12.Dispose();
-            m_Components11.Dispose();
-            m_Components10.Dispose();
-            m_Components9.Dispose();
-            m_Components8.Dispose();
-            m_Components7.Dispose();
-            m_Components6.Dispose();
-            m_Components5.Dispose();
-            m_Components4.Dispose();
-            m_Components3.Dispose();
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -6148,77 +4428,61 @@ public static class ChunksForeachAsyncReadOnly
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
-            m_Components3 = default;
             m_Segments3 = default;
-            m_Components4 = default;
             m_Segments4 = default;
-            m_Components5 = default;
             m_Segments5 = default;
-            m_Components6 = default;
             m_Segments6 = default;
-            m_Components7 = default;
             m_Segments7 = default;
-            m_Components8 = default;
             m_Segments8 = default;
-            m_Components9 = default;
             m_Segments9 = default;
-            m_Components10 = default;
             m_Segments10 = default;
-            m_Components11 = default;
             m_Segments11 = default;
-            m_Components12 = default;
             m_Segments12 = default;
-            m_Components13 = default;
             m_Segments13 = default;
-            m_Components14 = default;
             m_Segments14 = default;
-            m_Components15 = default;
             m_Segments15 = default;
         }
     }
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged where T16 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> m_Action = null!;
-        private ReadOnlyChunkLayout<Entity> m_Components0;
-        private ReadOnlyChunkLayout<Entity>.SegmentsEnumerable m_Segments0;
-        private ReadOnlyChunkLayout<T1> m_Components1;
-        private ReadOnlyChunkLayout<T2> m_Components2;
-        private ReadOnlyChunkLayout<T3> m_Components3;
-        private ReadOnlyChunkLayout<T4> m_Components4;
-        private ReadOnlyChunkLayout<T5> m_Components5;
-        private ReadOnlyChunkLayout<T6> m_Components6;
-        private ReadOnlyChunkLayout<T7> m_Components7;
-        private ReadOnlyChunkLayout<T8> m_Components8;
-        private ReadOnlyChunkLayout<T9> m_Components9;
-        private ReadOnlyChunkLayout<T10> m_Components10;
-        private ReadOnlyChunkLayout<T11> m_Components11;
-        private ReadOnlyChunkLayout<T12> m_Components12;
-        private ReadOnlyChunkLayout<T13> m_Components13;
-        private ReadOnlyChunkLayout<T14> m_Components14;
-        private ReadOnlyChunkLayout<T15> m_Components15;
-        private ReadOnlyChunkLayout<T16> m_Components16;
-        private ReadOnlyChunkLayout<T1>.SegmentsEnumerable m_Segments1;
-        private ReadOnlyChunkLayout<T2>.SegmentsEnumerable m_Segments2;
-        private ReadOnlyChunkLayout<T3>.SegmentsEnumerable m_Segments3;
-        private ReadOnlyChunkLayout<T4>.SegmentsEnumerable m_Segments4;
-        private ReadOnlyChunkLayout<T5>.SegmentsEnumerable m_Segments5;
-        private ReadOnlyChunkLayout<T6>.SegmentsEnumerable m_Segments6;
-        private ReadOnlyChunkLayout<T7>.SegmentsEnumerable m_Segments7;
-        private ReadOnlyChunkLayout<T8>.SegmentsEnumerable m_Segments8;
-        private ReadOnlyChunkLayout<T9>.SegmentsEnumerable m_Segments9;
-        private ReadOnlyChunkLayout<T10>.SegmentsEnumerable m_Segments10;
-        private ReadOnlyChunkLayout<T11>.SegmentsEnumerable m_Segments11;
-        private ReadOnlyChunkLayout<T12>.SegmentsEnumerable m_Segments12;
-        private ReadOnlyChunkLayout<T13>.SegmentsEnumerable m_Segments13;
-        private ReadOnlyChunkLayout<T14>.SegmentsEnumerable m_Segments14;
-        private ReadOnlyChunkLayout<T15>.SegmentsEnumerable m_Segments15;
-        private ReadOnlyChunkLayout<T16>.SegmentsEnumerable m_Segments16;
+        private ReadOnlyChunkSegments<Entity> m_Components0;
+        private ReadOnlyChunkSegments<Entity> m_Segments0;
+        private ReadOnlyChunkSegments<T1> m_Components1;
+        private ReadOnlyChunkSegments<T2> m_Components2;
+        private ReadOnlyChunkSegments<T3> m_Components3;
+        private ReadOnlyChunkSegments<T4> m_Components4;
+        private ReadOnlyChunkSegments<T5> m_Components5;
+        private ReadOnlyChunkSegments<T6> m_Components6;
+        private ReadOnlyChunkSegments<T7> m_Components7;
+        private ReadOnlyChunkSegments<T8> m_Components8;
+        private ReadOnlyChunkSegments<T9> m_Components9;
+        private ReadOnlyChunkSegments<T10> m_Components10;
+        private ReadOnlyChunkSegments<T11> m_Components11;
+        private ReadOnlyChunkSegments<T12> m_Components12;
+        private ReadOnlyChunkSegments<T13> m_Components13;
+        private ReadOnlyChunkSegments<T14> m_Components14;
+        private ReadOnlyChunkSegments<T15> m_Components15;
+        private ReadOnlyChunkSegments<T16> m_Components16;
+        private ReadOnlyChunkSegments<T1> m_Segments1;
+        private ReadOnlyChunkSegments<T2> m_Segments2;
+        private ReadOnlyChunkSegments<T3> m_Segments3;
+        private ReadOnlyChunkSegments<T4> m_Segments4;
+        private ReadOnlyChunkSegments<T5> m_Segments5;
+        private ReadOnlyChunkSegments<T6> m_Segments6;
+        private ReadOnlyChunkSegments<T7> m_Segments7;
+        private ReadOnlyChunkSegments<T8> m_Segments8;
+        private ReadOnlyChunkSegments<T9> m_Segments9;
+        private ReadOnlyChunkSegments<T10> m_Segments10;
+        private ReadOnlyChunkSegments<T11> m_Segments11;
+        private ReadOnlyChunkSegments<T12> m_Segments12;
+        private ReadOnlyChunkSegments<T13> m_Segments13;
+        private ReadOnlyChunkSegments<T14> m_Segments14;
+        private ReadOnlyChunkSegments<T15> m_Segments15;
+        private ReadOnlyChunkSegments<T16> m_Segments16;
 
         public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> action, CancellationToken cancellationToken)
         {
@@ -6227,61 +4491,27 @@ public static class ChunksForeachAsyncReadOnly
                 return default;
             }
 
-            var components0 = chunks.GetLayout<Entity>();
-            var components1 = chunks.GetLayout<T1>();
-            var components2 = chunks.GetLayout<T2>();
-            var components3 = chunks.GetLayout<T3>();
-            var components4 = chunks.GetLayout<T4>();
-            var components5 = chunks.GetLayout<T5>();
-            var components6 = chunks.GetLayout<T6>();
-            var components7 = chunks.GetLayout<T7>();
-            var components8 = chunks.GetLayout<T8>();
-            var components9 = chunks.GetLayout<T9>();
-            var components10 = chunks.GetLayout<T10>();
-            var components11 = chunks.GetLayout<T11>();
-            var components12 = chunks.GetLayout<T12>();
-            var components13 = chunks.GetLayout<T13>();
-            var components14 = chunks.GetLayout<T14>();
-            var components15 = chunks.GetLayout<T15>();
-            var components16 = chunks.GetLayout<T16>();
-            var segments0 = components0.Segments;
-            var segments1 = components1.Segments;
-            var segments2 = components2.Segments;
-            var segments3 = components3.Segments;
-            var segments4 = components4.Segments;
-            var segments5 = components5.Segments;
-            var segments6 = components6.Segments;
-            var segments7 = components7.Segments;
-            var segments8 = components8.Segments;
-            var segments9 = components9.Segments;
-            var segments10 = components10.Segments;
-            var segments11 = components11.Segments;
-            var segments12 = components12.Segments;
-            var segments13 = components13.Segments;
-            var segments14 = components14.Segments;
-            var segments15 = components15.Segments;
-            var segments16 = components16.Segments;
+            var segments0 = chunks.Segments<Entity>();
+            var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+            var segments10 = chunks.Segments<T10>();
+            var segments11 = chunks.Segments<T11>();
+            var segments12 = chunks.Segments<T12>();
+            var segments13 = chunks.Segments<T13>();
+            var segments14 = chunks.Segments<T14>();
+            var segments15 = chunks.Segments<T15>();
+            var segments16 = chunks.Segments<T16>();
 
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
-                components16.Dispose();
-                components15.Dispose();
-                components14.Dispose();
-                components13.Dispose();
-                components12.Dispose();
-                components11.Dispose();
-                components10.Dispose();
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 return default;
             }
 
@@ -6290,39 +4520,22 @@ public static class ChunksForeachAsyncReadOnly
 
             var operation = OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>>.Rent();
             operation.m_Action = action;
-            operation.m_Components0 = components0;
             operation.m_Segments0 = segments0;
-            operation.m_Components1 = components1;
             operation.m_Segments1 = segments1;
-            operation.m_Components2 = components2;
             operation.m_Segments2 = segments2;
-            operation.m_Components3 = components3;
             operation.m_Segments3 = segments3;
-            operation.m_Components4 = components4;
             operation.m_Segments4 = segments4;
-            operation.m_Components5 = components5;
             operation.m_Segments5 = segments5;
-            operation.m_Components6 = components6;
             operation.m_Segments6 = segments6;
-            operation.m_Components7 = components7;
             operation.m_Segments7 = segments7;
-            operation.m_Components8 = components8;
             operation.m_Segments8 = segments8;
-            operation.m_Components9 = components9;
             operation.m_Segments9 = segments9;
-            operation.m_Components10 = components10;
             operation.m_Segments10 = segments10;
-            operation.m_Components11 = components11;
             operation.m_Segments11 = segments11;
-            operation.m_Components12 = components12;
             operation.m_Segments12 = segments12;
-            operation.m_Components13 = components13;
             operation.m_Segments13 = segments13;
-            operation.m_Components14 = components14;
             operation.m_Segments14 = segments14;
-            operation.m_Components15 = components15;
             operation.m_Segments15 = segments15;
-            operation.m_Components16 = components16;
             operation.m_Segments16 = segments16;
 
             try
@@ -6332,23 +4545,6 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
-                components16.Dispose();
-                components15.Dispose();
-                components14.Dispose();
-                components13.Dispose();
-                components12.Dispose();
-                components11.Dispose();
-                components10.Dispose();
-                components9.Dispose();
-                components8.Dispose();
-                components7.Dispose();
-                components6.Dispose();
-                components5.Dispose();
-                components4.Dispose();
-                components3.Dispose();
-                components2.Dispose();
-                components1.Dispose();
-                components0.Dispose();
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>>.Return(operation);
                 throw;
@@ -6393,23 +4589,6 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
-            m_Components16.Dispose();
-            m_Components15.Dispose();
-            m_Components14.Dispose();
-            m_Components13.Dispose();
-            m_Components12.Dispose();
-            m_Components11.Dispose();
-            m_Components10.Dispose();
-            m_Components9.Dispose();
-            m_Components8.Dispose();
-            m_Components7.Dispose();
-            m_Components6.Dispose();
-            m_Components5.Dispose();
-            m_Components4.Dispose();
-            m_Components3.Dispose();
-            m_Components2.Dispose();
-            m_Components1.Dispose();
-            m_Components0.Dispose();
         }
 
         protected override void ReturnToPool()
@@ -6421,39 +4600,22 @@ public static class ChunksForeachAsyncReadOnly
         private void Clear()
         {
             m_Action = null!;
-            m_Components0 = default;
             m_Segments0 = default;
-            m_Components1 = default;
             m_Segments1 = default;
-            m_Components2 = default;
             m_Segments2 = default;
-            m_Components3 = default;
             m_Segments3 = default;
-            m_Components4 = default;
             m_Segments4 = default;
-            m_Components5 = default;
             m_Segments5 = default;
-            m_Components6 = default;
             m_Segments6 = default;
-            m_Components7 = default;
             m_Segments7 = default;
-            m_Components8 = default;
             m_Segments8 = default;
-            m_Components9 = default;
             m_Segments9 = default;
-            m_Components10 = default;
             m_Segments10 = default;
-            m_Components11 = default;
             m_Segments11 = default;
-            m_Components12 = default;
             m_Segments12 = default;
-            m_Components13 = default;
             m_Segments13 = default;
-            m_Components14 = default;
             m_Segments14 = default;
-            m_Components15 = default;
             m_Segments15 = default;
-            m_Components16 = default;
             m_Segments16 = default;
         }
     }

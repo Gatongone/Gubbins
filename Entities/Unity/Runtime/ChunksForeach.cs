@@ -45,8 +45,7 @@ namespace Gubbins.Entities
         /// <param name="action">The action to perform on each chunk.</param>
         public static void ForEach(this Chunks chunks, NativeForeach action)
         {
-            using var entities = chunks.GetLayout<Entity>();
-            var segments = entities.Segments;
+            var segments = chunks.Segments<Entity>();
             for (var i = 0; i < segments.Count; i++)
             {
                 action(segments[0].AsNativeArray());
@@ -59,10 +58,8 @@ namespace Gubbins.Entities
         /// <param name="action">The action to perform on each chunk.</param>
         public static void ForEach<T>(this Chunks chunks, NativeForeach<T> action) where T : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components = chunks.GetLayout<T>();
-            var segment0 = entities.Segments;
-            var segment1 = components.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[0].AsNativeArray(), segment1[1].AsNativeArray());
@@ -75,12 +72,9 @@ namespace Gubbins.Entities
         /// <param name="action">The action to perform on each chunk.</param>
         public static void ForEach<T1, T2>(this Chunks chunks, NativeForeach<T1, T2> action) where T1 : unmanaged where T2 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-            using var components2 = chunks.GetLayout<T2>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-            var segment2 = components2.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[0].AsNativeArray(), segment1[1].AsNativeArray(), segment2[2].AsNativeArray());
@@ -93,14 +87,10 @@ namespace Gubbins.Entities
         /// <param name="action">The action to perform on each chunk.</param>
         public static void ForEach<T1, T2, T3>(this Chunks chunks, NativeForeach<T1, T2, T3> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-            using var components2 = chunks.GetLayout<T2>();
-            using var components3 = chunks.GetLayout<T3>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-            var segment2 = components2.Segments;
-            var segment3 = components3.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[0].AsNativeArray(), segment1[1].AsNativeArray(), segment2[2].AsNativeArray(), segment3[3].AsNativeArray());
@@ -113,16 +103,11 @@ namespace Gubbins.Entities
         /// <param name="action">The action to perform on each chunk.</param>
         public static void ForEach<T1, T2, T3, T4>(this Chunks chunks, NativeForeach<T1, T2, T3, T4> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-            using var components2 = chunks.GetLayout<T2>();
-            using var components3 = chunks.GetLayout<T3>();
-            using var components4 = chunks.GetLayout<T4>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-            var segment2 = components2.Segments;
-            var segment3 = components3.Segments;
-            var segment4 = components4.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[0].AsNativeArray(), segment1[1].AsNativeArray(), segment2[2].AsNativeArray(), segment3[3].AsNativeArray(), segment4[4].AsNativeArray());
@@ -135,18 +120,12 @@ namespace Gubbins.Entities
         /// <param name="action">The action to perform on each chunk.</param>
         public static void ForEach<T1, T2, T3, T4, T5>(this Chunks chunks, NativeForeach<T1, T2, T3, T4, T5> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-            using var components2 = chunks.GetLayout<T2>();
-            using var components3 = chunks.GetLayout<T3>();
-            using var components4 = chunks.GetLayout<T4>();
-            using var components5 = chunks.GetLayout<T5>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-            var segment2 = components2.Segments;
-            var segment3 = components3.Segments;
-            var segment4 = components4.Segments;
-            var segment5 = components5.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[0].AsNativeArray(), segment1[1].AsNativeArray(), segment2[2].AsNativeArray(), segment3[3].AsNativeArray(), segment4[4].AsNativeArray(), segment5[5].AsNativeArray());
@@ -159,20 +138,13 @@ namespace Gubbins.Entities
         /// <param name="action">The action to perform on each chunk.</param>
         public static void ForEach<T1, T2, T3, T4, T5, T6>(this Chunks chunks, NativeForeach<T1, T2, T3, T4, T5, T6> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-            using var components2 = chunks.GetLayout<T2>();
-            using var components3 = chunks.GetLayout<T3>();
-            using var components4 = chunks.GetLayout<T4>();
-            using var components5 = chunks.GetLayout<T5>();
-            using var components6 = chunks.GetLayout<T6>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-            var segment2 = components2.Segments;
-            var segment3 = components3.Segments;
-            var segment4 = components4.Segments;
-            var segment5 = components5.Segments;
-            var segment6 = components6.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[0].AsNativeArray(), segment1[1].AsNativeArray(), segment2[2].AsNativeArray(), segment3[3].AsNativeArray(), segment4[4].AsNativeArray(), segment5[5].AsNativeArray(), segment6[6].AsNativeArray());
@@ -185,22 +157,14 @@ namespace Gubbins.Entities
         /// <param name="action">The action to perform on each chunk.</param>
         public static void ForEach<T1, T2, T3, T4, T5, T6, T7>(this Chunks chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-            using var components2 = chunks.GetLayout<T2>();
-            using var components3 = chunks.GetLayout<T3>();
-            using var components4 = chunks.GetLayout<T4>();
-            using var components5 = chunks.GetLayout<T5>();
-            using var components6 = chunks.GetLayout<T6>();
-            using var components7 = chunks.GetLayout<T7>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-            var segment2 = components2.Segments;
-            var segment3 = components3.Segments;
-            var segment4 = components4.Segments;
-            var segment5 = components5.Segments;
-            var segment6 = components6.Segments;
-            var segment7 = components7.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[0].AsNativeArray(), segment1[1].AsNativeArray(), segment2[2].AsNativeArray(), segment3[3].AsNativeArray(), segment4[4].AsNativeArray(), segment5[5].AsNativeArray(), segment6[6].AsNativeArray(), segment7[7].AsNativeArray());
@@ -213,24 +177,15 @@ namespace Gubbins.Entities
         /// <param name="action">The action to perform on each chunk.</param>
         public static void ForEach<T1, T2, T3, T4, T5, T6, T7, T8>(this Chunks chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7, T8> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-            using var components2 = chunks.GetLayout<T2>();
-            using var components3 = chunks.GetLayout<T3>();
-            using var components4 = chunks.GetLayout<T4>();
-            using var components5 = chunks.GetLayout<T5>();
-            using var components6 = chunks.GetLayout<T6>();
-            using var components7 = chunks.GetLayout<T7>();
-            using var components8 = chunks.GetLayout<T8>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-            var segment2 = components2.Segments;
-            var segment3 = components3.Segments;
-            var segment4 = components4.Segments;
-            var segment5 = components5.Segments;
-            var segment6 = components6.Segments;
-            var segment7 = components7.Segments;
-            var segment8 = components8.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+            var segment8 = chunks.Segments<T8>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[0].AsNativeArray(), segment1[1].AsNativeArray(), segment2[2].AsNativeArray(), segment3[3].AsNativeArray(), segment4[4].AsNativeArray(), segment5[5].AsNativeArray(), segment6[6].AsNativeArray(), segment7[7].AsNativeArray(), segment8[8].AsNativeArray());
@@ -243,26 +198,16 @@ namespace Gubbins.Entities
         /// <param name="action">The action to perform on each chunk.</param>
         public static void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9>(this Chunks chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-            using var components2 = chunks.GetLayout<T2>();
-            using var components3 = chunks.GetLayout<T3>();
-            using var components4 = chunks.GetLayout<T4>();
-            using var components5 = chunks.GetLayout<T5>();
-            using var components6 = chunks.GetLayout<T6>();
-            using var components7 = chunks.GetLayout<T7>();
-            using var components8 = chunks.GetLayout<T8>();
-            using var components9 = chunks.GetLayout<T9>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-            var segment2 = components2.Segments;
-            var segment3 = components3.Segments;
-            var segment4 = components4.Segments;
-            var segment5 = components5.Segments;
-            var segment6 = components6.Segments;
-            var segment7 = components7.Segments;
-            var segment8 = components8.Segments;
-            var segment9 = components9.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+            var segment8 = chunks.Segments<T8>();
+            var segment9 = chunks.Segments<T9>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[0].AsNativeArray(), segment1[1].AsNativeArray(), segment2[2].AsNativeArray(), segment3[3].AsNativeArray(), segment4[4].AsNativeArray(), segment5[5].AsNativeArray(), segment6[6].AsNativeArray(), segment7[7].AsNativeArray(), segment8[8].AsNativeArray(), segment9[9].AsNativeArray());
@@ -275,28 +220,17 @@ namespace Gubbins.Entities
         /// <param name="action">The action to perform on each chunk.</param>
         public static void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(this Chunks chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-            using var components2 = chunks.GetLayout<T2>();
-            using var components3 = chunks.GetLayout<T3>();
-            using var components4 = chunks.GetLayout<T4>();
-            using var components5 = chunks.GetLayout<T5>();
-            using var components6 = chunks.GetLayout<T6>();
-            using var components7 = chunks.GetLayout<T7>();
-            using var components8 = chunks.GetLayout<T8>();
-            using var components9 = chunks.GetLayout<T9>();
-            using var components10 = chunks.GetLayout<T10>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-            var segment2 = components2.Segments;
-            var segment3 = components3.Segments;
-            var segment4 = components4.Segments;
-            var segment5 = components5.Segments;
-            var segment6 = components6.Segments;
-            var segment7 = components7.Segments;
-            var segment8 = components8.Segments;
-            var segment9 = components9.Segments;
-            var segment10 = components10.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+            var segment8 = chunks.Segments<T8>();
+            var segment9 = chunks.Segments<T9>();
+            var segment10 = chunks.Segments<T10>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[0].AsNativeArray(), segment1[1].AsNativeArray(), segment2[2].AsNativeArray(), segment3[3].AsNativeArray(), segment4[4].AsNativeArray(), segment5[5].AsNativeArray(), segment6[6].AsNativeArray(), segment7[7].AsNativeArray(), segment8[8].AsNativeArray(), segment9[9].AsNativeArray(), segment10[10].AsNativeArray());
@@ -309,30 +243,18 @@ namespace Gubbins.Entities
         /// <param name="action">The action to perform on each chunk.</param>
         public static void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(this Chunks chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-            using var components2 = chunks.GetLayout<T2>();
-            using var components3 = chunks.GetLayout<T3>();
-            using var components4 = chunks.GetLayout<T4>();
-            using var components5 = chunks.GetLayout<T5>();
-            using var components6 = chunks.GetLayout<T6>();
-            using var components7 = chunks.GetLayout<T7>();
-            using var components8 = chunks.GetLayout<T8>();
-            using var components9 = chunks.GetLayout<T9>();
-            using var components10 = chunks.GetLayout<T10>();
-            using var components11 = chunks.GetLayout<T11>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-            var segment2 = components2.Segments;
-            var segment3 = components3.Segments;
-            var segment4 = components4.Segments;
-            var segment5 = components5.Segments;
-            var segment6 = components6.Segments;
-            var segment7 = components7.Segments;
-            var segment8 = components8.Segments;
-            var segment9 = components9.Segments;
-            var segment10 = components10.Segments;
-            var segment11 = components11.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+            var segment8 = chunks.Segments<T8>();
+            var segment9 = chunks.Segments<T9>();
+            var segment10 = chunks.Segments<T10>();
+            var segment11 = chunks.Segments<T11>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[0].AsNativeArray(), segment1[1].AsNativeArray(), segment2[2].AsNativeArray(), segment3[3].AsNativeArray(), segment4[4].AsNativeArray(), segment5[5].AsNativeArray(), segment6[6].AsNativeArray(), segment7[7].AsNativeArray(), segment8[8].AsNativeArray(), segment9[9].AsNativeArray(), segment10[10].AsNativeArray(), segment11[11].AsNativeArray());
@@ -345,32 +267,19 @@ namespace Gubbins.Entities
         /// <param name="action">The action to perform on each chunk.</param>
         public static void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(this Chunks chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-            using var components2 = chunks.GetLayout<T2>();
-            using var components3 = chunks.GetLayout<T3>();
-            using var components4 = chunks.GetLayout<T4>();
-            using var components5 = chunks.GetLayout<T5>();
-            using var components6 = chunks.GetLayout<T6>();
-            using var components7 = chunks.GetLayout<T7>();
-            using var components8 = chunks.GetLayout<T8>();
-            using var components9 = chunks.GetLayout<T9>();
-            using var components10 = chunks.GetLayout<T10>();
-            using var components11 = chunks.GetLayout<T11>();
-            using var components12 = chunks.GetLayout<T12>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-            var segment2 = components2.Segments;
-            var segment3 = components3.Segments;
-            var segment4 = components4.Segments;
-            var segment5 = components5.Segments;
-            var segment6 = components6.Segments;
-            var segment7 = components7.Segments;
-            var segment8 = components8.Segments;
-            var segment9 = components9.Segments;
-            var segment10 = components10.Segments;
-            var segment11 = components11.Segments;
-            var segment12 = components12.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+            var segment8 = chunks.Segments<T8>();
+            var segment9 = chunks.Segments<T9>();
+            var segment10 = chunks.Segments<T10>();
+            var segment11 = chunks.Segments<T11>();
+            var segment12 = chunks.Segments<T12>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[0].AsNativeArray(), segment1[1].AsNativeArray(), segment2[2].AsNativeArray(), segment3[3].AsNativeArray(), segment4[4].AsNativeArray(), segment5[5].AsNativeArray(), segment6[6].AsNativeArray(), segment7[7].AsNativeArray(), segment8[8].AsNativeArray(), segment9[9].AsNativeArray(), segment10[10].AsNativeArray(), segment11[11].AsNativeArray(), segment12[12].AsNativeArray());
@@ -383,34 +292,20 @@ namespace Gubbins.Entities
         /// <param name="action">The action to perform on each chunk.</param>
         public static void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(this Chunks chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-            using var components2 = chunks.GetLayout<T2>();
-            using var components3 = chunks.GetLayout<T3>();
-            using var components4 = chunks.GetLayout<T4>();
-            using var components5 = chunks.GetLayout<T5>();
-            using var components6 = chunks.GetLayout<T6>();
-            using var components7 = chunks.GetLayout<T7>();
-            using var components8 = chunks.GetLayout<T8>();
-            using var components9 = chunks.GetLayout<T9>();
-            using var components10 = chunks.GetLayout<T10>();
-            using var components11 = chunks.GetLayout<T11>();
-            using var components12 = chunks.GetLayout<T12>();
-            using var components13 = chunks.GetLayout<T13>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-            var segment2 = components2.Segments;
-            var segment3 = components3.Segments;
-            var segment4 = components4.Segments;
-            var segment5 = components5.Segments;
-            var segment6 = components6.Segments;
-            var segment7 = components7.Segments;
-            var segment8 = components8.Segments;
-            var segment9 = components9.Segments;
-            var segment10 = components10.Segments;
-            var segment11 = components11.Segments;
-            var segment12 = components12.Segments;
-            var segment13 = components13.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+            var segment8 = chunks.Segments<T8>();
+            var segment9 = chunks.Segments<T9>();
+            var segment10 = chunks.Segments<T10>();
+            var segment11 = chunks.Segments<T11>();
+            var segment12 = chunks.Segments<T12>();
+            var segment13 = chunks.Segments<T13>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[0].AsNativeArray(), segment1[1].AsNativeArray(), segment2[2].AsNativeArray(), segment3[3].AsNativeArray(), segment4[4].AsNativeArray(), segment5[5].AsNativeArray(), segment6[6].AsNativeArray(), segment7[7].AsNativeArray(), segment8[8].AsNativeArray(), segment9[9].AsNativeArray(), segment10[10].AsNativeArray(), segment11[11].AsNativeArray(), segment12[12].AsNativeArray(), segment13[13].AsNativeArray());
@@ -423,36 +318,21 @@ namespace Gubbins.Entities
         /// <param name="action">The action to perform on each chunk.</param>
         public static void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(this Chunks chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-            using var components2 = chunks.GetLayout<T2>();
-            using var components3 = chunks.GetLayout<T3>();
-            using var components4 = chunks.GetLayout<T4>();
-            using var components5 = chunks.GetLayout<T5>();
-            using var components6 = chunks.GetLayout<T6>();
-            using var components7 = chunks.GetLayout<T7>();
-            using var components8 = chunks.GetLayout<T8>();
-            using var components9 = chunks.GetLayout<T9>();
-            using var components10 = chunks.GetLayout<T10>();
-            using var components11 = chunks.GetLayout<T11>();
-            using var components12 = chunks.GetLayout<T12>();
-            using var components13 = chunks.GetLayout<T13>();
-            using var components14 = chunks.GetLayout<T14>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-            var segment2 = components2.Segments;
-            var segment3 = components3.Segments;
-            var segment4 = components4.Segments;
-            var segment5 = components5.Segments;
-            var segment6 = components6.Segments;
-            var segment7 = components7.Segments;
-            var segment8 = components8.Segments;
-            var segment9 = components9.Segments;
-            var segment10 = components10.Segments;
-            var segment11 = components11.Segments;
-            var segment12 = components12.Segments;
-            var segment13 = components13.Segments;
-            var segment14 = components14.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+            var segment8 = chunks.Segments<T8>();
+            var segment9 = chunks.Segments<T9>();
+            var segment10 = chunks.Segments<T10>();
+            var segment11 = chunks.Segments<T11>();
+            var segment12 = chunks.Segments<T12>();
+            var segment13 = chunks.Segments<T13>();
+            var segment14 = chunks.Segments<T14>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[0].AsNativeArray(), segment1[1].AsNativeArray(), segment2[2].AsNativeArray(), segment3[3].AsNativeArray(), segment4[4].AsNativeArray(), segment5[5].AsNativeArray(), segment6[6].AsNativeArray(), segment7[7].AsNativeArray(), segment8[8].AsNativeArray(), segment9[9].AsNativeArray(), segment10[10].AsNativeArray(), segment11[11].AsNativeArray(), segment12[12].AsNativeArray(), segment13[13].AsNativeArray(), segment14[14].AsNativeArray());
@@ -465,38 +345,22 @@ namespace Gubbins.Entities
         /// <param name="action">The action to perform on each chunk.</param>
         public static void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(this Chunks chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-            using var components2 = chunks.GetLayout<T2>();
-            using var components3 = chunks.GetLayout<T3>();
-            using var components4 = chunks.GetLayout<T4>();
-            using var components5 = chunks.GetLayout<T5>();
-            using var components6 = chunks.GetLayout<T6>();
-            using var components7 = chunks.GetLayout<T7>();
-            using var components8 = chunks.GetLayout<T8>();
-            using var components9 = chunks.GetLayout<T9>();
-            using var components10 = chunks.GetLayout<T10>();
-            using var components11 = chunks.GetLayout<T11>();
-            using var components12 = chunks.GetLayout<T12>();
-            using var components13 = chunks.GetLayout<T13>();
-            using var components14 = chunks.GetLayout<T14>();
-            using var components15 = chunks.GetLayout<T15>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-            var segment2 = components2.Segments;
-            var segment3 = components3.Segments;
-            var segment4 = components4.Segments;
-            var segment5 = components5.Segments;
-            var segment6 = components6.Segments;
-            var segment7 = components7.Segments;
-            var segment8 = components8.Segments;
-            var segment9 = components9.Segments;
-            var segment10 = components10.Segments;
-            var segment11 = components11.Segments;
-            var segment12 = components12.Segments;
-            var segment13 = components13.Segments;
-            var segment14 = components14.Segments;
-            var segment15 = components15.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+            var segment8 = chunks.Segments<T8>();
+            var segment9 = chunks.Segments<T9>();
+            var segment10 = chunks.Segments<T10>();
+            var segment11 = chunks.Segments<T11>();
+            var segment12 = chunks.Segments<T12>();
+            var segment13 = chunks.Segments<T13>();
+            var segment14 = chunks.Segments<T14>();
+            var segment15 = chunks.Segments<T15>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[0].AsNativeArray(), segment1[1].AsNativeArray(), segment2[2].AsNativeArray(), segment3[3].AsNativeArray(), segment4[4].AsNativeArray(), segment5[5].AsNativeArray(), segment6[6].AsNativeArray(), segment7[7].AsNativeArray(), segment8[8].AsNativeArray(), segment9[9].AsNativeArray(), segment10[10].AsNativeArray(), segment11[11].AsNativeArray(), segment12[12].AsNativeArray(), segment13[13].AsNativeArray(), segment14[14].AsNativeArray(), segment15[15].AsNativeArray());
@@ -509,40 +373,23 @@ namespace Gubbins.Entities
         /// <param name="action">The action to perform on each chunk.</param>
         public static void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(this Chunks chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged where T16 : unmanaged
         {
-            using var entities = chunks.GetLayout<Entity>();
-            using var components1 = chunks.GetLayout<T1>();
-            using var components2 = chunks.GetLayout<T2>();
-            using var components3 = chunks.GetLayout<T3>();
-            using var components4 = chunks.GetLayout<T4>();
-            using var components5 = chunks.GetLayout<T5>();
-            using var components6 = chunks.GetLayout<T6>();
-            using var components7 = chunks.GetLayout<T7>();
-            using var components8 = chunks.GetLayout<T8>();
-            using var components9 = chunks.GetLayout<T9>();
-            using var components10 = chunks.GetLayout<T10>();
-            using var components11 = chunks.GetLayout<T11>();
-            using var components12 = chunks.GetLayout<T12>();
-            using var components13 = chunks.GetLayout<T13>();
-            using var components14 = chunks.GetLayout<T14>();
-            using var components15 = chunks.GetLayout<T15>();
-            using var components16 = chunks.GetLayout<T16>();
-            var segment0 = entities.Segments;
-            var segment1 = components1.Segments;
-            var segment2 = components2.Segments;
-            var segment3 = components3.Segments;
-            var segment4 = components4.Segments;
-            var segment5 = components5.Segments;
-            var segment6 = components6.Segments;
-            var segment7 = components7.Segments;
-            var segment8 = components8.Segments;
-            var segment9 = components9.Segments;
-            var segment10 = components10.Segments;
-            var segment11 = components11.Segments;
-            var segment12 = components12.Segments;
-            var segment13 = components13.Segments;
-            var segment14 = components14.Segments;
-            var segment15 = components15.Segments;
-            var segment16 = components16.Segments;
+            var segment0 = chunks.Segments<Entity>();
+            var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+            var segment8 = chunks.Segments<T8>();
+            var segment9 = chunks.Segments<T9>();
+            var segment10 = chunks.Segments<T10>();
+            var segment11 = chunks.Segments<T11>();
+            var segment12 = chunks.Segments<T12>();
+            var segment13 = chunks.Segments<T13>();
+            var segment14 = chunks.Segments<T14>();
+            var segment15 = chunks.Segments<T15>();
+            var segment16 = chunks.Segments<T16>();
             for (var i = 0; i < segment0.Count; i++)
             {
                 action(segment0[0].AsNativeArray(), segment1[1].AsNativeArray(), segment2[2].AsNativeArray(), segment3[3].AsNativeArray(), segment4[4].AsNativeArray(), segment5[5].AsNativeArray(), segment6[6].AsNativeArray(), segment7[7].AsNativeArray(), segment8[8].AsNativeArray(), segment9[9].AsNativeArray(), segment10[10].AsNativeArray(), segment11[11].AsNativeArray(), segment12[12].AsNativeArray(), segment13[13].AsNativeArray(), segment14[14].AsNativeArray(), segment15[15].AsNativeArray(), segment16[16].AsNativeArray());

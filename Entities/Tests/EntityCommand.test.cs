@@ -1,4 +1,4 @@
-namespace Gubbins.Entities.Tests;
+﻿namespace Gubbins.Entities.Tests;
 
 [TestFixture]
 public class EntityCommandTests
@@ -88,6 +88,7 @@ public class EntityCommandTests
 
         repository.Delete(first.Index);
         var reused = repository.Insert(new CompA {Value = 3});
+        var chunks = repository.Command(new ComponentFilter());
 
         Assert.Multiple(() =>
         {

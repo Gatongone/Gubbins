@@ -28,10 +28,10 @@ public static class ChunkLayoutCopyExtensions
     /// The buffer to fill; it must be at least as long as <see cref="Batch{T}.ElementCount"/>.
     /// </param>
     /// <exception cref="ArgumentException">The destination is shorter than the component count.</exception>
-    public static void CopyTo<T>(this ChunkLayout<T> components, Span<T> destination) where T : unmanaged
+    public static void CopyTo<T>(this ChunkSegments<T> components, Span<T> destination) where T : unmanaged
     {
-        var segments = components.Segments;
-        var count = components.Elements.Count;
+        var segments = components;
+        var count = components.ElementCount;
         if (destination.Length < count)
         {
             throw new ArgumentException($"Destination holds {destination.Length} elements but the layout holds {count}.", nameof(destination));
@@ -53,10 +53,10 @@ public static class ChunkLayoutCopyExtensions
     /// <param name="components">The component column to write.</param>
     /// <param name="source">The buffer to read; it must be at least as long as <see cref="Batch{T}.ElementCount"/>.</param>
     /// <exception cref="ArgumentException">The source is shorter than the component count.</exception>
-    public static void CopyFrom<T>(this ChunkLayout<T> components, ReadOnlySpan<T> source) where T : unmanaged
+    public static void CopyFrom<T>(this ChunkSegments<T> components, ReadOnlySpan<T> source) where T : unmanaged
     {
-        var segments = components.Segments;
-        var count = components.Elements.Count;
+        var segments = components;
+        var count = components.ElementCount;
         if (source.Length < count)
         {
             throw new ArgumentException($"Source holds {source.Length} elements but the layout holds {count}.", nameof(source));
@@ -83,7 +83,7 @@ public static class ChunkLayoutCopyExtensions
     /// can cross a worker boundary, which is what makes the parallel overload possible.
     /// </param>
     /// <exception cref="ArgumentException">The destination is shorter than the component count.</exception>
-    public static void CopyTo<T>(this ChunkLayout<T> components, T[] destination, int workerCount = 0) where T : unmanaged
+    public static void CopyTo<T>(this ChunkSegments<T> components, T[] destination, int workerCount = 0) where T : unmanaged
     {
         if (workerCount <= 0)
         {
@@ -91,8 +91,8 @@ public static class ChunkLayoutCopyExtensions
             return;
         }
 
-        var segments = components.Segments;
-        var count = components.Elements.Count;
+        var segments = components;
+        var count = components.ElementCount;
         if (destination.Length < count)
         {
             throw new ArgumentException($"Destination holds {destination.Length} elements but the layout holds {count}.", nameof(destination));
@@ -111,7 +111,7 @@ public static class ChunkLayoutCopyExtensions
     /// <param name="source">The buffer to read.</param>
     /// <param name="workerCount">The number of workers to use, or <c>0</c> to copy on the calling thread.</param>
     /// <exception cref="ArgumentException">The source is shorter than the component count.</exception>
-    public static void CopyFrom<T>(this ChunkLayout<T> components, T[] source, int workerCount = 0) where T : unmanaged
+    public static void CopyFrom<T>(this ChunkSegments<T> components, T[] source, int workerCount = 0) where T : unmanaged
     {
         if (workerCount <= 0)
         {
@@ -119,8 +119,8 @@ public static class ChunkLayoutCopyExtensions
             return;
         }
 
-        var segments = components.Segments;
-        var count = components.Elements.Count;
+        var segments = components;
+        var count = components.ElementCount;
         if (source.Length < count)
         {
             throw new ArgumentException($"Source holds {source.Length} elements but the layout holds {count}.", nameof(source));
@@ -133,7 +133,7 @@ public static class ChunkLayoutCopyExtensions
     /// <summary>
     /// The state a copy worker needs; arrays, not spans, so it can cross the worker boundary.
     /// </summary>
-    private sealed class CopyState<T>(ChunkLayout<T>.SegmentsEnumerable segments, T[] buffer, bool toBuffer)
+    private sealed class CopyState<T>(ChunkSegments<T> segments, T[] buffer, bool toBuffer)
         where T : unmanaged
     {
         /// <summary>

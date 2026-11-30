@@ -55,8 +55,8 @@ public sealed unsafe class GpuEntityMemoryTests
             using var repository = CreateRepository(memory);
 
             var chunks = repository.Command(new ComponentFilter().Include<ColumnProbe>());
-            using var column = chunks.GetLayout<ColumnProbe>();
-            var span = column.Segments[0];
+            var column = chunks.Segments<ColumnProbe>();
+            var span = column[0];
 
             fixed (ColumnProbe* data = span)
             {

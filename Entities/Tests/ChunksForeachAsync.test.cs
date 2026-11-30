@@ -22,7 +22,7 @@ public sealed class ChunksForeachAsyncTests
     private static void AssertAllValues(EntityRepository repository, int expected)
     {
         var chunks = repository.Command(filter);
-        using var components = chunks.GetLayout<int>();
+        var components = chunks.Segments<int>();
         var elements = components.Elements;
 
         Assert.That(elements.Count, Is.EqualTo(ENTITY_COUNT));
@@ -150,7 +150,7 @@ public sealed class ChunksForeachAsyncTests
         await chunks.ForEachAsync(static (in Entity _, ref int value) => value += 1);
 
         var readBack = repository.Command(filter);
-        using (var components = readBack.GetLayout<int>())
+        var components = readBack.Segments<int>();
         {
             var elements = components.Elements;
             Assert.That(elements.Count, Is.EqualTo(100));
@@ -179,7 +179,7 @@ public sealed class ChunksForeachAsyncTests
         });
 
         var chunks = repository.Command(filter);
-        using (var components = chunks.GetLayout<int>())
+        var components = chunks.Segments<int>();
         {
             var elements = components.Elements;
             Assert.That(elements.Count, Is.EqualTo(100));

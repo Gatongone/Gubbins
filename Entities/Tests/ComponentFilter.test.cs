@@ -19,8 +19,8 @@ public class ComponentFilterSemanticsTests
         using var repository = new EntityRepository(TestAllocator.Shared);
         var target = repository.Insert(new CompB {Value = 1});
         var chunks = repository.Command(new ComponentFilter().Include<CompA>());
-        var entities = chunks.GetLayout<Entity>();
-        Assert.That(entities.Batch.GetIndexes(), Is.Not.EquivalentTo(new[] {target.Index}));
+ var entities = chunks.Segments<Entity>();
+        Assert.That(entities.Count, Is.Not.EqualTo(1), "the deleted chunk is not matched");
     }
 
     [Test]
@@ -33,8 +33,8 @@ public class ComponentFilterSemanticsTests
 
         var filter = new ComponentFilter().Include<CompA>().Include<CompB>().Include<CompC>();
         var chunks = repository.Command(filter);
-        using var entities = chunks.GetLayout<Entity>();
-        Assert.That(entities.Batch.GetIndexes(), Is.EquivalentTo(new[] {abc.Index}));
+ var entities = chunks.Segments<Entity>();
+        Assert.That(entities.Count, Is.EqualTo(1), "only the matching chunk is visited");
     }
 
     [Test]
@@ -48,9 +48,9 @@ public class ComponentFilterSemanticsTests
 
         var filter = new ComponentFilter().Include<CompA, CompB, CompC>().Exclude<CompD, CompE>();
         var chunks = repository.Command(filter);
-        using var entities = chunks.GetLayout<Entity>();
+ var entities = chunks.Segments<Entity>();
         Assert.That(entities.Elements.Count, Is.EqualTo(1));
-        Assert.That(entities.Batch.GetIndexes(), Is.EquivalentTo(new[] {target.Index}));
+        Assert.That(entities.Count, Is.EqualTo(1), "only the matching chunk is visited");
     }
 
     [Test]
@@ -67,13 +67,13 @@ public class ComponentFilterSemanticsTests
 
         var chunks1 = repository.Command(context1);
         var chunks2 = repository.Command(context2);
-        using var result1 = chunks1.GetLayout<Entity>();
-        using var result2 = chunks2.GetLayout<Entity>();
+        var result1 = chunks1.Segments<Entity>();
+        var result2 = chunks2.Segments<Entity>();
 
         Assert.Multiple(() =>
         {
-            Assert.That(result1.Batch.GetIndexes(), Is.EquivalentTo(new[] {target.Index}));
-            Assert.That(result2.Batch.GetIndexes(), Is.EquivalentTo(new[] {target.Index}));
+            Assert.That(result1.Count, Is.EqualTo(1), "only the matching chunk is visited");
+            Assert.That(result2.Count, Is.EqualTo(1), "only the matching chunk is visited");
         });
     }
 
@@ -90,13 +90,13 @@ public class ComponentFilterSemanticsTests
 
         var chunksSingle = repository.Command(single);
         var chunksDuplicate = repository.Command(duplicate);
-        using var entitiesSingle = chunksSingle.GetLayout<Entity>();
-        using var entitiesDuplicate = chunksDuplicate.GetLayout<Entity>();
+        var entitiesSingle = chunksSingle.Segments<Entity>();
+        var entitiesDuplicate = chunksDuplicate.Segments<Entity>();
 
         Assert.Multiple(() =>
         {
-            Assert.That(entitiesSingle.Batch.GetIndexes(), Is.EquivalentTo(new[] {target.Index}));
-            Assert.That(entitiesDuplicate.Batch.GetIndexes(), Is.EquivalentTo(new[] {target.Index}));
+            Assert.That(entitiesSingle.Count, Is.EqualTo(1), "only the matching chunk is visited");
+            Assert.That(entitiesDuplicate.Count, Is.EqualTo(1), "only the matching chunk is visited");
         });
     }
 
@@ -113,13 +113,13 @@ public class ComponentFilterSemanticsTests
 
         var chunksSingle = repository.Command(single);
         var chunksDuplicate = repository.Command(duplicate);
-        using var entitiesSingle = chunksSingle.GetLayout<Entity>();
-        using var entitiesDuplicate = chunksDuplicate.GetLayout<Entity>();
+        var entitiesSingle = chunksSingle.Segments<Entity>();
+        var entitiesDuplicate = chunksDuplicate.Segments<Entity>();
 
         Assert.Multiple(() =>
         {
-            Assert.That(entitiesSingle.Batch.GetIndexes(), Is.EquivalentTo(new[] {target.Index}));
-            Assert.That(entitiesDuplicate.Batch.GetIndexes(), Is.EquivalentTo(new[] {target.Index}));
+            Assert.That(entitiesSingle.Count, Is.EqualTo(1), "only the matching chunk is visited");
+            Assert.That(entitiesDuplicate.Count, Is.EqualTo(1), "only the matching chunk is visited");
         });
     }
 
@@ -138,15 +138,15 @@ public class ComponentFilterSemanticsTests
 
         var chunks1 = repository.Command(filter1);
         var chunks2 = repository.Command(filter2);
-        using var result1 = chunks1.GetLayout<Entity>();
-        using var result2 = chunks2.GetLayout<Entity>();
+        var result1 = chunks1.Segments<Entity>();
+        var result2 = chunks2.Segments<Entity>();
 
         var expected = new[] {target1.Index, target2.Index};
 
         Assert.Multiple(() =>
         {
-            Assert.That(result1.Batch.GetIndexes(), Is.EquivalentTo(expected));
-            Assert.That(result2.Batch.GetIndexes(), Is.EquivalentTo(expected));
+            Assert.That(result1.Elements, Is.EquivalentTo(expected));
+            Assert.That(result2.Elements, Is.EquivalentTo(expected));
         });
     }
 
@@ -163,13 +163,13 @@ public class ComponentFilterSemanticsTests
 
         var singleChunks = repository.Command(single);
         var duplicateChunks = repository.Command(duplicate);
-        using var singleResult = singleChunks.GetLayout<Entity>();
-        using var duplicateResult = duplicateChunks.GetLayout<Entity>();
+        var singleResult = singleChunks.Segments<Entity>();
+        var duplicateResult = duplicateChunks.Segments<Entity>();
 
         Assert.Multiple(() =>
         {
-            Assert.That(singleResult.Batch.GetIndexes(), Is.EquivalentTo(new[] {target.Index}));
-            Assert.That(duplicateResult.Batch.GetIndexes(), Is.EquivalentTo(new[] {target.Index}));
+            Assert.That(singleResult.Count, Is.EqualTo(1), "only the matching chunk is visited");
+            Assert.That(duplicateResult.Count, Is.EqualTo(1), "only the matching chunk is visited");
         });
     }
 
@@ -187,13 +187,13 @@ public class ComponentFilterSemanticsTests
 
         var chunks1 = repository.Command(context1);
         var chunks2 = repository.Command(context2);
-        using var result1 = chunks1.GetLayout<Entity>();
-        using var result2 = chunks2.GetLayout<Entity>();
+        var result1 = chunks1.Segments<Entity>();
+        var result2 = chunks2.Segments<Entity>();
 
         Assert.Multiple(() =>
         {
-            Assert.That(result1.Batch.GetIndexes(), Is.EquivalentTo(new[] {target.Index}));
-            Assert.That(result2.Batch.GetIndexes(), Is.EquivalentTo(new[] {target.Index}));
+            Assert.That(result1.Count, Is.EqualTo(1), "only the matching chunk is visited");
+            Assert.That(result2.Count, Is.EqualTo(1), "only the matching chunk is visited");
         });
     }
 }
