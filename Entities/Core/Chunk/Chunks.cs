@@ -12,7 +12,7 @@ namespace Gubbins.Entities;
 /// The query is evaluated lazily over the repository's archetypes: creating a <see cref="Chunks"/> value does not allocate
 /// a chunk list. Consequently it reflects archetypes and chunks added after the search was performed.
 /// </remarks>
-public struct Chunks
+public partial struct Chunks
 {
     /// <summary>
     /// The <see cref="ChangedSince"/> value that carries no change filter.

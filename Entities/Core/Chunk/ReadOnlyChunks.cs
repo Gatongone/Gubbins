@@ -17,7 +17,7 @@ namespace Gubbins.Entities;
 /// would be ambiguous, because a lambda declared with <c>in</c> parameters also converts to the <c>ref</c> delegate.
 /// </para>
 /// </remarks>
-public struct ReadOnlyChunks
+public partial struct ReadOnlyChunks
 {
     /// <summary>
     /// The write-side query this view reads through. It was created without write access, so every read through it

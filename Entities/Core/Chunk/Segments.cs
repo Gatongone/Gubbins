@@ -1,0 +1,274 @@
+namespace Gubbins.Entities;
+
+/// <summary>
+/// The segments of one component type across the chunks a query matched, walked straight from the chunks.
+/// </summary>
+/// <remarks>
+/// <para>
+/// This is the iteration <see cref="Chunks.GetLayout{T}"/> gives, without the list it builds: a segment is resolved
+/// from the chunk it belongs to, so nothing is allocated and there is nothing to dispose. A layout owns an unmanaged
+/// snippet array that its caller has to release; a view owns nothing, which is why a loop that runs every frame can
+/// hold one without a <c>using</c> and cannot leak it.
+/// </para>
+/// <para>
+/// Enumerating resolves the column once per archetype and visits each chunk once. Indexing resolves a segment by
+/// walking the matched archetypes, so a sequential loop should enumerate, and only a caller that has to split the
+/// segments across workers should index.
+/// </para>
+/// </remarks>
+/// <typeparam name="T">The component type.</typeparam>
+public readonly struct ChunkSegments<T> where T : unmanaged
+{
+    private readonly Chunks m_Chunks;
+
+    internal ChunkSegments(Chunks chunks) => m_Chunks = chunks;
+
+    /// <summary>
+    /// Gets the number of segments, which is one per chunk the query matched and the change filter kept.
+    /// </summary>
+    public int Count => m_Chunks.SegmentCount;
+
+    /// <summary>
+    /// Gets the components of one segment.
+    /// </summary>
+    /// <param name="index">The segment index, in the order the query returns the chunks.</param>
+    public Span<T> this[int index] => m_Chunks.Segment<T>(index);
+
+    /// <summary>
+    /// Walks the segments in the order the query returns the chunks.
+    /// </summary>
+    /// <returns>An enumerator over the segments.</returns>
+    public Chunks.SegmentEnumerator<T> GetEnumerator() => new(m_Chunks);
+}
+
+/// <summary>
+/// The segments of one component type across the chunks a read-only query matched, walked straight from the chunks.
+/// </summary>
+/// <typeparam name="T">The component type.</typeparam>
+public readonly struct ReadOnlyChunkSegments<T> where T : unmanaged
+{
+    private readonly Chunks m_Chunks;
+
+    internal ReadOnlyChunkSegments(Chunks chunks) => m_Chunks = chunks;
+
+    /// <summary>
+    /// Gets the number of segments, which is one per chunk the query matched and the change filter kept.
+    /// </summary>
+    public int Count => m_Chunks.SegmentCount;
+
+    /// <summary>
+    /// Gets the components of one segment, read-only.
+    /// </summary>
+    /// <param name="index">The segment index, in the order the query returns the chunks.</param>
+    public ReadOnlySpan<T> this[int index] => m_Chunks.Segment<T>(index);
+
+    /// <summary>
+    /// Walks the segments in the order the query returns the chunks.
+    /// </summary>
+    /// <returns>An enumerator over the segments.</returns>
+    public Chunks.SegmentEnumerator<T> GetEnumerator() => new(m_Chunks);
+}
+
+/// <summary>
+/// The segment view a write query hands out, which is the half of <see cref="Chunks"/> that adds one.
+/// </summary>
+public partial struct Chunks
+{
+    /// <summary>
+    /// Gets the segments of <typeparamref name="T"/> without building a layout.
+    /// </summary>
+    /// <typeparam name="T">The component type.</typeparam>
+    /// <returns>A view over the segments of every chunk the query matched.</returns>
+    /// <remarks>
+    /// This is a write access and stamps the chunks the same way taking a layout does: one version for the whole set.
+    /// The view owns nothing, so a system can hold it for the length of a loop and never needs a <c>using</c>.
+    /// </remarks>
+    public ChunkSegments<T> Segments<T>() where T : unmanaged
+    {
+        MarkWritten();
+
+        return new ChunkSegments<T>(this);
+    }
+
+    /// <summary>
+    /// Counts the segments the query matches and the change filter keeps.
+    /// </summary>
+    internal int SegmentCount
+    {
+        get
+        {
+            var count = 0;
+
+            if (m_Archetypes == null)
+            {
+                return count;
+            }
+
+            for (var i = 0; i < m_Archetypes.Count; i++)
+            {
+                var archetype = m_Archetypes[i];
+                if (!Matches(archetype))
+                {
+                    continue;
+                }
+
+                var chunks = archetype.ChunkList;
+                for (var j = 0; j < chunks.Count; j++)
+                {
+                    if (IsChanged(chunks[j]))
+                    {
+                        count++;
+                    }
+                }
+            }
+
+            return count;
+        }
+    }
+
+    /// <summary>
+    /// Resolves one segment of <typeparamref name="T"/> by its index.
+    /// </summary>
+    /// <typeparam name="T">The component type.</typeparam>
+    /// <param name="index">The segment index, in the order the query returns the chunks.</param>
+    internal Span<T> Segment<T>(int index) where T : unmanaged
+    {
+        if (m_Archetypes == null)
+        {
+            throw new ArgumentOutOfRangeException(nameof(index));
+        }
+
+        var remaining = index;
+        var unfiltered = m_ChangedSince == NO_CHANGE_FILTER;
+
+        for (var i = 0; i < m_Archetypes.Count; i++)
+        {
+            var archetype = m_Archetypes[i];
+            if (!Matches(archetype))
+            {
+                continue;
+            }
+
+            var chunks = archetype.ChunkList;
+
+            if (unfiltered)
+            {
+                if (remaining < chunks.Count)
+                {
+                    return chunks[remaining].GetAllAt<T>(archetype.ResolveColumn<T>()).Span;
+                }
+
+                remaining -= chunks.Count;
+                continue;
+            }
+
+            var column = archetype.ResolveColumn<T>();
+
+            for (var j = 0; j < chunks.Count; j++)
+            {
+                if (!IsChanged(chunks[j]))
+                {
+                    continue;
+                }
+
+                if (remaining == 0)
+                {
+                    return chunks[j].GetAllAt<T>(column).Span;
+                }
+
+                remaining--;
+            }
+        }
+
+        throw new ArgumentOutOfRangeException(nameof(index));
+    }
+
+    /// <summary>
+    /// Walks the segments of <typeparamref name="T"/>, holding a cursor rather than a list.
+    /// </summary>
+    /// <typeparam name="T">The component type.</typeparam>
+    public ref struct SegmentEnumerator<T> where T : unmanaged
+    {
+        private readonly Chunks m_Chunks;
+        private int m_Archetype;
+        private int m_Chunk;
+        private int m_Column;
+        private Span<T> m_Current;
+
+        internal SegmentEnumerator(Chunks chunks)
+        {
+            m_Chunks    = chunks;
+            m_Archetype = 0;
+            m_Chunk     = -1;
+            m_Column    = -1;
+            m_Current   = default;
+        }
+
+        /// <summary>
+        /// Gets the segment the cursor is on.
+        /// </summary>
+        public readonly Span<T> Current => m_Current;
+
+        /// <summary>
+        /// Advances the cursor to the next segment.
+        /// </summary>
+        /// <returns><see langword="true"/> while there is a segment left.</returns>
+        public bool MoveNext()
+        {
+            if (m_Chunks.m_Archetypes == null)
+            {
+                return false;
+            }
+
+            while (m_Archetype < m_Chunks.m_Archetypes.Count)
+            {
+                var archetype = m_Chunks.m_Archetypes[m_Archetype];
+
+                if (!m_Chunks.Matches(archetype))
+                {
+                    m_Archetype++;
+                    m_Chunk  = -1;
+                    m_Column = -1;
+                    continue;
+                }
+
+                var chunks = archetype.ChunkList;
+
+                if (m_Column < 0)
+                {
+                    m_Column = archetype.ResolveColumn<T>();
+                }
+
+                for (m_Chunk++; m_Chunk < chunks.Count; m_Chunk++)
+                {
+                    if (!m_Chunks.IsChanged(chunks[m_Chunk]))
+                    {
+                        continue;
+                    }
+
+                    m_Current = chunks[m_Chunk].GetAllAt<T>(m_Column).Span;
+                    return true;
+                }
+
+                m_Archetype++;
+                m_Chunk  = -1;
+                m_Column = -1;
+            }
+
+            return false;
+        }
+    }
+}
+
+/// <summary>
+/// The segment view a read query hands out, which is the half of <see cref="ReadOnlyChunks"/> that adds one.
+/// </summary>
+public partial struct ReadOnlyChunks
+{
+    /// <summary>
+    /// Gets the segments of <typeparamref name="T"/> without building a layout and without taking write access.
+    /// </summary>
+    /// <typeparam name="T">The component type.</typeparam>
+    /// <returns>A read-only view over the segments of every chunk the query matched.</returns>
+    public ReadOnlyChunkSegments<T> Segments<T>() where T : unmanaged => new(m_Chunks);
+}
