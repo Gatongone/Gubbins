@@ -49,7 +49,7 @@ internal static class SimdVector<T> where T : unmanaged
 internal sealed class SimdNumberOperation<T> : ISpanNumberOperation<T>, ISpanEquals<T>, ISpanCompare<T> where T : unmanaged
 {
     /// <inheritdoc/>
-    public bool Supported => Vector.IsHardwareAccelerated;
+    public bool Supported => SpanVectors.Accelerated;
 
     private static readonly int vectorSize = Vector<T>.Count;
 
@@ -624,7 +624,7 @@ internal static class SimdShiftOps
 internal sealed class SimdIntOperation : ISpanShift<int>
 {
     /// <inheritdoc/>
-    public bool Supported => Vector.IsHardwareAccelerated;
+    public bool Supported => SpanVectors.Accelerated;
 
     public void ShiftLeft(Span<int> src, int count, Span<int> result) =>
         ShiftSpanRunner<int>.Run<SimdShiftOps.IntShiftLeft>(src, count, result, static (v, c) => v << c);
@@ -647,7 +647,7 @@ internal sealed class SimdIntOperation : ISpanShift<int>
 internal sealed class SimdLongOperation : ISpanShift<long>
 {
     /// <inheritdoc/>
-    public bool Supported => Vector.IsHardwareAccelerated;
+    public bool Supported => SpanVectors.Accelerated;
 
     public void ShiftLeft(Span<long> src, int count, Span<long> result) =>
         ShiftSpanRunner<long>.Run<SimdShiftOps.LongShiftLeft>(src, count, result, static (v, c) => v << c);
@@ -670,7 +670,7 @@ internal sealed class SimdLongOperation : ISpanShift<long>
 internal sealed class SimdUintOperation : ISpanShift<uint>
 {
     /// <inheritdoc/>
-    public bool Supported => Vector.IsHardwareAccelerated;
+    public bool Supported => SpanVectors.Accelerated;
 
     public void ShiftLeft(Span<uint> src, int count, Span<uint> result) =>
         ShiftSpanRunner<uint>.Run<SimdShiftOps.UintShiftLeft>(src, count, result, static (v, c) => v << c);
@@ -693,7 +693,7 @@ internal sealed class SimdUintOperation : ISpanShift<uint>
 internal sealed class SimdUlongOperation : ISpanShift<ulong>
 {
     /// <inheritdoc/>
-    public bool Supported => Vector.IsHardwareAccelerated;
+    public bool Supported => SpanVectors.Accelerated;
 
     public void ShiftLeft(Span<ulong> src, int count, Span<ulong> result) =>
         ShiftSpanRunner<ulong>.Run<SimdShiftOps.UlongShiftLeft>(src, count, result, static (v, c) => v << c);
@@ -1407,7 +1407,7 @@ internal static class SimdPackedFloatRunner
 /// </summary>
 internal sealed class SimdFloatOperation : ISpanRealOperation<float>
 {
-    public bool Supported => Vector.IsHardwareAccelerated;
+    public bool Supported => SpanVectors.Accelerated;
 
     public void Sqrt(Span<float> src, Span<float> result) =>
         RealSpanRunner<float>.RunUnary<SimdFloatOps.Sqrt>(src, result, MathF.Sqrt);
@@ -1496,7 +1496,7 @@ internal sealed class SimdFloatOperation : ISpanRealOperation<float>
 /// </summary>
 internal sealed class SimdDoubleOperation : ISpanRealOperation<double>
 {
-    public bool Supported => Vector.IsHardwareAccelerated;
+    public bool Supported => SpanVectors.Accelerated;
 
     public void Sqrt(Span<double> src, Span<double> result) =>
         RealSpanRunner<double>.RunUnary<SimdDoubleOps.Sqrt>(src, result, Math.Sqrt);
@@ -1585,7 +1585,7 @@ internal sealed class SimdVector2Operation : ISpanVectorOperation<Vector2>
     private static readonly int floatVectorSize  = Vector<float>.Count;
     private static readonly int vector2BatchSize = Vector<float>.Count / 2;
 
-    public bool Supported => Vector.IsHardwareAccelerated;
+    public bool Supported => SpanVectors.Accelerated;
 
     private static readonly SerialVector2Operation serial2 = new();
 
@@ -1730,7 +1730,7 @@ internal sealed class SimdVector3Operation : ISpanVectorOperation<Vector3>
 {
     private static readonly int batchSize = Vector<float>.Count;
 
-    public bool Supported => Vector.IsHardwareAccelerated;
+    public bool Supported => SpanVectors.Accelerated;
 
     private static readonly SerialVector3Operation serial3 = new();
 
@@ -1898,7 +1898,7 @@ internal sealed class SimdVector4Operation : ISpanVectorOperation<Vector4>
     private static readonly int floatVectorSize  = Vector<float>.Count;
     private static readonly int vector4BatchSize = Vector<float>.Count / 4;
 
-    public bool Supported => Vector.IsHardwareAccelerated;
+    public bool Supported => SpanVectors.Accelerated;
 
     private static readonly SerialVector4Operation serial4 = new();
 

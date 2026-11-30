@@ -40,7 +40,7 @@ internal static class SpanKernel
         var kernel = default(TKernel);
         var index = 0;
 
-        if (execution.UseVector && Vector.IsHardwareAccelerated)
+        if (execution.UseVector && SpanVectors.Accelerated)
         {
             var width = Vector<T>.Count;
             var end = source.Length - source.Length % width;
@@ -78,7 +78,7 @@ internal static class SpanKernel
         var kernel = default(TKernel);
         var index = 0;
 
-        if (execution.UseVector && Vector.IsHardwareAccelerated)
+        if (execution.UseVector && SpanVectors.Accelerated)
         {
             var width = Vector<T>.Count;
             var end = source.Length - source.Length % width;
@@ -128,7 +128,7 @@ internal static class SpanKernel
         var kernel = default(TKernel);
         var index = 0;
 
-        if (execution.UseVector && Vector.IsHardwareAccelerated)
+        if (execution.UseVector && SpanVectors.Accelerated)
         {
             var width = Vector<T>.Count;
             var end = left.Length - left.Length % width;

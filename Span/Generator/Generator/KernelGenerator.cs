@@ -303,7 +303,7 @@ public sealed class KernelGenerator : ISourceGenerator
         builder.AppendLine(body + "var __index = 0;");
         builder.AppendLine();
         builder.AppendLine(body + "#if NET8_0_OR_GREATER");
-        builder.AppendLine(body + "if (global::System.Numerics.Vector.IsHardwareAccelerated)");
+        builder.AppendLine(body + "if (global::Gubbins.Span.SpanVectors.Accelerated)");
         builder.AppendLine(body + "{");
         builder.AppendLine(body + "    var __width = global::System.Numerics.Vector<" + plan.Element + ">.Count;");
         builder.AppendLine(body + "    var __end = length - length % __width;");

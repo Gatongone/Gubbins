@@ -372,7 +372,7 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         builder.AppendLine(indent + "var __index = 0;");
         builder.AppendLine();
         builder.AppendLine(indent + "#if NET8_0_OR_GREATER");
-        builder.AppendLine(indent + "if (global::System.Numerics.Vector.IsHardwareAccelerated)");
+        builder.AppendLine(indent + "if (global::Gubbins.Span.SpanVectors.Accelerated)");
         builder.AppendLine(indent + "{");
         builder.AppendLine(indent + "    var __width = global::System.Numerics.Vector<" + plan.Element + ">.Count;");
         builder.AppendLine(indent + "    var __end = length - length % __width;");
