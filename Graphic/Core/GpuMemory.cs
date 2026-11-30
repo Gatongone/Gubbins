@@ -48,11 +48,13 @@ public sealed unsafe class GpuBlock
     /// <param name="storage">The block the device works on.</param>
     /// <param name="readable">The block the central processor reads.</param>
     /// <param name="access">What the central processor is allowed to do with it.</param>
-    internal GpuBlock(UnifiedMemoryBlock storage, UnifiedMemoryBlock readable, GpuAccess access)
+    /// <param name="owned">Whether releasing the block returns its bytes to the allocator.</param>
+    internal GpuBlock(UnifiedMemoryBlock storage, UnifiedMemoryBlock readable, GpuAccess access, bool owned = true)
     {
         Storage = storage;
         Readable = readable;
         Access = access;
+        Owned = owned;
     }
 
     /// <summary>
@@ -69,6 +71,12 @@ public sealed unsafe class GpuBlock
     /// Gets what the central processor is allowed to do with this block.
     /// </summary>
     public GpuAccess Access { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether releasing this block returns its bytes to the allocator, which is false for a
+    /// block adopted over memory somebody else allocated.
+    /// </summary>
+    internal bool Owned { get; }
 
     /// <summary>
     /// Gets the size of the block, in bytes.
@@ -216,6 +224,52 @@ public sealed unsafe class GpuMemory : IDisposable
     }
 
     /// <summary>
+    /// Adopts a block of memory this layer did not allocate, so a dispatch can bind it without a copy.
+    /// </summary>
+    /// <param name="ptr">A pointer inside a segment of this layer's allocator.</param>
+    /// <param name="length">The size of the block, in bytes.</param>
+    /// <param name="access">What the central processor is allowed to do with it.</param>
+    /// <returns>
+    /// The block. It borrows its bytes: releasing it returns nothing to the allocator, and whoever owns the memory
+    /// decides when they go away.
+    /// </returns>
+    /// <remarks>
+    /// This is what makes entity component columns dispatchable: a chunk allocates its columns from the allocator this
+    /// layer owns, so the bytes are already where the device reads them, and binding them costs one lookup rather than a
+    /// copy.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the pointer is not inside a segment of this layer's allocator, or lies in memory the central processor
+    /// cannot address.
+    /// </exception>
+    public GpuBlock Adopt(void* ptr, nuint length, GpuAccess access)
+    {
+        if (m_Disposed)
+        {
+            throw new ObjectDisposedException(nameof(GpuMemory));
+        }
+
+        if (ptr == null)
+        {
+            throw new ArgumentNullException(nameof(ptr));
+        }
+
+        if (length == 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(length), length, "A block holds at least one byte.");
+        }
+
+        if (!m_Allocator.TryGetBlock(ptr, length, out var storage) || storage.Host == null)
+        {
+            throw new ArgumentException(
+                "The memory is not inside a segment of this layer's allocator, or has no address the central processor can read.",
+                nameof(ptr));
+        }
+
+        return Track(new GpuBlock(storage, storage, access, owned: false));
+    }
+
+    /// <summary>
     /// Writes data into a block starting at an offset.
     /// </summary>
     /// <param name="block">The block to write.</param>
@@ -307,6 +361,13 @@ public sealed unsafe class GpuMemory : IDisposable
         if (block is null)
         {
             throw new ArgumentNullException(nameof(block));
+        }
+
+        if (!block.Owned)
+        {
+            // The bytes belong to whoever allocated them; this layer only stops tracking the borrowed view.
+            m_Live.Remove(block);
+            return true;
         }
 
         var released = m_Allocator.TryFree(block.Storage);

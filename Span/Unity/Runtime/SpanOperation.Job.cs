@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Numerics;
 using Gubbins.Enhance;
 using Unity.Burst;
@@ -448,7 +448,7 @@ namespace Gubbins.Span
         }
 
 
-        private static readonly ParallelNumberOperation<int> comparison = new();
+        private static readonly SerialNumberOperation<int> comparison = new();
 
         /// <inheritdoc/>
         public bool EqualsAll(ReadOnlySpan<int> left, ReadOnlySpan<int> right) => comparison.EqualsAll(left, right);
@@ -919,7 +919,7 @@ namespace Gubbins.Span
         }
 
 
-        private static readonly ParallelNumberOperation<uint> comparison = new();
+        private static readonly SerialNumberOperation<uint> comparison = new();
 
         /// <inheritdoc/>
         public bool EqualsAll(ReadOnlySpan<uint> left, ReadOnlySpan<uint> right) => comparison.EqualsAll(left, right);
@@ -1390,7 +1390,7 @@ namespace Gubbins.Span
         }
 
 
-        private static readonly ParallelNumberOperation<long> comparison = new();
+        private static readonly SerialNumberOperation<long> comparison = new();
 
         /// <inheritdoc/>
         public bool EqualsAll(ReadOnlySpan<long> left, ReadOnlySpan<long> right) => comparison.EqualsAll(left, right);
@@ -1861,7 +1861,7 @@ namespace Gubbins.Span
         }
 
 
-        private static readonly ParallelNumberOperation<ulong> comparison = new();
+        private static readonly SerialNumberOperation<ulong> comparison = new();
 
         /// <inheritdoc/>
         public bool EqualsAll(ReadOnlySpan<ulong> left, ReadOnlySpan<ulong> right) => comparison.EqualsAll(left, right);
@@ -2859,7 +2859,7 @@ namespace Gubbins.Span
         }
 
 
-        private static readonly ParallelNumberOperation<float> comparison = new();
+        private static readonly SerialNumberOperation<float> comparison = new();
 
         /// <inheritdoc/>
         public bool EqualsAll(ReadOnlySpan<float> left, ReadOnlySpan<float> right) => comparison.EqualsAll(left, right);
@@ -3857,7 +3857,7 @@ namespace Gubbins.Span
         }
 
 
-        private static readonly ParallelNumberOperation<double> comparison = new();
+        private static readonly SerialNumberOperation<double> comparison = new();
 
         /// <inheritdoc/>
         public bool EqualsAll(ReadOnlySpan<double> left, ReadOnlySpan<double> right) => comparison.EqualsAll(left, right);

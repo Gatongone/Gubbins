@@ -20,6 +20,7 @@ internal sealed unsafe class GlCompute : IDisposable
     private readonly GlEntryPoints m_Api;
     private uint m_Program;
     private bool m_Disposed;
+    private KernelShape m_Shape = KernelShape.OneReadOneWrite;
 
     /// <param name="api">The entry points of the current context.</param>
     internal GlCompute(GlEntryPoints api)
@@ -32,8 +33,9 @@ internal sealed unsafe class GlCompute : IDisposable
     /// </summary>
     /// <param name="source">The GLSL source.</param>
     /// <returns><see langword="true"/> if the program linked.</returns>
-    internal bool SetPipeline(string source)
+    internal bool SetPipeline(string source, KernelShape shape)
     {
+        m_Shape = shape;
         if (m_Disposed || source.Length == 0)
         {
             return false;
@@ -93,45 +95,71 @@ internal sealed unsafe class GlCompute : IDisposable
     /// The blocks of one segment share a buffer, so every binding is a range and never the whole buffer: binding the
     /// whole buffer would make every block read and write the words at the start of the segment instead of its own.
     /// </remarks>
+    /// <summary>
+    /// Runs the loaded program over two buffers, which is the shape every backend binds.
+    /// </summary>
+    /// <param name="sourceBuffer">The buffer of the block the kernel reads.</param>
+    /// <param name="sourceOffset">The offset of the block inside its buffer.</param>
+    /// <param name="sourceSize">The size of the block.</param>
+    /// <param name="destinationBuffer">The buffer of the block the kernel writes.</param>
+    /// <param name="destinationOffset">The offset of the block inside its buffer.</param>
+    /// <param name="destinationSize">The size of the block.</param>
+    /// <param name="parametersBuffer">The buffer of the structure, or zero when the kernel takes none.</param>
+    /// <param name="parametersOffset">The offset of the structure.</param>
+    /// <param name="parametersSize">The size of the structure.</param>
+    /// <param name="lengthsBuffer">The buffer of the counts, or zero when the kernel takes none.</param>
+    /// <param name="lengthsOffset">The offset of the counts.</param>
+    /// <param name="lengthsSize">The size of the counts.</param>
+    /// <param name="groups">The number of thread groups on the x axis.</param>
+    /// <returns><see langword="true"/> if the dispatch completed.</returns>
     internal bool Dispatch(uint sourceBuffer, ulong sourceOffset, ulong sourceSize, uint destinationBuffer, ulong destinationOffset, ulong destinationSize, uint parametersBuffer, ulong parametersOffset, ulong parametersSize, uint lengthsBuffer, ulong lengthsOffset, ulong lengthsSize, uint groups)
+        => Dispatch(
+            stackalloc uint[] { sourceBuffer, destinationBuffer },
+            stackalloc ulong[] { sourceOffset, destinationOffset },
+            stackalloc ulong[] { sourceSize, destinationSize },
+            parametersBuffer, parametersOffset, parametersSize, lengthsBuffer, lengthsOffset, lengthsSize, groups);
+
+    /// <summary>
+    /// Runs the loaded program over the buffers of one dispatch.
+    /// </summary>
+    /// <param name="buffers">The buffer of every data block, in binding order.</param>
+    /// <param name="offsets">The offset of every data block inside its buffer.</param>
+    /// <param name="sizes">The size of every data block.</param>
+    /// <param name="parametersBuffer">The buffer of the structure, or zero when the kernel takes none.</param>
+    /// <param name="parametersOffset">The offset of the structure.</param>
+    /// <param name="parametersSize">The size of the structure.</param>
+    /// <param name="lengthsBuffer">The buffer of the counts, or zero when the kernel takes none.</param>
+    /// <param name="lengthsOffset">The offset of the counts.</param>
+    /// <param name="lengthsSize">The size of the counts.</param>
+    /// <param name="groups">The number of thread groups on the x axis.</param>
+    /// <returns><see langword="true"/> if the dispatch completed.</returns>
+    /// <remarks>Every binding is a range rather than the whole buffer, because the blocks of one segment share a buffer.</remarks>
+    internal bool Dispatch(ReadOnlySpan<uint> buffers, ReadOnlySpan<ulong> offsets, ReadOnlySpan<ulong> sizes, uint parametersBuffer, ulong parametersOffset, ulong parametersSize, uint lengthsBuffer, ulong lengthsOffset, ulong lengthsSize, uint groups)
     {
-        if (m_Disposed || m_Program == 0 || sourceBuffer == 0 || destinationBuffer == 0 || groups == 0)
+        if (m_Disposed || m_Program == 0 || buffers.Length != m_Shape.Buffers || groups == 0)
         {
             return false;
         }
 
         m_Api.UseProgram(m_Program);
-        m_Api.BindBufferRange(ShaderStorageBuffer, 0, sourceBuffer, (nint)sourceOffset, (nint)sourceSize);
-        m_Api.BindBufferRange(ShaderStorageBuffer, 1, destinationBuffer, (nint)destinationOffset, (nint)destinationSize);
 
-        // The block of the structure a kernel takes is bound after the buffers, and the counts after it when it is there.
-        if (parametersBuffer != 0)
+        for (var index = 0; index < buffers.Length; index++)
         {
-            m_Api.BindBufferRange(ShaderStorageBuffer, 2, parametersBuffer, (nint)parametersOffset, (nint)parametersSize);
+            m_Api.BindBufferRange(ShaderStorageBuffer, (uint) index, buffers[index], (nint) offsets[index], (nint) sizes[index]);
+        }
 
-            if (lengthsBuffer != 0)
-            {
-                m_Api.BindBufferRange(ShaderStorageBuffer, 3, lengthsBuffer, (nint)lengthsOffset, (nint)lengthsSize);
-            }
-            else
-            {
-                m_Api.BindBufferRange(ShaderStorageBuffer, 3, sourceBuffer, (nint)sourceOffset, (nint)sourceSize);
-            }
-        }
-        else if (lengthsBuffer == 0)
+        if (m_Shape.HasParameters && parametersBuffer != 0)
         {
-            m_Api.BindBufferRange(ShaderStorageBuffer, 2, sourceBuffer, (nint)sourceOffset, (nint)sourceSize);
+            m_Api.BindBufferRange(ShaderStorageBuffer, (uint) m_Shape.ParametersBinding, parametersBuffer, (nint) parametersOffset, (nint) parametersSize);
         }
-        else
+
+        if (lengthsBuffer != 0)
         {
-            m_Api.BindBufferRange(ShaderStorageBuffer, 2, lengthsBuffer, (nint)lengthsOffset, (nint)lengthsSize);
+            m_Api.BindBufferRange(ShaderStorageBuffer, (uint) m_Shape.LengthsBinding, lengthsBuffer, (nint) lengthsOffset, (nint) lengthsSize);
         }
 
         m_Api.DispatchCompute(groups, 1, 1);
         m_Api.MemoryBarrier(AllBarrierBits);
-
-        // The wait is a finish rather than a fence: the fence object is only worth its extra state once the layer has to
-        // overlap work, and a wrong sync object silently reads stale memory.
         m_Api.Finish();
         return true;
     }
@@ -150,4 +178,3 @@ internal sealed unsafe class GlCompute : IDisposable
         _ = m_Program;
     }
 }
-

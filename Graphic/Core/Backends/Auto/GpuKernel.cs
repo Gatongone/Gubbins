@@ -23,6 +23,7 @@ namespace Gubbins.Graphic;
 public sealed class GpuKernel : IDisposable
 {
     private readonly GpuDevice m_Device;
+    private readonly KernelShape m_Shape;
     private readonly D3D12Compute? m_D3D12;
     private readonly VulkanCompute? m_Vulkan;
     private readonly MetalCompute? m_Metal;
@@ -43,9 +44,10 @@ public sealed class GpuKernel : IDisposable
     /// <param name="device">The device the kernel was loaded on.</param>
     /// <param name="d3d12">The D3D12 pipeline, when that is the backend in use.</param>
     /// <param name="vulkan">The Vulkan pipeline, when that is the backend in use.</param>
-    private GpuKernel(GpuDevice device, D3D12Compute? d3d12, VulkanCompute? vulkan, MetalCompute? metal, GlCompute? openGL, CudaCompute? cuda)
+    private GpuKernel(GpuDevice device, KernelShape shape, D3D12Compute? d3d12, VulkanCompute? vulkan, MetalCompute? metal, GlCompute? openGL, CudaCompute? cuda)
     {
         m_Device = device;
+        m_Shape = shape;
         m_D3D12 = d3d12;
         m_Vulkan = vulkan;
         m_Metal = metal;
@@ -59,7 +61,7 @@ public sealed class GpuKernel : IDisposable
     /// <param name="device">The device to load it on.</param>
     /// <param name="bytecode">The compiled shader for that device's backend: SPIR-V on Vulkan.</param>
     /// <returns>The kernel, or <see langword="null"/> when the backend has no compute path yet or refused the pipeline.</returns>
-    public static GpuKernel? Load(GpuDevice device, ReadOnlySpan<byte> bytecode)
+    public static GpuKernel? Load(GpuDevice device, ReadOnlySpan<byte> bytecode, KernelShape shape = default)
     {
         if (device is null)
         {
@@ -70,26 +72,26 @@ public sealed class GpuKernel : IDisposable
         {
             var compute = new D3D12Compute(d3d12.Handle);
 
-            if (!compute.SetPipeline(bytecode))
+            if (!compute.SetPipeline(bytecode, shape))
             {
                 compute.Dispose();
                 return null;
             }
 
-            return new GpuKernel(device, compute, null, null, null, null);
+            return new GpuKernel(device, shape, compute, null, null, null, null);
         }
 
         if (device.Backend is VulkanDevice vulkan)
         {
             var compute = new VulkanCompute(vulkan.Handle, vulkan.Queue, vulkan.QueueFamily);
 
-            if (!compute.SetPipeline(bytecode))
+            if (!compute.SetPipeline(bytecode, shape))
             {
                 compute.Dispose();
                 return null;
             }
 
-            return new GpuKernel(device, null, compute, null, null, null);
+            return new GpuKernel(device, shape, null, compute, null, null, null);
         }
 
         return null;
@@ -108,7 +110,7 @@ public sealed class GpuKernel : IDisposable
     /// system's own compiler turns into bytecode here, <c>spv</c> for Vulkan, <c>comp</c> for OpenGL, <c>metallib</c> or
     /// the <c>metal</c> source it was built from for Metal, and <c>ptx</c> for CUDA. A caller that ships them all has one
     /// kernel to maintain and no branch of its own.
-    public static GpuKernel? LoadFromDirectory(GpuDevice device, string directory, string name, string entryPoint = KernelEntryPoint)
+    public static GpuKernel? LoadFromDirectory(GpuDevice device, string directory, string name, string entryPoint = KernelEntryPoint, KernelShape shape = default)
     {
         if (device is null)
         {
@@ -139,7 +141,7 @@ public sealed class GpuKernel : IDisposable
             path = Path.Combine(directory, name + ".metal");
         }
 
-        return File.Exists(path) ? LoadFromFile(device, path, entryPoint) : null;
+        return File.Exists(path) ? LoadFromFile(device, path, entryPoint, shape) : null;
     }
 
     /// <summary>
@@ -149,7 +151,7 @@ public sealed class GpuKernel : IDisposable
     /// <param name="path">The shader on disk: a metallib or the source Metal compiles, HLSL for D3D12, and SPIR-V for Vulkan.</param>
     /// <param name="function">The kernel function to run; Metal resolves it by name.</param>
     /// <returns>The kernel, or <see langword="null"/> when the backend refused it.</returns>
-    public static GpuKernel? LoadFromFile(GpuDevice device, string path, string function)
+    public static GpuKernel? LoadFromFile(GpuDevice device, string path, string function, KernelShape shape = default)
     {
         if (device is null)
         {
@@ -161,34 +163,34 @@ public sealed class GpuKernel : IDisposable
             _ = cuda;
             var compute = new CudaCompute();
 
-            if (!compute.SetPipeline(File.ReadAllText(path), function))
+            if (!compute.SetPipeline(File.ReadAllText(path), function, shape))
             {
                 compute.Dispose();
                 return null;
             }
 
-            return new GpuKernel(device, null, null, null, null, compute);
+            return new GpuKernel(device, shape, null, null, null, null, compute);
         }
 
         if (device.Backend is GlDevice openGL)
         {
             var compute = new GlCompute(openGL.EntryPoints);
 
-            if (!compute.SetPipeline(File.ReadAllText(path)))
+            if (!compute.SetPipeline(File.ReadAllText(path), shape))
             {
                 compute.Dispose();
                 return null;
             }
 
-            return new GpuKernel(device, null, null, null, compute, null);
+            return new GpuKernel(device, shape, null, null, null, compute, null);
         }
 
         if (device.Backend is MetalDevice metal)
         {
             var compute = new MetalCompute(metal.Handle, metal.Provider.CommandQueue);
             var compiled = path.EndsWith(".metal", StringComparison.OrdinalIgnoreCase)
-                ? compute.SetPipelineFromSource(File.ReadAllText(path), function)
-                : compute.SetPipeline(path, function);
+                ? compute.SetPipelineFromSource(File.ReadAllText(path), function, shape)
+                : compute.SetPipeline(path, function, shape);
 
             if (!compiled)
             {
@@ -196,23 +198,23 @@ public sealed class GpuKernel : IDisposable
                 return null;
             }
 
-            return new GpuKernel(device, null, null, compute, null, null);
+            return new GpuKernel(device, shape, null, null, compute, null, null);
         }
 
         if (device.Backend is D3D12Device d3d12 && path.EndsWith(".hlsl", StringComparison.OrdinalIgnoreCase))
         {
             var compute = new D3D12Compute(d3d12.Handle);
 
-            if (!compute.SetPipelineFromSource(File.ReadAllText(path), function))
+            if (!compute.SetPipelineFromSource(File.ReadAllText(path), function, shape))
             {
                 compute.Dispose();
                 return null;
             }
 
-            return new GpuKernel(device, compute, null, null, null, null);
+            return new GpuKernel(device, shape, compute, null, null, null, null);
         }
 
-        return Load(device, File.ReadAllBytes(path));
+        return Load(device, File.ReadAllBytes(path), shape);
     }
 
     /// <summary>
@@ -230,12 +232,206 @@ public sealed class GpuKernel : IDisposable
     /// </param>
     /// <returns><see langword="true"/> if the dispatch ran to completion.</returns>
     public bool TryDispatch(GpuBlock source, GpuBlock destination, uint groups, GpuBlock? lengths = null, GpuBlock? parameters = null)
+        => TryDispatchMany(new[] { source, destination }, groups, lengths, parameters);
+
+    /// <summary>
+    /// Runs the kernel over the buffers it declares, in binding order.
+    /// </summary>
+    /// <param name="buffers">The blocks, in the order the kernel declares them.</param>
+    /// <param name="groups">The number of thread groups on the x axis.</param>
+    /// <param name="lengths">The block that carries the element counts, or <see langword="null"/> when the kernel takes none.</param>
+    /// <param name="parameters">
+    /// The block that holds the structure the kernel takes as one value; <see langword="null"/> when the kernel takes none.
+    /// </param>
+    /// <returns><see langword="true"/> if the dispatch ran to completion.</returns>
+    /// <exception cref="ArgumentException">Thrown when the number of blocks is not the number the kernel declares.</exception>
+    /// <remarks>
+    /// Two buffers are the shape every backend binds. More than two are bound on D3D12, Vulkan, Metal and OpenGL, whose
+    /// layouts are built from the kernel's shape. CUDA refuses such a kernel earlier: the PTX the translator emits
+    /// describes two buffers, so it produces no artifact for a kernel that declares more, and loading one reports that
+    /// there is no artifact rather than binding the wrong slots.
+    /// </remarks>
+    public bool TryDispatchMany(GpuBlock[] buffers, uint groups, GpuBlock? lengths = null, GpuBlock? parameters = null)
     {
         if (m_Disposed)
         {
             throw new ObjectDisposedException(nameof(GpuKernel));
         }
 
+        if (buffers is null)
+        {
+            throw new ArgumentNullException(nameof(buffers));
+        }
+
+        if (buffers.Length != m_Shape.Buffers)
+        {
+            throw new ArgumentException($"The kernel binds {m_Shape.Buffers} buffers, not {buffers.Length}.", nameof(buffers));
+        }
+
+        if (buffers.Length == 2)
+        {
+            return TryDispatchPair(buffers[0], buffers[1], groups, lengths, parameters);
+        }
+
+        if (m_Vulkan is not null && m_Device.Backend is VulkanDevice vulkanBackend)
+        {
+            var vkProvider = vulkanBackend.Provider;
+            var vkBuffers = new nint[buffers.Length];
+            var vkOffsets = new ulong[buffers.Length];
+            var vkSizes = new ulong[buffers.Length];
+
+            for (var index = 0; index < buffers.Length; index++)
+            {
+                if (buffers[index] is null || !vkProvider.TryGetVulkanBuffer(buffers[index].Storage, out vkBuffers[index], out vkOffsets[index]))
+                {
+                    return false;
+                }
+
+                vkSizes[index] = (ulong) buffers[index].Storage.Length;
+            }
+
+            nint vkParameters = 0;
+            var vkParametersOffset = 0ul;
+            var vkParametersSize = 0ul;
+
+            if (parameters is not null && vkProvider.TryGetVulkanBuffer(parameters.Storage, out vkParameters, out vkParametersOffset))
+            {
+                vkParametersSize = (ulong) parameters.Storage.Length;
+            }
+
+            nint vkLengths = 0;
+            var vkLengthsOffset = 0ul;
+
+            if (lengths is not null && vkProvider.TryGetVulkanBuffer(lengths.Storage, out vkLengths, out vkLengthsOffset))
+            {
+            }
+
+            return m_Vulkan.Dispatch(vkBuffers, vkOffsets, vkSizes, vkParameters, vkParametersOffset, vkParametersSize, vkLengths, vkLengthsOffset, groups);
+        }
+
+        if (m_OpenGL is not null && m_Device.Backend is GlDevice glBackend)
+        {
+            var glProvider = glBackend.Provider;
+            var glBuffers = new uint[buffers.Length];
+            var glOffsets = new ulong[buffers.Length];
+            var glSizes = new ulong[buffers.Length];
+
+            for (var index = 0; index < buffers.Length; index++)
+            {
+                if (buffers[index] is null || !glProvider.TryGetBuffer(buffers[index].Storage, out glBuffers[index], out var offset))
+                {
+                    return false;
+                }
+
+                glOffsets[index] = offset;
+                glSizes[index] = (ulong) buffers[index].Storage.Length;
+            }
+
+            var glParameters = 0u;
+            var glParametersOffset = 0ul;
+            var glParametersSize = 0ul;
+
+            if (parameters is not null && glProvider.TryGetBuffer(parameters.Storage, out glParameters, out var parametersOffset))
+            {
+                glParametersOffset = parametersOffset;
+                glParametersSize = (ulong) parameters.Storage.Length;
+            }
+
+            var glLengths = 0u;
+            var glLengthsOffset = 0ul;
+            var glLengthsSize = 0ul;
+
+            if (lengths is not null && glProvider.TryGetBuffer(lengths.Storage, out glLengths, out var lengthsOffset))
+            {
+                glLengthsOffset = lengthsOffset;
+                glLengthsSize = (ulong) lengths.Storage.Length;
+            }
+
+            return m_OpenGL.Dispatch(glBuffers, glOffsets, glSizes, glParameters, glParametersOffset, glParametersSize, glLengths, glLengthsOffset, glLengthsSize, groups);
+        }
+
+        if (m_Metal is not null && m_Device.Backend is MetalDevice metalBackend)
+        {
+            var metalProvider = metalBackend.Provider;
+            var metalBuffers = new nint[buffers.Length];
+            var metalOffsets = new nuint[buffers.Length];
+
+            for (var index = 0; index < buffers.Length; index++)
+            {
+                if (buffers[index] is null || !metalProvider.TryGetBuffer(buffers[index].Storage, out metalBuffers[index], out var offset))
+                {
+                    return false;
+                }
+
+                metalOffsets[index] = (nuint) offset;
+            }
+
+            nint metalParameters = 0;
+            var metalParametersOffset = 0ul;
+
+            if (parameters is not null && metalProvider.TryGetBuffer(parameters.Storage, out metalParameters, out var parametersOffset))
+            {
+                metalParametersOffset = parametersOffset;
+            }
+
+            nint metalLengths = 0;
+            var metalLengthsOffset = 0ul;
+
+            if (lengths is not null && metalProvider.TryGetBuffer(lengths.Storage, out metalLengths, out var lengthsOffset))
+            {
+                metalLengthsOffset = lengthsOffset;
+            }
+
+            return m_Metal.Dispatch(metalBuffers, metalOffsets, metalParameters, (nuint) metalParametersOffset, metalLengths, (nuint) metalLengthsOffset, groups, 64);
+        }
+
+        if (m_D3D12 is null || m_Device.Backend is not D3D12Device d3d12)
+        {
+            return false;
+        }
+
+        var provider = d3d12.Provider;
+        var resources = new nint[buffers.Length];
+        var addresses = new ulong[buffers.Length];
+
+        for (var index = 0; index < buffers.Length; index++)
+        {
+            if (buffers[index] is null || !provider.TryGetResource(buffers[index].Storage, out resources[index], out _))
+            {
+                return false;
+            }
+
+            addresses[index] = D3D12Api.GetVirtualAddress(resources[index]) + (ulong) buffers[index].Storage.Offset;
+        }
+
+        var lengthsAddress = 0ul;
+
+        if (lengths is not null && provider.TryGetResource(lengths.Storage, out var lengthsResource, out _))
+        {
+            lengthsAddress = D3D12Api.GetVirtualAddress(lengthsResource) + (ulong) lengths.Storage.Offset;
+        }
+
+        var parametersAddress = 0ul;
+
+        if (parameters is not null && provider.TryGetResource(parameters.Storage, out var parametersResource, out _))
+        {
+            parametersAddress = D3D12Api.GetVirtualAddress(parametersResource) + (ulong) parameters.Storage.Offset;
+        }
+
+        return m_D3D12.DispatchMany(resources, addresses, parametersAddress, lengthsAddress, groups);
+    }
+
+    /// <summary>
+    /// Runs the kernel over two blocks, which is the shape every backend binds.
+    /// </summary>
+    /// <param name="source">The block the shader reads.</param>
+    /// <param name="destination">The block the shader writes.</param>
+    /// <param name="groups">The number of thread groups on the x axis.</param>
+    /// <param name="lengths">The block that carries the element counts, or <see langword="null"/> when the kernel takes none.</param>
+    /// <param name="parameters">The block of the structure, or <see langword="null"/> when the kernel takes none.</param>
+    /// <returns><see langword="true"/> if the dispatch ran to completion.</returns>
+    private bool TryDispatchPair(GpuBlock source, GpuBlock destination, uint groups, GpuBlock? lengths, GpuBlock? parameters)
+    {
         if (source is null || destination is null)
         {
             throw new ArgumentNullException(source is null ? nameof(source) : nameof(destination));
@@ -414,4 +610,3 @@ public sealed class GpuKernel : IDisposable
         m_Cuda?.Dispose();
     }
 }
-

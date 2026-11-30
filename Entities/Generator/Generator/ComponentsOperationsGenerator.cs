@@ -187,11 +187,6 @@ public sealed class ComponentsOperationsGenerator : ISourceGenerator
         sb.AppendLine($"{outerIndent}[global::System.Runtime.CompilerServices.CompilerGenerated]");
         sb.AppendLine($"{outerIndent}public static class {className}");
         sb.AppendLine($"{outerIndent}{{");
-        sb.AppendLine($"{methodIndent}private static global::Gubbins.Span.IterationMode ResolveKernelMode(global::Gubbins.Span.IterationMode mode)");
-        sb.AppendLine($"{methodIndent}    => (mode & global::Gubbins.Span.IterationMode.Simd) != 0");
-        sb.AppendLine($"{methodIndent}        ? global::Gubbins.Span.IterationMode.Simd");
-        sb.AppendLine($"{methodIndent}        : global::Gubbins.Span.IterationMode.Serial;");
-        sb.AppendLine();
 
         foreach (var target in targets)
         {
@@ -259,7 +254,6 @@ public sealed class ComponentsOperationsGenerator : ISourceGenerator
                     sb.AppendLine($"{methodIndent}/// </summary>");
                     sb.AppendLine($"{methodIndent}public static void {methodName}(");
                     sb.AppendLine($"{methodIndent}    this global::Gubbins.Entities.ChunkLayout<{componentTypeName}> components,");
-                    sb.AppendLine($"{methodIndent}    global::Gubbins.Span.IterationMode mode,");
                     if (masked)
                     {
                         sb.AppendLine($"{methodIndent}    {operandDeclaration}global::System.ReadOnlySpan<bool> mask)");
@@ -270,7 +264,7 @@ public sealed class ComponentsOperationsGenerator : ISourceGenerator
                     }
 
                     sb.AppendLine($"{methodIndent}{{");
-                    sb.AppendLine($"{bodyIndent}var kernel = global::Gubbins.Span.SpanOperations.GetOperation<{valueTypeName}, {kernelTypeName}>(ResolveKernelMode(mode));");
+                    sb.AppendLine($"{bodyIndent}var kernel = global::Gubbins.Span.SpanOperations.GetOperation<{valueTypeName}, {kernelTypeName}>();");
                     sb.AppendLine($"{bodyIndent}if (kernel is null) return;");
                     sb.AppendLine();
 
@@ -292,18 +286,6 @@ public sealed class ComponentsOperationsGenerator : ISourceGenerator
                         return;
                     }
 
-                    sb.AppendLine($"{bodyIndent}if ((mode & global::Gubbins.Span.IterationMode.Parallel) == 0)");
-                    sb.AppendLine($"{bodyIndent}{{");
-                    sb.AppendLine($"{bodyIndent}    var segments = components.Segments;");
-                    sb.AppendLine($"{bodyIndent}    for (var i = 0; i < segments.Count; i++)");
-                    sb.AppendLine($"{bodyIndent}    {{");
-                    sb.AppendLine($"{bodyIndent}        var view = MemoryMarshal.Cast<{componentTypeName}, {valueTypeName}>(segments[i]);");
-                    sb.AppendLine($"{bodyIndent}        kernel.{method.Name}({directArguments});");
-                    sb.AppendLine($"{bodyIndent}    }}");
-                    sb.AppendLine();
-                    sb.AppendLine($"{bodyIndent}    return;");
-                    sb.AppendLine($"{bodyIndent}}}");
-                    sb.AppendLine();
                     sb.AppendLine($"{bodyIndent}global::Gubbins.Entities.ComponentsParallelExtensions.ApplyParallel(");
                     sb.AppendLine($"{bodyIndent}    components,");
                     sb.AppendLine($"{bodyIndent}    new {stateName}(kernel, {stateValue}),");

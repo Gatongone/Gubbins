@@ -10,9 +10,11 @@
 
     <ItemGroup>
         <ProjectReference Include="..\Core\Gubbins.Graphic.csproj" />
+        <ProjectReference Include="..\Entities\Gubbins.Graphic.Entities.csproj" />
         <ProjectReference Include="..\..\Entities\Core\Gubbins.Entities.csproj" />
         <ProjectReference Include="..\..\Unsafe\Core\Gubbins.Unsafe.csproj" />
         <ProjectReference Include="..\Generator\Gubbins.Graphic.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+        <ProjectReference Include="..\..\Entities\Generator\Gubbins.Entities.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     </ItemGroup>
 
     <!-- The kernel compiler is a tool for the build, so the tests that read its translation live with the one target

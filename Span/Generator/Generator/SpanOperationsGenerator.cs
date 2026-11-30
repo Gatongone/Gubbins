@@ -874,10 +874,7 @@ public sealed class SpanOperationsGenerator : ISourceGenerator
         sb.AppendLine($"{indent}static {component.Name}()");
         sb.AppendLine($"{indent}{{");
         sb.AppendLine($"{indent}    var operation = new GeneratedSpanOperations();");
-        sb.AppendLine($"{indent}    global::Gubbins.Span.SpanOperations.RegisterSpanOperation<{componentTypeName}>(operation, global::Gubbins.Span.IterationMode.Serial);");
-        sb.AppendLine($"{indent}    global::Gubbins.Span.SpanOperations.RegisterSpanOperation<{componentTypeName}>(operation, global::Gubbins.Span.IterationMode.Simd | global::Gubbins.Span.IterationMode.Parallel);");
-        sb.AppendLine($"{indent}    global::Gubbins.Span.SpanOperations.RegisterSpanOperation<{componentTypeName}>(operation, global::Gubbins.Span.IterationMode.Simd);");
-        sb.AppendLine($"{indent}    global::Gubbins.Span.SpanOperations.RegisterSpanOperation<{componentTypeName}>(operation, global::Gubbins.Span.IterationMode.Parallel);");
+        sb.AppendLine($"{indent}    global::Gubbins.Span.SpanOperations.RegisterSpanOperation<{componentTypeName}>(operation);");
         sb.AppendLine($"{indent}}}");
 
         foreach (var _ in chain)
@@ -1164,9 +1161,9 @@ public sealed class SpanOperationsGenerator : ISourceGenerator
             var signatureKey = $"{spec.MethodName}({parameterDeclarations})";
             if (!emittedSet.Add(signatureKey)) return;
 
-            builder.AppendLine($"{methodIndentation}public static {returnType} {spec.MethodName}({parameterDeclarations}, IterationMode mode = IterationMode.Auto)");
+            builder.AppendLine($"{methodIndentation}public static {returnType} {spec.MethodName}({parameterDeclarations})");
             builder.AppendLine($"{methodIndentation}{{");
-            builder.AppendLine($"{bodyIndentation}var op = SpanOperations.GetOperation<{ToQualifiedName(spec.Target.Member.Type)}, {ToQualifiedName(spec.Target.RequestedInterface)}>(mode);");
+            builder.AppendLine($"{bodyIndentation}var op = SpanOperations.GetOperation<{ToQualifiedName(spec.Target.Member.Type)}, {ToQualifiedName(spec.Target.RequestedInterface)}>();");
 
             if (spec.OperationMethod.ReturnsVoid)
             {

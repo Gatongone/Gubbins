@@ -198,50 +198,6 @@ public class SerialUlongShiftOperationTests : ShiftOperationTestsBase<ulong>
 }
 
 [TestFixture]
-public class ParallelIntShiftOperationTests : ShiftOperationTestsBase<int>
-{
-    protected override ISpanShift<int> CreateOperation() => new ParallelIntOperation();
-    protected override int[] GetSource() => [1, -2, 7, 15, 0, 123456, -9999];
-    protected override int GetShiftCount() => 2;
-    protected override int GetSentinel() => 99;
-    protected override int ShiftLeftScalar(int value, int count) => value << count;
-    protected override int ShiftRightScalar(int value, int count) => value >> count;
-}
-
-[TestFixture]
-public class ParallelUintShiftOperationTests : ShiftOperationTestsBase<uint>
-{
-    protected override ISpanShift<uint> CreateOperation() => new ParallelUintOperation();
-    protected override uint[] GetSource() => [1, 2, 7, 15, 0, 123456, 9999];
-    protected override int GetShiftCount() => 2;
-    protected override uint GetSentinel() => 99;
-    protected override uint ShiftLeftScalar(uint value, int count) => value << count;
-    protected override uint ShiftRightScalar(uint value, int count) => value >> count;
-}
-
-[TestFixture]
-public class ParallelLongShiftOperationTests : ShiftOperationTestsBase<long>
-{
-    protected override ISpanShift<long> CreateOperation() => new ParallelLongOperation();
-    protected override long[] GetSource() => [1L, -2L, 7L, 15L, 0L, 1234567890123L, -999999999L];
-    protected override int GetShiftCount() => 3;
-    protected override long GetSentinel() => 99;
-    protected override long ShiftLeftScalar(long value, int count) => value << count;
-    protected override long ShiftRightScalar(long value, int count) => value >> count;
-}
-
-[TestFixture]
-public class ParallelUlongShiftOperationTests : ShiftOperationTestsBase<ulong>
-{
-    protected override ISpanShift<ulong> CreateOperation() => new ParallelUlongOperation();
-    protected override ulong[] GetSource() => [1UL, 2UL, 7UL, 15UL, 0UL, 1234567890123UL, 999999999UL];
-    protected override int GetShiftCount() => 3;
-    protected override ulong GetSentinel() => 99;
-    protected override ulong ShiftLeftScalar(ulong value, int count) => value << count;
-    protected override ulong ShiftRightScalar(ulong value, int count) => value >> count;
-}
-#if NET7_0_OR_GREATER
-[TestFixture]
 public class SimdIntShiftOperationTests : ShiftOperationTestsBase<int>
 {
     protected override ISpanShift<int> CreateOperation() => new SimdIntOperation();
@@ -284,48 +240,3 @@ public class SimdUlongShiftOperationTests : ShiftOperationTestsBase<ulong>
     protected override ulong ShiftLeftScalar(ulong value, int count) => value << count;
     protected override ulong ShiftRightScalar(ulong value, int count) => value >> count;
 }
-
-[TestFixture]
-public class ParallelSimdIntShiftOperationTests : ShiftOperationTestsBase<int>
-{
-    protected override ISpanShift<int> CreateOperation() => new ParallelSimdIntOperation();
-    protected override int[] GetSource() => [1, -2, 7, 15, 0, 123456, -9999];
-    protected override int GetShiftCount() => 2;
-    protected override int GetSentinel() => 99;
-    protected override int ShiftLeftScalar(int value, int count) => value << count;
-    protected override int ShiftRightScalar(int value, int count) => value >> count;
-}
-
-[TestFixture]
-public class ParallelSimdUintShiftOperationTests : ShiftOperationTestsBase<uint>
-{
-    protected override ISpanShift<uint> CreateOperation() => new ParallelSimdUintOperation();
-    protected override uint[] GetSource() => [1, 2, 7, 15, 0, 123456, 9999];
-    protected override int GetShiftCount() => 2;
-    protected override uint GetSentinel() => 99;
-    protected override uint ShiftLeftScalar(uint value, int count) => value << count;
-    protected override uint ShiftRightScalar(uint value, int count) => value >> count;
-}
-
-[TestFixture]
-public class ParallelSimdLongShiftOperationTests : ShiftOperationTestsBase<long>
-{
-    protected override ISpanShift<long> CreateOperation() => new ParallelSimdLongOperation();
-    protected override long[] GetSource() => [1L, -2L, 7L, 15L, 0L, 1234567890123L, -999999999L];
-    protected override int GetShiftCount() => 3;
-    protected override long GetSentinel() => 99;
-    protected override long ShiftLeftScalar(long value, int count) => value << count;
-    protected override long ShiftRightScalar(long value, int count) => value >> count;
-}
-
-[TestFixture]
-public class ParallelSimdUlongShiftOperationTests : ShiftOperationTestsBase<ulong>
-{
-    protected override ISpanShift<ulong> CreateOperation() => new ParallelSimdUlongOperation();
-    protected override ulong[] GetSource() => [1UL, 2UL, 7UL, 15UL, 0UL, 1234567890123UL, 999999999UL];
-    protected override int GetShiftCount() => 3;
-    protected override ulong GetSentinel() => 99;
-    protected override ulong ShiftLeftScalar(ulong value, int count) => value << count;
-    protected override ulong ShiftRightScalar(ulong value, int count) => value >> count;
-}
-#endif

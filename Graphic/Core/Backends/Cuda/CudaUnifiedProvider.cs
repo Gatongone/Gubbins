@@ -273,7 +273,7 @@ internal sealed unsafe class CudaCompute : IDisposable
     /// <param name="ptx">The PTX source.</param>
     /// <param name="function">The entry point to run.</param>
     /// <returns><see langword="true"/> if the module and the function were loaded.</returns>
-    internal bool SetPipeline(string ptx, string function)
+    internal bool SetPipeline(string ptx, string function, KernelShape shape)
     {
         if (m_Disposed || ptx.Length == 0 || function.Length == 0)
         {

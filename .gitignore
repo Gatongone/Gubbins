@@ -21,3 +21,6 @@ BenchmarkDotNet.Artifacts/
 
 test-results/
 TestResult.xml
+
+# Local sandbox permission recovery artifacts
+/.dsh-acl-recovery/

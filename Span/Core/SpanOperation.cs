@@ -1,34 +1,6 @@
 namespace Gubbins.Span;
 
 /// <summary>
-/// Flags that describe which span operation implementation strategy should be used.
-/// </summary>
-[Flags]
-public enum IterationMode
-{
-    /// <summary>
-    /// Automatically select the best available implementation.
-    /// The order of preference is SIMD + Parallel, then SIMD, then Parallel, then Serial.
-    /// </summary>
-    Auto = -1,
-
-    /// <summary>
-    /// Indicates that the operation should run on a single thread.
-    /// </summary>
-    Serial = 1,
-
-    /// <summary>
-    /// Indicates that the operation can use SIMD acceleration.
-    /// </summary>
-    Simd = 2,
-
-    /// <summary>
-    /// Indicates that the operation can run in parallel.
-    /// </summary>
-    Parallel = 4
-}
-
-/// <summary>
 /// Selects one scalar number operation from an <see cref="ISpanNumberOperation{T}"/> implementation.
 /// </summary>
 public enum NumberOperation
@@ -177,238 +149,118 @@ public sealed class SpanToAttribute : Attribute
 /// Registers and resolves span operation implementations for component types.
 
 /// </summary>
+/// <summary>
+/// Registers and resolves span operation implementations for component types.
+/// </summary>
+/// <remarks>
+/// <para>
+/// One type has one implementation: the fastest one its hardware can run. Registration order is the preference
+/// order, and lookup returns the first entry that reports <see cref="ISpanOperation{T}.Supported"/>, so an
+/// accelerated implementation is registered ahead of the scalar one that answers everywhere. That is the whole of
+/// the fallback story: there is no requested capability to miss and no silent downgrade, because the caller never
+/// asks for a mode in the first place.
+/// </para>
+/// <para>
+/// Parallelism is not part of this at all. An operation walks the range it is given on the calling thread; a caller
+/// that owns a whole range and wants it split does that with <see cref="ParallelRange"/> and calls the operation on
+/// each slice. That keeps the two concerns from nesting each other's worker pools.
+/// </para>
+/// </remarks>
 public static class SpanOperations
 {
     /// <summary>
-    /// Internal storage for registered span operation implementations, organized by component type and execution strategy.
+    /// Internal storage for the registered implementations of one component type, in preference order.
     /// </summary>
-    private static class Simd<T>
-    {
-        internal static readonly List<ISpanOperation<T>> Operations = new();
-    }
-
-    /// <summary>
-    /// Internal storage for registered span operation implementations that support parallel execution, organized by component type.
-    /// </summary>
-    /// <typeparam name="T"></typeparam>
-    private static class Serial<T>
-    {
-        internal static readonly List<ISpanOperation<T>> Operations = new();
-    }
-
-    /// <summary>
-    /// Internal storage for registered span operation implementations that support both SIMD and parallel execution, organized by component type.
-    /// </summary>
-    private static class Parallel<T>
-    {
-        internal static readonly List<ISpanOperation<T>> Operations = new();
-    }
-
-    /// <summary>
-    /// Internal storage for registered span operation implementations that support both SIMD and parallel execution, organized by component type.
-    /// </summary>
-    private static class SimdParallel<T>
+    private static class Registered<T>
     {
         internal static readonly List<ISpanOperation<T>> Operations = new();
     }
 
     static SpanOperations()
     {
-        RegisterSpanOperation(new SerialNumberOperation<int>(), IterationMode.Serial);
-        RegisterSpanOperation(new SerialNumberOperation<uint>(), IterationMode.Serial);
-        RegisterSpanOperation(new SerialNumberOperation<long>(), IterationMode.Serial);
-        RegisterSpanOperation(new SerialNumberOperation<ulong>(), IterationMode.Serial);
-        RegisterSpanOperation(new SerialNumberOperation<float>(), IterationMode.Serial);
-        RegisterSpanOperation(new SerialNumberOperation<double>(), IterationMode.Serial);
-        RegisterSpanOperation(new SerialIntOperation(), IterationMode.Serial);
-        RegisterSpanOperation(new SerialUintOperation(), IterationMode.Serial);
-        RegisterSpanOperation(new SerialLongOperation(), IterationMode.Serial);
-        RegisterSpanOperation(new SerialUlongOperation(), IterationMode.Serial);
-        RegisterSpanOperation(new SerialFloatOperation(), IterationMode.Serial);
-        RegisterSpanOperation(new SerialDoubleOperation(), IterationMode.Serial);
-        RegisterSpanOperation(new SerialVector2Operation(), IterationMode.Serial);
-        RegisterSpanOperation(new SerialVector3Operation(), IterationMode.Serial);
-        RegisterSpanOperation(new SerialVector4Operation(), IterationMode.Serial);
-
-        RegisterSpanOperation(new ParallelNumberOperation<int>(), IterationMode.Parallel);
-        RegisterSpanOperation(new ParallelNumberOperation<uint>(), IterationMode.Parallel);
-        RegisterSpanOperation(new ParallelNumberOperation<long>(), IterationMode.Parallel);
-        RegisterSpanOperation(new ParallelNumberOperation<ulong>(), IterationMode.Parallel);
-        RegisterSpanOperation(new ParallelNumberOperation<float>(), IterationMode.Parallel);
-        RegisterSpanOperation(new ParallelNumberOperation<double>(), IterationMode.Parallel);
-        RegisterSpanOperation(new ParallelIntOperation(), IterationMode.Parallel);
-        RegisterSpanOperation(new ParallelUintOperation(), IterationMode.Parallel);
-        RegisterSpanOperation(new ParallelLongOperation(), IterationMode.Parallel);
-        RegisterSpanOperation(new ParallelUlongOperation(), IterationMode.Parallel);
-        RegisterSpanOperation(new ParallelFloatOperation(), IterationMode.Parallel);
-        RegisterSpanOperation(new ParallelDoubleOperation(), IterationMode.Parallel);
-        RegisterSpanOperation(new ParallelVector2Operation(), IterationMode.Parallel);
-        RegisterSpanOperation(new ParallelVector3Operation(), IterationMode.Parallel);
-        RegisterSpanOperation(new ParallelVector4Operation(), IterationMode.Parallel);
-
-        RegisterSpanOperation(new SimdNumberOperation<int>(), IterationMode.Simd);
-        RegisterSpanOperation(new SimdNumberOperation<uint>(), IterationMode.Simd);
-        RegisterSpanOperation(new SimdNumberOperation<long>(), IterationMode.Simd);
-        RegisterSpanOperation(new SimdNumberOperation<ulong>(), IterationMode.Simd);
-        RegisterSpanOperation(new SimdNumberOperation<float>(), IterationMode.Simd);
-        RegisterSpanOperation(new SimdNumberOperation<double>(), IterationMode.Simd);
+        // Accelerated implementations first, so lookup finds them where the hardware runs them.
+        RegisterSpanOperation(new SimdNumberOperation<int>());
+        RegisterSpanOperation(new SimdNumberOperation<uint>());
+        RegisterSpanOperation(new SimdNumberOperation<long>());
+        RegisterSpanOperation(new SimdNumberOperation<ulong>());
+        RegisterSpanOperation(new SimdNumberOperation<float>());
+        RegisterSpanOperation(new SimdNumberOperation<double>());
 #if NET7_0_OR_GREATER
-        RegisterSpanOperation(new SimdIntOperation(), IterationMode.Simd);
-        RegisterSpanOperation(new SimdUintOperation(), IterationMode.Simd);
-        RegisterSpanOperation(new SimdLongOperation(), IterationMode.Simd);
-        RegisterSpanOperation(new SimdUlongOperation(), IterationMode.Simd);
+        RegisterSpanOperation(new SimdIntOperation());
+        RegisterSpanOperation(new SimdUintOperation());
+        RegisterSpanOperation(new SimdLongOperation());
+        RegisterSpanOperation(new SimdUlongOperation());
 #endif
-        RegisterSpanOperation(new SimdFloatOperation(), IterationMode.Simd);
-        RegisterSpanOperation(new SimdDoubleOperation(), IterationMode.Simd);
-        RegisterSpanOperation(new SimdVector2Operation(), IterationMode.Simd);
-        RegisterSpanOperation(new SimdVector3Operation(), IterationMode.Simd);
-        RegisterSpanOperation(new SimdVector4Operation(), IterationMode.Simd);
+        RegisterSpanOperation(new SimdFloatOperation());
+        RegisterSpanOperation(new SimdDoubleOperation());
+        RegisterSpanOperation(new SimdVector2Operation());
+        RegisterSpanOperation(new SimdVector3Operation());
+        RegisterSpanOperation(new SimdVector4Operation());
 
-        RegisterSpanOperation(new ParallelSimdNumberOperation<int>(), IterationMode.Parallel | IterationMode.Simd);
-        RegisterSpanOperation(new ParallelSimdNumberOperation<uint>(), IterationMode.Parallel | IterationMode.Simd);
-        RegisterSpanOperation(new ParallelSimdNumberOperation<long>(), IterationMode.Parallel | IterationMode.Simd);
-        RegisterSpanOperation(new ParallelSimdNumberOperation<ulong>(), IterationMode.Parallel | IterationMode.Simd);
-        RegisterSpanOperation(new ParallelSimdNumberOperation<float>(), IterationMode.Parallel | IterationMode.Simd);
-        RegisterSpanOperation(new ParallelSimdNumberOperation<double>(), IterationMode.Parallel | IterationMode.Simd);
-#if NET7_0_OR_GREATER
-        RegisterSpanOperation(new ParallelSimdIntOperation(), IterationMode.Parallel | IterationMode.Simd);
-        RegisterSpanOperation(new ParallelSimdUintOperation(), IterationMode.Parallel | IterationMode.Simd);
-        RegisterSpanOperation(new ParallelSimdLongOperation(), IterationMode.Parallel | IterationMode.Simd);
-        RegisterSpanOperation(new ParallelSimdUlongOperation(), IterationMode.Parallel | IterationMode.Simd);
-#endif
-        RegisterSpanOperation(new ParallelSimdFloatOperation(), IterationMode.Parallel | IterationMode.Simd);
-        RegisterSpanOperation(new ParallelSimdDoubleOperation(), IterationMode.Parallel | IterationMode.Simd);
-        RegisterSpanOperation(new ParallelSimdVector2Operation(), IterationMode.Parallel | IterationMode.Simd);
-        RegisterSpanOperation(new ParallelSimdVector3Operation(), IterationMode.Parallel | IterationMode.Simd);
-        RegisterSpanOperation(new ParallelSimdVector4Operation(), IterationMode.Parallel | IterationMode.Simd);
+        // Scalar implementations next: the answer for every type on every machine.
+        RegisterSpanOperation(new SerialNumberOperation<int>());
+        RegisterSpanOperation(new SerialNumberOperation<uint>());
+        RegisterSpanOperation(new SerialNumberOperation<long>());
+        RegisterSpanOperation(new SerialNumberOperation<ulong>());
+        RegisterSpanOperation(new SerialNumberOperation<float>());
+        RegisterSpanOperation(new SerialNumberOperation<double>());
+        RegisterSpanOperation(new SerialIntOperation());
+        RegisterSpanOperation(new SerialUintOperation());
+        RegisterSpanOperation(new SerialLongOperation());
+        RegisterSpanOperation(new SerialUlongOperation());
+        RegisterSpanOperation(new SerialFloatOperation());
+        RegisterSpanOperation(new SerialDoubleOperation());
+        RegisterSpanOperation(new SerialVector2Operation());
+        RegisterSpanOperation(new SerialVector3Operation());
+        RegisterSpanOperation(new SerialVector4Operation());
     }
 
     /// <summary>
-    /// Appends an operation to a registration queue, or inserts it at the front when <paramref name="front"/> is set.
-    /// </summary>
-    private static void AddOperation<T>(List<ISpanOperation<T>> operations, ISpanOperation<T> operation, bool front)
-    {
-        if (front)
-        {
-            operations.Insert(0, operation);
-        }
-        else
-        {
-            operations.Add(operation);
-        }
-    }
-
-    /// <summary>
-    /// Registers a span operation implementation for a component type and execution mask.
+    /// Registers a span operation implementation for a component type.
     /// </summary>
     /// <typeparam name="T">The component type the operation applies to.</typeparam>
     /// <param name="operation">The operation implementation to register.</param>
-    /// <param name="mask">
-    /// The strategy flags that determine which internal queue receives the operation.
-    /// If no explicit SIMD/Parallel match is found, registration falls back to the serial queue.
-    /// </param>
     /// <param name="front">
-    /// Registers ahead of the already registered implementations, so a platform-specific backend can take priority
+    /// Registers ahead of the already registered implementations, so a platform specific backend can take priority
     /// while the built-in implementation stays available as a fallback.
     /// </param>
-    public static void RegisterSpanOperation<T>(ISpanOperation<T> operation, IterationMode mask, bool front = false)
+    public static void RegisterSpanOperation<T>(ISpanOperation<T> operation, bool front = false)
     {
-        if ((mask & IterationMode.Simd) == IterationMode.Simd)
+        if (front)
         {
-            if ((mask & IterationMode.Parallel) == IterationMode.Parallel)
-            {
-                AddOperation(SimdParallel<T>.Operations, operation, front);
-            }
-            else
-            {
-                AddOperation(Simd<T>.Operations, operation, front);
-            }
-        }
-        else if (mask == IterationMode.Serial)
-        {
-            AddOperation(Serial<T>.Operations, operation, front);
-        }
-        else if ((mask & IterationMode.Parallel) == IterationMode.Parallel)
-        {
-            AddOperation(Parallel<T>.Operations, operation, front);
+            Registered<T>.Operations.Insert(0, operation);
         }
         else
         {
-            AddOperation(Serial<T>.Operations, operation, front);
+            Registered<T>.Operations.Add(operation);
         }
     }
 
     /// <summary>
-    /// Gets the first supported operation implementation that matches the requested mask.
+    /// Gets the first supported implementation of <typeparamref name="TOperation"/> for <typeparamref name="T"/>.
     /// </summary>
     /// <typeparam name="T">The component type the operation applies to.</typeparam>
-    /// <typeparam name="TOperation">The specific operation interface/class to resolve.</typeparam>
-    /// <param name="mask">The strategy flags used to choose candidate queues. Defaults to <see cref="IterationMode.Auto"/>.</param>
+    /// <typeparam name="TOperation">The specific operation interface or class to resolve.</typeparam>
     /// <returns>
-    /// The first supported operation of type <typeparamref name="TOperation"/>, or <see langword="null"/> when no matching supported operation is available.
+    /// The first supported implementation of type <typeparamref name="TOperation"/>, or <see langword="null"/>
+    /// when the type has no implementation of that shape.
     /// </returns>
     /// <remarks>
-    /// Candidates are inspected without being removed from their registration queues.
-    /// With <see cref="IterationMode.Auto"/>, lookup preference is SIMD + Parallel, then SIMD, then Parallel, then Serial.
-    /// The component's type initializer is forced first, because that is where a generated adapter registers itself.
+    /// Candidates are inspected without being removed from their registration list. The component's type
+    /// initializer is forced first, because that is where a generated adapter registers itself.
     /// </remarks>
-    public static TOperation? GetOperation<T, TOperation>(IterationMode mask = IterationMode.Auto) where TOperation : class, ISpanOperation<T>
+    public static TOperation? GetOperation<T, TOperation>() where TOperation : class, ISpanOperation<T>
     {
         // A struct's static constructor only runs on first static access, and naming T as a type argument does not
         // count as one: without this the generated adapter would be missing on the very first lookup.
         _ = ComponentRegistration<T>.Initialized;
 
-        if ((mask & IterationMode.Auto) == IterationMode.Auto)
+        foreach (var operation in Registered<T>.Operations)
         {
-            foreach (var operation in SimdParallel<T>.Operations)
+            if (operation is TOperation { Supported: true } result)
             {
-                if (operation is TOperation { Supported: true } result) return result;
+                return result;
             }
-
-            foreach (var operation in Simd<T>.Operations)
-            {
-                if (operation is TOperation { Supported: true } result) return result;
-            }
-
-            foreach (var operation in Parallel<T>.Operations)
-            {
-                if (operation is TOperation { Supported: true } result) return result;
-            }
-
-            foreach (var operation in Serial<T>.Operations)
-            {
-                if (operation is TOperation { Supported: true } result) return result;
-            }
-        }
-
-        if ((mask & IterationMode.Simd) == IterationMode.Simd)
-        {
-            if ((mask & IterationMode.Parallel) == IterationMode.Parallel)
-            {
-                foreach (var operation in SimdParallel<T>.Operations)
-                {
-                    if (operation is TOperation { Supported: true } result) return result;
-                }
-            }
-            else
-            {
-                foreach (var operation in Simd<T>.Operations)
-                {
-                    if (operation is TOperation { Supported: true } result) return result;
-                }
-            }
-        }
-        else if ((mask & IterationMode.Parallel) == IterationMode.Parallel)
-        {
-            foreach (var operation in Parallel<T>.Operations)
-            {
-                if (operation is TOperation { Supported: true } result) return result;
-            }
-        }
-
-        foreach (var operation in Serial<T>.Operations)
-        {
-            if (operation is TOperation { Supported: true } result) return result;
         }
 
         return null;

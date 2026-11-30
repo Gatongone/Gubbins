@@ -127,7 +127,7 @@ public partial class SpanOperationTests
         var values = CreateSpeeds(1024);
 
         // Serial path must produce the same values as the resolved default.
-        values.AsSpan().Add(1f, values.AsSpan(), IterationMode.Serial);
+        values.AsSpan().Add(1f, values.AsSpan());
         Assert.That(values[0].Value, Is.EqualTo(1f));
         Assert.That(values[1023].Value, Is.EqualTo(1024f));
     }
@@ -224,7 +224,7 @@ public partial class SpanOperationTests
         var filter = new ComponentFilter().Include<SpeedBox>();
         var chunks = repository.Command(filter);
         using var components = chunks.GetLayout<SpeedBox>();
-        components.Add(IterationMode.Simd, new SpeedBox { Value = 10f });
+        components.Add(new SpeedBox { Value = 10f });
         Assert.That(components.Elements.Count, Is.EqualTo(count));
         Assert.That(SumSpeed(repository, filter), Is.EqualTo(count * (count - 1) / 2f + count * 10f));
     }
@@ -237,7 +237,7 @@ public partial class SpanOperationTests
         var filter = new ComponentFilter().Include<SpeedBox>();
         var chunks = repository.Command(filter);
         using var components = chunks.GetLayout<SpeedBox>();
-        components.Add(IterationMode.Simd, 2.5f);
+        components.Add(2.5f);
         Assert.That(SumSpeed(repository, filter), Is.EqualTo(count * (count - 1) / 2f + count * 2.5f));
     }
 
@@ -251,14 +251,14 @@ public partial class SpanOperationTests
         var chunks = serialRepository.Command(filter);
         using (var components = chunks.GetLayout<SpeedBox>())
         {
-            components.Add(IterationMode.Simd, 1.5f);
+            components.Add(1.5f);
         }
 
         using var parallelRepository = CreateSpeedRepository(count);
         var parallelChunks = parallelRepository.Command(filter);
         using (var components = parallelChunks.GetLayout<SpeedBox>())
         {
-            components.Add(IterationMode.Simd | IterationMode.Parallel, 1.5f);
+            components.Add(1.5f);
         }
 
         Assert.That(SumSpeed(parallelRepository, filter), Is.EqualTo(SumSpeed(serialRepository, filter)));
@@ -272,7 +272,7 @@ public partial class SpanOperationTests
         var filter = new ComponentFilter().Include<SpeedBox>();
         var chunks = repository.Command(filter);
         using var components = chunks.GetLayout<SpeedBox>();
-        components.Add(IterationMode.Serial, 3f);
+        components.Add(3f);
         Assert.That(SumSpeed(repository, filter), Is.EqualTo(count * (count - 1) / 2f + count * 3f));
     }
 
@@ -296,7 +296,7 @@ public partial class SpanOperationTests
             mask[i] = i % 3 == 0;
         }
 
-        components.AddMasked(IterationMode.Simd, 10f, mask);
+        components.AddMasked(10f, mask);
 
         var segments = components.Segments;
         var offset = 0;

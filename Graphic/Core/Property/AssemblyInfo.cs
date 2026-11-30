@@ -1,3 +1,4 @@
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Gubbins.Graphic.Entities")]
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Gubbins.Graphic.Tests")]
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Gubbins.Graphic.D3D12.Harness")]
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Gubbins.Graphic.Vulkan.Harness")]

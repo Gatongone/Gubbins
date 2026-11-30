@@ -658,7 +658,20 @@ internal sealed partial class KernelLowering
 
         try
         {
-            Lower(constructor.Body, statements);
+            if (constructor.Body is not null)
+            {
+                Lower(constructor.Body, statements);
+            }
+            else if (constructor.ExpressionBody is not null)
+            {
+                // A constructor written as an expression (`public P(int value) => Value = value;`) states the same
+                // field write, so it is lowered through the same path instead of producing an empty body.
+                Lower(constructor.ExpressionBody.Expression, statements);
+            }
+            else
+            {
+                throw new KernelTranslationException($"'{structure.Name}' declares a constructor with no body.");
+            }
         }
         finally
         {

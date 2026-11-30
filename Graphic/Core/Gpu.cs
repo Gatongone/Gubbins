@@ -138,7 +138,7 @@ public sealed class Gpu : IDisposable
     /// </param>
     /// <returns>The kernel, which this layer owns and releases with itself.</returns>
     /// <exception cref="GpuExecutionException">Thrown when the artifact for this device is missing or was refused.</exception>
-    public Kernel LoadKernel(string name, int threadsPerGroup = GpuIntrinsics.DefaultThreadsPerGroup)
+    public Kernel LoadKernel(string name, int threadsPerGroup = GpuIntrinsics.DefaultThreadsPerGroup, KernelShape shape = default)
     {
         ThrowIfDisposed();
 
@@ -147,10 +147,10 @@ public sealed class Gpu : IDisposable
             return cached;
         }
 
-        var program = GpuKernel.LoadFromDirectory(m_Device, KernelDirectory, name)
+        var program = GpuKernel.LoadFromDirectory(m_Device, KernelDirectory, name, GpuKernel.KernelEntryPoint, shape)
             ?? throw new GpuExecutionException($"The kernel '{name}' has no artifact for {Description} in '{KernelDirectory}'.");
 
-        var kernel = new Kernel(this, name, program, threadsPerGroup);
+        var kernel = new Kernel(this, name, program, threadsPerGroup, shape);
         m_Kernels.Add(name, kernel);
 
         return kernel;
@@ -163,7 +163,7 @@ public sealed class Gpu : IDisposable
     /// <param name="kernel">When the method returns, the kernel, or <see langword="null"/> when it is not there.</param>
     /// <param name="threadsPerGroup">The threads in a group the kernel was written for.</param>
     /// <returns><see langword="true"/> when the kernel is loaded; otherwise, <see langword="false"/>.</returns>
-    public bool TryLoadKernel(string name, out Kernel? kernel, int threadsPerGroup = GpuIntrinsics.DefaultThreadsPerGroup)
+    public bool TryLoadKernel(string name, out Kernel? kernel, int threadsPerGroup = GpuIntrinsics.DefaultThreadsPerGroup, KernelShape shape = default)
     {
         kernel = null;
 
@@ -177,14 +177,14 @@ public sealed class Gpu : IDisposable
             return true;
         }
 
-        var program = GpuKernel.LoadFromDirectory(m_Device, KernelDirectory, name);
+        var program = GpuKernel.LoadFromDirectory(m_Device, KernelDirectory, name, GpuKernel.KernelEntryPoint, shape);
 
         if (program is null)
         {
             return false;
         }
 
-        kernel = new Kernel(this, name, program, threadsPerGroup);
+        kernel = new Kernel(this, name, program, threadsPerGroup, shape);
         m_Kernels.Add(name, kernel);
 
         return true;

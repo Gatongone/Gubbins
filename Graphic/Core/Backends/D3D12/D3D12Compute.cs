@@ -23,6 +23,7 @@ internal sealed unsafe class D3D12Compute : IDisposable
     private nint m_RootSignature;
     private nint m_Pipeline;
     private ulong m_FenceValue;
+    private KernelShape m_Shape = KernelShape.OneReadOneWrite;
     private bool m_Disposed;
 
     /// <param name="device">The <c>ID3D12Device</c> to run on.</param>
@@ -65,12 +66,22 @@ internal sealed unsafe class D3D12Compute : IDisposable
     /// </summary>
     /// <param name="bytecode">The compiled shader.</param>
     /// <returns><see langword="true"/> if the pipeline state was created.</returns>
-    internal bool SetPipeline(scoped ReadOnlySpan<byte> bytecode)
+    internal bool SetPipeline(scoped ReadOnlySpan<byte> bytecode, KernelShape shape)
     {
         if (m_Disposed || bytecode.Length == 0)
         {
             return false;
         }
+
+        // The layout is built from the shape, so it is set before the signature is, and a pipeline that declares a
+        // different number of bindings needs a new one.
+        if (m_RootSignature != 0 && m_Shape.Bindings != shape.Bindings)
+        {
+            D3D12Api.Release(m_RootSignature);
+            m_RootSignature = 0;
+        }
+
+        m_Shape = shape;
 
         if (m_Pipeline != 0)
         {
@@ -111,14 +122,14 @@ internal sealed unsafe class D3D12Compute : IDisposable
     /// <param name="function">The function to compile.</param>
     /// <returns><see langword="true"/> if the pipeline state was created.</returns>
     /// <exception cref="D3D12Exception">Thrown when the system has no compiler or it refuses the program.</exception>
-    internal bool SetPipelineFromSource(string source, string function)
+    internal bool SetPipelineFromSource(string source, string function, KernelShape shape)
     {
         if (m_Disposed || string.IsNullOrEmpty(source))
         {
             return false;
         }
 
-        return SetPipeline(D3D12Api.CompileShader(source, function));
+        return SetPipeline(D3D12Api.CompileShader(source, function), shape);
     }
 
     /// <summary>
@@ -131,6 +142,79 @@ internal sealed unsafe class D3D12Compute : IDisposable
     /// <param name="lengthsAddress">The GPU address of the lengths, or <see langword="0"/> when the kernel takes none.</param>
     /// <param name="groups">The number of thread groups to dispatch on the x axis.</param>
     /// <returns><see langword="true"/> if the dispatch ran to completion.</returns>
+    /// <summary>
+    /// Runs the loaded pipeline over the buffers of one dispatch.
+    /// </summary>
+    /// <param name="resources">The <c>ID3D12Resource</c> of every buffer, in binding order, for the transition barriers.</param>
+    /// <param name="addresses">The GPU address of every buffer, in binding order.</param>
+    /// <param name="parametersAddress">The GPU address of the structure, or <see langword="0"/> when the kernel takes none.</param>
+    /// <param name="lengthsAddress">The GPU address of the counts, or <see langword="0"/> when the kernel takes none.</param>
+    /// <param name="groups">The number of thread groups to dispatch on the x axis.</param>
+    /// <returns><see langword="true"/> if the dispatch ran to completion.</returns>
+    internal bool DispatchMany(ReadOnlySpan<nint> resources, ReadOnlySpan<ulong> addresses, ulong parametersAddress, ulong lengthsAddress, uint groups)
+    {
+        if (m_Disposed || m_Pipeline == 0 || groups == 0 || resources.Length != addresses.Length || resources.Length != m_Shape.Buffers)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < resources.Length; index++)
+        {
+            if (resources[index] == 0)
+            {
+                return false;
+            }
+        }
+
+        if (D3D12Api.ResetCommandAllocator(m_Allocator) < 0 || D3D12Api.ResetCommandList(m_List, m_Allocator) < 0)
+        {
+            return false;
+        }
+
+        D3D12Api.SetComputeRootSignature(m_List, m_RootSignature);
+        D3D12Api.SetPipelineState(m_List, m_Pipeline);
+
+        for (var index = 0; index < resources.Length; index++)
+        {
+            // A buffer bound twice is one resource, so it is transitioned once and both bindings read the same memory.
+            if (!IsBoundBefore(resources, index))
+            {
+                Transition(resources[index], D3D12Api.RESOURCE_STATE_COMMON, D3D12Api.RESOURCE_STATE_UNORDERED_ACCESS);
+            }
+
+            D3D12Api.SetComputeRootUnorderedAccessView(m_List, (uint)index, addresses[index]);
+        }
+
+        if (parametersAddress != 0)
+        {
+            D3D12Api.SetComputeRootUnorderedAccessView(m_List, (uint)m_Shape.ParametersBinding, parametersAddress);
+        }
+
+        if (lengthsAddress != 0)
+        {
+            D3D12Api.SetComputeRootUnorderedAccessView(m_List, (uint)m_Shape.LengthsBinding, lengthsAddress);
+        }
+
+        D3D12Api.Dispatch(m_List, groups, 1, 1);
+
+        for (var index = 0; index < resources.Length; index++)
+        {
+            if (!IsBoundBefore(resources, index))
+            {
+                Transition(resources[index], D3D12Api.RESOURCE_STATE_UNORDERED_ACCESS, D3D12Api.RESOURCE_STATE_COMMON);
+            }
+        }
+
+        if (D3D12Api.CloseCommandList(m_List) < 0)
+        {
+            return false;
+        }
+
+        D3D12Api.ExecuteCommandLists(m_Queue, m_List);
+
+        m_FenceValue++;
+        return D3D12Api.Signal(m_Queue, m_Fence, m_FenceValue) >= 0 && D3D12Api.WaitForFence(m_Fence, m_FenceValue);
+    }
     internal bool Dispatch(nint sourceResource, ulong sourceAddress, nint destinationResource, ulong destinationAddress, ulong parametersAddress, ulong lengthsAddress, uint groups)
     {
         if (m_Disposed || m_Pipeline == 0 || sourceResource == 0 || destinationResource == 0 || groups == 0)
@@ -220,6 +304,47 @@ internal sealed unsafe class D3D12Compute : IDisposable
         return D3D12Api.Signal(m_Queue, m_Fence, m_FenceValue) >= 0 && D3D12Api.WaitForFence(m_Fence, m_FenceValue);
     }
 
+
+
+    /// <summary>
+    /// Reports whether an earlier buffer of the dispatch is the same resource.
+    /// </summary>
+    /// <param name="resources">The resources of the dispatch.</param>
+    /// <param name="index">The index to check.</param>
+    /// <returns><see langword="true"/> when the resource was bound earlier.</returns>
+    private static bool IsBoundBefore(ReadOnlySpan<nint> resources, int index)
+    {
+        for (var earlier = 0; earlier < index; earlier++)
+        {
+            if (resources[earlier] == resources[index])
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Records one state transition on the list.
+    /// </summary>
+    /// <param name="resource">The resource.</param>
+    /// <param name="before">The state it leaves.</param>
+    /// <param name="after">The state it enters.</param>
+    private void Transition(nint resource, int before, int after)
+    {
+        var barrier = new D3D12ResourceBarrier
+        {
+            Type = D3D12Api.RESOURCE_BARRIER_TYPE_TRANSITION,
+            Subresource = unchecked((uint)D3D12Api.RESOURCE_BARRIER_ALL_SUBRESOURCES),
+            StateBefore = before,
+            StateAfter = after
+        };
+
+        barrier.Resource = resource;
+        D3D12Api.ResourceBarrier(m_List, &barrier);
+    }
+
     /// <summary>
     /// Builds the root signature the pipeline state needs.
     /// </summary>
@@ -228,9 +353,10 @@ internal sealed unsafe class D3D12Compute : IDisposable
     {
         // A root descriptor on its own reports no size, which is why the block that carries the lengths is bound beside
         // the buffers rather than read from one of them.
-        var parameters = stackalloc D3D12RootParameter[4];
+        var bindings = m_Shape.Bindings;
+        var parameters = stackalloc D3D12RootParameter[bindings];
 
-        for (var index = 0; index < 4; index++)
+        for (var index = 0; index < bindings; index++)
         {
             parameters[index] = new D3D12RootParameter
             {
@@ -243,7 +369,7 @@ internal sealed unsafe class D3D12Compute : IDisposable
 
         var description = new D3D12RootSignatureDesc
         {
-            ParameterCount = 4,
+            ParameterCount = (uint)bindings,
             Parameters = parameters,
             Flags = D3D12Api.ROOT_SIGNATURE_FLAGS_NONE
         };
@@ -298,4 +424,3 @@ internal sealed unsafe class D3D12Compute : IDisposable
         D3D12Api.Release(m_Queue);
     }
 }
-

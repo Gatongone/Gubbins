@@ -85,6 +85,13 @@ public static partial class KernelTranspiler
     public const string KERNEL_ATTRIBUTE = "GpuKernel";
 
     /// <summary>
+    /// The attribute that marks a portable kernel, whose body the central processor always runs and whose device
+    /// projection is a bonus. It says nothing the signature does not already say, so the translator accepts it and
+    /// reads the body the same way.
+    /// </summary>
+    public const string PORTABLE_KERNEL_ATTRIBUTE = "Kernel";
+
+    /// <summary>
     /// The name of the buffer the buffer lengths are passed in.
     /// </summary>
     public const string LENGTHS_BUFFER = "__gubbinsLengths";
@@ -232,14 +239,14 @@ public static partial class KernelTranspiler
         {
             var name = TypeName(attribute.Name);
 
-            if (name == KERNEL_ATTRIBUTE)
+            if (name == KERNEL_ATTRIBUTE || name == PORTABLE_KERNEL_ATTRIBUTE)
             {
                 continue;
             }
 
             if (name != THREADS_ATTRIBUTE)
             {
-                throw new KernelTranslationException($"The attribute '{attribute}' means nothing to the device. A kernel declares at most [{KERNEL_ATTRIBUTE}] and [{THREADS_ATTRIBUTE}(count)].");
+                throw new KernelTranslationException($"The attribute '{attribute}' means nothing to the device. A kernel declares at most [{KERNEL_ATTRIBUTE}], [{PORTABLE_KERNEL_ATTRIBUTE}] and [{THREADS_ATTRIBUTE}(count)].");
             }
 
             if (attribute.ArgumentList?.Arguments.Count != 1 || !int.TryParse(attribute.ArgumentList.Arguments[0].Expression.ToString(), out var count) || count <= 0)

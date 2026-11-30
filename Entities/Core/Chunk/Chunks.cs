@@ -55,6 +55,12 @@ public struct Chunks
     private readonly bool m_IncludeDisabled;
 
     /// <summary>
+    /// Whether taking a layout leaves the chunks unstamped, for a writer that reports its write itself later, such as
+    /// one that dispatches the work to the device.
+    /// </summary>
+    private readonly bool m_Deferred;
+
+    /// <summary>
     /// Gets the number of chunks in this collection.
     /// </summary>
     /// <remarks>
@@ -121,7 +127,8 @@ public struct Chunks
     /// <param name="clock">The repository write clock, advanced by write-access iteration.</param>
     /// <param name="changedSince">The change version a chunk must be newer than, or <see cref="NO_CHANGE_FILTER"/>.</param>
     /// <param name="includeDisabled">Whether archetypes carrying <see cref="Disabled"/> are iterated.</param>
-    private Chunks(List<Archetype> archetypes, Allocator allocator, ComponentFilter filter, ComponentTypesMatching? matching, ChangeClock clock, long changedSince, bool includeDisabled)
+    /// <param name="deferred">Whether taking a layout leaves the chunks unstamped.</param>
+    private Chunks(List<Archetype> archetypes, Allocator allocator, ComponentFilter filter, ComponentTypesMatching? matching, ChangeClock clock, long changedSince, bool includeDisabled, bool deferred = false)
     {
         m_Archetypes = archetypes;
         m_Allocator = allocator;
@@ -130,6 +137,7 @@ public struct Chunks
         m_Clock = clock;
         m_ChangedSince = changedSince;
         m_IncludeDisabled = includeDisabled;
+        m_Deferred = deferred;
     }
 
     /// <summary>
@@ -146,7 +154,7 @@ public struct Chunks
     /// always selects it, and one captured after the write never does twice.
     /// </remarks>
     public readonly Chunks ChangedSince(long version)
-        => new(m_Archetypes, m_Allocator, m_Filter, m_Matching, m_Clock, version, m_IncludeDisabled);
+        => new(m_Archetypes, m_Allocator, m_Filter, m_Matching, m_Clock, version, m_IncludeDisabled, m_Deferred);
 
     /// <summary>
     /// Returns a read-only view of this query.
@@ -169,7 +177,63 @@ public struct Chunks
     /// list, enable or delete them.
     /// </remarks>
     public readonly Chunks IncludeDisabled()
-        => new(m_Archetypes, m_Allocator, m_Filter, m_Matching, m_Clock, m_ChangedSince, true);
+        => new(m_Archetypes, m_Allocator, m_Filter, m_Matching, m_Clock, m_ChangedSince, true, m_Deferred);
+
+    /// <summary>
+    /// Returns the same query with taking a layout leaving the chunks unstamped.
+    /// </summary>
+    /// <remarks>
+    /// A CPU iteration stamps a chunk as it takes the layout, which is the right moment for a write that already
+    /// happened. A writer whose write happens outside the iteration, such as one that records a device dispatch and
+    /// runs it later, takes its layouts from this query and reports the write with <see cref="MarkWritten"/> once the
+    /// write is finished.
+    /// </remarks>
+    /// <returns>The query.</returns>
+    public readonly Chunks Deferred()
+        => new(m_Archetypes, m_Allocator, m_Filter, m_Matching, m_Clock, m_ChangedSince, m_IncludeDisabled, true);
+
+    /// <summary>
+    /// Stamps every chunk this query matches as written now.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This is the other half of <see cref="Deferred"/>: a writer takes its layouts without stamping them, writes the
+    /// bytes some other way, and calls this once the write is finished. That is what puts the write on the repository's
+    /// timeline, so a reader with a <see cref="ChangeCursor"/> cannot miss it and cannot observe it half done.
+    /// </para>
+    /// <para>
+    /// One version is taken for the whole call, so one pass is one point in the write timeline.
+    /// </para>
+    /// </remarks>
+    public void MarkWritten()
+    {
+        if (m_Archetypes is null)
+        {
+            return;
+        }
+
+        var version = m_Clock.Next();
+
+        for (var i = 0; i < m_Archetypes.Count; i++)
+        {
+            var archetype = m_Archetypes[i];
+
+            if (!Matches(archetype))
+            {
+                continue;
+            }
+
+            var chunks = archetype.ChunkList;
+
+            for (var j = 0; j < chunks.Count; j++)
+            {
+                if (IsChanged(chunks[j]))
+                {
+                    chunks[j].MarkWritten(version);
+                }
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the components of type <typeparamref name="T"/> across all chunks in this collection, organized into contiguous snippets for efficient access.
@@ -183,7 +247,7 @@ public struct Chunks
     public ChunkLayout<T> GetLayout<T>() where T : unmanaged
     {
         var snippets = new Ulist<Snippet<T>>(Count, m_Allocator);
-        var elementCount = Fill(ref snippets, true);
+        var elementCount = Fill(ref snippets, !m_Deferred);
 
         // The element count is accumulated during the fill, so the batch does not need a second pass to compute it.
         return new ChunkLayout<T>(ref snippets, elementCount);

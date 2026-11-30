@@ -62,91 +62,41 @@ public class EntitiesForeachBenchmarks
         }
     }
 
+    private static readonly SerialNumberOperation<int> s_Scalar = new();
+
+    private static readonly SimdNumberOperation<int> s_Vector = new();
+
     [Benchmark]
-    public void ForeachSegmentsSpanWithSerial()
+    public void ForeachSegmentsSpanWithScalar()
     {
         var chunks = m_Repository.Command(s_Filter);
         using var num = chunks.GetLayout<int>();
         var segments = num.Segments;
-        var operation = SpanOperations.GetOperation<int, ISpanNumberOperation<int>>(IterationMode.Serial)!;
         for (var i = 0; i < segments.Count; i++)
         {
             var span = segments[i];
-            operation.Add(span, 1, span);
+            s_Scalar.Add(span, 1, span);
         }
     }
 
     [Benchmark]
-    public void ForeachSegmentsSpanWithSimd()
+    public void ForeachSegmentsSpanWithVector()
     {
         var chunks = m_Repository.Command(s_Filter);
         using var num = chunks.GetLayout<int>();
         var segments = num.Segments;
-        var operation = SpanOperations.GetOperation<int, ISpanNumberOperation<int>>(IterationMode.Simd)!;
         for (var i = 0; i < segments.Count; i++)
         {
             var span = segments[i];
-            operation.Add(span, 1, span);
+            s_Vector.Add(span, 1, span);
         }
     }
 
     [Benchmark]
-    public void ForeachSegmentsSpanWithParallel()
+    public void ForeachSegmentsSpanWithChunkedOperation()
     {
         var chunks = m_Repository.Command(s_Filter);
         using var num = chunks.GetLayout<int>();
-        var segments = num.Segments;
-        var operation = SpanOperations.GetOperation<int, ISpanNumberOperation<int>>(IterationMode.Parallel)!;
-        for (var i = 0; i < segments.Count; i++)
-        {
-            var span = segments[i];
-            operation.Add(span, 1, span);
-        }
-    }
-
-    [Benchmark]
-    public void ForeachSegmentsSpanWithParallelSimd()
-    {
-        var chunks = m_Repository.Command(s_Filter);
-        using var num = chunks.GetLayout<int>();
-        var segments = num.Segments;
-        var operation = SpanOperations.GetOperation<int, ISpanNumberOperation<int>>(IterationMode.Parallel | IterationMode.Simd)!;
-        for (var i = 0; i < segments.Count; i++)
-        {
-            var span = segments[i];
-            operation.Add(span, 1, span);
-        }
-    }
-
-    [Benchmark]
-    public void ForeachSegmentsSpanWithChunkedSerial()
-    {
-        var chunks = m_Repository.Command(s_Filter);
-        using var num = chunks.GetLayout<int>();
-        num.Add(IterationMode.Serial, 1);
-    }
-
-    [Benchmark]
-    public void ForeachSegmentsSpanWithChunkedSimd()
-    {
-        var chunks = m_Repository.Command(s_Filter);
-        using var num = chunks.GetLayout<int>();
-        num.Add(IterationMode.Simd, 1);
-    }
-
-    [Benchmark]
-    public void ForeachSegmentsSpanWithChunkedParallelSimd()
-    {
-        var chunks = m_Repository.Command(s_Filter);
-        using var num = chunks.GetLayout<int>();
-        num.Add(IterationMode.Parallel | IterationMode.Simd, 1);
-    }
-
-    [Benchmark]
-    public void ForeachSegmentsSpanWithChunkedParallel()
-    {
-        var chunks = m_Repository.Command(s_Filter);
-        using var num = chunks.GetLayout<int>();
-        num.Add(IterationMode.Parallel, 1);
+        num.Add(1);
     }
 }

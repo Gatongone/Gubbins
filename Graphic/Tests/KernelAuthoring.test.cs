@@ -135,10 +135,14 @@ public sealed partial class KernelAuthoringTests
         Assert.That(registry, Is.Not.Null, "the generator adds the registry the artifact build reads");
         Assert.That(registry!.GetNestedType("Kernel0", BindingFlags.NonPublic), Is.Not.Null, "the registry holds one entry per kernel");
 
-        var entry = registry.GetNestedType("Kernel0", BindingFlags.NonPublic)!;
+        // The registry holds one entry per kernel of the assembly, so the one this test is about is looked up by the
+        // name it was built under rather than by its position.
+        var entry = registry.GetNestedTypes(BindingFlags.NonPublic)
+            .FirstOrDefault(candidate =>
+                ((string?) candidate.GetField("Name", BindingFlags.NonPublic | BindingFlags.Static)?.GetRawConstantValue())?.EndsWith(".Integrate") == true);
 
-        Assert.That((string) entry.GetField("Name", BindingFlags.NonPublic | BindingFlags.Static)!.GetRawConstantValue()!, Does.EndWith(".Integrate"), "the artifact is named after the kernel");
-        Assert.That((string) entry.GetField("Hlsl", BindingFlags.NonPublic | BindingFlags.Static)!.GetRawConstantValue()!, Does.Contain("void gubbins_main"), "the HLSL entry point is a constant, so a tool reads it without running the program");
+        Assert.That(entry, Is.Not.Null, "the artifact is named after the kernel");
+        Assert.That((string) entry!.GetField("Hlsl", BindingFlags.NonPublic | BindingFlags.Static)!.GetRawConstantValue()!, Does.Contain("void gubbins_main"), "the HLSL entry point is a constant, so a tool reads it without running the program");
         Assert.That((int) entry.GetField("Threads", BindingFlags.NonPublic | BindingFlags.Static)!.GetRawConstantValue()!, Is.EqualTo(64), "the group size travels with the program");
     }
 

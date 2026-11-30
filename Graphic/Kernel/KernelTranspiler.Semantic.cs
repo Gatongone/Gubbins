@@ -170,6 +170,10 @@ public static partial class KernelTranspiler
             var gpuCompatible = compilation.GetTypeByMetadataName("Gubbins.Graphic.GpuCompatibleAttribute")
                 ?? throw new KernelTranslationException("The kernel vocabulary was not found: the compilation does not reference Gubbins.Graphic.");
 
+            // A portable kernel is one body the central processor always runs; its device projection is a bonus, so a
+            // method marked with it is a kernel here too.
+            var portableKernel = compilation.GetTypeByMetadataName("Gubbins.Span.KernelAttribute");
+
             if (kernel.MethodKind != MethodKind.Ordinary || !kernel.IsStatic)
             {
                 throw new KernelTranslationException($"'{kernel.ToDisplayString()}' is not a kernel: a kernel is a static method.");
@@ -180,16 +184,17 @@ public static partial class KernelTranspiler
                 throw new KernelTranslationException($"'{kernel.ToDisplayString()}' returns a value: a kernel writes its result to a buffer.");
             }
 
-            if (!HasAttribute(kernel, gpuKernel))
+            if (!HasAttribute(kernel, gpuKernel) && (portableKernel is null || !HasAttribute(kernel, portableKernel)))
             {
-                throw new KernelTranslationException($"'{kernel.ToDisplayString()}' is not marked [GpuKernel], so there is no kernel to translate.");
+                throw new KernelTranslationException($"'{kernel.ToDisplayString()}' is not marked [GpuKernel] or [Kernel], so there is no kernel to translate.");
             }
 
             var threads = THREADS_PER_GROUP;
 
             foreach (var attribute in kernel.GetAttributes())
             {
-                if (SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, gpuKernel))
+                if (SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, gpuKernel) ||
+                    (portableKernel is not null && SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, portableKernel)))
                 {
                     continue;
                 }
@@ -205,7 +210,7 @@ public static partial class KernelTranspiler
                     continue;
                 }
 
-                throw new KernelTranslationException($"The attribute '{attribute.AttributeClass?.Name}' means nothing to the device. A kernel declares at most [{KERNEL_ATTRIBUTE}] and [{THREADS_ATTRIBUTE}(count)].");
+                throw new KernelTranslationException($"The attribute '{attribute.AttributeClass?.Name}' means nothing to the device. A kernel declares at most [{KERNEL_ATTRIBUTE}], [Kernel] and [{THREADS_ATTRIBUTE}(count)].");
             }
 
             var reference = kernel.DeclaringSyntaxReferences.FirstOrDefault()

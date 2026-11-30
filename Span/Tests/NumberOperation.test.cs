@@ -334,42 +334,6 @@ public class SerialDoubleNumberOperationTests : DoubleNumberOperationTestsBase
 }
 
 [TestFixture]
-public class ParallelIntNumberOperationTests : IntNumberOperationTestsBase
-{
-    protected override ISpanNumberOperation<int> CreateOperation() => new ParallelNumberOperation<int>();
-}
-
-[TestFixture]
-public class ParallelLongNumberOperationTests : LongNumberOperationTestsBase
-{
-    protected override ISpanNumberOperation<long> CreateOperation() => new ParallelNumberOperation<long>();
-}
-
-[TestFixture]
-public class ParallelUintNumberOperationTests : UintNumberOperationTestsBase
-{
-    protected override ISpanNumberOperation<uint> CreateOperation() => new ParallelNumberOperation<uint>();
-}
-
-[TestFixture]
-public class ParallelUlongNumberOperationTests : UlongNumberOperationTestsBase
-{
-    protected override ISpanNumberOperation<ulong> CreateOperation() => new ParallelNumberOperation<ulong>();
-}
-
-[TestFixture]
-public class ParallelFloatNumberOperationTests : FloatNumberOperationTestsBase
-{
-    protected override ISpanNumberOperation<float> CreateOperation() => new ParallelNumberOperation<float>();
-}
-
-[TestFixture]
-public class ParallelDoubleNumberOperationTests : DoubleNumberOperationTestsBase
-{
-    protected override ISpanNumberOperation<double> CreateOperation() => new ParallelNumberOperation<double>();
-}
-
-[TestFixture]
 public class SimdIntNumberOperationTests : IntNumberOperationTestsBase
 {
     protected override ISpanNumberOperation<int> CreateOperation() => new SimdNumberOperation<int>();
@@ -405,46 +369,6 @@ public class SimdDoubleNumberOperationTests : DoubleNumberOperationTestsBase
     protected override ISpanNumberOperation<double> CreateOperation() => new SimdNumberOperation<double>();
 }
 
-[TestFixture]
-public class ParallelSimdIntNumberOperationTests : IntNumberOperationTestsBase
-{
-    protected override ISpanNumberOperation<int> CreateOperation() => new ParallelSimdNumberOperation<int>();
-}
-
-[TestFixture]
-public class ParallelSimdLongNumberOperationTests : LongNumberOperationTestsBase
-{
-    protected override ISpanNumberOperation<long> CreateOperation() => new ParallelSimdNumberOperation<long>();
-}
-
-[TestFixture]
-public class ParallelSimdUintNumberOperationTests : UintNumberOperationTestsBase
-{
-    protected override ISpanNumberOperation<uint> CreateOperation() => new ParallelSimdNumberOperation<uint>();
-}
-
-[TestFixture]
-public class ParallelSimdUlongNumberOperationTests : UlongNumberOperationTestsBase
-{
-    protected override ISpanNumberOperation<ulong> CreateOperation() => new ParallelSimdNumberOperation<ulong>();
-}
-
-[TestFixture]
-public class ParallelSimdFloatNumberOperationTests : FloatNumberOperationTestsBase
-{
-    protected override ISpanNumberOperation<float> CreateOperation() => new ParallelSimdNumberOperation<float>();
-}
-
-[TestFixture]
-public class ParallelSimdDoubleNumberOperationTests : DoubleNumberOperationTestsBase
-{
-    protected override ISpanNumberOperation<double> CreateOperation() => new ParallelSimdNumberOperation<double>();
-}
-
-/// <summary>
-/// Exercises the comparison surface that now lives on the number operation interfaces: whole-span equality,
-/// sequence ordering, the element-wise masks and the masked arithmetic that consumes those masks.
-/// </summary>
 public abstract class ComparisonOperationTestsBase<T> where T : unmanaged
 {
     protected abstract ISpanEquals<T> CreateEquals();
@@ -453,8 +377,6 @@ public abstract class ComparisonOperationTestsBase<T> where T : unmanaged
 
     protected abstract ISpanNumberOperation<T> CreateNumber();
 
-    /// <summary>The registry mask this fixture's implementation was registered under.</summary>
-    protected abstract IterationMode Mode { get; }
 
     protected abstract T[] CreateLeft();
 
@@ -849,9 +771,9 @@ public abstract class ComparisonOperationTestsBase<T> where T : unmanaged
     [Test]
     public void Registry_ShouldResolveComparisonAndMaskedOperations()
     {
-        Assert.That(SpanOperations.GetOperation<T, ISpanEquals<T>>(Mode), Is.Not.Null);
-        Assert.That(SpanOperations.GetOperation<T, ISpanCompare<T>>(Mode), Is.Not.Null);
-        Assert.That(SpanOperations.GetOperation<T, ISpanNumberOperation<T>>(Mode), Is.Not.Null);
+        Assert.That(SpanOperations.GetOperation<T, ISpanEquals<T>>(), Is.Not.Null);
+        Assert.That(SpanOperations.GetOperation<T, ISpanCompare<T>>(), Is.Not.Null);
+        Assert.That(SpanOperations.GetOperation<T, ISpanNumberOperation<T>>(), Is.Not.Null);
     }
 
     private static int ExpectedCompare(T[] left, T[] right)
@@ -1087,21 +1009,6 @@ public class SerialIntComparisonTests : IntComparisonTestsBase
 
     protected override ISpanNumberOperation<int> CreateNumber() => operation;
 
-    protected override IterationMode Mode => IterationMode.Serial;
-}
-
-[TestFixture]
-public class ParallelIntComparisonTests : IntComparisonTestsBase
-{
-    private readonly ParallelNumberOperation<int> operation = new();
-
-    protected override ISpanEquals<int> CreateEquals() => operation;
-
-    protected override ISpanCompare<int> CreateCompare() => operation;
-
-    protected override ISpanNumberOperation<int> CreateNumber() => operation;
-
-    protected override IterationMode Mode => IterationMode.Parallel;
 }
 
 [TestFixture]
@@ -1115,21 +1022,6 @@ public class SimdIntComparisonTests : IntComparisonTestsBase
 
     protected override ISpanNumberOperation<int> CreateNumber() => operation;
 
-    protected override IterationMode Mode => IterationMode.Simd;
-}
-
-[TestFixture]
-public class ParallelSimdIntComparisonTests : IntComparisonTestsBase
-{
-    private readonly ParallelSimdNumberOperation<int> operation = new();
-
-    protected override ISpanEquals<int> CreateEquals() => operation;
-
-    protected override ISpanCompare<int> CreateCompare() => operation;
-
-    protected override ISpanNumberOperation<int> CreateNumber() => operation;
-
-    protected override IterationMode Mode => IterationMode.Parallel | IterationMode.Simd;
 }
 
 [TestFixture]
@@ -1143,21 +1035,6 @@ public class SerialUintComparisonTests : UintComparisonTestsBase
 
     protected override ISpanNumberOperation<uint> CreateNumber() => operation;
 
-    protected override IterationMode Mode => IterationMode.Serial;
-}
-
-[TestFixture]
-public class ParallelUintComparisonTests : UintComparisonTestsBase
-{
-    private readonly ParallelNumberOperation<uint> operation = new();
-
-    protected override ISpanEquals<uint> CreateEquals() => operation;
-
-    protected override ISpanCompare<uint> CreateCompare() => operation;
-
-    protected override ISpanNumberOperation<uint> CreateNumber() => operation;
-
-    protected override IterationMode Mode => IterationMode.Parallel;
 }
 
 [TestFixture]
@@ -1171,21 +1048,6 @@ public class SimdUintComparisonTests : UintComparisonTestsBase
 
     protected override ISpanNumberOperation<uint> CreateNumber() => operation;
 
-    protected override IterationMode Mode => IterationMode.Simd;
-}
-
-[TestFixture]
-public class ParallelSimdUintComparisonTests : UintComparisonTestsBase
-{
-    private readonly ParallelSimdNumberOperation<uint> operation = new();
-
-    protected override ISpanEquals<uint> CreateEquals() => operation;
-
-    protected override ISpanCompare<uint> CreateCompare() => operation;
-
-    protected override ISpanNumberOperation<uint> CreateNumber() => operation;
-
-    protected override IterationMode Mode => IterationMode.Parallel | IterationMode.Simd;
 }
 
 [TestFixture]
@@ -1199,21 +1061,6 @@ public class SerialLongComparisonTests : LongComparisonTestsBase
 
     protected override ISpanNumberOperation<long> CreateNumber() => operation;
 
-    protected override IterationMode Mode => IterationMode.Serial;
-}
-
-[TestFixture]
-public class ParallelLongComparisonTests : LongComparisonTestsBase
-{
-    private readonly ParallelNumberOperation<long> operation = new();
-
-    protected override ISpanEquals<long> CreateEquals() => operation;
-
-    protected override ISpanCompare<long> CreateCompare() => operation;
-
-    protected override ISpanNumberOperation<long> CreateNumber() => operation;
-
-    protected override IterationMode Mode => IterationMode.Parallel;
 }
 
 [TestFixture]
@@ -1227,21 +1074,6 @@ public class SimdLongComparisonTests : LongComparisonTestsBase
 
     protected override ISpanNumberOperation<long> CreateNumber() => operation;
 
-    protected override IterationMode Mode => IterationMode.Simd;
-}
-
-[TestFixture]
-public class ParallelSimdLongComparisonTests : LongComparisonTestsBase
-{
-    private readonly ParallelSimdNumberOperation<long> operation = new();
-
-    protected override ISpanEquals<long> CreateEquals() => operation;
-
-    protected override ISpanCompare<long> CreateCompare() => operation;
-
-    protected override ISpanNumberOperation<long> CreateNumber() => operation;
-
-    protected override IterationMode Mode => IterationMode.Parallel | IterationMode.Simd;
 }
 
 [TestFixture]
@@ -1255,21 +1087,6 @@ public class SerialUlongComparisonTests : UlongComparisonTestsBase
 
     protected override ISpanNumberOperation<ulong> CreateNumber() => operation;
 
-    protected override IterationMode Mode => IterationMode.Serial;
-}
-
-[TestFixture]
-public class ParallelUlongComparisonTests : UlongComparisonTestsBase
-{
-    private readonly ParallelNumberOperation<ulong> operation = new();
-
-    protected override ISpanEquals<ulong> CreateEquals() => operation;
-
-    protected override ISpanCompare<ulong> CreateCompare() => operation;
-
-    protected override ISpanNumberOperation<ulong> CreateNumber() => operation;
-
-    protected override IterationMode Mode => IterationMode.Parallel;
 }
 
 [TestFixture]
@@ -1283,21 +1100,6 @@ public class SimdUlongComparisonTests : UlongComparisonTestsBase
 
     protected override ISpanNumberOperation<ulong> CreateNumber() => operation;
 
-    protected override IterationMode Mode => IterationMode.Simd;
-}
-
-[TestFixture]
-public class ParallelSimdUlongComparisonTests : UlongComparisonTestsBase
-{
-    private readonly ParallelSimdNumberOperation<ulong> operation = new();
-
-    protected override ISpanEquals<ulong> CreateEquals() => operation;
-
-    protected override ISpanCompare<ulong> CreateCompare() => operation;
-
-    protected override ISpanNumberOperation<ulong> CreateNumber() => operation;
-
-    protected override IterationMode Mode => IterationMode.Parallel | IterationMode.Simd;
 }
 
 [TestFixture]
@@ -1311,21 +1113,6 @@ public class SerialFloatComparisonTests : FloatComparisonTestsBase
 
     protected override ISpanNumberOperation<float> CreateNumber() => operation;
 
-    protected override IterationMode Mode => IterationMode.Serial;
-}
-
-[TestFixture]
-public class ParallelFloatComparisonTests : FloatComparisonTestsBase
-{
-    private readonly ParallelNumberOperation<float> operation = new();
-
-    protected override ISpanEquals<float> CreateEquals() => operation;
-
-    protected override ISpanCompare<float> CreateCompare() => operation;
-
-    protected override ISpanNumberOperation<float> CreateNumber() => operation;
-
-    protected override IterationMode Mode => IterationMode.Parallel;
 }
 
 [TestFixture]
@@ -1339,21 +1126,6 @@ public class SimdFloatComparisonTests : FloatComparisonTestsBase
 
     protected override ISpanNumberOperation<float> CreateNumber() => operation;
 
-    protected override IterationMode Mode => IterationMode.Simd;
-}
-
-[TestFixture]
-public class ParallelSimdFloatComparisonTests : FloatComparisonTestsBase
-{
-    private readonly ParallelSimdNumberOperation<float> operation = new();
-
-    protected override ISpanEquals<float> CreateEquals() => operation;
-
-    protected override ISpanCompare<float> CreateCompare() => operation;
-
-    protected override ISpanNumberOperation<float> CreateNumber() => operation;
-
-    protected override IterationMode Mode => IterationMode.Parallel | IterationMode.Simd;
 }
 
 [TestFixture]
@@ -1367,21 +1139,6 @@ public class SerialDoubleComparisonTests : DoubleComparisonTestsBase
 
     protected override ISpanNumberOperation<double> CreateNumber() => operation;
 
-    protected override IterationMode Mode => IterationMode.Serial;
-}
-
-[TestFixture]
-public class ParallelDoubleComparisonTests : DoubleComparisonTestsBase
-{
-    private readonly ParallelNumberOperation<double> operation = new();
-
-    protected override ISpanEquals<double> CreateEquals() => operation;
-
-    protected override ISpanCompare<double> CreateCompare() => operation;
-
-    protected override ISpanNumberOperation<double> CreateNumber() => operation;
-
-    protected override IterationMode Mode => IterationMode.Parallel;
 }
 
 [TestFixture]
@@ -1395,21 +1152,6 @@ public class SimdDoubleComparisonTests : DoubleComparisonTestsBase
 
     protected override ISpanNumberOperation<double> CreateNumber() => operation;
 
-    protected override IterationMode Mode => IterationMode.Simd;
-}
-
-[TestFixture]
-public class ParallelSimdDoubleComparisonTests : DoubleComparisonTestsBase
-{
-    private readonly ParallelSimdNumberOperation<double> operation = new();
-
-    protected override ISpanEquals<double> CreateEquals() => operation;
-
-    protected override ISpanCompare<double> CreateCompare() => operation;
-
-    protected override ISpanNumberOperation<double> CreateNumber() => operation;
-
-    protected override IterationMode Mode => IterationMode.Parallel | IterationMode.Simd;
 }
 
 [TestFixture]
@@ -1430,11 +1172,11 @@ public class SpanOperationsRegistrationTests
         var earlier = new MarkerOperation();
         var front = new MarkerOperation();
 
-        SpanOperations.RegisterSpanOperation(earlier, IterationMode.Serial);
-        SpanOperations.RegisterSpanOperation(front, IterationMode.Serial, front: true);
+        SpanOperations.RegisterSpanOperation(earlier);
+        SpanOperations.RegisterSpanOperation(front, front: true);
 
         Assert.That(
-            SpanOperations.GetOperation<FrontMarker, ISpanOperation<FrontMarker>>(IterationMode.Serial),
+            SpanOperations.GetOperation<FrontMarker, ISpanOperation<FrontMarker>>(),
             Is.SameAs(front));
     }
 }
@@ -1448,8 +1190,6 @@ public class SpanOperationAllocationTests
     {
         var serial = new SerialNumberOperation<int>();
         var simd = new SimdNumberOperation<int>();
-        var parallel = new ParallelNumberOperation<int>();
-        var parallelSimd = new ParallelSimdNumberOperation<int>();
 
         var left = new int[64];
         var right = new int[64];
@@ -1477,9 +1217,6 @@ public class SpanOperationAllocationTests
             simd.EqualsAll(left, right);
             simd.AddMasked(left, 1, result, mask);
             simd.MaxMasked(left, right, result, mask);
-            parallel.Compare(left, right);
-            parallel.Add(left, 1, result);
-            parallelSimd.AddMasked(left, 1, result, mask);
         }
 
         var before = GC.GetAllocatedBytesForCurrentThread();
@@ -1496,58 +1233,9 @@ public class SpanOperationAllocationTests
             simd.EqualsAll(left, right);
             simd.AddMasked(left, 1, result, mask);
             simd.MaxMasked(left, right, result, mask);
-            parallel.Compare(left, right);
-            parallel.Add(left, 1, result);
-            parallelSimd.AddMasked(left, 1, result, mask);
         }
 
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-        Assert.That(allocated, Is.Zero);
-    }
-}
-#endif
-
-#if NET8_0_OR_GREATER
-[TestFixture]
-public class SpanOperationLargeAllocationTests
-{
-    [Test]
-    public void ParallelComparisonCalls_ShouldNotAllocatePerCallAfterWarmUp()
-    {
-        const int count = 70_000;
-        var parallel = new ParallelNumberOperation<int>();
-        var left = new int[count];
-        var right = new int[count];
-        var result = new int[count];
-        var mask = new bool[count];
-        for (var i = 0; i < count; i++)
-        {
-            left[i] = i;
-            right[i] = count - i;
-            mask[i] = i % 3 == 0;
-        }
-
-        // The first dispatch rents worker state from the pools; measure only after that warm-up.
-        parallel.EqualsAll(left, left);
-        parallel.Compare(left, right);
-        parallel.Add(left, 1, result);
-        parallel.AddMasked(left, 1, result, mask);
-
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        parallel.EqualsAll(left, left);
-        var afterEquals = GC.GetAllocatedBytesForCurrentThread();
-        parallel.Compare(left, right);
-        var afterCompare = GC.GetAllocatedBytesForCurrentThread();
-        parallel.Add(left, 1, result);
-        var afterAdd = GC.GetAllocatedBytesForCurrentThread();
-        parallel.AddMasked(left, 1, result, mask);
-        var afterAddMasked = GC.GetAllocatedBytesForCurrentThread();
-
-        TestContext.WriteLine(
-            $"EqualsAll={afterEquals - before} Compare={afterCompare - afterEquals} " +
-            $"Add={afterAdd - afterCompare} AddMasked={afterAddMasked - afterAdd}");
-
-        var allocated = afterAddMasked - before;
         Assert.That(allocated, Is.Zero);
     }
 }

@@ -1830,7 +1830,7 @@ public static unsafe class Square
         const int count = 256;
 
         using var memory = device.CreateMemory();
-        using var kernel = GpuKernel.LoadFromDirectory(device, directory, "Scaled");
+        using var kernel = GpuKernel.LoadFromDirectory(device, directory, "Scaled", GpuKernel.KernelEntryPoint, new KernelShape(2, true));
 
         Assert.That(kernel, Is.Not.Null, $"{name}: the structure kernel was loaded");
 

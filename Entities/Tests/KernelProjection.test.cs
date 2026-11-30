@@ -1,0 +1,158 @@
+using Gubbins.Span;
+
+namespace Gubbins.Entities.Tests;
+
+/// <summary>
+/// A velocity component used by the kernel projection tests.
+/// </summary>
+public struct KernelVelocity
+{
+    /// <summary>The velocity along one axis.</summary>
+    public float Value;
+}
+
+/// <summary>
+/// A position component used by the kernel projection tests.
+/// </summary>
+public struct KernelPosition
+{
+    /// <summary>The position along one axis.</summary>
+    public float Value;
+}
+
+/// <summary>
+/// Kernels declared the way a game declares them, plus the entity projection the generator emits beside each one.
+/// </summary>
+public static partial class KernelSystems
+{
+    /// <summary>
+    /// The sum observed by <see cref="Observe"/>. This field exists only so the read-only projection has something to
+    /// prove it ran; a device-portable kernel would not touch static state.
+    /// </summary>
+    public static float Observed;
+
+    /// <summary>
+    /// Reads one column and writes another.
+    /// </summary>
+    /// <param name="i">The element index.</param>
+    /// <param name="velocity">The column read.</param>
+    /// <param name="position">The column written.</param>
+    /// <param name="delta">The scale applied to every element.</param>
+    [Kernel]
+    public static void Integrate(int i, ReadOnlySpan<KernelVelocity> velocity, Span<KernelPosition> position, float delta)
+    {
+        position[i] = new KernelPosition { Value = position[i].Value + velocity[i].Value * delta };
+    }
+
+    /// <summary>
+    /// Reads one column and writes nothing, so its projection asks for the read side of the repository.
+    /// </summary>
+    /// <param name="i">The element index.</param>
+    /// <param name="velocity">The column read.</param>
+    [Kernel]
+    public static void Observe(int i, ReadOnlySpan<KernelVelocity> velocity)
+    {
+        Observed += velocity[i].Value;
+    }
+}
+
+/// <summary>
+/// Exercises the entity projection of a kernel: the overload whose iteration space is the matched entities.
+/// </summary>
+[TestFixture]
+public sealed class KernelEntityProjectionTests
+{
+    private const int CHUNK_SIZE = 256;
+    private const int ENTITY_COUNT = 1_000;
+
+    private static EntityRepository CreateRepository()
+    {
+        var repository = new EntityRepository(TestAllocator.Shared, CHUNK_SIZE);
+        for (var i = 0; i < ENTITY_COUNT; i++)
+        {
+            repository.Insert(new KernelVelocity { Value = 2f }, new KernelPosition { Value = 10f });
+        }
+
+        return repository;
+    }
+
+    /// <summary>
+    /// The projection derives the component set from the signature and runs the kernel over every matched entity.
+    /// </summary>
+    [Test]
+    public void EntityProjection_ShouldRunOverEveryMatchingEntity()
+    {
+        using var repository = CreateRepository();
+
+        KernelSystems.Integrate(repository, 3f);
+
+        var chunks = repository.Command(new ComponentFilter().Include<KernelPosition>());
+        using var positions = chunks.GetLayout<KernelPosition>();
+        var elements = positions.Elements;
+
+        Assert.That(elements.Count, Is.EqualTo(ENTITY_COUNT));
+        for (var i = 0; i < elements.Count; i++)
+        {
+            Assert.That(elements[i].Value, Is.EqualTo(16f));
+        }
+    }
+
+    /// <summary>
+    /// Only the entities that carry both declared columns are visited, which is what the generated filter encodes.
+    /// </summary>
+    [Test]
+    public void EntityProjection_ShouldSkipEntitiesWithoutEveryColumn()
+    {
+        using var repository = new EntityRepository(TestAllocator.Shared, CHUNK_SIZE);
+        for (var i = 0; i < 10; i++)
+        {
+            repository.Insert(new KernelVelocity { Value = 2f }, new KernelPosition { Value = 10f });
+        }
+
+        for (var i = 0; i < 90; i++)
+        {
+            // A position with no velocity: the kernel declares both, so these entities are not matched.
+            repository.Insert(new KernelPosition { Value = 10f });
+        }
+
+        KernelSystems.Integrate(repository, 1f);
+
+        var chunks = repository.Command(new ComponentFilter().Include<KernelPosition>());
+        using var positions = chunks.GetLayout<KernelPosition>();
+        var elements = positions.Elements;
+
+        Assert.That(elements.Count, Is.EqualTo(100));
+
+        var advanced = 0;
+        var untouched = 0;
+        for (var i = 0; i < elements.Count; i++)
+        {
+            if (elements[i].Value == 12f)
+            {
+                advanced++;
+            }
+            else if (elements[i].Value == 10f)
+            {
+                untouched++;
+            }
+        }
+
+        Assert.That(advanced, Is.EqualTo(10));
+        Assert.That(untouched, Is.EqualTo(90));
+    }
+
+    /// <summary>
+    /// A kernel that only reads asks for the read side of the repository, so the query interface is enough to call it.
+    /// </summary>
+    [Test]
+    public void EntityProjection_ShouldTakeTheQueryInterfaceWhenNothingIsWritten()
+    {
+        using var repository = CreateRepository();
+        KernelSystems.Observed = 0f;
+
+        IEntityQuery query = repository;
+        KernelSystems.Observe(query);
+
+        Assert.That(KernelSystems.Observed, Is.EqualTo(ENTITY_COUNT * 2f));
+    }
+}

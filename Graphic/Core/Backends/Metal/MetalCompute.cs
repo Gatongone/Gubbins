@@ -18,6 +18,7 @@ internal sealed unsafe class MetalCompute : IDisposable
     private nint m_Pipeline;
     private string m_Error = string.Empty;
     private bool m_Disposed;
+    private KernelShape m_Shape = KernelShape.OneReadOneWrite;
 
     /// <param name="device">The <c>MTLDevice</c> to run on.</param>
     /// <param name="queue">The queue to submit to.</param>
@@ -38,8 +39,9 @@ internal sealed unsafe class MetalCompute : IDisposable
     /// <param name="path">The file the library is loaded from.</param>
     /// <param name="function">The kernel function to run.</param>
     /// <returns><see langword="true"/> if the pipeline state was created.</returns>
-    internal bool SetPipeline(string path, string function)
+    internal bool SetPipeline(string path, string function, KernelShape shape)
     {
+        m_Shape = shape;
         if (m_Disposed || path.Length == 0 || function.Length == 0)
         {
             return false;
@@ -95,7 +97,7 @@ internal sealed unsafe class MetalCompute : IDisposable
     /// <param name="source">The source.</param>
     /// <param name="function">The kernel function to run.</param>
     /// <returns><see langword="true"/> if the pipeline state was created.</returns>
-    internal bool SetPipelineFromSource(string source, string function)
+    internal bool SetPipelineFromSource(string source, string function, KernelShape shape)
     {
         if (m_Disposed || source.Length == 0 || function.Length == 0)
         {
@@ -107,6 +109,26 @@ internal sealed unsafe class MetalCompute : IDisposable
 
         return SetPipeline(library, function);
     }
+
+    /// <summary>
+    /// Runs the loaded pipeline over two buffers, which is the shape every backend binds.
+    /// </summary>
+    /// <param name="sourceBuffer">The block the kernel reads.</param>
+    /// <param name="sourceOffset">The offset of that block inside its buffer.</param>
+    /// <param name="destinationBuffer">The block the kernel writes.</param>
+    /// <param name="destinationOffset">The offset of that block inside its buffer.</param>
+    /// <param name="parametersBuffer">The structure the kernel takes, or zero when it takes none.</param>
+    /// <param name="parametersOffset">The offset of that structure inside it.</param>
+    /// <param name="lengthsBuffer">The <c>MTLBuffer</c> the counts are read from, or zero.</param>
+    /// <param name="lengthsOffset">The offset of the counts inside it.</param>
+    /// <param name="groups">The number of thread groups on the x axis.</param>
+    /// <param name="threadsPerGroup">The threads in a group.</param>
+    /// <returns><see langword="true"/> if the dispatch ran to completion.</returns>
+    internal bool Dispatch(nint sourceBuffer, nuint sourceOffset, nint destinationBuffer, nuint destinationOffset, nint parametersBuffer, nuint parametersOffset, nint lengthsBuffer, nuint lengthsOffset, uint groups, uint threadsPerGroup)
+        => Dispatch(
+            stackalloc nint[] { sourceBuffer, destinationBuffer },
+            stackalloc nuint[] { sourceOffset, destinationOffset },
+            parametersBuffer, parametersOffset, lengthsBuffer, lengthsOffset, groups, threadsPerGroup);
 
     /// <summary>
     /// Runs the loaded pipeline over two buffers.
@@ -122,9 +144,9 @@ internal sealed unsafe class MetalCompute : IDisposable
     /// <param name="groups">The number of thread groups on the x axis.</param>
     /// <param name="threadsPerGroup">The threads in a group.</param>
     /// <returns><see langword="true"/> if the dispatch ran to completion.</returns>
-    internal bool Dispatch(nint sourceBuffer, nuint sourceOffset, nint destinationBuffer, nuint destinationOffset, nint parametersBuffer, nuint parametersOffset, nint lengthsBuffer, nuint lengthsOffset, uint groups, uint threadsPerGroup)
+    internal bool Dispatch(ReadOnlySpan<nint> buffers, ReadOnlySpan<nuint> offsets, nint parametersBuffer, nuint parametersOffset, nint lengthsBuffer, nuint lengthsOffset, uint groups, uint threadsPerGroup)
     {
-        if (m_Disposed || m_Pipeline == 0 || sourceBuffer == 0 || destinationBuffer == 0 || groups == 0 || threadsPerGroup == 0)
+        if (m_Disposed || m_Pipeline == 0 || buffers.Length != m_Shape.Buffers || groups == 0 || threadsPerGroup == 0)
         {
             return false;
         }
@@ -149,24 +171,22 @@ internal sealed unsafe class MetalCompute : IDisposable
             }
 
             MetalApi.SetComputePipelineState(encoder, m_Pipeline);
-            MetalApi.SetBuffer(encoder, sourceBuffer, sourceOffset, 0);
-            MetalApi.SetBuffer(encoder, destinationBuffer, destinationOffset, 1);
 
-            // The block of the structure a kernel takes is bound after the buffers, and the counts after it when it is there.
-            if (parametersBuffer != 0)
+            for (var index = 0; index < buffers.Length; index++)
             {
-                MetalApi.SetBuffer(encoder, parametersBuffer, parametersOffset, 2);
-
-                if (lengthsBuffer != 0)
-                {
-                    MetalApi.SetBuffer(encoder, lengthsBuffer, lengthsOffset, 3);
-                }
-            }
-            else if (lengthsBuffer != 0)
-            {
-                MetalApi.SetBuffer(encoder, lengthsBuffer, lengthsOffset, 2);
+                MetalApi.SetBuffer(encoder, buffers[index], offsets[index], (nuint)index);
             }
 
+            // The structure a kernel takes and the counts are bound after the buffers, at the slots the shape gives.
+            if (m_Shape.HasParameters && parametersBuffer != 0)
+            {
+                MetalApi.SetBuffer(encoder, parametersBuffer, parametersOffset, (nuint)m_Shape.ParametersBinding);
+            }
+
+            if (lengthsBuffer != 0)
+            {
+                MetalApi.SetBuffer(encoder, lengthsBuffer, lengthsOffset, (nuint)m_Shape.LengthsBinding);
+            }
             var threadgroups = new MetalSize { Width = groups, Height = 1, Depth = 1 };
             var threads = new MetalSize { Width = threadsPerGroup, Height = 1, Depth = 1 };
             MetalApi.DispatchThreadgroups(encoder, threadgroups, threads);
@@ -211,4 +231,3 @@ internal sealed unsafe class MetalCompute : IDisposable
         }
     }
 }
-
