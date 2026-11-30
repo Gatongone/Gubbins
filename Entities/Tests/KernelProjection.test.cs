@@ -54,6 +54,18 @@ public static partial class KernelSystems
     {
         Observed += velocity[i].Value;
     }
+
+    /// <summary>
+    /// Scales a column of one element type, which is the body the entity projection can run a vector at a time.
+    /// </summary>
+    /// <param name="i">The element index.</param>
+    /// <param name="value">The column written in place.</param>
+    /// <param name="factor">The scale applied to every element.</param>
+    [Pass]
+    public static void Drift(int i, Span<float> value, float factor)
+    {
+        value[i] *= factor;
+    }
 }
 
 /// <summary>
@@ -154,5 +166,74 @@ public sealed class KernelEntityProjectionTests
         KernelSystems.Observe(query);
 
         Assert.That(KernelSystems.Observed, Is.EqualTo(ENTITY_COUNT * 2f));
+    }
+
+    /// <summary>
+    /// A column of one element type over a range long enough to fill whole vectors and leave a remainder still lands
+    /// on the value the kernel computes.
+    /// </summary>
+    [Test]
+    public void EntityProjection_ShouldRunAVectorAtATime()
+    {
+        const int count = 1_001;
+
+        using var repository = new EntityRepository(TestAllocator.Shared, CHUNK_SIZE);
+        for (var i = 0; i < count; i++)
+        {
+            repository.Insert(2f);
+        }
+
+        KernelSystems.Drift(repository, 2.5f);
+
+        var chunks = repository.Command(new ComponentFilter().Include<float>());
+        using var values = chunks.GetLayout<float>();
+        var elements = values.Elements;
+
+        Assert.That(elements.Count, Is.EqualTo(count));
+        for (var i = 0; i < elements.Count; i++)
+        {
+            Assert.That(elements[i], Is.EqualTo(5f));
+        }
+    }
+
+    /// <summary>
+    /// A world long enough to be worth a wake-up runs a pure kernel over segments on the worker pool, and every
+    /// entity is still advanced exactly once.
+    /// </summary>
+    [Test]
+    public void EntityProjection_ShouldChunkALongWorld()
+    {
+        const int count = 300_000;
+
+        using var repository = new EntityRepository(TestAllocator.Shared, CHUNK_SIZE);
+        for (var i = 0; i < count; i++)
+        {
+            repository.Insert(new KernelVelocity { Value = 2f }, new KernelPosition { Value = 10f });
+        }
+
+        KernelSystems.Integrate(repository, 3f);
+
+        var chunks = repository.Command(new ComponentFilter().Include<KernelPosition>());
+        using var positions = chunks.GetLayout<KernelPosition>();
+        var elements = positions.Elements;
+
+        Assert.That(elements.Count, Is.EqualTo(count));
+
+        var expected = 0;
+        var untouched = 0;
+        for (var i = 0; i < elements.Count; i++)
+        {
+            if (elements[i].Value == 16f)
+            {
+                expected++;
+            }
+            else
+            {
+                untouched++;
+            }
+        }
+
+        Assert.That(expected, Is.EqualTo(count), "every entity is advanced exactly once");
+        Assert.That(untouched, Is.Zero);
     }
 }

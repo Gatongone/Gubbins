@@ -80,12 +80,10 @@ internal static class ParallelSimdExecutor
         ParallelChunks(length, new ChunkActionState(body), static (start, len, state) => state.Body(start, len));
 
     /// <summary>
-    /// Minimum number of elements each worker must own before spawning it is worth the wake-up cost.
-    /// The worker count is derived from the work length, so a short span runs inline and a long span scales up
-    /// to the number of pool threads instead of always waking every worker.
+    /// Splits <paramref name="length"/> over the workers the length earns, which is one worker per
+    /// <see cref="ParallelRange.ElementsPerWorker"/> elements: a short span runs inline and a long one scales up to the
+    /// number of pool threads instead of always waking every worker.
     /// </summary>
-    private const int MIN_ELEMENTS_PER_WORKER = 32_768;
-
     public static void ParallelChunks<TState>(int length, TState state, Action<int, int, TState> body)
     {
         if (length <= 0)
@@ -93,8 +91,7 @@ internal static class ParallelSimdExecutor
             return;
         }
 
-        var threadCount = ParallelWorkerPool.ThreadCount;
-        ParallelChunks(length, Math.Min(threadCount, length / MIN_ELEMENTS_PER_WORKER), state, body);
+        ParallelChunks(length, ParallelRange.WorkersFor(length), state, body);
     }
 
     /// <summary>

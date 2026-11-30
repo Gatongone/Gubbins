@@ -53,9 +53,12 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         if (readOnlySpan is null || span is null || entityQuery is null || entityCommand is null) return;
 
         var files = new Dictionary<INamedTypeSymbol, Projection>(SymbolEqualityComparer.Default);
+        var seen = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
 
-        foreach (var method in receiver.Methods.Distinct(SymbolEqualityComparer.Default).Cast<IMethodSymbol>())
+        foreach (var candidate in receiver.Candidates)
         {
+            var method = candidate.Method;
+            if (!seen.Add(method)) continue;
             if (!TryDescribe(method, readOnlySpan, span, out var kernel)) continue;
 
             var owner = method.ContainingType;
@@ -68,7 +71,7 @@ public sealed class KernelEntityGenerator : ISourceGenerator
                 files.Add(owner, projection);
             }
 
-            AppendProjection(projection, kernel, entityQuery, entityCommand);
+            AppendProjection(projection, kernel, entityQuery, entityCommand, candidate.Vector, candidate.Chunky);
 
             if (gpu is not null && runner is not null)
             {
@@ -187,7 +190,9 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         Projection projection,
         Kernel kernel,
         INamedTypeSymbol entityQuery,
-        INamedTypeSymbol entityCommand)
+        INamedTypeSymbol entityCommand,
+        VectorPlan? plan,
+        bool chunky)
     {
         var builder = projection.Source;
         var indent = projection.Indent;
@@ -213,6 +218,27 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         builder.AppendLine(indent + "/// <summary>");
         builder.AppendLine(indent + "/// Runs <c>" + method.Name + "</c> over every entity that has the columns it declares.");
         builder.AppendLine(indent + "/// </summary>");
+        builder.AppendLine(indent + "/// <remarks>");
+        if (chunky)
+        {
+            builder.AppendLine(indent + "/// A segment of a column is contiguous, so a segment is where the work is split: a world long enough to");
+            builder.AppendLine(indent + "/// be worth it hands segments to the worker pool, and a short one stays on the calling thread. A chunk");
+            builder.AppendLine(indent + "/// takes its own spans from the layout, which is what lets it cross a thread boundary, because a span");
+            builder.AppendLine(indent + "/// cannot.");
+        }
+        else
+        {
+            builder.AppendLine(indent + "/// The body reaches beyond the columns it declares, so every segment runs on the calling thread and the");
+            builder.AppendLine(indent + "/// entities are visited in the order the query returns them.");
+        }
+
+        if (plan is not null)
+        {
+            builder.AppendLine(indent + "/// A body that is a single elementwise assignment also runs a vector at a time over a segment, and");
+            builder.AppendLine(indent + "/// <c>" + method.Name + "</c> itself runs the elements the vectors do not cover.");
+        }
+
+        builder.AppendLine(indent + "/// </remarks>");
         builder.AppendLine(indent + "/// <param name=\"repository\">The repository the entities are read from.</param>");
         foreach (var extra in kernel.Extras)
         {
@@ -249,13 +275,74 @@ public sealed class KernelEntityGenerator : ISourceGenerator
             segmentCount = "global::System.Math.Min(" + segmentCount + ", segments" + index + ".Count)";
         }
 
+        var stateName = "__" + method.Name + "_" + StableSuffix(method) + "Segments";
+
+        if (chunky)
+        {
+            // Splitting the range is only worth a wake-up once there are enough elements in it, and the number of
+            // entities a segment holds is a property of the archetype rather than of the query, so it is counted here.
+            builder.AppendLine(body + "var __elements = 0;");
+            builder.AppendLine(body + "for (var segment = 0; segment < " + segmentCount + "; segment++)");
+            builder.AppendLine(body + "{");
+            builder.AppendLine(body + "    __elements += segments0[segment].Length;");
+            builder.AppendLine(body + "}");
+            builder.AppendLine();
+            builder.AppendLine(body + "if (__elements >= global::Gubbins.Span.ParallelRange.ChunkingThreshold)");
+            builder.AppendLine(body + "{");
+            builder.AppendLine(body + "    global::Gubbins.Span.ParallelRange.For(");
+            builder.AppendLine(body + "        " + segmentCount + ",");
+            builder.AppendLine(body + "        global::Gubbins.Span.ParallelRange.WorkersFor(__elements),");
+            builder.AppendLine(body + "        new " + stateName + "(" + string.Join(", ", StateArguments(kernel)) + "),");
+            builder.AppendLine(body + "        static (start, count, state) =>");
+            builder.AppendLine(body + "        {");
+
+            for (var index = 0; index < kernel.Columns.Count; index++)
+            {
+                builder.AppendLine(body + "            var chunkSegments" + index + " = state.column" + index + ".Segments;");
+            }
+
+            builder.AppendLine();
+            builder.AppendLine(body + "            for (var segment = start; segment < start + count; segment++)");
+            builder.AppendLine(body + "            {");
+            AppendSegmentBody(builder, body + "                ", kernel, plan, "chunkSegments", "state.");
+            builder.AppendLine(body + "            }");
+            builder.AppendLine(body + "        });");
+            builder.AppendLine();
+            builder.AppendLine(body + "    return;");
+            builder.AppendLine(body + "}");
+            builder.AppendLine();
+        }
+
         builder.AppendLine(body + "for (var segment = 0; segment < " + segmentCount + "; segment++)");
         builder.AppendLine(body + "{");
+        AppendSegmentBody(builder, body + "    ", kernel, plan, "segments", string.Empty);
+        builder.AppendLine(body + "}");
+        builder.AppendLine(indent + "}");
+        builder.AppendLine();
 
-        var inner = body + "    ";
+        if (chunky)
+        {
+            AppendChunkState(builder, indent, kernel, stateName);
+        }
+    }
+
+    /// <summary>
+    /// Writes the body of one segment: the spans of that segment, the vector block when the body allows it, and the
+    /// kernel itself over the elements the vectors do not cover.
+    /// </summary>
+    private static void AppendSegmentBody(
+        StringBuilder builder,
+        string indent,
+        Kernel kernel,
+        VectorPlan? plan,
+        string segments,
+        string extras)
+    {
+        var method = kernel.Method;
+
         for (var index = 0; index < kernel.Columns.Count; index++)
         {
-            builder.AppendLine(inner + "var column" + index + "Segment = segments" + index + "[segment];");
+            builder.AppendLine(indent + "var column" + index + "Segment = " + segments + index + "[segment];");
         }
 
         var length = "column0Segment.Length";
@@ -264,27 +351,160 @@ public sealed class KernelEntityGenerator : ISourceGenerator
             length = "global::System.Math.Min(" + length + ", column" + index + "Segment.Length)";
         }
 
-        builder.AppendLine(inner + "var length = " + length + ";");
-        builder.AppendLine(inner + "for (var index = 0; index < length; index++)");
-        builder.AppendLine(inner + "{");
+        builder.AppendLine(indent + "var length = " + length + ";");
 
-        var arguments = new List<string> { "index" };
+        var arguments = new List<string>();
+        foreach (var extra in kernel.Extras)
+        {
+            var prefix = extra.RefKind == RefKind.In ? "in " : extra.RefKind == RefKind.Ref ? "ref " : string.Empty;
+            arguments.Add(prefix + extras + extra.Name);
+        }
+
+        if (plan is null)
+        {
+            builder.AppendLine(indent + "for (var index = 0; index < length; index++)");
+            builder.AppendLine(indent + "{");
+            builder.AppendLine(indent + "    " + method.Name + "(" + string.Join(", ", CallArguments(kernel, "index", arguments)) + ");");
+            builder.AppendLine(indent + "}");
+            return;
+        }
+
+        builder.AppendLine(indent + "var __index = 0;");
+        builder.AppendLine();
+        builder.AppendLine(indent + "#if NET8_0_OR_GREATER");
+        builder.AppendLine(indent + "if (global::System.Numerics.Vector.IsHardwareAccelerated)");
+        builder.AppendLine(indent + "{");
+        builder.AppendLine(indent + "    var __width = global::System.Numerics.Vector<" + plan.Element + ">.Count;");
+        builder.AppendLine(indent + "    var __end = length - length % __width;");
+        builder.AppendLine();
+        builder.AppendLine(indent + "    for (; __index < __end; __index += __width)");
+        builder.AppendLine(indent + "    {");
+        builder.AppendLine(indent + "        global::System.Numerics.Vector.StoreUnsafe(");
+        builder.AppendLine(indent + "            " + plan.Resolve(position => extras + kernel.Extras[position].Name) + ",");
+        builder.AppendLine(indent + "            ref global::System.Runtime.InteropServices.MemoryMarshal.GetReference(column" + plan.Target + "Segment),");
+        builder.AppendLine(indent + "            (nuint)__index);");
+        builder.AppendLine(indent + "    }");
+        builder.AppendLine(indent + "}");
+        builder.AppendLine(indent + "#endif");
+        builder.AppendLine();
+        builder.AppendLine(indent + "for (; __index < length; __index++)");
+        builder.AppendLine(indent + "{");
+        builder.AppendLine(indent + "    " + method.Name + "(" + string.Join(", ", CallArguments(kernel, "__index", arguments)) + ");");
+        builder.AppendLine(indent + "}");
+    }
+
+    private static IEnumerable<string> CallArguments(Kernel kernel, string index, List<string> extras)
+    {
+        yield return index;
+
+        for (var index2 = 0; index2 < kernel.Columns.Count; index2++)
+        {
+            yield return "column" + index2 + "Segment";
+        }
+
+        foreach (var extra in extras)
+        {
+            yield return extra;
+        }
+    }
+
+    private static IEnumerable<string> StateArguments(Kernel kernel)
+    {
         for (var index = 0; index < kernel.Columns.Count; index++)
         {
-            arguments.Add("column" + index + "Segment");
+            yield return "column" + index;
         }
 
         foreach (var extra in kernel.Extras)
         {
-            var prefix = extra.RefKind == RefKind.In ? "in " : extra.RefKind == RefKind.Ref ? "ref " : string.Empty;
-            arguments.Add(prefix + extra.Name);
+            yield return extra.Name;
+        }
+    }
+
+    /// <summary>
+    /// Writes the value the chunks share: the layout of every column, and the values every element is computed with.
+    /// </summary>
+    private static void AppendChunkState(StringBuilder builder, string indent, Kernel kernel, string name)
+    {
+        builder.AppendLine(indent + "private readonly struct " + name);
+        builder.AppendLine(indent + "{");
+
+        for (var index = 0; index < kernel.Columns.Count; index++)
+        {
+            var element = kernel.Columns[index].Element.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+            builder.AppendLine(indent + "    public readonly " + LayoutType(kernel) + "<" + element + "> column" + index + ";");
         }
 
-        builder.AppendLine(inner + "    " + method.Name + "(" + string.Join(", ", arguments) + ");");
-        builder.AppendLine(inner + "}");
-        builder.AppendLine(body + "}");
+        foreach (var extra in kernel.Extras)
+        {
+            builder.AppendLine(indent + "    public readonly " + extra.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat) + " " + extra.Name + ";");
+        }
+
+        builder.AppendLine();
+        builder.AppendLine(indent + "    public " + name + "(" + string.Join(", ", StateDeclarations(kernel)) + ")");
+        builder.AppendLine(indent + "    {");
+
+        for (var index = 0; index < kernel.Columns.Count; index++)
+        {
+            builder.AppendLine(indent + "        this.column" + index + " = column" + index + ";");
+        }
+
+        foreach (var extra in kernel.Extras)
+        {
+            builder.AppendLine(indent + "        this." + extra.Name + " = " + extra.Name + ";");
+        }
+
+        builder.AppendLine(indent + "    }");
         builder.AppendLine(indent + "}");
         builder.AppendLine();
+    }
+
+    private static IEnumerable<string> StateDeclarations(Kernel kernel)
+    {
+        for (var index = 0; index < kernel.Columns.Count; index++)
+        {
+            var element = kernel.Columns[index].Element.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+            yield return LayoutType(kernel) + "<" + element + "> column" + index;
+        }
+
+        foreach (var extra in kernel.Extras)
+        {
+            yield return extra.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat) + " " + extra.Name;
+        }
+    }
+
+    /// <summary>
+    /// The layout type the projection takes its segments from: the write side when the kernel writes a column, the
+    /// read side when it only reads, which is the side the repository interface it asks for hands out.
+    /// </summary>
+    private static string LayoutType(Kernel kernel)
+        => kernel.Columns.Any(column => column.Writable)
+            ? "global::Gubbins.Entities.ChunkLayout"
+            : "global::Gubbins.Entities.ReadOnlyChunkLayout";
+
+    /// <summary>
+    /// A deterministic suffix derived from the kernel signature, so two overloads of the same name do not emit the
+    /// same type.
+    /// </summary>
+    private static string StableSuffix(IMethodSymbol method)
+    {
+        var signature = new StringBuilder(method.Name);
+        foreach (var parameter in method.Parameters)
+        {
+            signature.Append('|');
+            signature.Append(parameter.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat));
+        }
+
+        const uint OffsetBasis = 2166136261;
+        const uint Prime = 16777619;
+
+        var hash = OffsetBasis;
+        foreach (var character in signature.ToString())
+        {
+            hash = (hash ^ character) * Prime;
+        }
+
+        return hash.ToString("x8");
     }
 
     /// <summary>
@@ -536,7 +756,7 @@ public sealed class KernelEntityGenerator : ISourceGenerator
 
     private sealed class KernelReceiver : ISyntaxContextReceiver
     {
-        public List<IMethodSymbol> Methods { get; } = new();
+        public List<KernelCandidate> Candidates { get; } = new();
 
         public void OnVisitSyntaxNode(GeneratorSyntaxContext context)
         {
@@ -551,8 +771,30 @@ public sealed class KernelEntityGenerator : ISourceGenerator
 
             if (hasKernel)
             {
-                Methods.Add(method);
+                Candidates.Add(new KernelCandidate(
+                    method,
+                    VectorAnalysis.Analyze(declaration, context.SemanticModel),
+                    PurityAnalysis.IsPure(declaration, context.SemanticModel)));
             }
         }
+    }
+
+    private sealed class KernelCandidate
+    {
+        public KernelCandidate(IMethodSymbol method, VectorPlan? vector, bool chunky)
+        {
+            Method = method;
+            Vector = vector;
+            Chunky = chunky;
+        }
+
+        public IMethodSymbol Method { get; }
+
+        public VectorPlan? Vector { get; }
+
+        /// <summary>
+        /// Whether the body may run over several segments at once.
+        /// </summary>
+        public bool Chunky { get; }
     }
 }

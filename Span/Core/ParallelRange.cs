@@ -21,6 +21,22 @@ public static class ParallelRange
     public const int ChunkingThreshold = 262_144;
 
     /// <summary>
+    /// The number of elements one worker should own before waking it is worth the wake-up.
+    /// </summary>
+    public const int ElementsPerWorker = 32_768;
+
+    /// <summary>
+    /// The number of workers worth waking to run <paramref name="length"/> elements.
+    /// </summary>
+    /// <param name="length">The number of elements to run over.</param>
+    /// <returns>At least one worker, and never more than the pool has.</returns>
+    /// <remarks>
+    /// A caller that splits something other than elements, such as the segments of an entity query, hands the number
+    /// of elements it is about to run over so that the worker count follows the work and not the count of segments.
+    /// </remarks>
+    public static int WorkersFor(int length) => Math.Clamp(length / ElementsPerWorker, 1, ParallelWorkerPool.ThreadCount);
+
+    /// <summary>
     /// Runs <paramref name="body"/> over contiguous ranges of <c>[0, length)</c> across the worker pool.
     /// The number of workers is derived from the length, at most one worker per 32,768 elements.
     /// </summary>
