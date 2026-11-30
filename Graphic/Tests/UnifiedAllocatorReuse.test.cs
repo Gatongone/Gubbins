@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Graphic.Tests;
+namespace Gubbins.Graphic.Tests;
 
 /// <summary>
 /// Exercises the free list of <see cref="UnifiedAllocator"/>: the part of the arena that decides whether a steady churn of

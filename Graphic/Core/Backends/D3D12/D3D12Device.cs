@@ -109,4 +109,3 @@ internal sealed unsafe class D3D12Device : IDisposable
         D3D12Api.Release(m_Device);
     }
 }
-

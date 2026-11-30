@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Entities;
+namespace Gubbins.Entities;
 
 /// <summary>
 /// Represents an entity in the system with a unique identifier and version.

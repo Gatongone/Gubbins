@@ -90,4 +90,3 @@ internal readonly struct MetalStorageChoice(int storageMode, int cpuCacheMode, U
     /// </summary>
     internal bool IsMapped => StorageMode != MetalStoragePolicy.STORAGE_MODE_PRIVATE;
 }
-

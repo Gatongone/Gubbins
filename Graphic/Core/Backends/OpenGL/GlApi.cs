@@ -112,4 +112,3 @@ internal static unsafe class GlApi
     internal static delegate* unmanaged[Cdecl]<uint, void> DeleteProgram;
     internal static delegate* unmanaged[Cdecl]<int*, void> GetIntegerv;
 }
-

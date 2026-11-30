@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Spawner;
+namespace Gubbins.Spawner;
 
 /// <summary>
 /// Represents a spawner that can create instances of specified type.

@@ -19,4 +19,3 @@ public interface IEventListener
     /// <param name="context">The factory used to resolve the event buses required to unsubscribe the listener.</param>
     void Clear(IEventFactory context);
 }
-

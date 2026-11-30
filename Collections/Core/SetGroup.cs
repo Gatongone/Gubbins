@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Collections;
+namespace Gubbins.Collections;
 
 /// <summary>
 /// Union-Find set.

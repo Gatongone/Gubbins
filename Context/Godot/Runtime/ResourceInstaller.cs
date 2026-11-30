@@ -1,4 +1,4 @@
-﻿#if GUBBINS_ENABLED
+#if GUBBINS_ENABLED
 using System.Linq;
 using Godot;
 using Godot.Collections;

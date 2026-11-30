@@ -1,4 +1,4 @@
-﻿using Gubbins.Enhance;
+using Gubbins.Enhance;
 
 namespace Gubbins.Collections;
 

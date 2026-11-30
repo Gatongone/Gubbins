@@ -250,4 +250,3 @@ internal struct DxgiQueryVideoMemoryInfo
     public ulong AvailableForReservation;
     public ulong CurrentReservation;
 }
-

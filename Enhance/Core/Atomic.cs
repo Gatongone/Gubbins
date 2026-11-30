@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Enhance;
+namespace Gubbins.Enhance;
 
 /// <summary>
 /// Provides atomic operations for thread-safe manipulation of shared variables.

@@ -81,7 +81,7 @@ internal static class ParallelSimdExecutor
 
     /// <summary>
     /// Splits <paramref name="length"/> over the workers the length earns, which is one worker per
-    /// <see cref="ParallelRange.ElementsPerWorker"/> elements: a short span runs inline and a long one scales up to the
+    /// <see cref="ParallelRange.ELEMENTS_PER_WORKER"/> elements: a short span runs inline and a long one scales up to the
     /// number of pool threads instead of always waking every worker.
     /// </summary>
     public static void ParallelChunks<TState>(int length, TState state, Action<int, int, TState> body)

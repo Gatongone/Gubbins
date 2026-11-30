@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Resource;
+namespace Gubbins.Resource;
 
 /// <summary>
 /// Interface for loading and unloading resources with a specified key.

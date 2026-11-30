@@ -237,4 +237,3 @@ internal static class VulkanMemoryTypes
         return deviceLocal ? UnifiedMemoryKind.Device : UnifiedMemoryKind.Host;
     }
 }
-

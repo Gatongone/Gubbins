@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Resource;
+namespace Gubbins.Resource;
 
 /// <summary>
 /// Provides synchronous and asynchronous resource loading and unloading operations for a resource key type.

@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Entities;
+namespace Gubbins.Entities;
 
 public static class EntityQueryExtensions
 {

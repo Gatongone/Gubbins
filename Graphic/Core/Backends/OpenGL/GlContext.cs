@@ -281,4 +281,3 @@ internal sealed unsafe class GlContext : IDisposable
     [DllImport("opengl32.dll")]
     private static extern bool wglDeleteContext(nint context);
 }
-

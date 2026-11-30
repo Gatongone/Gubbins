@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Context;
+namespace Gubbins.Context;
 
 /// <summary>
 /// Represents a read-only context that provides dependency resolution and access to its parent context.

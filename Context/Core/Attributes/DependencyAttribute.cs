@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Context;
+namespace Gubbins.Context;
 
 [AttributeUsage(AttributeTargets.Class)]
 public class DependencyAttribute(string key = "") : Attribute

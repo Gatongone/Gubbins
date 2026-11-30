@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Pipeline;
+namespace Gubbins.Pipeline;
 
 /// <summary>
 /// A pipeline that simply returns the input as the output, without performing any transformations.

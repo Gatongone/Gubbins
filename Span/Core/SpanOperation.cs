@@ -145,9 +145,9 @@ public sealed class SpanToAttribute : Attribute
     /// </summary>
     public string Overwrite { get; set; } = string.Empty;
 }
+
 /// <summary>
 /// Registers and resolves span operation implementations for component types.
-
 /// </summary>
 /// <summary>
 /// Registers and resolves span operation implementations for component types.

@@ -556,4 +556,3 @@ internal struct VkBufferDeviceAddressInfo
     public nint Next;
     public nint Buffer;
 }
-

@@ -356,4 +356,3 @@ internal unsafe struct D3D12ResourceBarrier
     public int StateBefore;
     public int StateAfter;
 }
-

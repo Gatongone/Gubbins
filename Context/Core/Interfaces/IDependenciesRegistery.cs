@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Context;
+namespace Gubbins.Context;
 
 /// <summary>
 /// Describing the dependency registered ability.

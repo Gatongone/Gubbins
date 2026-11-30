@@ -70,9 +70,9 @@ internal static class ParallelWorkerPool
     private static readonly ManualResetEventSlim done = new(false);
 
     private static Action<int>? s_Action;
-    private static int          s_Count;
-    private static int          s_Pending;
-    private static Exception?   s_Exception;
+    private static int s_Count;
+    private static int s_Pending;
+    private static Exception? s_Exception;
 
     /// <summary>
     /// Whether the thread running this is one of the pool's own workers.
@@ -83,8 +83,7 @@ internal static class ParallelWorkerPool
     /// thread the first batch is waiting on and stop there. A worker that asks for a batch runs it itself instead,
     /// which is slower and correct, and cannot happen unless the caller nested the two.
     /// </remarks>
-    [ThreadStatic]
-    private static bool t_Worker;
+    [ThreadStatic] private static bool t_Worker;
 
     static ParallelWorkerPool()
     {
@@ -97,7 +96,7 @@ internal static class ParallelWorkerPool
             var thread = new Thread(worker.Loop)
             {
                 IsBackground = true,
-                Name         = "Gubbins.Span.Parallel"
+                Name = "Gubbins.Span.Parallel"
             };
 
             try
@@ -161,8 +160,8 @@ internal static class ParallelWorkerPool
         // threads and the caller beat running ten on ten pool threads and the caller idling.
         var pooled = count - 1;
 
-        s_Action    = action;
-        s_Count     = pooled;
+        s_Action = action;
+        s_Count = pooled;
         s_Exception = null;
         Volatile.Write(ref s_Pending, pooled);
 
@@ -198,7 +197,7 @@ internal static class ParallelWorkerPool
         }
 
         s_Action = null;
-        s_Count  = 0;
+        s_Count = 0;
 
         var exception = s_Exception;
         s_Exception = null;

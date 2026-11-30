@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Pipeline;
+namespace Gubbins.Pipeline;
 
 /// <summary>
 /// Provides static methods for creating processing pipelines in a fluent manner, allowing developers to easily construct complex

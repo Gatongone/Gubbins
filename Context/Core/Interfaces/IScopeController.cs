@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Context;
+namespace Gubbins.Context;
 
 /// <summary>
 /// Controller that controls the lifecycle of an prototype within the application context.

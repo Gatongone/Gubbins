@@ -6,7 +6,7 @@ namespace Gubbins.Span;
 /// <summary>
 /// Serial span operation.
 /// </summary>
-public sealed class SerialNumberOperation<T> : ISpanNumberOperation<T>, ISpanEquals<T>, ISpanCompare<T>  where T : unmanaged
+public sealed class SerialNumberOperation<T> : ISpanNumberOperation<T>, ISpanEquals<T>, ISpanCompare<T> where T : unmanaged
 {
     public bool Supported => true;
 

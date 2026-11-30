@@ -1,4 +1,4 @@
-﻿[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Gubbins.Context.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Gubbins.Context.Tests")]
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Gubbins.Godot")]
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Gubbins.Unity.Context")]
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Gubbins.Unity.Pipeline")]

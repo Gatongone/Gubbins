@@ -217,4 +217,3 @@ public sealed class GpuDevice : IDisposable
         m_Owner.Dispose();
     }
 }
-

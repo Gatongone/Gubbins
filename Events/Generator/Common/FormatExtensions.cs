@@ -1,4 +1,4 @@
-﻿// Copyright ©2024 Gatongone
+// Copyright ©2024 Gatongone
 // Author: Gatongone
 // Email: gatongone@gmail.com
 // Created On: 2024/03/18-03:22:46

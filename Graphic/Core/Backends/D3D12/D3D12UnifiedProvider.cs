@@ -678,4 +678,3 @@ public sealed class D3D12Exception : Exception
         HResult = hresult;
     }
 }
-

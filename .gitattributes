@@ -1,0 +1,12 @@
+# Normalize every text file to LF in the repository and in the working tree,
+# regardless of the platform or of core.autocrlf.
+* text=auto eol=lf
+
+# Binary assets must never be normalized.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.dll binary
+*.pdb binary
+*.zip binary

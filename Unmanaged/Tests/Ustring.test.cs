@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Unmanaged.Tests;
+namespace Gubbins.Unmanaged.Tests;
 
 [TestFixture]
 public class UstringTests

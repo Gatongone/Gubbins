@@ -1,4 +1,4 @@
-﻿using Gubbins.Events;
+using Gubbins.Events;
 using Gubbins.Unsafe;
 using UnityEngine;
 

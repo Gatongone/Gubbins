@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Entities.Tests;
+namespace Gubbins.Entities.Tests;
 
 [TestFixture]
 public class EntityCommandTests

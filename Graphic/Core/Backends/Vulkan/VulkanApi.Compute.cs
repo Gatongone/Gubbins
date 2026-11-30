@@ -294,4 +294,3 @@ internal struct VkWriteDescriptorSet
     public nint BufferInfo;
     public nint TexelBufferView;
 }
-

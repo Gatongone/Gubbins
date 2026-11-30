@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Unsafe.Tests;
+namespace Gubbins.Unsafe.Tests;
 
 [TestFixture]
 public sealed unsafe class AllocatorTests

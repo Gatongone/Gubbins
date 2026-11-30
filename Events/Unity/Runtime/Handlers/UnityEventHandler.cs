@@ -22,4 +22,3 @@ namespace Gubbins.Events
         public void OnComplete(Result<Unit, Exception> notification) { }
     }
 }
-

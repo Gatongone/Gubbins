@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Collections.Tests;
+namespace Gubbins.Collections.Tests;
 
 [TestFixture]
 public class RedBlackTreeTests

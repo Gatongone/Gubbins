@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Entities.Tests;
+namespace Gubbins.Entities.Tests;
 
 internal static class EntityBatchTestExtensions
 {
@@ -21,4 +21,3 @@ internal static class EntityBatchTestExtensions
         }
     }
 }
-
