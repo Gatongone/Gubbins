@@ -14,11 +14,18 @@ public static class ParallelRange
     /// The range length below which handing the range to the pool costs more than the range itself.
     /// </summary>
     /// <remarks>
-    /// A worker has to be woken and the calling thread has to wait for it, which on a twelve core machine costs
-    /// around a fifth of a millisecond; an elementwise operation has to run over a few hundred thousand elements
-    /// before that is earned back. Generated projections read this so the decision is made in one place.
+    /// <para>
+    /// Waking the pool costs a few microseconds, and the calling thread only waits, so a split has to earn that back
+    /// on the workers alone. Measured on a twelve core machine with ten pool threads: eight to thirty-two thousand
+    /// elements run at the same speed either way, sixty-five thousand is the first length the split wins on (1.1 to
+    /// 1.3 times), and a few hundred thousand is where it wins most (2 to 3 times). Past that the loop becomes memory
+    /// bound and the gain flattens out, without turning into a loss.
+    /// </para>
+    /// <para>
+    /// Generated projections read this so that the decision is made in one place rather than in every emitter.
+    /// </para>
     /// </remarks>
-    public const int ChunkingThreshold = 262_144;
+    public const int ChunkingThreshold = 65_536;
 
     /// <summary>
     /// The number of elements one worker should own before waking it is worth the wake-up.
