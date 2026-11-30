@@ -2,13 +2,13 @@
 namespace Gubbins.Graphic.D3D12;
 
 /// <summary>
-/// Runs one compute pipeline on a D3D12 device: a root signature with four root descriptors, a pipeline state loaded from
-/// the HLSL the system compiles, and a compute queue the bridge does not own.
+/// Runs one compute pipeline on a D3D12 device: a root signature with one root descriptor per binding the kernel declares,
+/// a pipeline state loaded from the HLSL the system compiles, and a compute queue the bridge does not own.
 /// </summary>
 /// <remarks>
-/// The root descriptors are the shape this layer binds: an unordered access view over the input block, one over the
-/// output block, one over the block that carries the structure a kernel takes, and one over the block that carries the
-/// lengths. All three are ordered access because the shader declares
+/// The root descriptors are the shape this layer binds: one per buffer the kernel declares, then one for the block that
+/// carries the structure a kernel takes when there is one, and one for the block that carries the lengths. All of them are
+/// unordered access views because the shader declares
 /// them that way, so that one translation of a kernel can bind the same way on a backend that has a single address space
 /// for resources. Resources are created in the common state and copied from the common state, so every dispatch starts and
 /// ends by putting them back there.
@@ -24,6 +24,8 @@ internal sealed unsafe class D3D12Compute : IDisposable
     private nint m_Pipeline;
     private ulong m_FenceValue;
     private KernelShape m_Shape = KernelShape.OneReadOneWrite;
+    private readonly List<nint> m_Touched = new();
+    private bool m_Pending;
     private bool m_Disposed;
 
     /// <param name="device">The <c>ID3D12Device</c> to run on.</param>
@@ -133,15 +135,24 @@ internal sealed unsafe class D3D12Compute : IDisposable
     }
 
     /// <summary>
-    /// Runs the loaded pipeline over two buffers.
+    /// Runs the loaded pipeline over two buffers, which is the shape a caller with one input and one output has.
     /// </summary>
     /// <param name="sourceResource">The <c>ID3D12Resource</c> the input lives in, for the transition barriers.</param>
     /// <param name="sourceAddress">The GPU address of the input, bound as an unordered access view.</param>
     /// <param name="destinationResource">The <c>ID3D12Resource</c> the output lives in.</param>
     /// <param name="destinationAddress">The GPU address of the output, bound as an unordered access view.</param>
-    /// <param name="lengthsAddress">The GPU address of the lengths, or <see langword="0"/> when the kernel takes none.</param>
+    /// <param name="parametersAddress">The GPU address of the structure, or <see langword="0"/> when the kernel takes none.</param>
+    /// <param name="lengthsAddress">The GPU address of the counts, or <see langword="0"/> when the kernel takes none.</param>
     /// <param name="groups">The number of thread groups to dispatch on the x axis.</param>
-    /// <returns><see langword="true"/> if the dispatch ran to completion.</returns>
+    /// <returns><see langword="true"/> if the dispatch was recorded.</returns>
+    internal bool Dispatch(nint sourceResource, ulong sourceAddress, nint destinationResource, ulong destinationAddress, ulong parametersAddress, ulong lengthsAddress, uint groups)
+        => DispatchMany(
+            stackalloc nint[] { sourceResource, destinationResource },
+            stackalloc ulong[] { sourceAddress, destinationAddress },
+            parametersAddress,
+            lengthsAddress,
+            groups);
+
     /// <summary>
     /// Runs the loaded pipeline over the buffers of one dispatch.
     /// </summary>
@@ -150,7 +161,13 @@ internal sealed unsafe class D3D12Compute : IDisposable
     /// <param name="parametersAddress">The GPU address of the structure, or <see langword="0"/> when the kernel takes none.</param>
     /// <param name="lengthsAddress">The GPU address of the counts, or <see langword="0"/> when the kernel takes none.</param>
     /// <param name="groups">The number of thread groups to dispatch on the x axis.</param>
-    /// <returns><see langword="true"/> if the dispatch ran to completion.</returns>
+    /// <returns><see langword="true"/> if the dispatch was recorded.</returns>
+    /// <remarks>
+    /// The dispatch is recorded into the command list the submission is being built in, which is closed and executed by
+    /// <see cref="Submit"/>. A resource enters the unordered access state the first time it is bound in a submission and
+    /// leaves it when the submission is executed, so a pass over many chunks pays one transition per resource rather than
+    /// two per dispatch.
+    /// </remarks>
     internal bool DispatchMany(ReadOnlySpan<nint> resources, ReadOnlySpan<ulong> addresses, ulong parametersAddress, ulong lengthsAddress, uint groups)
     {
         if (m_Disposed || m_Pipeline == 0 || groups == 0 || resources.Length != addresses.Length || resources.Length != m_Shape.Buffers)
@@ -166,18 +183,23 @@ internal sealed unsafe class D3D12Compute : IDisposable
             }
         }
 
-        if (D3D12Api.ResetCommandAllocator(m_Allocator) < 0 || D3D12Api.ResetCommandList(m_List, m_Allocator) < 0)
+        if (!m_Pending)
         {
-            return false;
-        }
+            if (D3D12Api.ResetCommandAllocator(m_Allocator) < 0 || D3D12Api.ResetCommandList(m_List, m_Allocator) < 0)
+            {
+                return false;
+            }
 
-        D3D12Api.SetComputeRootSignature(m_List, m_RootSignature);
-        D3D12Api.SetPipelineState(m_List, m_Pipeline);
+            D3D12Api.SetComputeRootSignature(m_List, m_RootSignature);
+            D3D12Api.SetPipelineState(m_List, m_Pipeline);
+            m_Touched.Clear();
+            m_Pending = true;
+        }
 
         for (var index = 0; index < resources.Length; index++)
         {
             // A buffer bound twice is one resource, so it is transitioned once and both bindings read the same memory.
-            if (!IsBoundBefore(resources, index))
+            if (Touch(resources[index]))
             {
                 Transition(resources[index], D3D12Api.RESOURCE_STATE_COMMON, D3D12Api.RESOURCE_STATE_UNORDERED_ACCESS);
             }
@@ -196,133 +218,62 @@ internal sealed unsafe class D3D12Compute : IDisposable
         }
 
         D3D12Api.Dispatch(m_List, groups, 1, 1);
-
-        for (var index = 0; index < resources.Length; index++)
-        {
-            if (!IsBoundBefore(resources, index))
-            {
-                Transition(resources[index], D3D12Api.RESOURCE_STATE_UNORDERED_ACCESS, D3D12Api.RESOURCE_STATE_COMMON);
-            }
-        }
-
-        if (D3D12Api.CloseCommandList(m_List) < 0)
-        {
-            return false;
-        }
-
-        D3D12Api.ExecuteCommandLists(m_Queue, m_List);
-
-        m_FenceValue++;
-        return D3D12Api.Signal(m_Queue, m_Fence, m_FenceValue) >= 0 && D3D12Api.WaitForFence(m_Fence, m_FenceValue);
+        return true;
     }
-    internal bool Dispatch(nint sourceResource, ulong sourceAddress, nint destinationResource, ulong destinationAddress, ulong parametersAddress, ulong lengthsAddress, uint groups)
-    {
-        if (m_Disposed || m_Pipeline == 0 || sourceResource == 0 || destinationResource == 0 || groups == 0)
-        {
-            return false;
-        }
-
-        if (D3D12Api.ResetCommandAllocator(m_Allocator) < 0 || D3D12Api.ResetCommandList(m_List, m_Allocator) < 0)
-        {
-            return false;
-        }
-
-        var source = new D3D12ResourceBarrier
-        {
-            Type = D3D12Api.RESOURCE_BARRIER_TYPE_TRANSITION,
-            Subresource = unchecked((uint)D3D12Api.RESOURCE_BARRIER_ALL_SUBRESOURCES),
-            StateBefore = D3D12Api.RESOURCE_STATE_COMMON,
-            StateAfter = D3D12Api.RESOURCE_STATE_UNORDERED_ACCESS
-        };
-
-        var destination = new D3D12ResourceBarrier
-        {
-            Type = D3D12Api.RESOURCE_BARRIER_TYPE_TRANSITION,
-            Subresource = unchecked((uint)D3D12Api.RESOURCE_BARRIER_ALL_SUBRESOURCES),
-            StateBefore = D3D12Api.RESOURCE_STATE_COMMON,
-            StateAfter = D3D12Api.RESOURCE_STATE_UNORDERED_ACCESS
-        };
-
-        source.Resource = sourceResource;
-        destination.Resource = destinationResource;
-
-        D3D12Api.ResourceBarrier(m_List, &source);
-        D3D12Api.SetComputeRootSignature(m_List, m_RootSignature);
-        D3D12Api.SetPipelineState(m_List, m_Pipeline);
-        D3D12Api.SetComputeRootUnorderedAccessView(m_List, 0, sourceAddress);
-        D3D12Api.SetComputeRootUnorderedAccessView(m_List, 1, destinationAddress);
-
-        // The block of the structure a kernel takes comes after the buffers, which is where the translation binds it, and
-        // the counts are bound after it when it is there.
-        if (parametersAddress != 0)
-        {
-            D3D12Api.SetComputeRootUnorderedAccessView(m_List, 2, parametersAddress);
-
-            if (lengthsAddress != 0)
-            {
-                D3D12Api.SetComputeRootUnorderedAccessView(m_List, 3, lengthsAddress);
-            }
-        }
-        else if (lengthsAddress != 0)
-        {
-            D3D12Api.SetComputeRootUnorderedAccessView(m_List, 2, lengthsAddress);
-        }
-        D3D12Api.ResourceBarrier(m_List, &destination);
-        D3D12Api.Dispatch(m_List, groups, 1, 1);
-
-        // Both resources go back to the common state, which is where the bridge's copies expect to find them.
-        var restoreSource = new D3D12ResourceBarrier
-        {
-            Type = D3D12Api.RESOURCE_BARRIER_TYPE_TRANSITION,
-            Subresource = unchecked((uint)D3D12Api.RESOURCE_BARRIER_ALL_SUBRESOURCES),
-            StateBefore = D3D12Api.RESOURCE_STATE_UNORDERED_ACCESS,
-            StateAfter = D3D12Api.RESOURCE_STATE_COMMON
-        };
-
-        var restoreDestination = new D3D12ResourceBarrier
-        {
-            Type = D3D12Api.RESOURCE_BARRIER_TYPE_TRANSITION,
-            Subresource = unchecked((uint)D3D12Api.RESOURCE_BARRIER_ALL_SUBRESOURCES),
-            StateBefore = D3D12Api.RESOURCE_STATE_UNORDERED_ACCESS,
-            StateAfter = D3D12Api.RESOURCE_STATE_COMMON
-        };
-
-        restoreSource.Resource = sourceResource;
-        restoreDestination.Resource = destinationResource;
-
-        D3D12Api.ResourceBarrier(m_List, &restoreSource);
-        D3D12Api.ResourceBarrier(m_List, &restoreDestination);
-
-        if (D3D12Api.CloseCommandList(m_List) < 0)
-        {
-            return false;
-        }
-
-        D3D12Api.ExecuteCommandLists(m_Queue, m_List);
-
-        m_FenceValue++;
-        return D3D12Api.Signal(m_Queue, m_Fence, m_FenceValue) >= 0 && D3D12Api.WaitForFence(m_Fence, m_FenceValue);
-    }
-
-
 
     /// <summary>
-    /// Reports whether an earlier buffer of the dispatch is the same resource.
+    /// Executes the dispatches recorded since the last one of these and waits for them, which is what makes their writes
+    /// readable.
     /// </summary>
-    /// <param name="resources">The resources of the dispatch.</param>
-    /// <param name="index">The index to check.</param>
-    /// <returns><see langword="true"/> when the resource was bound earlier.</returns>
-    private static bool IsBoundBefore(ReadOnlySpan<nint> resources, int index)
+    /// <returns><see langword="true"/> if the submission ran to completion.</returns>
+    /// <remarks>
+    /// Every resource the submission touched goes back to the common state, which is where the bridge's copies expect to
+    /// find it, so the resources are left as they were found however many dispatches read them.
+    /// </remarks>
+    internal bool Submit()
     {
-        for (var earlier = 0; earlier < index; earlier++)
+        if (m_Disposed || !m_Pending)
         {
-            if (resources[earlier] == resources[index])
+            return true;
+        }
+
+        m_Pending = false;
+
+        for (var index = 0; index < m_Touched.Count; index++)
+        {
+            Transition(m_Touched[index], D3D12Api.RESOURCE_STATE_UNORDERED_ACCESS, D3D12Api.RESOURCE_STATE_COMMON);
+        }
+
+        m_Touched.Clear();
+
+        if (D3D12Api.CloseCommandList(m_List) < 0)
+        {
+            return false;
+        }
+
+        D3D12Api.ExecuteCommandLists(m_Queue, m_List);
+
+        m_FenceValue++;
+        return D3D12Api.Signal(m_Queue, m_Fence, m_FenceValue) >= 0 && D3D12Api.WaitForFence(m_Fence, m_FenceValue);
+    }
+
+    /// <summary>
+    /// Records that a resource is used by the submission, answering whether it is the first time.
+    /// </summary>
+    /// <param name="resource">The resource.</param>
+    /// <returns><see langword="true"/> when the resource was not used by this submission before.</returns>
+    private bool Touch(nint resource)
+    {
+        for (var index = 0; index < m_Touched.Count; index++)
+        {
+            if (m_Touched[index] == resource)
             {
-                return true;
+                return false;
             }
         }
 
-        return false;
+        m_Touched.Add(resource);
+        return true;
     }
 
     /// <summary>
@@ -406,6 +357,7 @@ internal sealed unsafe class D3D12Compute : IDisposable
             return;
         }
 
+        Submit();
         m_Disposed = true;
 
         if (m_Pipeline != 0)

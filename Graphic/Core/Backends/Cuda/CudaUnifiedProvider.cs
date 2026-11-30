@@ -256,7 +256,8 @@ internal sealed class CudaDevice : IDisposable
 }
 
 /// <summary>
-/// Runs one CUDA kernel: a PTX module the driver compiles, launched over two device pointers.
+/// Runs one CUDA kernel: a PTX module the driver compiles, launched over one device pointer per block the kernel binds:
+/// the buffers it declares, the structure it takes when it takes one, and the block that carries their counts.
 /// </summary>
 internal sealed unsafe class CudaCompute : IDisposable
 {
@@ -264,6 +265,8 @@ internal sealed unsafe class CudaCompute : IDisposable
     private nint m_Function;
     private ulong m_Parameters;
     private nuint m_ParameterSize;
+    private KernelShape m_Shape = KernelShape.OneReadOneWrite;
+    private bool m_Pending;
     private bool m_Disposed;
 
 
@@ -272,9 +275,12 @@ internal sealed unsafe class CudaCompute : IDisposable
     /// </summary>
     /// <param name="ptx">The PTX source.</param>
     /// <param name="function">The entry point to run.</param>
+    /// <param name="shape">The bindings the kernel declares, which is the parameter list its entry point has.</param>
     /// <returns><see langword="true"/> if the module and the function were loaded.</returns>
     internal bool SetPipeline(string ptx, string function, KernelShape shape)
     {
+        m_Shape = shape;
+
         if (m_Disposed || ptx.Length == 0 || function.Length == 0)
         {
             return false;
@@ -338,7 +344,7 @@ internal sealed unsafe class CudaCompute : IDisposable
     /// <param name="threadsPerGroup">The threads in a block.</param>
     /// <returns><see langword="true"/> if the launch completed.</returns>
     /// <summary>
-    /// Runs the loaded kernel over two buffers, which is the shape the PTX the translator wrote describes.
+    /// Runs the loaded kernel over two buffers, which is the shape a caller with one input and one output has.
     /// </summary>
     /// <param name="source">The device pointer the kernel reads.</param>
     /// <param name="sourceSize">The size of that block, in bytes.</param>
@@ -411,19 +417,33 @@ internal sealed unsafe class CudaCompute : IDisposable
                 return false;
             }
 
-            return CudaApi.cuCtxSynchronize() == 0;
+            m_Pending = true;
+            return true;
         }
 
-        // A kernel whose PTX takes its buffers as arguments has no constant to fill, so the pointers the emitter writes
-        // are passed in the order it declares them, with the block the counts live in last.
-        var values = new ulong[pointers.Length + 1];
+        // A kernel whose PTX takes its blocks as arguments has no constant to fill, so the pointers are passed in the
+        // order the entry point declares them: the buffers, the structure when the kernel takes one, and the block the
+        // counts live in last.
+        if (m_Shape.HasParameters && parametersAddress == 0)
+        {
+            // The entry point declares the structure, so a launch without it would differ from its parameter list.
+            return false;
+        }
+
+        var withParameters = m_Shape.HasParameters;
+        var values = new ulong[pointers.Length + 1 + (withParameters ? 1 : 0)];
 
         for (var index = 0; index < pointers.Length; index++)
         {
             values[index] = pointers[index];
         }
 
-        values[pointers.Length] = lengths;
+        if (withParameters)
+        {
+            values[pointers.Length] = parametersAddress;
+        }
+
+        values[values.Length - 1] = lengths;
 
         fixed (ulong* pinned = values)
         {
@@ -442,6 +462,26 @@ internal sealed unsafe class CudaCompute : IDisposable
             }
         }
 
+        m_Pending = true;
+        return true;
+    }
+
+    /// <summary>
+    /// Waits for the launches recorded since the last one of these, which is what makes their writes readable.
+    /// </summary>
+    /// <returns><see langword="true"/> when every launch finished.</returns>
+    /// <remarks>
+    /// A launch is queued as soon as it is made and the driver runs what it was given in order, so the wait is the part
+    /// that belongs to the end of a frame rather than to each dispatch.
+    /// </remarks>
+    internal bool Submit()
+    {
+        if (m_Disposed || !m_Pending)
+        {
+            return true;
+        }
+
+        m_Pending = false;
         return CudaApi.cuCtxSynchronize() == 0;
     }
 
@@ -455,6 +495,7 @@ internal sealed unsafe class CudaCompute : IDisposable
             return;
         }
 
+        Submit();
         m_Disposed = true;
 
         if (m_Module != 0)

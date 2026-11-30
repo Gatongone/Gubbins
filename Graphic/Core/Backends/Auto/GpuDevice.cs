@@ -32,6 +32,7 @@ public sealed class GpuDevice : IDisposable
     private readonly IDisposable m_Owner;
     private readonly UnifiedProvider m_Provider;
     private readonly nuint m_MaxSegmentSize;
+    private readonly PendingComputes m_Computes = new();
     private bool m_Disposed;
 
     /// <param name="owner">The object that owns the device, released after the allocator.</param>
@@ -68,8 +69,18 @@ public sealed class GpuDevice : IDisposable
             throw new ObjectDisposedException(nameof(GpuDevice));
         }
 
-        return new GpuMemory(m_Provider, segmentSize == 0 ? SegmentSizeFor(m_MaxSegmentSize) : segmentSize);
+        // The memory publishes the writes of the device, which means executing what the kernels of this device recorded,
+        // so it is told where to find them.
+        return new GpuMemory(m_Provider, segmentSize == 0 ? SegmentSizeFor(m_MaxSegmentSize) : segmentSize)
+        {
+            Computes = m_Computes
+        };
     }
+
+    /// <summary>
+    /// Gets the kernels loaded on this device whose dispatches are recorded and not yet executed.
+    /// </summary>
+    internal PendingComputes Computes => m_Computes;
 
     /// <summary>
     /// Gets a value indicating whether the memory shared with the CPU is the DRAM the CPU itself runs from, rather than

@@ -197,6 +197,9 @@ public class SerialUlongShiftOperationTests : ShiftOperationTestsBase<ulong>
     protected override ulong ShiftRightScalar(ulong value, int count) => value >> count;
 }
 
+// The vector shift operations are the ones that need the ranges the runtime only has from .NET 7 on, so the fixtures
+// that create them are compiled where the operations are, which is the same condition the registrations use.
+#if NET7_0_OR_GREATER
 [TestFixture]
 public class SimdIntShiftOperationTests : ShiftOperationTestsBase<int>
 {
@@ -240,3 +243,4 @@ public class SimdUlongShiftOperationTests : ShiftOperationTestsBase<ulong>
     protected override ulong ShiftLeftScalar(ulong value, int count) => value << count;
     protected override ulong ShiftRightScalar(ulong value, int count) => value >> count;
 }
+#endif

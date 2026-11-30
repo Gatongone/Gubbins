@@ -289,8 +289,8 @@ public sealed class KernelEntityGenerator : ISourceGenerator
     /// </summary>
     /// <remarks>
     /// It is emitted only when the compilation references the layer that can do it and the kernel has the shape a
-    /// dispatch binds: one column read, one column written, and at most one value the device has a place for. A kernel
-    /// that does not fit simply has no device projection, which is the same way an untranslatable body is treated.
+    /// dispatch binds: any number of columns read, one column written, and at most one value the device has a place for.
+    /// A kernel that does not fit simply has no device projection, which is the same way an untranslatable body is treated.
     /// </remarks>
     private static void AppendGpuProjection(Projection projection, Kernel kernel, INamedTypeSymbol entityCommand)
     {
@@ -298,7 +298,7 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         var write = kernel.Columns.Where(column => column.Writable).ToArray();
 
         // The device entry point binds the columns in the order the kernel declares them, with the writable one last.
-        if (read.Length < 1 || read.Length > 2 || write.Length != 1 || kernel.Extras.Count > 1) return;
+        if (read.Length < 1 || write.Length != 1 || kernel.Extras.Count > 1) return;
         if (!kernel.Columns[kernel.Columns.Count - 1].Writable) return;
 
         var value = kernel.Extras.Count == 1 ? kernel.Extras[0] : null;
@@ -330,6 +330,13 @@ public sealed class KernelEntityGenerator : ISourceGenerator
             ? "new global::Gubbins.Entities.ComponentFilter()"
             : "new global::Gubbins.Entities.ComponentFilter().Include(" + string.Join(", ", queryTypes.Select(type => "typeof(" + type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat) + ")")) + ")";
 
+        // The filter of a projection is the same on every call, and asking for one allocates the array of types it is
+        // built from, so it is taken once and asked for again rather than built on the frame that dispatches.
+        var filterName = "__" + method.Name + "Filter";
+        var filterField = "        private static readonly global::Gubbins.Entities.ComponentFilter " + filterName + " = " + filter + ";" + System.Environment.NewLine;
+        var query = "repository.Command(" + filterName + ").Deferred()";
+        filter = filterName;
+
         var declarations = new List<string>
         {
             "global::Gubbins.Graphic.Gpu gpu",
@@ -344,6 +351,7 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         var arguments = string.Join(", ", declarations);
         var passType = "global::Gubbins.Graphic.Entities.EntityKernelPass";
 
+        builder.AppendLine(filterField);
         builder.AppendLine(indent + "/// <summary>");
         builder.AppendLine(indent + "/// Runs <c>" + method.Name + "</c> over every entity that has the columns it declares, on the device, and waits.");
         builder.AppendLine(indent + "/// </summary>");
@@ -379,7 +387,7 @@ public sealed class KernelEntityGenerator : ISourceGenerator
             builder.AppendLine(body + "var parameters = gpu.Upload(new[] { " + value.Name + " });");
         }
 
-        builder.AppendLine(body + "var chunks = repository.Command(" + filter + ").Deferred();");
+        builder.AppendLine(body + "var chunks = " + query + ";");
         for (var column = 0; column < kernel.Columns.Count; column++)
         {
             builder.AppendLine(body + "using var column" + column + " = chunks.GetLayout<" + kernel.Columns[column].Element.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat) + ">();");
@@ -400,13 +408,23 @@ public sealed class KernelEntityGenerator : ISourceGenerator
             segmentCount = "global::System.Math.Min(" + segmentCount + ", segments" + column + ".Count)";
         }
 
+        // The block of columns is one allocation for the whole pass, so the per chunk cost of a dispatch is adopting the
+        // columns and nothing else.
+        builder.AppendLine(body + "global::System.Span<global::Gubbins.Graphic.Entities.EntityColumn> columnBlocks = stackalloc global::Gubbins.Graphic.Entities.EntityColumn[" + kernel.Columns.Count + "];");
+
         builder.AppendLine(body + "for (var segment = 0; segment < " + segmentCount + "; segment++)");
         builder.AppendLine(body + "{");
 
-        var runArguments = string.Join(", ", Enumerable.Range(0, kernel.Columns.Count).Select(column => "segments" + column + "[segment]"))
-                           + (value is not null ? ", parameters" : string.Empty);
+        var columnType = "global::Gubbins.Graphic.Entities.EntityColumn";
 
-        builder.AppendLine(body + "    pass.Run(" + runArguments + ");");
+        builder.AppendLine(body + "    columnBlocks[0] = " + columnType + ".From(segments0[segment]);");
+
+        for (var column = 1; column < kernel.Columns.Count; column++)
+        {
+            builder.AppendLine(body + "    columnBlocks[" + column + "] = " + columnType + ".From(segments" + column + "[segment]);");
+        }
+
+        builder.AppendLine(body + "    pass.Run(columnBlocks" + (value is not null ? ", parameters" : string.Empty) + ");");
         builder.AppendLine(body + "}");
         builder.AppendLine();
         builder.AppendLine(body + "return pass;");

@@ -403,13 +403,11 @@ public sealed class KernelGenerator : IIncrementalGenerator
         source.AppendLine($"{padding}        throw new global::System.ArgumentNullException(nameof(gpu));");
         source.AppendLine($"{padding}    }}");
         source.AppendLine();
-        source.AppendLine($"{padding}    using (var __source = gpu.Upload({sourceParameter.Name}))");
-        source.AppendLine($"{padding}    using (var __target = gpu.Allocate<{element}>({targetParameter.Name}.Length))");
-        source.AppendLine($"{padding}    {{");
-        source.AppendLine($"{padding}        gpu.LoadKernel({literal}, {threads}, {Shape(hasValue)}).Run(__source, __target);");
-        source.AppendLine($"{padding}        __target.CpuSpan.CopyTo({targetParameter.Name});");
-        source.AppendLine($"{padding}    }}");
+        source.AppendLine($"{padding}    gpu.LoadKernel({literal}, {threads}, {Shape(false)}).Run<{element}>({sourceParameter.Name}, {targetParameter.Name});");
         source.AppendLine($"{padding}}}");
+        source.AppendLine();
+        source.AppendLine($"{padding}// A kernel is dispatched every frame, so the entry point puts nothing on the heap: the blocks of a dispatch are");
+        source.AppendLine($"{padding}// the kernel's own and the data staged through spans is copied into them.");
 
         var value = hasValue ? kernel.Parameters.First(parameter => !IsBuffer(parameter) && parameter.Type.SpecialType != SpecialType.System_Int32) : null;
 
@@ -463,10 +461,7 @@ public sealed class KernelGenerator : IIncrementalGenerator
         source.AppendLine($"{padding}        throw new global::System.ArgumentNullException(nameof(gpu));");
         source.AppendLine($"{padding}    }}");
         source.AppendLine();
-        source.AppendLine($"{padding}    using (var __parameters = gpu.Upload(new[] {{ {name} }}))");
-        source.AppendLine($"{padding}    {{");
-        source.AppendLine($"{padding}        gpu.LoadKernel({literal}, {threads}, {Shape(true)}).Run({sourceParameter.Name}, {targetParameter.Name}, __parameters);");
-        source.AppendLine($"{padding}    }}");
+        source.AppendLine($"{padding}    gpu.LoadKernel({literal}, {threads}, {Shape(true)}).Run({sourceParameter.Name}, {targetParameter.Name}, in {name});");
         source.AppendLine($"{padding}}}");
         source.AppendLine();
         source.AppendLine($"{padding}/// <summary>");
@@ -483,13 +478,8 @@ public sealed class KernelGenerator : IIncrementalGenerator
         source.AppendLine($"{padding}        throw new global::System.ArgumentNullException(nameof(gpu));");
         source.AppendLine($"{padding}    }}");
         source.AppendLine();
-        source.AppendLine($"{padding}    using (var __source = gpu.Upload({sourceParameter.Name}))");
-        source.AppendLine($"{padding}    using (var __target = gpu.Allocate<{element}>({targetParameter.Name}.Length))");
-        source.AppendLine($"{padding}    using (var __parameters = gpu.Upload(new[] {{ {name} }}))");
-        source.AppendLine($"{padding}    {{");
-        source.AppendLine($"{padding}        gpu.LoadKernel({literal}, {threads}, {Shape(true)}).Run(__source, __target, __parameters);");
-        source.AppendLine($"{padding}        __target.CpuSpan.CopyTo({targetParameter.Name});");
-        source.AppendLine($"{padding}    }}");
+        source.AppendLine($"{padding}    var kernel = gpu.LoadKernel({literal}, {threads}, {Shape(true)});");
+        source.AppendLine($"{padding}    kernel.Run<{element}, {type}>({sourceParameter.Name}, {targetParameter.Name}, in {name});");
         source.AppendLine($"{padding}}}");
     }
 
@@ -578,16 +568,22 @@ public sealed class KernelGenerator : IIncrementalGenerator
         source.AppendLine($"{padding}    }}");
         source.AppendLine();
 
-        if (value is not null)
+        // The array a dispatch binds is taken once for the kernel rather than on every call of the entry point, which is
+        // what a frame calls; the blocks it holds are the kernel's own.
+        var array = "__" + entry + "Buffers";
+        var elementType = ((INamedTypeSymbol) buffers[0].Type).TypeArguments[0].ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+
+        for (var index = 0; index < buffers.Count; index++)
         {
-            source.AppendLine($"{padding}    using var parameters = gpu.Upload(new[] {{ {value.Name} }});");
+            source.AppendLine($"{padding}    {array}[{index}] = {buffers[index].Name};");
         }
 
-        var array = "new global::Gubbins.Graphic.GpuBuffer[] { " + string.Join(", ", buffers.Select(buffer => buffer.Name)) + " }";
-        var arguments = value is not null ? array + ", parameters" : array;
+        var call = value is not null ? $"Run<{elementType}>({array}, in {value.Name})" : $"Run({array})";
 
-        source.AppendLine($"{padding}    gpu.LoadKernel({literal}, {threads}, {shape}).Run({arguments});");
+        source.AppendLine($"{padding}    gpu.LoadKernel({literal}, {threads}, {shape}).{call};");
         source.AppendLine($"{padding}}}");
+        source.AppendLine();
+        source.AppendLine($"{padding}private static readonly global::Gubbins.Graphic.GpuBuffer[] {array} = new global::Gubbins.Graphic.GpuBuffer[{buffers.Count}];");
 
         for (var current = declared.Count - 1; current >= 0; current--)
         {

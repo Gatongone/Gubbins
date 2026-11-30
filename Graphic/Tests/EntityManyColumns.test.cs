@@ -39,6 +39,44 @@ public static partial class EntityManyKernels
 }
 
 /// <summary>
+/// A gravity component, so a kernel can read three columns and write a fourth.
+/// </summary>
+[GpuStruct]
+public struct ProbeGravity
+{
+    /// <summary>The gravity along one axis.</summary>
+    public int Value;
+
+    /// <summary>Creates a gravity from its value.</summary>
+    /// <param name="value">The gravity along one axis.</param>
+    public ProbeGravity(int value) => Value = value;
+}
+
+/// <summary>
+/// A kernel that binds four columns, which is the shape a system needs when it reads three and writes one.
+/// </summary>
+public static partial class EntityManyKernels
+{
+    /// <summary>
+    /// Adds the velocity, the acceleration and the gravity of every entity to its position.
+    /// </summary>
+    /// <param name="index">The element index.</param>
+    /// <param name="velocity">The first column read.</param>
+    /// <param name="acceleration">The second column read.</param>
+    /// <param name="gravity">The third column read.</param>
+    /// <param name="position">The column written.</param>
+    [global::Gubbins.Span.Kernel]
+    public static void AdvanceAll(int index, ReadOnlySpan<ProbeVelocity> velocity, ReadOnlySpan<ProbeAcceleration> acceleration, ReadOnlySpan<ProbeGravity> gravity, Span<ProbePosition> position)
+    {
+        var v = velocity[index];
+        var a = acceleration[index];
+        var g = gravity[index];
+        var p = position[index];
+        position[index] = new ProbePosition(p.Value + v.Value + a.Value + g.Value);
+    }
+}
+
+/// <summary>
 /// Covers the entity projection of a kernel that binds more than two columns.
 /// </summary>
 public sealed class EntityManyColumnsTests
@@ -84,6 +122,48 @@ public sealed class EntityManyColumnsTests
 
             Assert.That(span[0].Value, Is.EqualTo(15), "both read columns reached the kernel and the result came back");
             Assert.That(span[ENTITY_COUNT - 1].Value, Is.EqualTo(15));
+        }
+    }
+
+    /// <summary>
+    /// The generated device projection binds four columns, which is one more than the pair the entity dispatch started
+    /// with, and the block the counts live in carries a word for each of them.
+    /// </summary>
+    [Test]
+    public void EntityProjection_DispatchesOverFourColumns()
+    {
+        if (!Gpu.TryCreate(out var gpu) || gpu is null)
+        {
+            Assert.Ignore("This machine has no device the layer can use.");
+            return;
+        }
+
+        using (gpu)
+        {
+            var memory = gpu.Memory;
+            using var repository = new EntityRepository(memory.Allocator.GetAllocator(), chunkSizeBytes: CHUNK_SIZE);
+
+            for (var i = 0; i < ENTITY_COUNT; i++)
+            {
+                repository.Insert(new ProbeVelocity(2), new ProbeAcceleration(3), new ProbeGravity(4), new ProbePosition(10));
+            }
+
+            try
+            {
+                EntityManyKernels.AdvanceAll(gpu, repository);
+            }
+            catch (GpuExecutionException)
+            {
+                Assert.Ignore("The kernel artifact was not built for this backend.");
+                return;
+            }
+
+            var chunks = repository.Command(new ComponentFilter().Include<ProbePosition>());
+            using var column = chunks.GetLayout<ProbePosition>();
+            var span = column.Segments[0];
+
+            Assert.That(span[0].Value, Is.EqualTo(19), "every read column reached the kernel and the result came back");
+            Assert.That(span[ENTITY_COUNT - 1].Value, Is.EqualTo(19));
         }
     }
 }

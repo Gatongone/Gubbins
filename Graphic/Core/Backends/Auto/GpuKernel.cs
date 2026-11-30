@@ -7,8 +7,8 @@ using Gubbins.Graphic.Metal;
 namespace Gubbins.Graphic;
 
 /// <summary>
-/// A compute pipeline loaded on a <see cref="GpuDevice"/>, with the two block bindings this layer provides: an input the
-/// shader reads and an output it writes.
+/// A compute pipeline loaded on a <see cref="GpuDevice"/>, with the block bindings a kernel declares: the buffers it
+/// reads and writes, the structure it may take as one value, and the block that carries their element counts.
 /// </summary>
 /// <remarks>
 /// The caller never names a graphics API: the kernel dispatches through whichever backend <see cref="GpuDevice.TryCreate"/>
@@ -37,9 +37,15 @@ public sealed class GpuKernel : IDisposable
     private bool m_Disposed;
 
     /// <summary>
-    /// The size of the buffer that carries the lengths of the inputs.
+    /// The size of the block the pair overloads carry the element counts in, which is the four the two buffer shape has
+    /// always had. A dispatch over more buffers carries its own block, sized by the shape.
     /// </summary>
     private const ulong LengthsSize = 16;
+
+    /// <summary>
+    /// The number of buffers a dispatch walks on the stack, rather than in an array of its own.
+    /// </summary>
+    private const int StackedBuffers = 16;
 
     /// <param name="device">The device the kernel was loaded on.</param>
     /// <param name="d3d12">The D3D12 pipeline, when that is the backend in use.</param>
@@ -53,6 +59,10 @@ public sealed class GpuKernel : IDisposable
         m_Metal = metal;
         m_OpenGL = openGL;
         m_Cuda = cuda;
+
+        // The dispatches this kernel records are executed when the device publishes a write, which is the point a caller
+        // already waits at.
+        device.Computes.Add(this);
     }
 
     /// <summary>
@@ -218,7 +228,46 @@ public sealed class GpuKernel : IDisposable
     }
 
     /// <summary>
-    /// Dispatches the kernel over two blocks.
+    /// Submits the dispatches recorded since the last one of these and waits for them, which is what makes their writes
+    /// readable.
+    /// </summary>
+    /// <returns><see langword="true"/> when every backend finished what it was given.</returns>
+    /// <remarks>
+    /// A dispatch is recorded into the submission its backend is building, and this is what executes it. The layer calls
+    /// it when a caller synchronizes, so a frame that records one dispatch per system waits once rather than per dispatch.
+    /// </remarks>
+    public bool Submit()
+    {
+        if (m_Disposed)
+        {
+            throw new ObjectDisposedException(nameof(GpuKernel));
+        }
+
+        if (m_D3D12 is not null)
+        {
+            return m_D3D12.Submit();
+        }
+
+        if (m_Vulkan is not null)
+        {
+            return m_Vulkan.Submit();
+        }
+
+        if (m_Metal is not null)
+        {
+            return m_Metal.Submit();
+        }
+
+        if (m_OpenGL is not null)
+        {
+            return m_OpenGL.Submit();
+        }
+
+        return m_Cuda is null || m_Cuda.Submit();
+    }
+
+    /// <summary>
+    /// Dispatches the kernel over the two blocks a call gives it, which is the shape the pair overloads bind.
     /// </summary>
     /// <param name="source">The block the shader reads.</param>
     /// <param name="destination">The block the shader writes.</param>
@@ -230,9 +279,23 @@ public sealed class GpuKernel : IDisposable
     /// <param name="parameters">
     /// The block that holds the structure the kernel takes as one value; <see langword="null"/> when the kernel takes none.
     /// </param>
-    /// <returns><see langword="true"/> if the dispatch ran to completion.</returns>
+    /// <returns><see langword="true"/> if the dispatch was recorded.</returns>
     public bool TryDispatch(GpuBlock source, GpuBlock destination, uint groups, GpuBlock? lengths = null, GpuBlock? parameters = null)
-        => TryDispatchMany(new[] { source, destination }, groups, lengths, parameters);
+    {
+        if (m_Disposed)
+        {
+            throw new ObjectDisposedException(nameof(GpuKernel));
+        }
+
+        // A kernel of one input and one output is the shape these overloads bind, so another shape is refused here rather
+        // than dispatched against slots the shader does not read.
+        if (m_Shape.Buffers != 2)
+        {
+            throw new ArgumentException($"The kernel binds {m_Shape.Buffers} buffers, not 2.", nameof(source));
+        }
+
+        return TryDispatchPair(source, destination, groups, lengths, parameters);
+    }
 
     /// <summary>
     /// Runs the kernel over the buffers it declares, in binding order.
@@ -243,24 +306,25 @@ public sealed class GpuKernel : IDisposable
     /// <param name="parameters">
     /// The block that holds the structure the kernel takes as one value; <see langword="null"/> when the kernel takes none.
     /// </param>
-    /// <returns><see langword="true"/> if the dispatch ran to completion.</returns>
+    /// <returns><see langword="true"/> if the dispatch was recorded.</returns>
     /// <exception cref="ArgumentException">Thrown when the number of blocks is not the number the kernel declares.</exception>
     /// <remarks>
-    /// Two buffers are the shape every backend binds. More than two are bound on D3D12, Vulkan, Metal and OpenGL, whose
-    /// layouts are built from the kernel's shape. CUDA refuses such a kernel earlier: the PTX the translator emits
-    /// describes two buffers, so it produces no artifact for a kernel that declares more, and loading one reports that
-    /// there is no artifact rather than binding the wrong slots.
+    /// Every backend builds its layout from the kernel's shape, so a kernel that declares more than the two buffers this
+    /// layer started with is bound with a slot per buffer. CUDA refuses such a kernel earlier than the others only when it
+    /// takes a structure as one value: the PTX the translator emits describes the buffers and the block of counts, and
+    /// produces no artifact for a program that also binds a structure, which loading reports as a missing artifact rather
+    /// than binding the wrong slots.
     /// </remarks>
-    public bool TryDispatchMany(GpuBlock[] buffers, uint groups, GpuBlock? lengths = null, GpuBlock? parameters = null)
+    public bool TryDispatchMany(ReadOnlySpan<GpuBlock> buffers, uint groups, GpuBlock? lengths = null, GpuBlock? parameters = null)
     {
         if (m_Disposed)
         {
             throw new ObjectDisposedException(nameof(GpuKernel));
         }
 
-        if (buffers is null)
+        if (buffers.Length == 0)
         {
-            throw new ArgumentNullException(nameof(buffers));
+            throw new ArgumentException("A dispatch runs over at least one block.", nameof(buffers));
         }
 
         if (buffers.Length != m_Shape.Buffers)
@@ -273,14 +337,19 @@ public sealed class GpuKernel : IDisposable
             return TryDispatchPair(buffers[0], buffers[1], groups, lengths, parameters);
         }
 
+        // The blocks of one dispatch are a handful of pointers and sizes, so they are walked on the stack, which keeps a
+        // frame's worth of dispatches from leaving an array of each behind on the heap.
+        var count = buffers.Length;
+        var stacked = count <= StackedBuffers;
+
         if (m_Vulkan is not null && m_Device.Backend is VulkanDevice vulkanBackend)
         {
             var vkProvider = vulkanBackend.Provider;
-            var vkBuffers = new nint[buffers.Length];
-            var vkOffsets = new ulong[buffers.Length];
-            var vkSizes = new ulong[buffers.Length];
+            Span<nint> vkBuffers = stacked ? stackalloc nint[count] : new nint[count];
+            Span<ulong> vkOffsets = stacked ? stackalloc ulong[count] : new ulong[count];
+            Span<ulong> vkSizes = stacked ? stackalloc ulong[count] : new ulong[count];
 
-            for (var index = 0; index < buffers.Length; index++)
+            for (var index = 0; index < count; index++)
             {
                 if (buffers[index] is null || !vkProvider.TryGetVulkanBuffer(buffers[index].Storage, out vkBuffers[index], out vkOffsets[index]))
                 {
@@ -301,22 +370,24 @@ public sealed class GpuKernel : IDisposable
 
             nint vkLengths = 0;
             var vkLengthsOffset = 0ul;
+            var vkLengthsSize = 0ul;
 
             if (lengths is not null && vkProvider.TryGetVulkanBuffer(lengths.Storage, out vkLengths, out vkLengthsOffset))
             {
+                vkLengthsSize = (ulong) lengths.Storage.Length;
             }
 
-            return m_Vulkan.Dispatch(vkBuffers, vkOffsets, vkSizes, vkParameters, vkParametersOffset, vkParametersSize, vkLengths, vkLengthsOffset, groups);
+            return m_Vulkan.Dispatch(vkBuffers, vkOffsets, vkSizes, vkParameters, vkParametersOffset, vkParametersSize, vkLengths, vkLengthsOffset, vkLengthsSize, groups);
         }
 
         if (m_OpenGL is not null && m_Device.Backend is GlDevice glBackend)
         {
             var glProvider = glBackend.Provider;
-            var glBuffers = new uint[buffers.Length];
-            var glOffsets = new ulong[buffers.Length];
-            var glSizes = new ulong[buffers.Length];
+            Span<uint> glBuffers = stacked ? stackalloc uint[count] : new uint[count];
+            Span<ulong> glOffsets = stacked ? stackalloc ulong[count] : new ulong[count];
+            Span<ulong> glSizes = stacked ? stackalloc ulong[count] : new ulong[count];
 
-            for (var index = 0; index < buffers.Length; index++)
+            for (var index = 0; index < count; index++)
             {
                 if (buffers[index] is null || !glProvider.TryGetBuffer(buffers[index].Storage, out glBuffers[index], out var offset))
                 {
@@ -353,10 +424,10 @@ public sealed class GpuKernel : IDisposable
         if (m_Metal is not null && m_Device.Backend is MetalDevice metalBackend)
         {
             var metalProvider = metalBackend.Provider;
-            var metalBuffers = new nint[buffers.Length];
-            var metalOffsets = new nuint[buffers.Length];
+            Span<nint> metalBuffers = stacked ? stackalloc nint[count] : new nint[count];
+            Span<nuint> metalOffsets = stacked ? stackalloc nuint[count] : new nuint[count];
 
-            for (var index = 0; index < buffers.Length; index++)
+            for (var index = 0; index < count; index++)
             {
                 if (buffers[index] is null || !metalProvider.TryGetBuffer(buffers[index].Storage, out metalBuffers[index], out var offset))
                 {
@@ -388,10 +459,10 @@ public sealed class GpuKernel : IDisposable
         if (m_Cuda is not null && m_Device.Backend is CudaDevice cudaBackend)
         {
             var cudaProvider = cudaBackend.Provider;
-            var cudaPointers = new ulong[buffers.Length];
-            var cudaSizes = new ulong[buffers.Length];
+            Span<ulong> cudaPointers = stacked ? stackalloc ulong[count] : new ulong[count];
+            Span<ulong> cudaSizes = stacked ? stackalloc ulong[count] : new ulong[count];
 
-            for (var index = 0; index < buffers.Length; index++)
+            for (var index = 0; index < count; index++)
             {
                 if (buffers[index] is null || !cudaProvider.TryGetPointer(buffers[index].Storage, out cudaPointers[index]))
                 {
@@ -426,10 +497,10 @@ public sealed class GpuKernel : IDisposable
         }
 
         var provider = d3d12.Provider;
-        var resources = new nint[buffers.Length];
-        var addresses = new ulong[buffers.Length];
+        Span<nint> resources = stacked ? stackalloc nint[count] : new nint[count];
+        Span<ulong> addresses = stacked ? stackalloc ulong[count] : new ulong[count];
 
-        for (var index = 0; index < buffers.Length; index++)
+        for (var index = 0; index < count; index++)
         {
             if (buffers[index] is null || !provider.TryGetResource(buffers[index].Storage, out resources[index], out _))
             {
@@ -457,14 +528,14 @@ public sealed class GpuKernel : IDisposable
     }
 
     /// <summary>
-    /// Runs the kernel over two blocks, which is the shape every backend binds.
+    /// Runs the kernel over the two blocks a caller with one input and one output has.
     /// </summary>
     /// <param name="source">The block the shader reads.</param>
     /// <param name="destination">The block the shader writes.</param>
     /// <param name="groups">The number of thread groups on the x axis.</param>
     /// <param name="lengths">The block that carries the element counts, or <see langword="null"/> when the kernel takes none.</param>
     /// <param name="parameters">The block of the structure, or <see langword="null"/> when the kernel takes none.</param>
-    /// <returns><see langword="true"/> if the dispatch ran to completion.</returns>
+    /// <returns><see langword="true"/> if the dispatch was recorded.</returns>
     private bool TryDispatchPair(GpuBlock source, GpuBlock destination, uint groups, GpuBlock? lengths, GpuBlock? parameters)
     {
         if (source is null || destination is null)
@@ -591,7 +662,7 @@ public sealed class GpuKernel : IDisposable
                 parametersSize = (ulong)parameters.Storage.Length;
             }
 
-            return m_Vulkan.Dispatch(sourceBuffer, sourceOffset, (ulong)source.Length, destinationBuffer, destinationOffset, (ulong)destination.Length, parametersBuffer, parametersOffset, parametersSize, lengthsBuffer, lengthsOffset, groups);
+            return m_Vulkan.Dispatch(sourceBuffer, sourceOffset, (ulong)source.Length, destinationBuffer, destinationOffset, (ulong)destination.Length, parametersBuffer, parametersOffset, parametersSize, lengthsBuffer, lengthsOffset, LengthsSize, groups);
         }
 
         if (m_D3D12 is null || m_Device.Backend is not D3D12Device d3d12)
@@ -638,6 +709,9 @@ public sealed class GpuKernel : IDisposable
         }
 
         m_Disposed = true;
+
+        // The device stops publishing this kernel's work, and the backend submits what was recorded and releases itself.
+        m_Device.Computes.Remove(this);
         m_D3D12?.Dispose();
         m_Vulkan?.Dispose();
         m_Metal?.Dispose();

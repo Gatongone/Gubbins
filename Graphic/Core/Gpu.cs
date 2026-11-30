@@ -40,6 +40,7 @@ public sealed class Gpu : IDisposable
     private readonly GpuDevice m_Device;
     private readonly GpuMemory m_Memory;
     private readonly Dictionary<string, Kernel> m_Kernels = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, object> m_Shared = new(StringComparer.Ordinal);
     private bool m_Disposed;
 
     private Gpu(GpuDevice device)
@@ -100,6 +101,25 @@ public sealed class Gpu : IDisposable
     /// Gets the memory the buffers are allocated from, for a caller that works with the primitive layer.
     /// </summary>
     internal GpuMemory Memory => m_Memory;
+
+    /// <summary>
+    /// Reads an object a projection of a kernel built for this layer and keeps for as long as it is loaded.
+    /// </summary>
+    /// <param name="name">The kernel the object belongs to.</param>
+    /// <param name="value">When the method returns, the object, or <see langword="null"/> when there is none.</param>
+    /// <returns><see langword="true"/> when the object was there.</returns>
+    /// <remarks>
+    /// A projection is called once per frame, so what it binds for a kernel — the runner that loads it, the pass that
+    /// records its dispatches — is kept beside the kernel instead of being built again on every call.
+    /// </remarks>
+    internal bool TryGetShared(string name, out object? value) => m_Shared.TryGetValue(name, out value);
+
+    /// <summary>
+    /// Keeps an object a projection of a kernel built, for as long as that kernel is loaded.
+    /// </summary>
+    /// <param name="name">The kernel the object belongs to.</param>
+    /// <param name="value">The object.</param>
+    internal void SetShared(string name, object value) => m_Shared[name] = value;
 
     /// <summary>
     /// Allocates a buffer of elements the device and the central processor address.
@@ -194,9 +214,26 @@ public sealed class Gpu : IDisposable
     /// Makes every write recorded since the last synchronization visible to the other processor.
     /// </summary>
     /// <exception cref="GpuExecutionException">Thrown when a write could not be published.</exception>
+    /// <summary>
+    /// Executes the dispatches recorded since the last one of these and waits for them, which is what makes the buffers
+    /// they wrote readable.
+    /// </summary>
+    /// <remarks>
+    /// A dispatch is recorded rather than executed when it is made, so this is the point a frame pays for: every kernel
+    /// this layer loaded submits what it was given and the writes are published once, however many dispatches there were.
+    /// </remarks>
+    /// <exception cref="GpuExecutionException">Thrown when a submission or a publication failed.</exception>
     public void Synchronize()
     {
         ThrowIfDisposed();
+
+        foreach (var kernel in m_Kernels.Values)
+        {
+            if (!kernel.Submit())
+            {
+                throw new GpuExecutionException($"The dispatches of '{kernel.Name}' did not finish.");
+            }
+        }
 
         if (!m_Memory.Synchronize())
         {
@@ -222,6 +259,7 @@ public sealed class Gpu : IDisposable
         }
 
         m_Kernels.Clear();
+        m_Shared.Clear();
         m_Memory.Dispose();
         m_Device.Dispose();
     }

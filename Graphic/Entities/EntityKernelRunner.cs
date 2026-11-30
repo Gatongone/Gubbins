@@ -1,5 +1,4 @@
 using Gubbins.Entities;
-using Gubbins.Unsafe;
 
 namespace Gubbins.Graphic.Entities;
 
@@ -10,7 +9,7 @@ namespace Gubbins.Graphic.Entities;
 /// <remarks>
 /// <para>
 /// A chunk allocates its columns from the allocator the layer owns, so binding a column is adopting a block rather than
-/// copying it. This type is the whole of that binding: it adopts the two columns of one chunk, dispatches the kernel
+/// copying it. This type is the whole of that binding: it adopts the columns of one chunk, dispatches the kernel
 /// over them, and lets them go again, and it does so for every chunk a query matches.
 /// </para>
 /// <para>
@@ -25,13 +24,10 @@ namespace Gubbins.Graphic.Entities;
 /// </remarks>
 public sealed class EntityKernelRunner
 {
-    /// <summary>
-    /// The size of the block that carries the element counts of the buffers.
-    /// </summary>
-    internal const int LengthsSize = 16;
-
     private readonly Gpu m_Gpu;
     private readonly Kernel m_Kernel;
+    private readonly List<GpuBlock> m_Spare = new();
+    private EntityKernelPass? m_Idle;
 
     private EntityKernelRunner(Gpu gpu, Kernel kernel)
     {
@@ -65,7 +61,18 @@ public sealed class EntityKernelRunner
             throw new ArgumentException("A kernel name is required.", nameof(kernelName));
         }
 
-        return new EntityKernelRunner(gpu, gpu.LoadKernel(kernelName, GpuIntrinsics.DefaultThreadsPerGroup, shape));
+        // The projection is called once per frame, so the runner of a kernel is built the first time and kept: the kernel
+        // it dispatches is cached by the layer anyway, and a new runner per call would be an allocation per frame for no
+        // reason.
+        if (gpu.TryGetShared(kernelName, out var existing) && existing is EntityKernelRunner cached)
+        {
+            return cached;
+        }
+
+        var runner = new EntityKernelRunner(gpu, gpu.LoadKernel(kernelName, GpuIntrinsics.DefaultThreadsPerGroup, shape));
+        gpu.SetShared(kernelName, runner);
+
+        return runner;
     }
 
     /// <summary>
@@ -75,59 +82,54 @@ public sealed class EntityKernelRunner
     /// <returns>The pass.</returns>
     /// <param name="chunks">The chunks the pass writes.</param>
     /// <param name="parameters">The block of the structure the kernel takes, which the pass owns until it completes.</param>
-    public EntityKernelPass Begin(Chunks chunks, GpuBuffer? parameters = null) => EntityKernelPass.Start(this, chunks, parameters);
-
-    /// <summary>
-    /// Allocates the block a pass writes the element counts into.
-    /// </summary>
-    /// <returns>The block.</returns>
-    internal GpuBlock AllocateLengths() => m_Gpu.Memory.Allocate(LengthsSize, GpuAccess.Shared);
-
-    /// <summary>
-    /// Releases the block a pass wrote the element counts into.
-    /// </summary>
-    /// <param name="lengths">The block.</param>
-    internal void ReleaseLengths(GpuBlock lengths) => m_Gpu.Memory.Release(lengths);
-
-    /// <summary>
-    /// Dispatches the kernel over one chunk's two columns.
-    /// </summary>
-    /// <typeparam name="TSource">The element type of the column the kernel reads.</typeparam>
-    /// <typeparam name="TTarget">The element type of the column the kernel writes.</typeparam>
-    /// <param name="source">The column the kernel reads.</param>
-    /// <param name="target">The column the kernel writes.</param>
-    /// <param name="parameters">The block of the structure the kernel takes, or <see langword="null"/> when it takes none.</param>
-    /// <param name="lengths">The block the element counts are written into, which a pass reuses for every chunk.</param>
-    /// <remarks>
-    /// The columns are adopted for the duration of the call and released before it returns, so the caller's chunk
-    /// layout stays the owner of the bytes either way.
-    /// </remarks>
-    internal void Run<TSource, TTarget>(Span<TSource> source, Span<TTarget> target, GpuBuffer? parameters, GpuBlock lengths)
-        where TSource : unmanaged
-        where TTarget : unmanaged
+    public EntityKernelPass Begin(Chunks chunks, GpuBuffer? parameters = null)
     {
-        var length = Math.Min(source.Length, target.Length);
+        // A pass is the unit a frame records, so the one of the last frame is taken again rather than built: it keeps the
+        // blocks of the chunks it rented, which is what makes a pass over a query cost nothing on the heap.
+        var pass = m_Idle;
 
-        if (length == 0)
+        if (pass is null)
         {
-            return;
+            return EntityKernelPass.Start(this, chunks, parameters);
         }
 
-        var sourceBlock = Adopt(source);
-        var targetBlock = Adopt(target);
-
-        try
-        {
-            var groups = (uint) ((length + m_Kernel.ThreadsPerGroup - 1) / m_Kernel.ThreadsPerGroup);
-
-            m_Kernel.Dispatch(sourceBlock, length, targetBlock, length, groups, parameters?.Block, lengths);
-        }
-        finally
-        {
-            m_Gpu.Memory.Release(sourceBlock);
-            m_Gpu.Memory.Release(targetBlock);
-        }
+        m_Idle = null;
+        return pass.Restart(chunks, parameters);
     }
+
+    /// <summary>
+    /// Takes a block for a column of a chunk, pointing one the last pass gave back at it when there is one.
+    /// </summary>
+    /// <param name="column">The column.</param>
+    /// <returns>The block, which the pass gives back when it completes.</returns>
+    internal unsafe GpuBlock Rent(EntityColumn column)
+    {
+        var index = m_Spare.Count - 1;
+        var block = index < 0 ? null : m_Spare[index];
+
+        if (index >= 0)
+        {
+            m_Spare.RemoveAt(index);
+        }
+
+        return m_Gpu.Memory.Adopt(block, (void*) column.Address, column.Bytes, GpuAccess.Shared);
+    }
+
+    /// <summary>
+    /// Takes back a block a pass rented, which the next pass points at the memory of one of its columns.
+    /// </summary>
+    /// <param name="block">The block.</param>
+    internal void Return(GpuBlock block)
+    {
+        m_Gpu.Memory.Release(block);
+        m_Spare.Add(block);
+    }
+
+    /// <summary>
+    /// Keeps a completed pass for the next frame, when there is not one waiting already.
+    /// </summary>
+    /// <param name="pass">The pass.</param>
+    internal void Recycle(EntityKernelPass pass) => m_Idle ??= pass;
 
     /// <summary>
     /// Releases a block this runner adopted.
@@ -136,35 +138,25 @@ public sealed class EntityKernelRunner
     internal void Release(GpuBlock block) => m_Gpu.Memory.Release(block);
 
     /// <summary>
-    /// Records a dispatch over the blocks a pass adopted, writing one count per block.
+    /// Records a dispatch over the blocks a pass adopted.
     /// </summary>
     /// <param name="blocks">The blocks, in binding order.</param>
     /// <param name="counts">The element count of every block.</param>
     /// <param name="length">The number of elements the kernel works over.</param>
     /// <param name="parameters">The block of the structure the kernel takes, or <see langword="null"/> when it takes none.</param>
-    /// <param name="lengths">The block the counts are written into.</param>
-    internal void Run(GpuBlock[] blocks, int[] counts, int length, GpuBuffer? parameters, GpuBlock lengths)
+    /// <remarks>
+    /// The block the counts are written into belongs to the kernel, which rotates it so that the dispatches of a pass that
+    /// are in flight together each read their own.
+    /// </remarks>
+    internal void Run(ReadOnlySpan<GpuBlock> blocks, ReadOnlySpan<int> counts, int length, GpuBuffer? parameters)
     {
         var groups = (uint) ((length + m_Kernel.ThreadsPerGroup - 1) / m_Kernel.ThreadsPerGroup);
 
-        m_Kernel.Dispatch(blocks, counts, groups, parameters?.Block, lengths);
+        m_Kernel.Dispatch(blocks, counts, groups, parameters?.Block);
     }
 
     /// <summary>
     /// Waits for the dispatches this runner recorded to finish, which is what makes the columns readable again.
     /// </summary>
     internal void Synchronize() => m_Gpu.Synchronize();
-
-    /// <summary>
-    /// Adopts one column as a block the device binds.
-    /// </summary>
-    /// <typeparam name="T">The element type.</typeparam>
-    /// <param name="column">The column.</param>
-    /// <returns>The block, which the caller releases.</returns>
-    internal unsafe GpuBlock Adopt<T>(Span<T> column) where T : unmanaged
-    {
-        var pointer = (void*) Native.GetFirstElementAddress(column);
-
-        return m_Gpu.Memory.Adopt(pointer, (nuint) ((long) column.Length * sizeof(T)), GpuAccess.Shared);
-    }
 }

@@ -23,32 +23,100 @@ namespace Gubbins.Graphic.Entities;
 public sealed class EntityKernelPass
 {
     private readonly EntityKernelRunner m_Runner;
-    private readonly Chunks m_Chunks;
-    private readonly GpuBlock m_Lengths;
-    private readonly GpuBuffer? m_Parameters;
+    private Chunks m_Chunks;
+    private GpuBuffer? m_Parameters;
+    private GpuBlock[] m_Blocks = Array.Empty<GpuBlock>();
+    private int[] m_Counts = Array.Empty<int>();
+    private int m_Chunk;
+    private int m_Rented;
     private bool m_Completed;
 
-    internal EntityKernelPass(EntityKernelRunner runner, Chunks chunks, GpuBlock lengths, GpuBuffer? parameters)
+    internal EntityKernelPass(EntityKernelRunner runner, Chunks chunks, GpuBuffer? parameters)
     {
         m_Runner = runner;
         m_Chunks = chunks;
-        m_Lengths = lengths;
         m_Parameters = parameters;
     }
-
-    /// <summary>
-    /// Gets the block the element counts are written into, which every dispatch of the pass reuses.
-    /// </summary>
-    internal GpuBlock Lengths => m_Lengths;
 
     /// <summary>
     /// Starts a pass over a query.
     /// </summary>
     /// <param name="runner">The runner that records the dispatches.</param>
     /// <param name="chunks">The chunks the pass writes.</param>
+    /// <param name="parameters">The block of the structure the kernel takes.</param>
     /// <returns>The pass.</returns>
     internal static EntityKernelPass Start(EntityKernelRunner runner, Chunks chunks, GpuBuffer? parameters)
-        => new(runner, chunks, runner.AllocateLengths(), parameters);
+        => new(runner, chunks, parameters);
+
+    /// <summary>
+    /// Starts this pass over another query, which is what the next frame of a projection does instead of taking a new one.
+    /// </summary>
+    /// <param name="chunks">The chunks the pass writes.</param>
+    /// <param name="parameters">The block of the structure the kernel takes.</param>
+    /// <returns>The pass.</returns>
+    internal EntityKernelPass Restart(Chunks chunks, GpuBuffer? parameters)
+    {
+        m_Chunks = chunks;
+        m_Parameters = parameters;
+        m_Chunk = 0;
+        m_Rented = 0;
+        m_Completed = false;
+
+        return this;
+    }
+
+    /// <summary>
+    /// Dispatches the kernel over the columns of one chunk, in the order the kernel declares them.
+    /// </summary>
+    /// <param name="columns">The columns, the writable one last.</param>
+    /// <param name="parameters">The block of the structure the kernel takes, or <see langword="null"/> when it takes none.</param>
+    /// <remarks>
+    /// The dispatch runs over as many elements as every column holds, so a pass over a chunk of several columns stops at
+    /// the shortest of them. It is recorded rather than waited for, so a pass over every chunk of a query costs one wait.
+    /// </remarks>
+    public void Run(ReadOnlySpan<EntityColumn> columns, GpuBuffer? parameters = null)
+    {
+        var length = int.MaxValue;
+
+        foreach (var column in columns)
+        {
+            length = Math.Min(length, column.Length);
+        }
+
+        if (columns.Length == 0 || length <= 0)
+        {
+            return;
+        }
+
+        // Every chunk of the pass is bound where it lies, and its blocks stay the pass's until it is completed: the counts
+        // of a recorded dispatch are read when the device runs it, so a block cannot be pointed at the next chunk before
+        // then.
+        var offset = m_Chunk * columns.Length;
+        var needed = offset + columns.Length;
+
+        if (m_Blocks.Length < needed)
+        {
+            var grown = new GpuBlock[Math.Max(needed, m_Blocks.Length * 2)];
+            Array.Copy(m_Blocks, grown, m_Blocks.Length);
+            m_Blocks = grown;
+        }
+
+        if (m_Counts.Length < columns.Length)
+        {
+            m_Counts = new int[columns.Length];
+        }
+
+        for (var index = 0; index < columns.Length; index++)
+        {
+            m_Blocks[offset + index] = m_Runner.Rent(columns[index]);
+            m_Counts[index] = length;
+        }
+
+        m_Chunk++;
+        m_Rented = needed;
+
+        m_Runner.Run(m_Blocks.AsSpan(offset, columns.Length), m_Counts.AsSpan(0, columns.Length), length, parameters);
+    }
 
     /// <summary>
     /// Dispatches the kernel over one chunk's two columns, reusing the block the pass holds the counts in.
@@ -61,7 +129,14 @@ public sealed class EntityKernelPass
     public void Run<TSource, TTarget>(Span<TSource> source, Span<TTarget> target, GpuBuffer? parameters = null)
         where TSource : unmanaged
         where TTarget : unmanaged
-        => m_Runner.Run(source, target, parameters, m_Lengths);
+    {
+        Span<EntityColumn> columns = stackalloc EntityColumn[2];
+
+        columns[0] = EntityColumn.From(source);
+        columns[1] = EntityColumn.From(target);
+
+        Run(columns, parameters);
+    }
 
     /// <summary>
     /// Dispatches the kernel over three columns, which is the shape a system needs when it reads two and writes one.
@@ -78,35 +153,22 @@ public sealed class EntityKernelPass
         where TSecond : unmanaged
         where TTarget : unmanaged
     {
-        var length = Math.Min(Math.Min(first.Length, second.Length), target.Length);
+        Span<EntityColumn> columns = stackalloc EntityColumn[3];
 
-        if (length == 0)
-        {
-            return;
-        }
+        columns[0] = EntityColumn.From(first);
+        columns[1] = EntityColumn.From(second);
+        columns[2] = EntityColumn.From(target);
 
-        var blocks = new GpuBlock[3];
-
-        blocks[0] = m_Runner.Adopt(first);
-        blocks[1] = m_Runner.Adopt(second);
-        blocks[2] = m_Runner.Adopt(target);
-
-        try
-        {
-            m_Runner.Run(blocks, new[] { length, length, length }, length, parameters, m_Lengths);
-        }
-        finally
-        {
-            for (var index = 0; index < blocks.Length; index++)
-            {
-                m_Runner.Release(blocks[index]);
-            }
-        }
+        Run(columns, parameters);
     }
 
     /// <summary>
     /// Waits for the recorded dispatches, then reports the write to the repository.
     /// </summary>
+    /// <remarks>
+    /// The dispatches of the pass were recorded as they were made, so this is the one wait they cost, and the write is
+    /// only reported to the repository once it has landed.
+    /// </remarks>
     public void Complete()
     {
         if (m_Completed)
@@ -123,8 +185,21 @@ public sealed class EntityKernelPass
         finally
         {
             m_Chunks.MarkWritten();
-            m_Runner.ReleaseLengths(m_Lengths);
+
+            // The dispatches have finished, so the blocks are pointed at the next chunk's memory by the next pass rather
+            // than allocated again, and the pass itself goes back to the runner it came from.
+            for (var index = 0; index < m_Rented; index++)
+            {
+                m_Runner.Return(m_Blocks[index]);
+                m_Blocks[index] = null!;
+            }
+
+            m_Rented = 0;
+            m_Chunk = 0;
             m_Parameters?.Dispose();
+            m_Parameters = null;
+
+            m_Runner.Recycle(this);
         }
     }
 }

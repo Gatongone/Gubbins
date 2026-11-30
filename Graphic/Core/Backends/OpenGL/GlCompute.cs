@@ -2,8 +2,8 @@
 namespace Gubbins.Graphic;
 
 /// <summary>
-/// Runs one compute pipeline on an OpenGL context: a GLSL program bound to two shader storage buffers and dispatched, then
-/// waited for with <c>glFinish</c>.
+/// Runs one compute pipeline on an OpenGL context: a GLSL program bound to the shader storage buffers its kernel declares,
+/// the structure it may take and the block of element counts, dispatched, then waited for with <c>glFinish</c>.
 /// </summary>
 /// <remarks>
 /// OpenGL has no bytecode this layer loads, so the kernel is GLSL source. The buffers are the same persistent mappings the
@@ -19,6 +19,7 @@ internal sealed unsafe class GlCompute : IDisposable
 
     private readonly GlEntryPoints m_Api;
     private uint m_Program;
+    private bool m_Pending;
     private bool m_Disposed;
     private KernelShape m_Shape = KernelShape.OneReadOneWrite;
 
@@ -96,7 +97,7 @@ internal sealed unsafe class GlCompute : IDisposable
     /// whole buffer would make every block read and write the words at the start of the segment instead of its own.
     /// </remarks>
     /// <summary>
-    /// Runs the loaded program over two buffers, which is the shape every backend binds.
+    /// Runs the loaded program over two buffers, which is the shape a caller with one input and one output has.
     /// </summary>
     /// <param name="sourceBuffer">The buffer of the block the kernel reads.</param>
     /// <param name="sourceOffset">The offset of the block inside its buffer.</param>
@@ -159,7 +160,30 @@ internal sealed unsafe class GlCompute : IDisposable
         }
 
         m_Api.DispatchCompute(groups, 1, 1);
+
+        // The barrier orders this dispatch against the ones recorded after it, which read what it wrote; it does not wait
+        // for them to finish, which is what Submit does.
         m_Api.MemoryBarrier(AllBarrierBits);
+        m_Pending = true;
+        return true;
+    }
+
+    /// <summary>
+    /// Waits for the dispatches recorded since the last one of these, which is what makes their writes readable.
+    /// </summary>
+    /// <returns><see langword="true"/> when nothing failed.</returns>
+    /// <remarks>
+    /// The commands of a context run in the order they are given, so recording a dispatch needs no submission of its own:
+    /// the wait is the only part that has to be separated from it, and it happens once per frame rather than per dispatch.
+    /// </remarks>
+    internal bool Submit()
+    {
+        if (m_Disposed || !m_Pending)
+        {
+            return true;
+        }
+
+        m_Pending = false;
         m_Api.Finish();
         return true;
     }
@@ -167,6 +191,10 @@ internal sealed unsafe class GlCompute : IDisposable
     /// <summary>
     /// Releases the program.
     /// </summary>
+    /// <remarks>
+    /// The dispatches were already recorded into the context when they were made, so releasing the program only has to
+    /// make sure they finished before the program goes away.
+    /// </remarks>
     public void Dispose()
     {
         if (m_Disposed)
@@ -174,6 +202,7 @@ internal sealed unsafe class GlCompute : IDisposable
             return;
         }
 
+        Submit();
         m_Disposed = true;
         _ = m_Program;
     }
