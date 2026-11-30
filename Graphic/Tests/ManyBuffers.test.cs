@@ -51,6 +51,24 @@ public sealed class ManyBuffersTests
     }
 
     /// <summary>
+    /// The PTX the translator writes describes every buffer and the block of counts, so a CUDA card is given all three.
+    /// </summary>
+    [Test]
+    public void TheTranslatedProgram_DescribesEveryBuffer()
+    {
+        var path = Path.Combine(Gpu.KernelDirectory, "Gubbins.Graphic.Tests.ManyProbeKernels.Sum.ptx");
+
+        if (!File.Exists(path))
+        {
+            Assert.Ignore("The kernel artifact was not built for this target.");
+            return;
+        }
+
+        var parameters = File.ReadAllLines(path).Count(line => line.TrimStart().StartsWith(".param .u64", StringComparison.Ordinal));
+
+        Assert.That(parameters, Is.EqualTo(4), "three buffers and the block the counts live in");
+    }
+    /// <summary>
     /// The generated entry point binds all three buffers and the result comes back.
     /// </summary>
     [Test]

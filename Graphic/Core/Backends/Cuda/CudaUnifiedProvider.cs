@@ -337,52 +337,114 @@ internal sealed unsafe class CudaCompute : IDisposable
     /// <param name="groups">The number of thread blocks on the x axis.</param>
     /// <param name="threadsPerGroup">The threads in a block.</param>
     /// <returns><see langword="true"/> if the launch completed.</returns>
+    /// <summary>
+    /// Runs the loaded kernel over two buffers, which is the shape the PTX the translator wrote describes.
+    /// </summary>
+    /// <param name="source">The device pointer the kernel reads.</param>
+    /// <param name="sourceSize">The size of that block, in bytes.</param>
+    /// <param name="destination">The device pointer the kernel writes.</param>
+    /// <param name="destinationSize">The size of that block, in bytes.</param>
+    /// <param name="parametersAddress">The device pointer the structure the kernel takes is read from, or zero.</param>
+    /// <param name="lengths">The device pointer the lengths are read from.</param>
+    /// <param name="lengthsSize">The size of that block, in bytes.</param>
+    /// <param name="groups">The number of thread blocks on the x axis.</param>
+    /// <param name="threadsPerGroup">The threads in a block.</param>
+    /// <returns><see langword="true"/> if the launch completed.</returns>
     internal bool Dispatch(ulong source, ulong sourceSize, ulong destination, ulong destinationSize, ulong parametersAddress, ulong lengths, ulong lengthsSize, uint groups, uint threadsPerGroup)
+        => Dispatch(
+            stackalloc ulong[] { source, destination },
+            stackalloc ulong[] { sourceSize, destinationSize },
+            parametersAddress, lengths, lengthsSize, groups, threadsPerGroup);
+
+    /// <summary>
+    /// Runs the loaded kernel over the buffers it declares.
+    /// </summary>
+    /// <param name="pointers">The device pointer of every block, in the order the kernel declares them.</param>
+    /// <param name="sizes">The size of every block, in bytes.</param>
+    /// <param name="parametersAddress">The device pointer the structure the kernel takes is read from, or zero.</param>
+    /// <param name="lengths">The device pointer the lengths are read from.</param>
+    /// <param name="lengthsSize">The size of that block, in bytes.</param>
+    /// <param name="groups">The number of thread blocks on the x axis.</param>
+    /// <param name="threadsPerGroup">The threads in a block.</param>
+    /// <returns><see langword="true"/> if the launch completed.</returns>
+    internal bool Dispatch(ReadOnlySpan<ulong> pointers, ReadOnlySpan<ulong> sizes, ulong parametersAddress, ulong lengths, ulong lengthsSize, uint groups, uint threadsPerGroup)
     {
-        if (m_Disposed || m_Function == 0 || groups == 0 || threadsPerGroup == 0)
+        if (m_Disposed || m_Function == 0 || groups == 0 || threadsPerGroup == 0 || pointers.Length != sizes.Length || pointers.Length == 0)
         {
             return false;
         }
 
-        // The list of arguments a kernel that takes its blocks as arguments is launched with, when it has no constant.
         void** arguments = null;
 
         if (m_Parameters != 0)
         {
-            // A structured buffer is a pointer and a count, and the kernel is given the three of them through the
-            // constant the compiler left for them. The count is the size of the block rather than its element count,
-            // which bounds every element the kernel can address; the element count it reads comes from the lengths.
-            var descriptors = stackalloc ulong[6];
-            descriptors[0] = source;
-            descriptors[1] = sourceSize;
-            descriptors[2] = destination;
-            descriptors[3] = destinationSize;
-            descriptors[4] = lengths;
-            descriptors[5] = lengthsSize;
+            // A structured buffer is a pointer and a count, and the kernel is given one pair through the constant the
+            // compiler left for it, then the block the counts live in. The count is the size of the block rather than
+            // its element count, which bounds every element the kernel can address.
+            var descriptors = new ulong[pointers.Length * 2 + 2];
+            var slot = 0;
 
-            if (CudaApi.cuMemcpyHtoD_v2(m_Parameters, descriptors, m_ParameterSize) != 0)
+            for (var index = 0; index < pointers.Length; index++)
+            {
+                descriptors[slot++] = pointers[index];
+                descriptors[slot++] = sizes[index];
+            }
+
+            descriptors[slot++] = lengths;
+            descriptors[slot] = lengthsSize;
+
+            if ((nuint)(descriptors.Length * sizeof(ulong)) > m_ParameterSize)
+            {
+                return false;
+            }
+
+            fixed (ulong* pinned = descriptors)
+            {
+                if (CudaApi.cuMemcpyHtoD_v2(m_Parameters, pinned, m_ParameterSize) != 0)
+                {
+                    return false;
+                }
+            }
+
+            if (CudaApi.cuLaunchKernel(m_Function, groups, 1, 1, threadsPerGroup, 1, 1, 0, 0, null, null) != 0)
+            {
+                return false;
+            }
+
+            return CudaApi.cuCtxSynchronize() == 0;
+        }
+
+        // A kernel whose PTX takes its buffers as arguments has no constant to fill, so the pointers the emitter writes
+        // are passed in the order it declares them, with the block the counts live in last.
+        var values = new ulong[pointers.Length + 1];
+
+        for (var index = 0; index < pointers.Length; index++)
+        {
+            values[index] = pointers[index];
+        }
+
+        values[pointers.Length] = lengths;
+
+        fixed (ulong* pinned = values)
+        {
+            var list = stackalloc void*[values.Length];
+
+            for (var index = 0; index < values.Length; index++)
+            {
+                list[index] = pinned + index;
+            }
+
+            arguments = list;
+
+            if (CudaApi.cuLaunchKernel(m_Function, groups, 1, 1, threadsPerGroup, 1, 1, 0, 0, arguments, null) != 0)
             {
                 return false;
             }
         }
-        else
-        {
-            // A kernel whose PTX takes its buffers as arguments has no constant to fill, so the three parameters the
-            // emitter writes are passed instead: the source, the destination and the block the counts live in.
-            var list = stackalloc void*[3];
-            list[0] = &source;
-            list[1] = &destination;
-            list[2] = &lengths;
-            arguments = list;
-        }
-
-        if (CudaApi.cuLaunchKernel(m_Function, groups, 1, 1, threadsPerGroup, 1, 1, 0, 0, arguments, null) != 0)
-        {
-            return false;
-        }
 
         return CudaApi.cuCtxSynchronize() == 0;
     }
+
     /// <summary>
     /// Releases the module.
     /// </summary>
@@ -401,4 +463,3 @@ internal sealed unsafe class CudaCompute : IDisposable
         }
     }
 }
-

@@ -37,7 +37,9 @@ public sealed class KernelPtx
             throw new ArgumentNullException(nameof(program));
         }
 
-        if (program.Buffers.Count != 2 || program.Parameters is not null || Wave(program))
+        // A kernel that takes a structure as one value is not written: the runtime passes the buffers as arguments, and
+        // there is no constant for the structure in the text this writer produces.
+        if (program.Buffers.Count < 1 || program.Parameters is not null || Wave(program))
         {
             return string.Empty;
         }
@@ -103,6 +105,18 @@ internal sealed class PtxWriter
     private const string DESTINATION = "__gubbinsDestination";
     private const string LENGTHS = "__gubbinsLengths";
 
+    /// <summary>
+    /// Names the parameter a buffer is passed through, which keeps the first two names the earlier text used.
+    /// </summary>
+    /// <param name="index">The position of the buffer in the order the kernel declares them.</param>
+    /// <returns>The name.</returns>
+    private static string BufferName(int index) => index switch
+    {
+        0 => SOURCE,
+        1 => DESTINATION,
+        _ => "__gubbinsBuffer" + index.ToString(CultureInfo.InvariantCulture)
+    };
+
     private readonly KernelProgram m_Program;
     private readonly StringBuilder m_Body = new();
     private readonly StringBuilder m_Locals = new();
@@ -127,9 +141,12 @@ internal sealed class PtxWriter
     {
         m_Scopes.Add(new Dictionary<string, PtxSlot>(StringComparer.Ordinal));
 
-        // The runtime passes the two buffers and the block their counts live in, in that order.
-        m_Globals[SOURCE] = Pointer("ld.param.u64 %rd, [__gubbinsSource];");
-        m_Globals[DESTINATION] = Pointer("ld.param.u64 %rd, [__gubbinsDestination];");
+        // The runtime passes the buffers the kernel declares and the block their counts live in, in that order.
+        for (var index = 0; index < m_Program.Buffers.Count; index++)
+        {
+            m_Globals[BufferName(index)] = Pointer($"ld.param.u64 %rd, [{BufferName(index)}];");
+        }
+
         m_Globals[LENGTHS] = Pointer("ld.param.u64 %rd, [__gubbinsLengths];");
 
         foreach (var shared in m_Program.EntryPoint.SharedArrays)
@@ -152,8 +169,12 @@ internal sealed class PtxWriter
         text.AppendLine(".address_size 64");
         text.AppendLine();
         text.AppendLine(".visible .entry " + KernelTranspiler.ENTRY_POINT + "(");
-        text.AppendLine($"    .param .u64 {SOURCE},");
-        text.AppendLine($"    .param .u64 {DESTINATION},");
+
+        for (var index = 0; index < m_Program.Buffers.Count; index++)
+        {
+            text.AppendLine($"    .param .u64 {BufferName(index)},");
+        }
+
         text.AppendLine($"    .param .u64 {LENGTHS}");
         text.AppendLine(")");
         text.AppendLine("{");
@@ -177,7 +198,7 @@ internal sealed class PtxWriter
     {
         var index = m_Program.Buffers.Select((candidate, position) => (candidate, position)).First(pair => pair.candidate.Name == name).position;
 
-        return index == 0 ? m_Globals[SOURCE] : m_Globals[DESTINATION];
+        return m_Globals[BufferName(index)];
     }
 
     /// <summary>

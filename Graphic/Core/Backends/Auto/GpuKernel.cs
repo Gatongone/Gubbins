@@ -385,6 +385,41 @@ public sealed class GpuKernel : IDisposable
             return m_Metal.Dispatch(metalBuffers, metalOffsets, metalParameters, (nuint) metalParametersOffset, metalLengths, (nuint) metalLengthsOffset, groups, 64);
         }
 
+        if (m_Cuda is not null && m_Device.Backend is CudaDevice cudaBackend)
+        {
+            var cudaProvider = cudaBackend.Provider;
+            var cudaPointers = new ulong[buffers.Length];
+            var cudaSizes = new ulong[buffers.Length];
+
+            for (var index = 0; index < buffers.Length; index++)
+            {
+                if (buffers[index] is null || !cudaProvider.TryGetPointer(buffers[index].Storage, out cudaPointers[index]))
+                {
+                    return false;
+                }
+
+                cudaSizes[index] = (ulong) buffers[index].Storage.Length;
+            }
+
+            var cudaLengths = 0ul;
+            var cudaLengthsSize = 0ul;
+
+            if (lengths is not null && cudaProvider.TryGetPointer(lengths.Storage, out var availableLengths))
+            {
+                cudaLengths = availableLengths;
+                cudaLengthsSize = (ulong) lengths.Storage.Length;
+            }
+
+            var cudaParameters = 0ul;
+
+            if (parameters is not null && cudaProvider.TryGetPointer(parameters.Storage, out var availableParameters))
+            {
+                cudaParameters = availableParameters;
+            }
+
+            return m_Cuda.Dispatch(cudaPointers, cudaSizes, cudaParameters, cudaLengths, cudaLengthsSize, groups, 64);
+        }
+
         if (m_D3D12 is null || m_Device.Backend is not D3D12Device d3d12)
         {
             return false;
