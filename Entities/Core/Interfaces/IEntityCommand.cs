@@ -10,15 +10,14 @@ public interface IEntityCommand
     /// </summary>
     /// <remarks>
     /// Every command that writes takes the next version from the same clock the readers use, so this value doubles as the
-    /// query side's <see cref="IEntityQuery.Version"/> and a <see cref="ChangeCursor"/> can advance on either role.
+    /// query side's <see cref="IEntityQuery.Version"/> and a position captured on either role compares against the writes
+    /// made through the other.
     /// </remarks>
     long Version { get; }
 
     /// <summary>
     /// Inserts a new entity into the repository with the specified component data and types.
     /// </summary>
-    /// <param name="data">A span containing the serialized component data for the entity.</param>
-    /// <param name="componentTypes">A span containing the types of components associated with the entity.</param>
     /// <returns>The newly created Entity instance.</returns>
     Entity Insert(Components components);
 
@@ -33,8 +32,6 @@ public interface IEntityCommand
     /// Inserts multiple entities into the repository with the same component configuration.
     /// </summary>
     /// <param name="count">The number of entities to insert.</param>
-    /// <param name="data">A span containing the serialized component data for all entities.</param>
-    /// <param name="componentTypes">A span containing the types of components associated with the entities.</param>
     void InsertAll(int count, Components components);
 
     /// <summary>

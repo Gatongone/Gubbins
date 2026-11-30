@@ -26,9 +26,12 @@ public interface IEntityQuery
     /// Gets the change version of the most recent write, or <c>0</c> when nothing has been written yet.
     /// </summary>
     /// <remarks>
-    /// Writes advance it themselves, so a caller that only wants "what changed since I last looked" uses
-    /// <see cref="ChangeCursor"/> and never touches this value. Read it directly to mark an explicit point in the write
-    /// timeline, such as "everything written since the level loaded".
+    /// Writes advance it themselves, so a caller that only wants "what changed since I last looked" keeps the value in a
+    /// field of its own: capture this value before a pass, hand the captured one to
+    /// <see cref="Query(ComponentFilter, long)"/>, then capture it again once the pass is done. Nothing else has to be
+    /// advanced by hand, and a write that lands in between takes a newer version, so the next pass selects it. Read the
+    /// property directly to mark an explicit point in the write timeline, such as "everything written since the level
+    /// loaded".
     /// </remarks>
     long Version { get; }
 

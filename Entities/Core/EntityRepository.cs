@@ -94,9 +94,9 @@ public class EntityRepository : IEntityQuery, IEntityCommand, IDisposable
     /// happened after it looked.
     /// </para>
     /// <para>
-    /// Prefer <see cref="ChangeCursor"/> over threading this value through call sites; it captures and advances the
-    /// version for you. Read the property directly when a caller needs an explicit point in the write timeline, such as
-    /// "everything written since the level loaded".
+    /// A caller's own position in that timeline is a field it keeps: capture this value before a pass, hand the captured
+    /// one to the changed-since overload, then capture it again once the pass is done. Read it directly when a caller
+    /// needs an explicit point in the write timeline, such as "everything written since the level loaded".
     /// </para>
     /// </remarks>
     public long Version => m_Clock.Current;

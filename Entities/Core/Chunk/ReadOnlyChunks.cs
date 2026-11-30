@@ -40,8 +40,8 @@ public struct ReadOnlyChunks
     /// Returns a view that only iterates chunks written after <paramref name="version"/>.
     /// </summary>
     /// <param name="version">
-    /// The version a chunk must be newer than. Prefer <see cref="ChangeCursor"/>, which captures and advances it, or pass
-    /// <see cref="EntityRepository.Version"/> for an explicit point in the write timeline.
+    /// The version a chunk must be newer than, which is the position the caller captured before its previous pass: read
+    /// <see cref="EntityRepository.Version"/> before filtering and keep that value in a field of the caller's own.
     /// </param>
     /// <remarks>
     /// A read-only pass only iterates the chunks something wrote since the captured version, so its work is

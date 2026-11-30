@@ -145,8 +145,8 @@ public struct Chunks
     /// that skips the chunks nothing touched.
     /// </summary>
     /// <param name="version">
-    /// The version a chunk must be newer than. Prefer <see cref="ChangeCursor"/>, which captures and advances it for the
-    /// caller; pass <see cref="EntityRepository.Version"/> when an explicit point in the write timeline is wanted.
+    /// The version a chunk must be newer than, which is the position the caller captured before its previous pass: it
+    /// reads <see cref="EntityRepository.Version"/> before filtering and keeps that value in a field of its own.
     /// </param>
     /// <remarks>
     /// A chunk whose <see cref="Chunk.WrittenVersion"/> is not newer than <paramref name="version"/> is not iterated and
@@ -199,7 +199,7 @@ public struct Chunks
     /// <para>
     /// This is the other half of <see cref="Deferred"/>: a writer takes its layouts without stamping them, writes the
     /// bytes some other way, and calls this once the write is finished. That is what puts the write on the repository's
-    /// timeline, so a reader with a <see cref="ChangeCursor"/> cannot miss it and cannot observe it half done.
+    /// timeline, so a reader that captured a version before the write cannot miss it and cannot observe it half done.
     /// </para>
     /// <para>
     /// One version is taken for the whole call, so one pass is one point in the write timeline.
