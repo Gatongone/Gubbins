@@ -24,6 +24,7 @@ public sealed class GpuKernel : IDisposable
 {
     private readonly GpuDevice m_Device;
     private readonly KernelShape m_Shape;
+    private bool m_Queued;
     private readonly D3D12Compute? m_D3D12;
     private readonly VulkanCompute? m_Vulkan;
     private readonly MetalCompute? m_Metal;
@@ -59,10 +60,6 @@ public sealed class GpuKernel : IDisposable
         m_Metal = metal;
         m_OpenGL = openGL;
         m_Cuda = cuda;
-
-        // The dispatches this kernel records are executed when the device publishes a write, which is the point a caller
-        // already waits at.
-        device.Computes.Add(this);
     }
 
     /// <summary>
@@ -243,6 +240,8 @@ public sealed class GpuKernel : IDisposable
             throw new ObjectDisposedException(nameof(GpuKernel));
         }
 
+        m_Queued = false;
+
         if (m_D3D12 is not null)
         {
             return m_D3D12.Submit();
@@ -264,6 +263,21 @@ public sealed class GpuKernel : IDisposable
         }
 
         return m_Cuda is null || m_Cuda.Submit();
+    }
+
+    /// <summary>
+    /// Tells the device this kernel has a dispatch waiting, so that what it recorded is executed in the order the calls
+    /// that recorded it were made.
+    /// </summary>
+    private void Queue()
+    {
+        if (m_Queued)
+        {
+            return;
+        }
+
+        m_Queued = true;
+        m_Device.Computes.Mark(this);
     }
 
     /// <summary>
@@ -294,6 +308,7 @@ public sealed class GpuKernel : IDisposable
             throw new ArgumentException($"The kernel binds {m_Shape.Buffers} buffers, not 2.", nameof(source));
         }
 
+        Queue();
         return TryDispatchPair(source, destination, groups, lengths, parameters);
     }
 
@@ -331,6 +346,8 @@ public sealed class GpuKernel : IDisposable
         {
             throw new ArgumentException($"The kernel binds {m_Shape.Buffers} buffers, not {buffers.Length}.", nameof(buffers));
         }
+
+        Queue();
 
         if (buffers.Length == 2)
         {
@@ -710,8 +727,9 @@ public sealed class GpuKernel : IDisposable
 
         m_Disposed = true;
 
-        // The device stops publishing this kernel's work, and the backend submits what was recorded and releases itself.
-        m_Device.Computes.Remove(this);
+        // A kernel nobody is going to wait for is dropped from the order, and the backend submits what it recorded and
+        // releases itself.
+        m_Device.Computes.Forget(this);
         m_D3D12?.Dispose();
         m_Vulkan?.Dispose();
         m_Metal?.Dispose();

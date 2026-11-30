@@ -204,6 +204,12 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         var repositoryType = writable ? entityCommand : entityQuery;
         var queryMethod = writable ? "Command" : "Query";
 
+        // The filter of a projection is the same on every call, and asking for one allocates the array of types it is
+        // built from, so it is taken once beside the kernel rather than on the frame that runs it.
+        var filter = FilterName(method);
+        builder.AppendLine(indent + "private static readonly global::Gubbins.Entities.ComponentFilter " + filter + " = " + Filter(kernel) + ";");
+        builder.AppendLine();
+
         builder.AppendLine(indent + "/// <summary>");
         builder.AppendLine(indent + "/// Runs <c>" + method.Name + "</c> over every entity that has the columns it declares.");
         builder.AppendLine(indent + "/// </summary>");
@@ -223,9 +229,6 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         builder.AppendLine(indent + "{");
 
         var body = indent + "    ";
-        var filter = queryTypes.Length == 0
-            ? "new global::Gubbins.Entities.ComponentFilter()"
-            : "new global::Gubbins.Entities.ComponentFilter().Include(" + string.Join(", ", queryTypes.Select(type => "typeof(" + type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat) + ")")) + ")";
 
         builder.AppendLine(body + "var chunks = repository." + queryMethod + "(" + filter + ");");
 
@@ -330,12 +333,8 @@ public sealed class KernelEntityGenerator : ISourceGenerator
             ? "new global::Gubbins.Entities.ComponentFilter()"
             : "new global::Gubbins.Entities.ComponentFilter().Include(" + string.Join(", ", queryTypes.Select(type => "typeof(" + type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat) + ")")) + ")";
 
-        // The filter of a projection is the same on every call, and asking for one allocates the array of types it is
-        // built from, so it is taken once and asked for again rather than built on the frame that dispatches.
-        var filterName = "__" + method.Name + "Filter";
-        var filterField = "        private static readonly global::Gubbins.Entities.ComponentFilter " + filterName + " = " + filter + ";" + System.Environment.NewLine;
-        var query = "repository.Command(" + filterName + ").Deferred()";
-        filter = filterName;
+        // The filter is the one the projection that walks the entities declares beside the kernel.
+        var query = "repository.Command(" + FilterName(method) + ").Deferred()";
 
         var declarations = new List<string>
         {
@@ -351,7 +350,6 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         var arguments = string.Join(", ", declarations);
         var passType = "global::Gubbins.Graphic.Entities.EntityKernelPass";
 
-        builder.AppendLine(filterField);
         builder.AppendLine(indent + "/// <summary>");
         builder.AppendLine(indent + "/// Runs <c>" + method.Name + "</c> over every entity that has the columns it declares, on the device, and waits.");
         builder.AppendLine(indent + "/// </summary>");
@@ -430,6 +428,39 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         builder.AppendLine(body + "return pass;");
         builder.AppendLine(indent + "}");
         builder.AppendLine();
+    }
+
+    /// <summary>
+    /// Reads the name of the field a kernel's query filter is kept in.
+    /// </summary>
+    /// <param name="method">The kernel.</param>
+    /// <returns>The name of the field, which is unique to the method and its columns.</param>
+    private static string FilterName(IMethodSymbol method)
+    {
+        // Two overloads of one kernel name can declare different columns, so the types are part of the name: the field has
+        // to be one per projection rather than one per method name.
+        var columns = string.Join("_", method.Parameters.Select(parameter => parameter.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)).Where(type => type.Contains("Span")));
+
+        return "__" + method.Name + "_" + (uint) columns.GetHashCode() + "Filter";
+    }
+
+    /// <summary>
+    /// Writes the filter a projection of a kernel queries with, which is the one that includes the columns it declares.
+    /// </summary>
+    /// <param name="kernel">The kernel.</param>
+    /// <returns>The expression the field is initialized with.</returns>
+    private static string Filter(Kernel kernel)
+    {
+        var types = kernel.Columns
+            .Select(column => column.Element)
+            .Where(element => element.ToDisplayString() != ENTITY_TYPE)
+            .Distinct(SymbolEqualityComparer.Default)
+            .Cast<ITypeSymbol>()
+            .ToArray();
+
+        return types.Length == 0
+            ? "new global::Gubbins.Entities.ComponentFilter()"
+            : "new global::Gubbins.Entities.ComponentFilter().Include(" + string.Join(", ", types.Select(type => "typeof(" + type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat) + ")")) + ")";
     }
 
     /// <summary>

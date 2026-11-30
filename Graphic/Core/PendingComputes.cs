@@ -1,7 +1,7 @@
 namespace Gubbins.Graphic;
 
 /// <summary>
-/// The kernels loaded on one device that have dispatches recorded and not yet executed.
+/// The kernels of one device that have dispatches recorded and not yet executed, in the order they recorded them.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -11,40 +11,44 @@ namespace Gubbins.Graphic;
 /// per system pays one wait rather than one per dispatch.
 /// </para>
 /// <para>
-/// The kernels are the ones this layer loaded on the device, which is why the type lives beside the device rather than
-/// beside a kernel: a level, a test and a benchmark that each loaded a kernel all publish through the same device.
+/// The order is the order the dispatches were recorded in, which is what makes a frame that runs one system over what
+/// another wrote read the result it should: each kernel records into its own submission, so the layer has to hand them to
+/// the device in the order the caller made the calls rather than in the order the kernels happened to be loaded.
 /// </para>
 /// </remarks>
 internal sealed class PendingComputes
 {
-    private readonly List<GpuKernel> m_Kernels = new();
+    private readonly List<GpuKernel> m_Order = new();
 
     /// <summary>
-    /// Starts tracking a kernel, which the caller removes when it is released.
+    /// Records that a kernel has dispatches waiting, which puts it after the ones that recorded before it.
     /// </summary>
     /// <param name="kernel">The kernel.</param>
-    internal void Add(GpuKernel kernel) => m_Kernels.Add(kernel);
+    internal void Mark(GpuKernel kernel) => m_Order.Add(kernel);
 
     /// <summary>
-    /// Stops tracking a kernel, which is what releasing one does.
+    /// Forgets a kernel, which is what releasing one does.
     /// </summary>
     /// <param name="kernel">The kernel.</param>
-    internal void Remove(GpuKernel kernel) => m_Kernels.Remove(kernel);
+    internal void Forget(GpuKernel kernel) => m_Order.Remove(kernel);
 
     /// <summary>
-    /// Submits what every tracked kernel recorded and waits for it.
+    /// Submits what every waiting kernel recorded, in the order it recorded it, and waits for all of it.
     /// </summary>
     /// <returns><see langword="true"/> when every kernel finished what it was given.</returns>
     internal bool Submit()
     {
-        foreach (var kernel in m_Kernels)
+        var submitted = true;
+
+        for (var index = 0; index < m_Order.Count; index++)
         {
-            if (!kernel.Submit())
+            if (!m_Order[index].Submit())
             {
-                return false;
+                submitted = false;
             }
         }
 
-        return true;
+        m_Order.Clear();
+        return submitted;
     }
 }

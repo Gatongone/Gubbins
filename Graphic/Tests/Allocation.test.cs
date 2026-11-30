@@ -87,6 +87,11 @@ public sealed class AllocationTests
 
             AssertZero("a pass of the entity projection", () => EntityProbeKernels.Advance(gpu, repository));
             AssertZero("a pass over columns of another shape", () => EntityManyKernels.Advance(gpu, repository));
+
+            // The projection that walks the entities on the central processor keeps the filter it queries with beside the
+            // kernel too, so it costs nothing either.
+            AssertZero("a pass over the entities on the central processor", () => EntityProbeKernels.Advance(repository));
+            AssertZero("a pass over columns of another shape on the central processor", () => EntityManyKernels.Advance(repository));
         }
     }
 

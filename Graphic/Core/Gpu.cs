@@ -227,17 +227,17 @@ public sealed class Gpu : IDisposable
     {
         ThrowIfDisposed();
 
-        foreach (var kernel in m_Kernels.Values)
-        {
-            if (!kernel.Submit())
-            {
-                throw new GpuExecutionException($"The dispatches of '{kernel.Name}' did not finish.");
-            }
-        }
-
+        // The memory publishes the writes of the device, and what the kernels recorded is executed first, in the order the
+        // calls that recorded it were made.
         if (!m_Memory.Synchronize())
         {
             throw new GpuExecutionException("A write could not be published to the other processor.");
+        }
+
+        // Nothing recorded is in flight any more, so every kernel may write its slots over from the first one again.
+        foreach (var kernel in m_Kernels.Values)
+        {
+            kernel.ResetSlots();
         }
     }
 

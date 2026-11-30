@@ -113,18 +113,28 @@ public sealed class Kernel
     /// <summary>
     /// Takes the slot of the next dispatch, asking the layer to finish the ones in flight when the ring is full.
     /// </summary>
-    /// <returns>The slot, which is the last one taken when the ring wrapped.</returns>
+    /// <returns>The slot to write the counts and the values of the dispatch into.</returns>
     private int NextSlot()
     {
         if (m_Slot == ScratchInFlight)
         {
             // Every slot is read by a dispatch that is still in flight, so the layer is asked to finish them before the
-            // first of them is written over.
+            // first of them is written over. Once it returns, nothing recorded is waiting, so the ring starts again.
             m_Gpu.Synchronize();
+            m_Slot = 0;
         }
 
         return m_Slot++;
     }
+
+    /// <summary>
+    /// Starts the ring of slots again, which is what a synchronization point makes safe.
+    /// </summary>
+    /// <remarks>
+    /// Every dispatch that was in flight has finished by the time the layer says it has, so the slot a dispatch wrote is
+    /// free to be written over even though the kernel itself is not done with the frame.
+    /// </remarks>
+    internal void ResetSlots() => m_Slot = 0;
 
     /// <summary>
     /// Takes the block of one slot that holds a value the dispatch reads, growing it when the value is bigger than what
@@ -638,29 +648,6 @@ public sealed class Kernel
         MemoryMarshal.Cast<byte, T>(output.CpuView()).Slice(0, count).CopyTo(target);
     }
 
-    /// <summary>
-    /// Submits the dispatches this kernel recorded and waits for them, which is what makes their writes readable.
-    /// </summary>
-    /// <returns><see langword="true"/> when every dispatch the kernel recorded finished.</returns>
-    /// <remarks>
-    /// The dispatches that were in flight are done, so the blocks their counts were written into can be written over again
-    /// and the ring starts from its first entry.
-    /// </remarks>
-    internal bool Submit()
-    {
-        if (m_Disposed)
-        {
-            return true;
-        }
-
-        if (!m_Program.Submit())
-        {
-            return false;
-        }
-
-        m_Slot = 0;
-        return true;
-    }
 
     /// <summary>
     /// Releases the pipeline and every block a dispatch of this kernel was lent.
