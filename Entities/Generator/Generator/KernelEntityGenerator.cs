@@ -413,15 +413,39 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         builder.AppendLine(indent + "if (global::Gubbins.Span.SpanVectors.Accelerated)");
         builder.AppendLine(indent + "{");
         builder.AppendLine(indent + "    var __width = global::System.Numerics.Vector<" + plan.Lane + ">.Count;");
-        builder.AppendLine(indent + "    var __end = length - length % __width;");
-        builder.AppendLine();
-        builder.AppendLine(indent + "    for (; __index < __end; __index += __width)");
-        builder.AppendLine(indent + "    {");
-        builder.AppendLine(indent + "        global::System.Numerics.Vector.StoreUnsafe(");
-        builder.AppendLine(indent + "            " + plan.Emit(column => Load(kernel, plan, column, "__index"), position => extras + kernel.Extras[position].Name) + ",");
-        builder.AppendLine(indent + "            ref global::System.Runtime.InteropServices.MemoryMarshal.GetReference(" + Lane(kernel, plan, plan.Target) + "),");
-        builder.AppendLine(indent + "            (nuint)__index);");
-        builder.AppendLine(indent + "    }");
+        builder.AppendLine(indent + "    var __lanes = " + plan.Lanes + ";");
+
+        if (plan.Lanes > 1)
+        {
+            // A component that is a whole value type spans several lanes, so a block has to cover whole components: a
+            // partial one would leave the tail to redo elements the block already wrote.
+            builder.AppendLine(indent + "    var __step = __width - __width % __lanes;");
+            builder.AppendLine(indent + "    var __covered = length * __lanes;");
+            builder.AppendLine(indent + "    var __end = __covered - __covered % __step;");
+            builder.AppendLine();
+            builder.AppendLine(indent + "    for (var __lane = 0; __lane < __end; __lane += __step)");
+            builder.AppendLine(indent + "    {");
+            builder.AppendLine(indent + "        global::System.Numerics.Vector.StoreUnsafe(");
+            builder.AppendLine(indent + "            " + plan.Emit(column => Load(kernel, plan, column, "__lane"), position => extras + kernel.Extras[position].Name) + ",");
+            builder.AppendLine(indent + "            ref global::System.Runtime.InteropServices.MemoryMarshal.GetReference(" + Lane(kernel, plan, plan.Target) + "),");
+            builder.AppendLine(indent + "            (nuint)__lane);");
+            builder.AppendLine(indent + "    }");
+            builder.AppendLine();
+            builder.AppendLine(indent + "    __index = __end / __lanes;");
+        }
+        else
+        {
+            builder.AppendLine(indent + "    var __end = length - length % __width;");
+            builder.AppendLine();
+            builder.AppendLine(indent + "    for (; __index < __end; __index += __width)");
+            builder.AppendLine(indent + "    {");
+            builder.AppendLine(indent + "        global::System.Numerics.Vector.StoreUnsafe(");
+            builder.AppendLine(indent + "            " + plan.Emit(column => Load(kernel, plan, column, "__index"), position => extras + kernel.Extras[position].Name) + ",");
+            builder.AppendLine(indent + "            ref global::System.Runtime.InteropServices.MemoryMarshal.GetReference(" + Lane(kernel, plan, plan.Target) + "),");
+            builder.AppendLine(indent + "            (nuint)__index);");
+            builder.AppendLine(indent + "    }");
+        }
+
         builder.AppendLine(indent + "}");
         builder.AppendLine(indent + "#endif");
         builder.AppendLine();

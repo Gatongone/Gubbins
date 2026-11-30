@@ -30,11 +30,12 @@ internal sealed class VectorPlan
     private const char VALUE_OPEN = '\u0003';
     private const char VALUE_CLOSE = '\u0004';
 
-    public VectorPlan(int target, string element, string lane, int columns, int extras, string expression)
+    public VectorPlan(int target, string element, string lane, int lanes, int columns, int extras, string expression)
     {
         Target = target;
         Element = element;
         Lane = lane;
+        Lanes = lanes;
         Columns = columns;
         Extras = extras;
         Expression = expression;
@@ -55,6 +56,12 @@ internal sealed class VectorPlan
     /// primitive, in which case it is that primitive.
     /// </summary>
     public string Lane { get; }
+
+    /// <summary>
+    /// How many lanes of <see cref="Lane"/> one component spans: one when the component is the lane, and the number of
+    /// fields it is worth when the component is equivalent to a value type of them.
+    /// </summary>
+    public int Lanes { get; }
 
     /// <summary>
     /// The number of columns of the kernel, which is one more than the highest column the expression reads.
@@ -166,6 +173,7 @@ internal static class VectorAnalysis
             targetIndex,
             element.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
             backing.Lane.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+            backing.Lanes,
             columns.Count,
             values.Count,
             body);
@@ -292,20 +300,99 @@ internal static class VectorAnalysis
     /// <param name="element">The component type of a column.</param>
     private static Backing? BackingOf(ITypeSymbol element)
     {
-        if (IsVectorElement(element)) return new Backing(element, null);
+        if (IsVectorElement(element)) return new Backing(element, null, 1);
         if (element is not INamedTypeSymbol named || named.TypeKind != TypeKind.Struct) return null;
         if (named.IsRefLikeType) return null;
         if (HasExplicitLayout(named)) return null;
 
-        var fields = named.GetMembers()
+        // A component says what it can be stepped as, in the two ways this library has always read it: SpanAs names one
+        // member of a value type, SpanTo states that the whole component is one value of it. A component that declares
+        // neither is bridged nowhere else in the library either, so it stays scalar here rather than being guessed at.
+        foreach (var attribute in named.GetAttributes())
+        {
+            if (attribute.AttributeClass is not { } declaration) continue;
+            if (declaration.ContainingNamespace.ToDisplayString() != "Gubbins.Span") continue;
+
+            var value = Bridged(attribute);
+            if (value is null) continue;
+
+            if (declaration.Name == "SpanAsAttribute")
+            {
+                if (!IsVectorElement(value)) continue;
+
+                var members = named.GetMembers()
+                    .OfType<IFieldSymbol>()
+                    .Where(field => !field.IsStatic && !field.IsImplicitlyDeclared && SymbolEqualityComparer.Default.Equals(field.Type, value))
+                    .ToArray();
+
+                if (members.Length != 1) continue;
+
+                return new Backing(value, members[0].Name, 1);
+            }
+
+            if (declaration.Name != "SpanToAttribute") continue;
+
+            // The bridge reinterprets the component as the value type, so one component spans that value's lanes. Only
+            // the numerics types are named here: their lane and count are known without asking for a layout.
+            if (Lanes(value) is not { } bridged) continue;
+
+            return new Backing(bridged.Lane, null, bridged.Count);
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// The lane type and lane count a bridged value type stands for.
+    /// </summary>
+    /// <param name="value">The value type a bridge names.</param>
+    private static (ITypeSymbol Lane, int Count)? Lanes(ITypeSymbol value)
+    {
+        if (IsVectorElement(value)) return (value, 1);
+        if (value is not INamedTypeSymbol named) return null;
+        if (named.ContainingNamespace.ToDisplayString() != "System.Numerics") return null;
+
+        var count = named.Name switch
+        {
+            "Vector2"    => 2,
+            "Vector3"    => 3,
+            "Vector4"    => 4,
+            "Quaternion" => 4,
+            _            => 0
+        };
+
+        if (count == 0) return null;
+
+        // Those types are built out of floats, so the lane is the first float field they declare.
+        var lane = named.GetMembers()
             .OfType<IFieldSymbol>()
-            .Where(field => !field.IsStatic && !field.IsImplicitlyDeclared)
-            .ToArray();
+            .Select(field => field.Type)
+            .FirstOrDefault(IsReal);
 
-        if (fields.Length != 1) return null;
-        if (!IsVectorElement(fields[0].Type)) return null;
+        return lane is null ? null : (lane, count);
+    }
 
-        return new Backing(fields[0].Type, fields[0].Name);
+    /// <summary>
+    /// The value type a bridge attribute declares, which is the type argument of the first operation interface it names.
+    /// </summary>
+    /// <param name="attribute">The bridge attribute.</param>
+    private static ITypeSymbol? Bridged(AttributeData attribute)
+    {
+        if (attribute.ConstructorArguments.Length == 0) return null;
+
+        var argument = attribute.ConstructorArguments[0];
+
+        if (argument.Kind == TypedConstantKind.Array)
+        {
+            if (argument.Values.Length == 0) return null;
+
+            argument = argument.Values[0];
+        }
+
+        if (argument.Value is not INamedTypeSymbol operation) return null;
+        if (operation.TypeArguments.Length == 0) return null;
+
+        return operation.TypeArguments[0];
     }
 
     private static bool HasExplicitLayout(INamedTypeSymbol type)
@@ -387,15 +474,18 @@ internal static class VectorAnalysis
     /// </summary>
     private readonly struct Backing
     {
-        public Backing(ITypeSymbol lane, string? field)
+        public Backing(ITypeSymbol lane, string? field, int lanes)
         {
-            Lane = lane;
+            Lane  = lane;
             Field = field;
+            Lanes = lanes;
         }
 
         public ITypeSymbol Lane { get; }
 
         public string? Field { get; }
+
+        public int Lanes { get; }
     }
 
     private sealed class Context
