@@ -35,10 +35,22 @@ public readonly struct ChunkSegments<T> where T : unmanaged
     public Span<T> this[int index] => m_Chunks.Segment<T>(index);
 
     /// <summary>
+    /// Gets the number of elements across every segment, which costs one walk over the chunks.
+    /// </summary>
+    public int ElementCount => m_Chunks.ElementCount<T>();
+
+    /// <summary>
     /// Walks the segments in the order the query returns the chunks.
     /// </summary>
     /// <returns>An enumerator over the segments.</returns>
     public Chunks.SegmentEnumerator<T> GetEnumerator() => new(m_Chunks);
+
+    /// <summary>
+    /// Walks the segments from one of them on, which is how a worker takes the part of the range it owns.
+    /// </summary>
+    /// <param name="start">The first segment to walk.</param>
+    /// <returns>An enumerator positioned on <paramref name="start"/>.</returns>
+    public Chunks.SegmentEnumerator<T> From(int start) => new Chunks.SegmentEnumerator<T>(m_Chunks, start);
 }
 
 /// <summary>
@@ -63,10 +75,22 @@ public readonly struct ReadOnlyChunkSegments<T> where T : unmanaged
     public ReadOnlySpan<T> this[int index] => m_Chunks.Segment<T>(index);
 
     /// <summary>
+    /// Gets the number of elements across every segment, which costs one walk over the chunks.
+    /// </summary>
+    public int ElementCount => m_Chunks.ElementCount<T>();
+
+    /// <summary>
     /// Walks the segments in the order the query returns the chunks.
     /// </summary>
     /// <returns>An enumerator over the segments.</returns>
     public Chunks.SegmentEnumerator<T> GetEnumerator() => new(m_Chunks);
+
+    /// <summary>
+    /// Walks the segments from one of them on, which is how a worker takes the part of the range it owns.
+    /// </summary>
+    /// <param name="start">The first segment to walk.</param>
+    /// <returns>An enumerator positioned on <paramref name="start"/>.</returns>
+    public Chunks.SegmentEnumerator<T> From(int start) => new Chunks.SegmentEnumerator<T>(m_Chunks, start);
 }
 
 /// <summary>
@@ -131,7 +155,44 @@ public partial struct Chunks
     /// </summary>
     /// <typeparam name="T">The component type.</typeparam>
     /// <param name="index">The segment index, in the order the query returns the chunks.</param>
-    internal Span<T> Segment<T>(int index) where T : unmanaged
+    internal int ElementCount<T>() where T : unmanaged
+    {
+        var count = 0;
+
+        if (m_Archetypes == null)
+        {
+            return count;
+        }
+
+        for (var i = 0; i < m_Archetypes.Count; i++)
+        {
+            var archetype = m_Archetypes[i];
+            if (!Matches(archetype))
+            {
+                continue;
+            }
+
+            var chunks = archetype.ChunkList;
+            if (chunks.Count == 0)
+            {
+                continue;
+            }
+
+            var column = archetype.ResolveColumn<T>();
+
+            for (var j = 0; j < chunks.Count; j++)
+            {
+                if (IsChanged(chunks[j]))
+                {
+                    count += chunks[j].GetAllAt<T>(column).Length;
+                }
+            }
+        }
+
+        return count;
+    }
+
+    internal readonly Span<T> Segment<T>(int index) where T : unmanaged
     {
         if (m_Archetypes == null)
         {
@@ -205,6 +266,25 @@ public partial struct Chunks
         }
 
         /// <summary>
+        /// Starts the cursor on a segment rather than before the first one, so a worker can take a part of the range
+        /// without being handed a list to index.
+        /// </summary>
+        /// <param name="chunks">The chunks the segments come from.</param>
+        /// <param name="start">The first segment to walk.</param>
+        internal SegmentEnumerator(Chunks chunks, int start)
+        {
+            this = new SegmentEnumerator<T>(chunks);
+
+            for (var skipped = 0; skipped < start; skipped++)
+            {
+                if (!MoveNext())
+                {
+                    return;
+                }
+            }
+        }
+
+        /// <summary>
         /// Gets the segment the cursor is on.
         /// </summary>
         public readonly Span<T> Current => m_Current;
@@ -224,22 +304,23 @@ public partial struct Chunks
             {
                 var archetype = m_Chunks.m_Archetypes[m_Archetype];
 
-                if (!m_Chunks.Matches(archetype))
+                // The filter and the column are resolved once per archetype: m_Chunk is -1 only while the cursor has
+                // not entered one, and entering is the only thing that has to look at it.
+                if (m_Chunk < 0)
                 {
-                    m_Archetype++;
-                    m_Chunk  = -1;
-                    m_Column = -1;
-                    continue;
+                    if (!m_Chunks.Matches(archetype))
+                    {
+                        m_Archetype++;
+                        continue;
+                    }
+
+                    m_Column = archetype.ResolveColumn<T>();
+                    m_Chunk  = 0;
                 }
 
                 var chunks = archetype.ChunkList;
 
-                if (m_Column < 0)
-                {
-                    m_Column = archetype.ResolveColumn<T>();
-                }
-
-                for (m_Chunk++; m_Chunk < chunks.Count; m_Chunk++)
+                for (; m_Chunk < chunks.Count; m_Chunk++)
                 {
                     if (!m_Chunks.IsChanged(chunks[m_Chunk]))
                     {
@@ -247,6 +328,7 @@ public partial struct Chunks
                     }
 
                     m_Current = chunks[m_Chunk].GetAllAt<T>(m_Column).Span;
+                    m_Chunk++;
                     return true;
                 }
 

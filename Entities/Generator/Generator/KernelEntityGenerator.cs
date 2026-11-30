@@ -257,16 +257,12 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         var body = indent + "    ";
 
         builder.AppendLine(body + "var chunks = repository." + queryMethod + "(" + filter + ");");
+        builder.AppendLine();
 
         for (var index = 0; index < kernel.Columns.Count; index++)
         {
             var element = kernel.Columns[index].Element.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
-            builder.AppendLine(body + "using var column" + index + " = chunks.GetLayout<" + element + ">();");
-        }
-
-        for (var index = 0; index < kernel.Columns.Count; index++)
-        {
-            builder.AppendLine(body + "var segments" + index + " = column" + index + ".Segments;");
+            builder.AppendLine(body + "var segments" + index + " = chunks.Segments<" + element + ">();");
         }
 
         var segmentCount = "segments0.Count";
@@ -275,36 +271,29 @@ public sealed class KernelEntityGenerator : ISourceGenerator
             segmentCount = "global::System.Math.Min(" + segmentCount + ", segments" + index + ".Count)";
         }
 
+        builder.AppendLine(body + "var segmentCount = " + segmentCount + ";");
+        builder.AppendLine();
+
         var stateName = "__" + method.Name + "_" + StableSuffix(method) + "Segments";
 
         if (chunky)
         {
-            // Splitting the range is only worth a wake-up once there are enough elements in it, and the number of
-            // entities a segment holds is a property of the archetype rather than of the query, so it is counted here.
-            builder.AppendLine(body + "var __elements = 0;");
-            builder.AppendLine(body + "for (var segment = 0; segment < " + segmentCount + "; segment++)");
-            builder.AppendLine(body + "{");
-            builder.AppendLine(body + "    __elements += segments0[segment].Length;");
-            builder.AppendLine(body + "}");
+            builder.AppendLine(body + "var __elements = segments0.ElementCount;");
             builder.AppendLine();
-            builder.AppendLine(body + "if (__elements >= global::Gubbins.Span.ParallelRange.CHUNKING_THRESHOLD)");
+            builder.AppendLine(body + "if (__elements >= global::Gubbins.Span.ParallelRange.CHUNKING_THRESHOLD && segmentCount > 1)");
             builder.AppendLine(body + "{");
             builder.AppendLine(body + "    global::Gubbins.Span.ParallelRange.For(");
-            builder.AppendLine(body + "        " + segmentCount + ",");
+            builder.AppendLine(body + "        segmentCount,");
             builder.AppendLine(body + "        global::Gubbins.Span.ParallelRange.WorkersForBytes((long)__elements * " + Footprint(kernel) + "),");
             builder.AppendLine(body + "        new " + stateName + "(" + string.Join(", ", StateArguments(kernel)) + "),");
             builder.AppendLine(body + "        static (start, count, state) =>");
             builder.AppendLine(body + "        {");
-
-            for (var index = 0; index < kernel.Columns.Count; index++)
-            {
-                builder.AppendLine(body + "            var chunkSegments" + index + " = state.column" + index + ".Segments;");
-            }
-
+            AppendCursors(builder, body + "            ", kernel, "state.", chunky: true);
             builder.AppendLine();
-            builder.AppendLine(body + "            for (var segment = start; segment < start + count; segment++)");
+            builder.AppendLine(body + "            for (var segment = 0; segment < count; segment++)");
             builder.AppendLine(body + "            {");
-            AppendSegmentBody(builder, body + "                ", kernel, plan, "chunkSegments", "state.");
+            AppendCursorsMove(builder, body + "                ", kernel);
+            AppendSegmentBody(builder, body + "                ", kernel, plan, "cursor", "state.");
             builder.AppendLine(body + "            }");
             builder.AppendLine(body + "        });");
             builder.AppendLine();
@@ -313,9 +302,11 @@ public sealed class KernelEntityGenerator : ISourceGenerator
             builder.AppendLine();
         }
 
-        builder.AppendLine(body + "for (var segment = 0; segment < " + segmentCount + "; segment++)");
+        AppendCursors(builder, body, kernel, string.Empty, chunky: false);
+        builder.AppendLine();
+        builder.AppendLine(body + "while (" + CursorsMove(kernel) + ")");
         builder.AppendLine(body + "{");
-        AppendSegmentBody(builder, body + "    ", kernel, plan, "segments", string.Empty);
+        AppendSegmentBody(builder, body + "    ", kernel, plan, "cursor", string.Empty);
         builder.AppendLine(body + "}");
         builder.AppendLine(indent + "}");
         builder.AppendLine();
@@ -324,6 +315,53 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         {
             AppendChunkState(builder, indent, kernel, stateName);
         }
+    }
+
+    /// <summary>
+    /// Declares one cursor per column, which is how the projection walks the segments without a list to index.
+    /// </summary>
+    /// <param name="builder">The source being written.</param>
+    /// <param name="indent">The indentation of the lines.</param>
+    /// <param name="kernel">The kernel.</param>
+    /// <param name="prefix">What the cursor is read from: the state inside a chunk, nothing outside one.</param>
+    /// <param name="chunky">Whether the cursor starts where the caller's range starts.</param>
+    private static void AppendCursors(StringBuilder builder, string indent, Kernel kernel, string prefix, bool chunky)
+    {
+        for (var index = 0; index < kernel.Columns.Count; index++)
+        {
+            var start = chunky ? ".From(start)" : ".GetEnumerator()";
+            builder.AppendLine(indent + "var cursor" + index + " = " + prefix + "segments" + index + start + ";");
+        }
+    }
+
+    /// <summary>
+    /// Moves every cursor on, giving up the whole body when a column ran out of segments.
+    /// </summary>
+    private static void AppendCursorsMove(StringBuilder builder, string indent, Kernel kernel)
+    {
+        var stops = new List<string>();
+
+        for (var index = 0; index < kernel.Columns.Count; index++)
+        {
+            stops.Add("!cursor" + index + ".MoveNext()");
+        }
+
+        builder.AppendLine(indent + "if (" + string.Join(" || ", stops) + ") return;");
+    }
+
+    /// <summary>
+    /// The condition that moves every cursor on and holds while all of them had a segment.
+    /// </summary>
+    private static string CursorsMove(Kernel kernel)
+    {
+        var moves = new List<string>();
+
+        for (var index = 0; index < kernel.Columns.Count; index++)
+        {
+            moves.Add("cursor" + index + ".MoveNext()");
+        }
+
+        return string.Join(" && ", moves);
     }
 
     /// <summary>
@@ -342,7 +380,7 @@ public sealed class KernelEntityGenerator : ISourceGenerator
 
         for (var index = 0; index < kernel.Columns.Count; index++)
         {
-            builder.AppendLine(indent + "var column" + index + "Segment = " + segments + index + "[segment];");
+            builder.AppendLine(indent + "var column" + index + "Segment = " + segments + index + ".Current;");
         }
 
         var length = "column0Segment.Length";
@@ -431,7 +469,7 @@ public sealed class KernelEntityGenerator : ISourceGenerator
     {
         for (var index = 0; index < kernel.Columns.Count; index++)
         {
-            yield return "column" + index;
+            yield return "segments" + index;
         }
 
         foreach (var extra in kernel.Extras)
@@ -451,7 +489,7 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         for (var index = 0; index < kernel.Columns.Count; index++)
         {
             var element = kernel.Columns[index].Element.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
-            builder.AppendLine(indent + "    public readonly " + LayoutType(kernel) + "<" + element + "> column" + index + ";");
+            builder.AppendLine(indent + "    public readonly global::Gubbins.Entities." + SegmentType(kernel) + "<" + element + "> segments" + index + ";");
         }
 
         foreach (var extra in kernel.Extras)
@@ -465,7 +503,7 @@ public sealed class KernelEntityGenerator : ISourceGenerator
 
         for (var index = 0; index < kernel.Columns.Count; index++)
         {
-            builder.AppendLine(indent + "        this.column" + index + " = column" + index + ";");
+            builder.AppendLine(indent + "        this.segments" + index + " = segments" + index + ";");
         }
 
         foreach (var extra in kernel.Extras)
@@ -483,7 +521,7 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         for (var index = 0; index < kernel.Columns.Count; index++)
         {
             var element = kernel.Columns[index].Element.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
-            yield return LayoutType(kernel) + "<" + element + "> column" + index;
+            yield return "global::Gubbins.Entities." + SegmentType(kernel) + "<" + element + "> segments" + index;
         }
 
         foreach (var extra in kernel.Extras)
@@ -500,6 +538,15 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         => kernel.Columns.Any(column => column.Writable)
             ? "global::Gubbins.Entities.ChunkLayout"
             : "global::Gubbins.Entities.ReadOnlyChunkLayout";
+
+    /// <summary>
+    /// The segment view type the projection walks, which is the write side when the kernel writes a column and the read
+    /// side when it only reads, matching the half of the repository its overload asks for.
+    /// </summary>
+    private static string SegmentType(Kernel kernel)
+        => kernel.Columns.Any(column => column.Writable)
+            ? "ChunkSegments"
+            : "ReadOnlyChunkSegments";
 
     /// <summary>
     /// The bytes one entity of every column costs, which is what decides how many workers are worth waking: a
