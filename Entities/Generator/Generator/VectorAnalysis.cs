@@ -29,8 +29,10 @@ internal sealed class VectorPlan
     private const char CLOSE = '\u0002';
     private const char VALUE_OPEN = '\u0003';
     private const char VALUE_CLOSE = '\u0004';
+    private const char SPLAT_OPEN = '\u0005';
+    private const char SPLAT_CLOSE = '\u0006';
 
-    public VectorPlan(int target, string element, string lane, int lanes, int columns, int extras, string expression)
+    public VectorPlan(int target, string element, string lane, int lanes, int columns, int extras, IReadOnlyList<string> splats, string expression)
     {
         Target = target;
         Element = element;
@@ -38,6 +40,7 @@ internal sealed class VectorPlan
         Lanes = lanes;
         Columns = columns;
         Extras = extras;
+        Splats = splats;
         Expression = expression;
     }
 
@@ -79,6 +82,16 @@ internal sealed class VectorPlan
     public int Extras { get; }
 
     /// <summary>
+    /// The operands that do not change from one element to the next, as the scalar expression each is built from.
+    /// </summary>
+    /// <remarks>
+    /// The projection makes one vector of each of these before the loop and reads it inside. Broadcasting a value that
+    /// is the same for every element is the point of it, and leaving that inside the loop asks the compiler to prove
+    /// what the source already states.
+    /// </remarks>
+    public IReadOnlyList<string> Splats { get; }
+
+    /// <summary>
     /// Resolves every marker in the expression: a column to a load of it, a value to the way the projection reaches
     /// it, which is the parameter itself outside a chunk and the state inside one.
     /// </summary>
@@ -99,6 +112,11 @@ internal sealed class VectorPlan
             expression = expression.Replace(ValueMarker(index), value(index));
         }
 
+        for (var index = 0; index < Splats.Count; index++)
+        {
+            expression = expression.Replace(SplatMarker(index), "__splat" + index);
+        }
+
         return expression;
     }
 
@@ -113,6 +131,12 @@ internal sealed class VectorPlan
     /// </summary>
     /// <param name="index">The value index.</param>
     public static string ValueMarker(int index) => VALUE_OPEN + index.ToString() + VALUE_CLOSE;
+
+    /// <summary>
+    /// The text that stands for a hoisted operand until the projection names it.
+    /// </summary>
+    /// <param name="index">The operand index.</param>
+    public static string SplatMarker(int index) => SPLAT_OPEN + index.ToString() + SPLAT_CLOSE;
 }
 
 /// <summary>
@@ -162,7 +186,7 @@ internal static class VectorAnalysis
         if (!columns.TryGetValue(targetParameter.Name, out var targetIndex)) return null;
 
         var values = Values(method);
-        var context = new Context(method, model, backing.Lane, parameters, columns, values, backing.Field);
+        var context = new Context(method, model, backing.Lane, parameters, columns, values, backing.Field, new List<string>());
         var division = false;
         var body = Translate(value, context, ref division);
 
@@ -176,6 +200,7 @@ internal static class VectorAnalysis
             backing.Lanes,
             columns.Count,
             values.Count,
+            context.Splats,
             body);
     }
 
@@ -234,7 +259,7 @@ internal static class VectorAnalysis
         switch (node)
         {
             case LiteralExpressionSyntax literal when literal.IsKind(SyntaxKind.NumericLiteralExpression):
-                return Wrap(context, literal.Token.Text);
+                return context.Splat(literal.Token.Text);
 
             case ParenthesizedExpressionSyntax parenthesized:
                 return Translate(parenthesized.Expression, context, ref division) is { } inner ? "(" + inner + ")" : null;
@@ -259,7 +284,7 @@ internal static class VectorAnalysis
 
             default:
                 if (context.IsRead(node, out var column)) return VectorPlan.Marker(column);
-                if (context.IsValue(node, out var value)) return Wrap(context, value);
+                if (context.IsValue(node, out var value)) return context.Splat(value);
 
                 return null;
         }
@@ -497,6 +522,7 @@ internal static class VectorAnalysis
         private readonly Dictionary<string, int> m_Columns;
         private readonly Dictionary<string, int> m_Values;
         private readonly string? m_Field;
+        private readonly List<string> m_Splats;
 
         public Context(
             IMethodSymbol method,
@@ -505,7 +531,8 @@ internal static class VectorAnalysis
             Dictionary<string, IParameterSymbol> parameters,
             Dictionary<string, int> columns,
             Dictionary<string, int> values,
-            string? field)
+            string? field,
+            List<string> splats)
         {
             m_Method     = method;
             m_Model      = model;
@@ -514,6 +541,7 @@ internal static class VectorAnalysis
             m_Columns    = columns;
             m_Values     = values;
             m_Field      = field;
+            m_Splats     = splats;
 
             Lane   = lane.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
             IsReal = lane.SpecialType is SpecialType.System_Single or SpecialType.System_Double;
@@ -522,6 +550,27 @@ internal static class VectorAnalysis
         public string Lane { get; }
 
         public bool IsReal { get; }
+
+        /// <summary>
+        /// The operands that do not change per element, one entry per distinct scalar expression.
+        /// </summary>
+        public IReadOnlyList<string> Splats => m_Splats;
+
+        /// <summary>
+        /// Records an operand that does not change per element and answers with the marker the expression refers to it
+        /// by, so a value used twice is broadcast once.
+        /// </summary>
+        /// <param name="text">The scalar expression, with a marker where a value of the kernel stands.</param>
+        public string Splat(string text)
+        {
+            for (var index = 0; index < m_Splats.Count; index++)
+            {
+                if (m_Splats[index] == text) return VectorPlan.SplatMarker(index);
+            }
+
+            m_Splats.Add(text);
+            return VectorPlan.SplatMarker(m_Splats.Count - 1);
+        }
 
         /// <summary>
         /// Whether the expression holds one lane of the columns once it is converted where it stands.

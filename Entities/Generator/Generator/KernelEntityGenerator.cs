@@ -412,6 +412,26 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         builder.AppendLine(indent + "#if NET8_0_OR_GREATER");
         builder.AppendLine(indent + "if (global::Gubbins.Span.SpanVectors.Accelerated)");
         builder.AppendLine(indent + "{");
+
+        // A value the kernel is given, and a literal, are the same for every element: they are broadcast once here
+        // rather than rebuilt in every block, which is the invariant the source states and the loop should not repeat.
+        for (var splat = 0; splat < plan.Splats.Count; splat++)
+        {
+            var text = plan.Splats[splat];
+
+            for (var position = 0; position < plan.Extras; position++)
+            {
+                text = text.Replace(VectorPlan.ValueMarker(position), extras + kernel.Extras[position].Name);
+            }
+
+            builder.AppendLine(indent + "    var __splat" + splat + " = new global::System.Numerics.Vector<" + plan.Lane + ">(" + text + ");");
+        }
+
+        if (plan.Splats.Count > 0)
+        {
+            builder.AppendLine();
+        }
+
         builder.AppendLine(indent + "    var __width = global::System.Numerics.Vector<" + plan.Lane + ">.Count;");
         builder.AppendLine(indent + "    var __lanes = " + plan.Lanes + ";");
 
