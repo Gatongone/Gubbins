@@ -2,7 +2,7 @@ namespace Gubbins.Span.Tests;
 
 /// <summary>
 /// Kernels declared the way a consumer declares them: ordinary C# in a partial type, marked with
-/// <see cref="KernelAttribute"/>.
+/// <see cref="PassAttribute"/>.
 /// </summary>
 public static partial class KernelTestKernels
 {
@@ -13,7 +13,7 @@ public static partial class KernelTestKernels
     /// <param name="velocity">The column read.</param>
     /// <param name="position">The column written.</param>
     /// <param name="delta">The scale applied to every element.</param>
-    [Kernel]
+    [Pass]
     public static void Integrate(int i, ReadOnlySpan<float> velocity, Span<float> position, float delta)
     {
         position[i] += velocity[i] * delta;
@@ -25,7 +25,7 @@ public static partial class KernelTestKernels
     /// <param name="index">The element index.</param>
     /// <param name="value">The column written in place.</param>
     /// <param name="step">The value every element is computed with.</param>
-    [Kernel]
+    [Pass]
     public static void Scale(int index, Span<float> value, in ScaleStep step)
     {
         value[index] *= step.Factor;
@@ -38,7 +38,7 @@ public static partial class KernelTestKernels
     /// <param name="left">The left column.</param>
     /// <param name="right">The right column.</param>
     /// <param name="result">The column written.</param>
-    [Kernel]
+    [Pass]
     public static void Add(int i, ReadOnlySpan<float> left, ReadOnlySpan<float> right, Span<float> result)
     {
         result[i] = left[i] + right[i];
@@ -57,7 +57,7 @@ public struct ScaleStep
 }
 
 /// <summary>
-/// Exercises the span projection the kernel generator emits beside a <c>[Kernel]</c> method.
+/// Exercises the span projection the kernel generator emits beside a <c>[Pass]</c> method.
 /// </summary>
 [TestFixture]
 public class KernelSpanProjectionTests

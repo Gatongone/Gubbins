@@ -17,7 +17,7 @@ namespace Gubbins.Graphic.Kernels;
 /// </para>
 /// <para>
 /// The boundary is the same as it has always been, moved from names to symbols: a helper is followed only when it carries
-/// <c>[GpuCompatible]</c>, a structure is emitted only when it carries <c>[GpuStruct]</c>, and a call that reaches
+/// <c>[GpuCompatible]</c>, a structure is emitted only when it carries <c>[Component]</c>, and a call that reaches
 /// anything else is refused with the name the compiler resolved. A helper has to be declared in source the compilation
 /// contains, because the translator reads its body and a referenced assembly only has its signature.
 /// </para>
@@ -88,7 +88,7 @@ public static partial class KernelTranspiler
     /// <remarks>
     /// The discovery is a walk of the symbols the compiler resolved, starting at the kernel: every call inside the kernel
     /// and inside each helper it reaches is looked at once, and a call either maps to an intrinsic, belongs to a
-    /// <c>[GpuStruct]</c>, or names a helper that must carry <c>[GpuCompatible]</c>. The walk is what makes a helper in
+    /// <c>[Component]</c>, or names a helper that must carry <c>[GpuCompatible]</c>. The walk is what makes a helper in
     /// another file reachable, and it is what refuses one that was never marked.
     /// </remarks>
     internal sealed class KernelSemantics
@@ -108,7 +108,7 @@ public static partial class KernelTranspiler
         /// </summary>
         private readonly Dictionary<SyntaxTree, SemanticModel> m_Models = new();
 
-        private readonly INamedTypeSymbol m_GpuStruct;
+        private readonly INamedTypeSymbol m_Component;
         private readonly INamedTypeSymbol m_GpuCompatible;
 
         private KernelSemantics(Compilation compilation, IMethodSymbol kernel, MethodDeclarationSyntax declaration, int threads, INamedTypeSymbol gpuStruct, INamedTypeSymbol gpuCompatible)
@@ -117,7 +117,7 @@ public static partial class KernelTranspiler
             Kernel = kernel;
             Declaration = declaration;
             Threads = threads;
-            m_GpuStruct = gpuStruct;
+            m_Component = gpuStruct;
             m_GpuCompatible = gpuCompatible;
         }
 
@@ -164,7 +164,7 @@ public static partial class KernelTranspiler
                 ?? throw new KernelTranslationException("The kernel vocabulary was not found: the compilation does not reference Gubbins.Graphic.");
 
             var gpuThreads = compilation.GetTypeByMetadataName("Gubbins.Graphic.GpuThreadsAttribute");
-            var gpuStruct = compilation.GetTypeByMetadataName("Gubbins.Graphic.GpuStructAttribute")
+            var gpuStruct = compilation.GetTypeByMetadataName("Gubbins.Graphic.ComponentAttribute")
                 ?? throw new KernelTranslationException("The kernel vocabulary was not found: the compilation does not reference Gubbins.Graphic.");
 
             var gpuCompatible = compilation.GetTypeByMetadataName("Gubbins.Graphic.GpuCompatibleAttribute")
@@ -172,7 +172,7 @@ public static partial class KernelTranspiler
 
             // A portable kernel is one body the central processor always runs; its device projection is a bonus, so a
             // method marked with it is a kernel here too.
-            var portableKernel = compilation.GetTypeByMetadataName("Gubbins.Span.KernelAttribute");
+            var portableKernel = compilation.GetTypeByMetadataName("Gubbins.Span.PassAttribute");
 
             if (kernel.MethodKind != MethodKind.Ordinary || !kernel.IsStatic)
             {
@@ -186,7 +186,7 @@ public static partial class KernelTranspiler
 
             if (!HasAttribute(kernel, gpuKernel) && (portableKernel is null || !HasAttribute(kernel, portableKernel)))
             {
-                throw new KernelTranslationException($"'{kernel.ToDisplayString()}' is not marked [GpuKernel] or [Kernel], so there is no kernel to translate.");
+                throw new KernelTranslationException($"'{kernel.ToDisplayString()}' is not marked [GpuKernel] or [Pass], so there is no kernel to translate.");
             }
 
             var threads = THREADS_PER_GROUP;
@@ -210,7 +210,7 @@ public static partial class KernelTranspiler
                     continue;
                 }
 
-                throw new KernelTranslationException($"The attribute '{attribute.AttributeClass?.Name}' means nothing to the device. A kernel declares at most [{KERNEL_ATTRIBUTE}], [Kernel] and [{THREADS_ATTRIBUTE}(count)].");
+                throw new KernelTranslationException($"The attribute '{attribute.AttributeClass?.Name}' means nothing to the device. A kernel declares at most [{KERNEL_ATTRIBUTE}], [Pass] and [{THREADS_ATTRIBUTE}(count)].");
             }
 
             var reference = kernel.DeclaringSyntaxReferences.FirstOrDefault()
@@ -320,7 +320,7 @@ public static partial class KernelTranspiler
                 return false;
             }
 
-            if (symbol.ContainingType is { TypeKind: TypeKind.Struct } owner && HasAttribute(owner, m_GpuStruct))
+            if (symbol.ContainingType is { TypeKind: TypeKind.Struct } owner && HasAttribute(owner, m_Component))
             {
                 RequireStruct(owner, "a call of the kernel");
                 return false;
@@ -415,9 +415,9 @@ public static partial class KernelTranspiler
                 throw new KernelTranslationException($"'{named.ToDisplayString()}' is nested inside another type: a structure of the device is declared at the top of a namespace.");
             }
 
-            if (!HasAttribute(named, m_GpuStruct))
+            if (!HasAttribute(named, m_Component))
             {
-                throw new KernelTranslationException($"'{named.ToDisplayString()}' is used by {use} but is not marked [GpuStruct]: a value the device holds is a structure declared for both processors.");
+                throw new KernelTranslationException($"'{named.ToDisplayString()}' is used by {use} but is not marked [Component]: a value the device holds is a structure declared for both processors.");
             }
 
             if (!named.IsUnmanagedType)

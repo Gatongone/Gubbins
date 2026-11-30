@@ -1,11 +1,11 @@
 namespace Gubbins.Span;
 
 /// <summary>
-/// Marks a method as a kernel: the smallest unit of work this library knows how to run over a range of elements.
+/// Marks a method as a pass: the smallest unit of work this library knows how to run over a range of elements.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A kernel is ordinary C# that the compiler checks and the central processor runs as written. The attribute adds
+/// A pass is ordinary C# that the compiler checks and the central processor runs as written. The attribute adds
 /// one thing: the method states the shape of the work, so every execution surface can be projected onto it from
 /// that one declaration instead of being written a second time.
 /// </para>
@@ -33,7 +33,7 @@ namespace Gubbins.Span;
 /// <code>
 /// public static partial class Motion
 /// {
-///     [Kernel]
+///     [Pass]
 ///     public static void Integrate(int i, ReadOnlySpan&lt;float&gt; velocity, Span&lt;float&gt; position, float delta)
 ///     {
 ///         position[i] += velocity[i] * delta;
@@ -45,6 +45,6 @@ namespace Gubbins.Span;
 /// </code>
 /// </example>
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = false, Inherited = false)]
-public sealed class KernelAttribute : Attribute
+public sealed class PassAttribute : Attribute
 {
 }

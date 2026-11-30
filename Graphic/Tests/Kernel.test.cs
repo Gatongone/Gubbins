@@ -455,7 +455,7 @@ public static unsafe class Values
 using System;
 using Gubbins.Graphic;
 
-[GpuStruct]
+[Component]
 public struct Step
 {
     public float Damping;
@@ -487,7 +487,7 @@ public static partial class Motion
 using System;
 using Gubbins.Graphic;
 
-[GpuStruct]
+[Component]
 public struct Step
 {
     public float Damping;
@@ -533,7 +533,7 @@ public static partial class Motion
 using System;
 using Gubbins.Graphic;
 
-[GpuStruct]
+[Component]
 public struct Step
 {
     public float Damping;
@@ -1909,7 +1909,7 @@ public static unsafe class Histogram
 using System;
 using Gubbins.Graphic;
 
-[GpuStruct]
+[Component]
 public struct Step
 {
     public float Damping;

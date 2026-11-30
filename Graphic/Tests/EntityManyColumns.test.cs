@@ -5,7 +5,7 @@ namespace Gubbins.Graphic.Tests;
 /// <summary>
 /// An acceleration component, so a kernel can read two columns and write a third.
 /// </summary>
-[GpuStruct]
+[Component]
 public struct ProbeAcceleration
 {
     /// <summary>The acceleration along one axis.</summary>
@@ -28,7 +28,7 @@ public static partial class EntityManyKernels
     /// <param name="velocity">The first column read.</param>
     /// <param name="acceleration">The second column read.</param>
     /// <param name="position">The column written.</param>
-    [global::Gubbins.Span.Kernel]
+    [global::Gubbins.Span.Pass]
     public static void Advance(int index, ReadOnlySpan<ProbeVelocity> velocity, ReadOnlySpan<ProbeAcceleration> acceleration, Span<ProbePosition> position)
     {
         var v = velocity[index];
@@ -41,7 +41,7 @@ public static partial class EntityManyKernels
 /// <summary>
 /// A gravity component, so a kernel can read three columns and write a fourth.
 /// </summary>
-[GpuStruct]
+[Component]
 public struct ProbeGravity
 {
     /// <summary>The gravity along one axis.</summary>
@@ -65,7 +65,7 @@ public static partial class EntityManyKernels
     /// <param name="acceleration">The second column read.</param>
     /// <param name="gravity">The third column read.</param>
     /// <param name="position">The column written.</param>
-    [global::Gubbins.Span.Kernel]
+    [global::Gubbins.Span.Pass]
     public static void AdvanceAll(int index, ReadOnlySpan<ProbeVelocity> velocity, ReadOnlySpan<ProbeAcceleration> acceleration, ReadOnlySpan<ProbeGravity> gravity, Span<ProbePosition> position)
     {
         var v = velocity[index];

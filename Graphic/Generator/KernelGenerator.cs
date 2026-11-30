@@ -40,7 +40,7 @@ public sealed class KernelGenerator : IIncrementalGenerator
     /// The metadata name of the portable kernel attribute, which declares a body the central processor runs and that
     /// may also be translated for the device when it fits the subset.
     /// </summary>
-    private const string PORTABLE_KERNEL_ATTRIBUTE = "Gubbins.Span.KernelAttribute";
+    private const string PORTABLE_KERNEL_ATTRIBUTE = "Gubbins.Span.PassAttribute";
 
     /// <summary>
     /// The name of the file the generated source is added under.
@@ -290,7 +290,7 @@ public sealed class KernelGenerator : IIncrementalGenerator
                 UnsupportedShape,
                 location,
                 kernel.ToDisplayString(),
-                "the structure a kernel takes as one value is the last parameter, declared as [GpuStruct] and passed by value or in."));
+                "the structure a kernel takes as one value is the last parameter, declared as [Component] and passed by value or in."));
             return false;
         }
 

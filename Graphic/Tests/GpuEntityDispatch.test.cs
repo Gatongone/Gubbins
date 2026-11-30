@@ -7,7 +7,7 @@ namespace Gubbins.Graphic.Tests;
 /// <summary>
 /// A component a probe kernel reads.
 /// </summary>
-[GpuStruct]
+[Component]
 public struct ProbeVelocity
 {
     /// <summary>The velocity along one axis.</summary>
@@ -21,7 +21,7 @@ public struct ProbeVelocity
 /// <summary>
 /// A component a probe kernel writes.
 /// </summary>
-[GpuStruct]
+[Component]
 public struct ProbePosition
 {
     /// <summary>The position along one axis.</summary>
@@ -44,7 +44,7 @@ public static partial class EntityProbeKernels
     /// <param name="index">The element index.</param>
     /// <param name="velocity">The column read.</param>
     /// <param name="position">The column written.</param>
-    [Kernel]
+    [Pass]
     public static void Advance(int index, ReadOnlySpan<ProbeVelocity> velocity, Span<ProbePosition> position)
     {
         var v = velocity[index];
@@ -60,7 +60,7 @@ public static partial class EntityProbeKernels
     /// <param name="position">The column read.</param>
     /// <param name="target">The column written.</param>
     /// <param name="scale">The factor applied to every element.</param>
-    [Kernel]
+    [Pass]
     public static void ScaleBy(int index, ReadOnlySpan<ProbePosition> position, Span<ProbePosition> target, float scale)
     {
         var p = position[index];

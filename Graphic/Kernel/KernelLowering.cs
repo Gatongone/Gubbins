@@ -346,7 +346,7 @@ internal sealed partial class KernelLowering
 
         if (type is not StructType structure)
         {
-            throw new KernelTranslationException($"Parameter '{name}': only an int index, ReadOnlySpan<T>, Span<T>, GpuIndex, GpuReadOnlyBuffer<T>, GpuBuffer<T> or a structure declared [GpuStruct] are supported.");
+            throw new KernelTranslationException($"Parameter '{name}': only an int index, ReadOnlySpan<T>, Span<T>, GpuIndex, GpuReadOnlyBuffer<T>, GpuBuffer<T> or a structure declared [Component] are supported.");
         }
 
         if (parameter != m_Kernel.ParameterList.Parameters[m_Kernel.ParameterList.Parameters.Count - 1])

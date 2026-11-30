@@ -13,7 +13,7 @@ namespace Gubbins.Graphic.Tests;
 /// <summary>
 /// A structure the simulation writes and the kernel reads, declared once for both.
 /// </summary>
-[GpuStruct]
+[Component]
 public struct Position
 {
         /// <summary>The position on the x axis.</summary>
@@ -39,7 +39,7 @@ public struct Position
 /// <summary>
 /// The gain a shift applies, which the caller fills in for every dispatch.
 /// </summary>
-[GpuStruct]
+[Component]
 public struct Gain
 {
     /// <summary>The factor every component is multiplied by.</summary>
@@ -233,7 +233,7 @@ public sealed partial class KernelAuthoringTests
         Assert.That(threads, Is.Not.Null, "the declaration carries the group size");
         Assert.That(threads!.Threads, Is.EqualTo(64), "the group the kernel was written against");
         Assert.That(method.GetCustomAttribute<GpuKernelAttribute>(), Is.Not.Null, "the method is marked as a kernel");
-        Assert.That(typeof(Position).GetCustomAttribute<GpuStructAttribute>(), Is.Not.Null, "the structure is one the device holds");
+        Assert.That(typeof(Position).GetCustomAttribute<ComponentAttribute>(), Is.Not.Null, "the structure is one the device holds");
         Assert.That(typeof(Motion).GetMethod(nameof(Motion.Damping))!.GetCustomAttribute<GpuCompatibleAttribute>(), Is.Not.Null, "the helper may be followed by the translator");
     }
 

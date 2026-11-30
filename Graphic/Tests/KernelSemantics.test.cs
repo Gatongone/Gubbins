@@ -23,7 +23,7 @@ public sealed class KernelSemanticsTests
         using Gubbins.Graphic;
         using static Gubbins.Graphic.GpuIntrinsics;
 
-        [GpuStruct]
+        [Component]
         public struct Position
         {
             public float X;
@@ -92,11 +92,11 @@ public sealed class KernelSemanticsTests
     [Test]
     public void Kernel_RefusesAValueThatIsNotDeclaredForTheDevice()
     {
-        var (compilation, kernel) = CompileSource(Source.Replace("[GpuStruct]", string.Empty));
+        var (compilation, kernel) = CompileSource(Source.Replace("[Component]", string.Empty));
 
         var refusal = Assert.Throws<KernelTranslationException>(() => KernelTranspiler.Transpile(compilation, kernel));
 
-        Assert.That(refusal!.Message, Does.Contain("GpuStruct"), "the refusal names the mark the structure is missing");
+        Assert.That(refusal!.Message, Does.Contain("Component"), "the refusal names the mark the structure is missing");
         Assert.That(refusal.Message, Does.Contain("Position"), "the refusal names the value that has no layout");
     }
 
@@ -132,7 +132,7 @@ public sealed class KernelSemanticsTests
         const string Shared = """
             using Gubbins.Graphic;
 
-            [GpuStruct]
+            [Component]
             public struct Position
             {
                 public float X;
