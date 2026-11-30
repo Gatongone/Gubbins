@@ -185,7 +185,11 @@ public sealed class ComponentsOperationsGenerator : ISourceGenerator
         var stateTypes = new Dictionary<string, (string KernelType, string ValueType)>(StringComparer.Ordinal);
 
         sb.AppendLine($"{outerIndent}[global::System.Runtime.CompilerServices.CompilerGenerated]");
-        sb.AppendLine($"{outerIndent}public static class {className}");
+        // The generated operations are as visible as the component they bridge: a public method over an internal
+        // component would not compile, and a public one over a public component is what a caller expects.
+        var accessibility = component.DeclaredAccessibility == Accessibility.Public ? "public" : "internal";
+
+        sb.AppendLine($"{outerIndent}{accessibility} static class {className}");
         sb.AppendLine($"{outerIndent}{{");
 
         foreach (var target in targets)
