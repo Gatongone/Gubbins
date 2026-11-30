@@ -77,24 +77,39 @@ internal static class ParallelWorkerPool
     static ParallelWorkerPool()
     {
         var count = Math.Max(1, Environment.ProcessorCount - RESERVED_PROCESSORS);
-        workers = new Worker[count];
+        var started = new List<Worker>(count);
 
         for (var i = 0; i < count; i++)
         {
-            workers[i] = new Worker(i);
-            var thread = new Thread(workers[i].Loop)
+            var worker = new Worker(i);
+            var thread = new Thread(worker.Loop)
             {
                 IsBackground = true,
                 Name         = "Gubbins.Span.Parallel"
             };
-            thread.Start();
+
+            try
+            {
+                thread.Start();
+            }
+            catch (Exception)
+            {
+                // A runtime that cannot start a thread (a browser target, an engine sandbox) runs everything on the
+                // calling thread. The work is the work; only the speed-up is unavailable.
+                break;
+            }
+
+            started.Add(worker);
         }
+
+        workers = started.ToArray();
     }
 
     /// <summary>
-    /// Gets the number of worker threads in the pool.
+    /// Gets the number of worker threads in the pool, which is one when the runtime could not start any: a range is
+    /// then split into a single chunk, so it runs on the calling thread.
     /// </summary>
-    public static int ThreadCount => workers.Length;
+    public static int ThreadCount => Math.Max(1, workers.Length);
 
     /// <summary>
     /// Runs <paramref name="action"/> once for every index in <c>[0, count)</c> across the pool threads.
@@ -108,15 +123,16 @@ internal static class ParallelWorkerPool
             return;
         }
 
-        if (count == 1)
-        {
-            action(0);
-            return;
-        }
-
         if (count > workers.Length)
         {
             count = workers.Length;
+        }
+
+        if (count <= 1)
+        {
+            // One work item, or a runtime that could not start a thread: it runs here, on the calling thread.
+            action(0);
+            return;
         }
 
         s_Action    = action;
