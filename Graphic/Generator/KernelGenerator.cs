@@ -612,7 +612,9 @@ public sealed class KernelGenerator : IIncrementalGenerator
             source.AppendLine($"{padding}    {array}[{index}] = {buffers[index].Name};");
         }
 
-        var call = value is not null ? $"Run<{elementType}>({array}, in {value.Name})" : $"Run({array})";
+        var call = value is not null
+            ? $"Run<{value.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)}>({array}, in {value.Name})"
+            : $"Run({array})";
 
         source.AppendLine($"{padding}    gpu.LoadKernel({literal}, {threads}, {shape}).{call};");
         source.AppendLine($"{padding}}}");

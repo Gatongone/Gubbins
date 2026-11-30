@@ -10,7 +10,7 @@ namespace Gubbins.Graphic;
 /// The type is what the generated entry point of a <c>[GpuKernel]</c> method dispatches through. It knows the artifact it
 /// was loaded from, how many threads a group of it has, and how to turn the buffers of a call into the bindings the
 /// backend expects, including the block that carries their element counts. A kernel that reads two buffers and writes one
-/// takes the two argument overloads; a kernel that declares more takes <see cref="Run(GpuBuffer[], GpuBuffer?)"/>, which
+/// takes the two argument overloads; a kernel that declares more takes <see cref="Run(ReadOnlySpan{GpuBuffer}, GpuBuffer?)"/>, which
 /// binds them in the order the kernel declares them.
 /// </para>
 /// <para>
@@ -343,11 +343,18 @@ public sealed class Kernel
     /// <typeparam name="T">The type of the structure.</typeparam>
     /// <param name="value">The structure.</param>
     /// <returns>The block the structure was copied into.</returns>
-    private unsafe GpuBlock ValueOf<T>(in T value) where T : unmanaged
+    private GpuBlock ValueOf<T>(in T value) where T : unmanaged => ValueInto(NextSlot(), in value);
+
+    /// <summary>
+    /// Copies a structure into the block of one slot, and answers that block.
+    /// </summary>
+    /// <typeparam name="T">The type of the structure.</typeparam>
+    /// <param name="slot">The slot of the dispatch the structure belongs to.</param>
+    /// <param name="value">The structure.</param>
+    /// <returns>The block the structure was copied into.</returns>
+    private unsafe GpuBlock ValueInto<T>(int slot, in T value) where T : unmanaged
     {
-        var slot = NextSlot();
-        var bytes = (nuint)sizeof(T);
-        var block = SlotBlock(slot, bytes, m_Values, m_ValueBytes);
+        var block = SlotBlock(slot, (nuint)sizeof(T), m_Values, m_ValueBytes);
 
         Span<T> single = stackalloc T[1];
         single[0] = value;
@@ -421,7 +428,7 @@ public sealed class Kernel
     /// <param name="buffers">The buffers, in the order the kernel declares them.</param>
     /// <param name="parameters">The buffer of the structure the kernel takes, or <see langword="null"/> when it takes none.</param>
     /// <exception cref="GpuExecutionException">Thrown when the dispatch did not run.</exception>
-    public void Run(GpuBuffer[] buffers, GpuBuffer? parameters = null)
+    public void Run(ReadOnlySpan<GpuBuffer> buffers, GpuBuffer? parameters = null)
     {
         Dispatch(buffers, parameters);
         m_Gpu.Synchronize();
@@ -434,7 +441,7 @@ public sealed class Kernel
     /// <param name="buffers">The buffers, in the order the kernel declares them.</param>
     /// <param name="value">The structure, which is copied into the slot of this dispatch.</param>
     /// <exception cref="GpuExecutionException">Thrown when the dispatch did not run.</exception>
-    public void Run<T>(GpuBuffer[] buffers, in T value) where T : unmanaged
+    public void Run<T>(ReadOnlySpan<GpuBuffer> buffers, in T value) where T : unmanaged
     {
         Dispatch(buffers, in value);
         m_Gpu.Synchronize();
@@ -447,7 +454,7 @@ public sealed class Kernel
     /// <param name="buffers">The buffers, in the order the kernel declares them.</param>
     /// <param name="value">The structure, which is copied into the slot of this dispatch.</param>
     /// <exception cref="GpuExecutionException">Thrown when the dispatch did not run.</exception>
-    public void Dispatch<T>(GpuBuffer[] buffers, in T value) where T : unmanaged
+    public void Dispatch<T>(ReadOnlySpan<GpuBuffer> buffers, in T value) where T : unmanaged
         => Dispatch(buffers, ValueOf(in value));
 
     /// <summary>
@@ -456,7 +463,7 @@ public sealed class Kernel
     /// <param name="buffers">The buffers, in the order the kernel declares them.</param>
     /// <param name="parameters">The buffer of the structure the kernel takes, or <see langword="null"/> when it takes none.</param>
     /// <exception cref="GpuExecutionException">Thrown when the dispatch did not run.</exception>
-    public void Dispatch(GpuBuffer[] buffers, GpuBuffer? parameters = null)
+    public void Dispatch(ReadOnlySpan<GpuBuffer> buffers, GpuBuffer? parameters = null)
     {
         Dispatch(buffers, parameters?.Block);
     }
@@ -471,13 +478,8 @@ public sealed class Kernel
     /// The blocks and the counts are written into the arrays this kernel keeps, so a frame that dispatches over the same
     /// number of buffers puts nothing on the heap.
     /// </remarks>
-    private void Dispatch(GpuBuffer[] buffers, GpuBlock? parameters)
+    private void Dispatch(ReadOnlySpan<GpuBuffer> buffers, GpuBlock? parameters)
     {
-        if (buffers is null)
-        {
-            throw new ArgumentNullException(nameof(buffers));
-        }
-
         if (buffers.Length == 0)
         {
             throw new ArgumentException("A dispatch runs over at least one buffer.", nameof(buffers));
@@ -554,8 +556,39 @@ public sealed class Kernel
             throw new ArgumentException($"The kernel binds {Shape.Buffers} buffers, not {blocks.Length}.", nameof(blocks));
         }
 
+        DispatchCore(blocks, counts, groups, parameters, NextSlot());
+    }
+
+    /// <summary>
+    /// Records a dispatch over the blocks a kernel declares, with a structure it takes as one value.
+    /// </summary>
+    /// <typeparam name="T">The type of the structure, which is the one the kernel declares.</typeparam>
+    /// <param name="blocks">The blocks, in the order the kernel declares them.</param>
+    /// <param name="counts">The element count of every block, in the same order.</param>
+    /// <param name="groups">The number of groups on the x axis.</param>
+    /// <param name="value">The structure, which is copied into the slot of this dispatch beside its counts.</param>
+    /// <exception cref="GpuExecutionException">Thrown when the dispatch did not run.</exception>
+    internal void Dispatch<T>(ReadOnlySpan<GpuBlock> blocks, ReadOnlySpan<int> counts, uint groups, in T value) where T : unmanaged
+    {
+        Validate(blocks, counts, groups);
+
+        var slot = NextSlot();
+        DispatchCore(blocks, counts, groups, ValueInto(slot, in value), slot);
+    }
+
+    /// <summary>
+    /// Records a dispatch into the slot it is given.
+    /// </summary>
+    /// <param name="blocks">The blocks, in the order the kernel declares them.</param>
+    /// <param name="counts">The element count of every block, in the same order.</param>
+    /// <param name="groups">The number of groups on the x axis.</param>
+    /// <param name="parameters">The block of the structure the kernel takes, or <see langword="null"/> when it takes none.</param>
+    /// <param name="slot">The slot the counts of this dispatch are written into.</param>
+    /// <exception cref="GpuExecutionException">Thrown when the dispatch did not run.</exception>
+    private void DispatchCore(ReadOnlySpan<GpuBlock> blocks, ReadOnlySpan<int> counts, uint groups, GpuBlock? parameters, int slot)
+    {
         var memory = m_Gpu.Memory;
-        var lengths = m_Counts[NextSlot()]!;
+        var lengths = m_Counts[slot]!;
         var count = Math.Max(MinimumCounts, blocks.Length);
 
         // The counts of one dispatch are as many numbers as the kernel binds buffers, which is a handful, so they are
@@ -576,6 +609,42 @@ public sealed class Kernel
         }
 
         memory.MarkWrittenByGpu(blocks[blocks.Length - 1]);
+    }
+
+    /// <summary>
+    /// Refuses a dispatch that does not match the kernel, which every shape of the call does the same way.
+    /// </summary>
+    /// <param name="blocks">The blocks, in the order the kernel declares them.</param>
+    /// <param name="counts">The element count of every block, in the same order.</param>
+    /// <param name="groups">The number of groups on the x axis.</param>
+    private void Validate(ReadOnlySpan<GpuBlock> blocks, ReadOnlySpan<int> counts, uint groups)
+    {
+        if (m_Disposed)
+        {
+            throw new ObjectDisposedException(nameof(Kernel));
+        }
+
+        if (blocks.Length == 0)
+        {
+            throw new ArgumentException("A dispatch runs over at least one block.", nameof(blocks));
+        }
+
+        if (counts.Length != blocks.Length)
+        {
+            throw new ArgumentException("Every block takes one element count.", nameof(counts));
+        }
+
+        if (groups == 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(groups), groups, "A dispatch runs at least one group.");
+        }
+
+        // The shape is what the layout was built for, so a call that binds another number of blocks is refused here rather
+        // than dispatched against slots the shader does not read.
+        if (blocks.Length != Shape.Buffers)
+        {
+            throw new ArgumentException($"The kernel binds {Shape.Buffers} buffers, not {blocks.Length}.", nameof(blocks));
+        }
     }
 
     /// <summary>

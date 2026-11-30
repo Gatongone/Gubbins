@@ -76,6 +76,44 @@ public sealed class EntityKernelPass
     /// </remarks>
     public void Run(ReadOnlySpan<EntityColumn> columns, GpuBuffer? parameters = null)
     {
+        var length = Bind(columns, out var blocks);
+
+        if (length > 0)
+        {
+            m_Runner.Run(blocks, m_Counts.AsSpan(0, blocks.Length), length, parameters?.Block);
+        }
+    }
+
+    /// <summary>
+    /// Dispatches the kernel over the columns of one chunk and the structure it takes as one value.
+    /// </summary>
+    /// <typeparam name="T">The type of the structure, which is the one the kernel declares.</typeparam>
+    /// <param name="columns">The columns, the writable one last.</param>
+    /// <param name="value">The structure every dispatch of the pass is given.</param>
+    /// <remarks>
+    /// The value is copied into the slot of the dispatch it belongs to, so a pass over a query neither allocates a buffer
+    /// for it nor holds a block of its own.
+    /// </remarks>
+    public void Run<T>(ReadOnlySpan<EntityColumn> columns, in T value) where T : unmanaged
+    {
+        var length = Bind(columns, out var blocks);
+
+        if (length > 0)
+        {
+            m_Runner.Run(blocks, m_Counts.AsSpan(0, blocks.Length), length, in value);
+        }
+    }
+
+    /// <summary>
+    /// Binds the columns of one chunk to blocks of the pass, and answers the blocks and the number of elements they share.
+    /// </summary>
+    /// <param name="columns">The columns, the writable one last.</param>
+    /// <param name="blocks">When the method returns, the blocks of the chunk.</param>
+    /// <returns>The number of elements every column of the chunk shares, or zero when there is nothing to dispatch.</returns>
+    private int Bind(ReadOnlySpan<EntityColumn> columns, out ReadOnlySpan<GpuBlock> blocks)
+    {
+        blocks = default;
+
         var length = int.MaxValue;
 
         foreach (var column in columns)
@@ -85,7 +123,7 @@ public sealed class EntityKernelPass
 
         if (columns.Length == 0 || length <= 0)
         {
-            return;
+            return 0;
         }
 
         // Every chunk of the pass is bound where it lies, and its blocks stay the pass's until it is completed: the counts
@@ -115,7 +153,8 @@ public sealed class EntityKernelPass
         m_Chunk++;
         m_Rented = needed;
 
-        m_Runner.Run(m_Blocks.AsSpan(offset, columns.Length), m_Counts.AsSpan(0, columns.Length), length, parameters);
+        blocks = m_Blocks.AsSpan(offset, columns.Length);
+        return length;
     }
 
     /// <summary>

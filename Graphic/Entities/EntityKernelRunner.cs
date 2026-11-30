@@ -148,11 +148,30 @@ public sealed class EntityKernelRunner
     /// The block the counts are written into belongs to the kernel, which rotates it so that the dispatches of a pass that
     /// are in flight together each read their own.
     /// </remarks>
-    internal void Run(ReadOnlySpan<GpuBlock> blocks, ReadOnlySpan<int> counts, int length, GpuBuffer? parameters)
+    internal void Run(ReadOnlySpan<GpuBlock> blocks, ReadOnlySpan<int> counts, int length, GpuBlock? parameters)
     {
         var groups = (uint) ((length + m_Kernel.ThreadsPerGroup - 1) / m_Kernel.ThreadsPerGroup);
 
-        m_Kernel.Dispatch(blocks, counts, groups, parameters?.Block);
+        m_Kernel.Dispatch(blocks, counts, groups, parameters);
+    }
+
+    /// <summary>
+    /// Records a dispatch over the blocks a pass adopted, with the structure the kernel takes as one value.
+    /// </summary>
+    /// <typeparam name="T">The type of the structure, which is the one the kernel declares.</typeparam>
+    /// <param name="blocks">The blocks, in binding order.</param>
+    /// <param name="counts">The element count of every block.</param>
+    /// <param name="length">The number of elements the kernel works over.</param>
+    /// <param name="value">The structure, which is copied into the slot of this dispatch.</param>
+    /// <remarks>
+    /// The value goes into the slot the kernel keeps for the dispatch, so a pass over a query does not upload a block for
+    /// it and the frame that runs the pass allocates nothing.
+    /// </remarks>
+    internal void Run<T>(ReadOnlySpan<GpuBlock> blocks, ReadOnlySpan<int> counts, int length, in T value) where T : unmanaged
+    {
+        var groups = (uint) ((length + m_Kernel.ThreadsPerGroup - 1) / m_Kernel.ThreadsPerGroup);
+
+        m_Kernel.Dispatch(blocks, counts, groups, in value);
     }
 
     /// <summary>

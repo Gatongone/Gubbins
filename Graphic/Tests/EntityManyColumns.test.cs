@@ -53,6 +53,20 @@ public struct ProbeGravity
 }
 
 /// <summary>
+/// A gain component, so a kernel can take one as the value every element is computed with.
+/// </summary>
+[Component]
+public struct ProbeGain
+{
+    /// <summary>The gain every element is scaled by.</summary>
+    public int Value;
+
+    /// <summary>Creates a gain from its value.</summary>
+    /// <param name="value">The gain along one axis.</param>
+    public ProbeGain(int value) => Value = value;
+}
+
+/// <summary>
 /// A kernel that binds four columns, which is the shape a system needs when it reads three and writes one.
 /// </summary>
 public static partial class EntityManyKernels
@@ -73,6 +87,21 @@ public static partial class EntityManyKernels
         var g = gravity[index];
         var p = position[index];
         position[index] = new ProbePosition(p.Value + v.Value + a.Value + g.Value);
+    }
+
+    /// <summary>
+    /// Adds the velocity of every entity to its position, scaled by the gain it takes as one value.
+    /// </summary>
+    /// <param name="index">The element index.</param>
+    /// <param name="velocity">The column read.</param>
+    /// <param name="position">The column written.</param>
+    /// <param name="gain">The gain every element is scaled by.</param>
+    [global::Gubbins.Span.Pass]
+    public static void Gain(int index, ReadOnlySpan<ProbeVelocity> velocity, Span<ProbePosition> position, in ProbeGain gain)
+    {
+        var v = velocity[index];
+        var p = position[index];
+        position[index] = new ProbePosition(p.Value + v.Value * gain.Value);
     }
 }
 
@@ -164,6 +193,48 @@ public sealed class EntityManyColumnsTests
 
             Assert.That(span[0].Value, Is.EqualTo(19), "every read column reached the kernel and the result came back");
             Assert.That(span[ENTITY_COUNT - 1].Value, Is.EqualTo(19));
+        }
+    }
+
+    /// <summary>
+    /// The generated projection of a kernel that takes a value gives every dispatch of the pass that value, without
+    /// staging it through a buffer.
+    /// </summary>
+    [Test]
+    public void EntityProjection_DispatchesWithTheValueItIsGiven()
+    {
+        if (!Gpu.TryCreate(out var gpu) || gpu is null)
+        {
+            Assert.Ignore("This machine has no device the layer can use.");
+            return;
+        }
+
+        using (gpu)
+        {
+            var memory = gpu.Memory;
+            using var repository = new EntityRepository(memory.Allocator.GetAllocator(), chunkSizeBytes: CHUNK_SIZE);
+
+            for (var i = 0; i < ENTITY_COUNT; i++)
+            {
+                repository.Insert(new ProbeVelocity(2), new ProbePosition(10));
+            }
+
+            try
+            {
+                EntityManyKernels.Gain(gpu, repository, new ProbeGain(3));
+            }
+            catch (GpuExecutionException)
+            {
+                Assert.Ignore("The kernel artifact was not built for this backend.");
+                return;
+            }
+
+            var chunks = repository.Command(new ComponentFilter().Include<ProbePosition>());
+            using var column = chunks.GetLayout<ProbePosition>();
+            var span = column.Segments[0];
+
+            Assert.That(span[0].Value, Is.EqualTo(16), "the value every element is computed with reached the kernel");
+            Assert.That(span[ENTITY_COUNT - 1].Value, Is.EqualTo(16));
         }
     }
 }

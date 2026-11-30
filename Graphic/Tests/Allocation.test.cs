@@ -53,6 +53,7 @@ public sealed class AllocationTests
             gpu.Synchronize();
 
             AssertZero("a kernel that takes a structure", () => KernelAuthoringTests.Motion.RunShift(gpu, values, results, new Gain(2f, 1f)));
+            AssertZero("a kernel of three buffers that takes a structure", () => ManyProbeKernels.RunWeighted(gpu, first, second, third, new Weight { Value = 3 }));
             AssertZero("a kernel staged through spans", () => KernelAuthoringTests.Motion.RunIntegrate(gpu, values.AsSpan(), results.AsSpan()));
             AssertZero("the synchronization point", () => gpu.Synchronize());
         }
@@ -92,6 +93,10 @@ public sealed class AllocationTests
             // kernel too, so it costs nothing either.
             AssertZero("a pass over the entities on the central processor", () => EntityProbeKernels.Advance(repository));
             AssertZero("a pass over columns of another shape on the central processor", () => EntityManyKernels.Advance(repository));
+
+            // A pass whose kernel takes a value is given it for every dispatch of the pass, and the value is copied into the
+            // slot of the dispatch rather than staged through a buffer.
+            AssertZero("a pass that takes a value", () => EntityManyKernels.Gain(gpu, repository, new ProbeGain(3)));
         }
     }
 

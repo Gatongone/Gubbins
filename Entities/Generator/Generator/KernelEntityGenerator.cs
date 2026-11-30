@@ -380,11 +380,6 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         builder.AppendLine(indent + "{");
         builder.AppendLine(body + "var runner = global::Gubbins.Graphic.Entities.EntityKernelRunner.Create(gpu, \"" + name + "\", new global::Gubbins.Graphic.KernelShape(" + kernel.Columns.Count + ", " + (value is not null ? "true" : "false") + "));");
 
-        if (value is not null)
-        {
-            builder.AppendLine(body + "var parameters = gpu.Upload(new[] { " + value.Name + " });");
-        }
-
         builder.AppendLine(body + "var chunks = " + query + ";");
         for (var column = 0; column < kernel.Columns.Count; column++)
         {
@@ -397,7 +392,7 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         }
 
         builder.AppendLine();
-        builder.AppendLine(body + "var pass = runner.Begin(chunks" + (value is not null ? ", parameters" : string.Empty) + ");");
+        builder.AppendLine(body + "var pass = runner.Begin(chunks);");
 
         var segmentCount = "segments0.Count";
 
@@ -422,7 +417,7 @@ public sealed class KernelEntityGenerator : ISourceGenerator
             builder.AppendLine(body + "    columnBlocks[" + column + "] = " + columnType + ".From(segments" + column + "[segment]);");
         }
 
-        builder.AppendLine(body + "    pass.Run(columnBlocks" + (value is not null ? ", parameters" : string.Empty) + ");");
+        builder.AppendLine(body + "    pass.Run(columnBlocks" + (value is not null ? ", in " + value.Name : string.Empty) + ");");
         builder.AppendLine(body + "}");
         builder.AppendLine();
         builder.AppendLine(body + "return pass;");
