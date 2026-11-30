@@ -175,10 +175,10 @@ public sealed class KernelEntityProjectionTests
     [Test]
     public void EntityProjection_ShouldRunAVectorAtATime()
     {
-        const int count = 1_001;
+        const int COUNT = 1_001;
 
         using var repository = new EntityRepository(TestAllocator.Shared, CHUNK_SIZE);
-        for (var i = 0; i < count; i++)
+        for (var i = 0; i < COUNT; i++)
         {
             repository.Insert(2f);
         }
@@ -189,7 +189,7 @@ public sealed class KernelEntityProjectionTests
         using var values = chunks.GetLayout<float>();
         var elements = values.Elements;
 
-        Assert.That(elements.Count, Is.EqualTo(count));
+        Assert.That(elements.Count, Is.EqualTo(COUNT));
         for (var i = 0; i < elements.Count; i++)
         {
             Assert.That(elements[i], Is.EqualTo(5f));
@@ -203,10 +203,10 @@ public sealed class KernelEntityProjectionTests
     [Test]
     public void EntityProjection_ShouldChunkALongWorld()
     {
-        const int count = 300_000;
+        const int COUNT = 300_000;
 
         using var repository = new EntityRepository(TestAllocator.Shared, CHUNK_SIZE);
-        for (var i = 0; i < count; i++)
+        for (var i = 0; i < COUNT; i++)
         {
             repository.Insert(new KernelVelocity { Value = 2f }, new KernelPosition { Value = 10f });
         }
@@ -217,7 +217,7 @@ public sealed class KernelEntityProjectionTests
         using var positions = chunks.GetLayout<KernelPosition>();
         var elements = positions.Elements;
 
-        Assert.That(elements.Count, Is.EqualTo(count));
+        Assert.That(elements.Count, Is.EqualTo(COUNT));
 
         var expected = 0;
         var untouched = 0;
@@ -233,7 +233,7 @@ public sealed class KernelEntityProjectionTests
             }
         }
 
-        Assert.That(expected, Is.EqualTo(count), "every entity is advanced exactly once");
+        Assert.That(expected, Is.EqualTo(COUNT), "every entity is advanced exactly once");
         Assert.That(untouched, Is.Zero);
     }
 }

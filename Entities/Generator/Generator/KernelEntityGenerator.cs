@@ -512,13 +512,13 @@ public sealed class KernelEntityGenerator : ISourceGenerator
             signature.Append(parameter.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat));
         }
 
-        const uint OffsetBasis = 2166136261;
-        const uint Prime = 16777619;
+        const uint OFFSET_BASIS = 2166136261;
+        const uint PRIME = 16777619;
 
-        var hash = OffsetBasis;
+        var hash = OFFSET_BASIS;
         foreach (var character in signature.ToString())
         {
-            hash = (hash ^ character) * Prime;
+            hash = (hash ^ character) * PRIME;
         }
 
         return hash.ToString("x8");

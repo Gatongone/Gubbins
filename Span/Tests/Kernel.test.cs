@@ -152,13 +152,13 @@ public class KernelSpanProjectionTests
     [Test]
     public void Projection_ShouldMatchTheKernelOverALongRange()
     {
-        const int Length = 1003;
+        const int LENGTH = 1003;
 
-        var velocity = new float[Length];
-        var position = new float[Length];
-        var expected = new float[Length];
+        var velocity = new float[LENGTH];
+        var position = new float[LENGTH];
+        var expected = new float[LENGTH];
 
-        for (var index = 0; index < Length; index++)
+        for (var index = 0; index < LENGTH; index++)
         {
             velocity[index] = index * 0.25f;
             position[index] = index * 0.5f;
@@ -176,13 +176,13 @@ public class KernelSpanProjectionTests
     [Test]
     public void Projection_ShouldMatchTheVectorAndScalarPaths()
     {
-        const int Length = 1001;
+        const int LENGTH = 1001;
 
-        var source = new float[Length];
-        var result = new float[Length];
-        var expected = new float[Length];
+        var source = new float[LENGTH];
+        var result = new float[LENGTH];
+        var expected = new float[LENGTH];
 
-        for (var index = 0; index < Length; index++)
+        for (var index = 0; index < LENGTH; index++)
         {
             source[index] = index;
             expected[index] = MathF.Sqrt(source[index]) * 2f;
@@ -200,15 +200,15 @@ public class KernelSpanProjectionTests
     [Test]
     public void Projection_ShouldAgreeAcrossTheSpanAndArrayOverloads()
     {
-        const int Length = 300_000;
-        const int Short = 128;
+        const int LENGTH = 300_000;
+        const int SHORT = 128;
 
-        var left = new float[Length];
-        var right = new float[Length];
-        var throughArray = new float[Length];
-        var throughSpan = new float[Length];
+        var left = new float[LENGTH];
+        var right = new float[LENGTH];
+        var throughArray = new float[LENGTH];
+        var throughSpan = new float[LENGTH];
 
-        for (var index = 0; index < Length; index++)
+        for (var index = 0; index < LENGTH; index++)
         {
             left[index] = index;
             right[index] = index * 0.5f;
@@ -218,14 +218,14 @@ public class KernelSpanProjectionTests
         KernelTestKernels.Add(left.AsSpan(), right.AsSpan(), throughSpan.AsSpan());
 
         Assert.That(throughArray, Is.EqualTo(throughSpan));
-        Assert.That(throughArray[Length - 1], Is.EqualTo(left[Length - 1] + right[Length - 1]));
+        Assert.That(throughArray[LENGTH - 1], Is.EqualTo(left[LENGTH - 1] + right[LENGTH - 1]));
 
-        var shortLeft = left[..Short];
-        var shortRight = right[..Short];
-        var shortResult = new float[Short];
+        var shortLeft = left[..SHORT];
+        var shortRight = right[..SHORT];
+        var shortResult = new float[SHORT];
 
         KernelTestKernels.Add(shortLeft, shortRight, shortResult);
 
-        Assert.That(shortResult[Short - 1], Is.EqualTo(shortLeft[Short - 1] + shortRight[Short - 1]));
+        Assert.That(shortResult[SHORT - 1], Is.EqualTo(shortLeft[SHORT - 1] + shortRight[SHORT - 1]));
     }
 }
