@@ -551,7 +551,6 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         }
     }
 
-
     /// <summary>
     /// The segment view type the projection walks, which is the write side when the kernel writes a column and the read
     /// side when it only reads, matching the half of the repository its overload asks for.

@@ -5,10 +5,8 @@ namespace Gubbins.Entities;
 /// </summary>
 /// <remarks>
 /// <para>
-/// This is the iteration <see cref="Chunks.GetLayout{T}"/> gives, without the list it builds: a segment is resolved
-/// from the chunk it belongs to, so nothing is allocated and there is nothing to dispose. A layout owns an unmanaged
-/// snippet array that its caller has to release; a view owns nothing, which is why a loop that runs every frame can
-/// hold one without a <c>using</c> and cannot leak it.
+/// A segment is resolved from the chunk it belongs to, so nothing is allocated and there is nothing to dispose: a
+/// loop that runs every frame can hold a view without a <c>using</c> and cannot leak it.
 /// </para>
 /// <para>
 /// Enumerating resolves the column once per archetype and visits each chunk once. Indexing resolves a segment by

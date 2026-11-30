@@ -11,8 +11,8 @@ namespace Gubbins.Entities;
 /// </summary>
 /// <remarks>
 /// <para>
-/// This is the hand-written half of <c>ChunkLayout</c>; <c>Components.tt</c> generates the typed <c>Create</c>
-/// factories and the interned type lists on top of the buffer and helpers declared here.
+/// <c>Components.tt</c> generates the typed <c>Create</c> factories and the interned type lists on top of the buffer
+/// and helpers declared here.
 /// </para>
 /// <para>
 /// The payload is opaque on purpose: there is no public constructor and no raw byte entry point, so an insert can

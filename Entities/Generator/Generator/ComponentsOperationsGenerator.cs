@@ -94,9 +94,7 @@ public sealed class ComponentsOperationsGenerator : ISourceGenerator
         }
     }
 
-    // ------------------------------------------------------------------
     // Target discovery
-    // ------------------------------------------------------------------
 
     private static List<Target> BuildTargets(INamedTypeSymbol component)
     {
@@ -138,9 +136,7 @@ public sealed class ComponentsOperationsGenerator : ISourceGenerator
         return targets;
     }
 
-    // ------------------------------------------------------------------
     // Emission
-    // ------------------------------------------------------------------
 
     private static string GenerateSource(INamedTypeSymbol component, IReadOnlyList<Target> targets)
     {
@@ -407,9 +403,7 @@ public sealed class ComponentsOperationsGenerator : ISourceGenerator
             ? renamed
             : method.Name;
 
-    // ------------------------------------------------------------------
     // Discovery (kept in sync with SpanOperationsGenerator by contract)
-    // ------------------------------------------------------------------
 
     private static IEnumerable<AttributeData> GetComponentAttributes(INamedTypeSymbol component)
     {

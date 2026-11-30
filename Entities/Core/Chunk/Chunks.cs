@@ -1,7 +1,4 @@
-using System.Collections;
 using System.Runtime.CompilerServices;
-using Gubbins.Unmanaged;
-using Gubbins.Unsafe;
 
 namespace Gubbins.Entities;
 
@@ -23,11 +20,6 @@ public partial struct Chunks
     /// The archetypes that were searched. Kept by reference so the query does not allocate.
     /// </summary>
     private readonly List<Archetype> m_Archetypes;
-
-    /// <summary>
-    /// The allocator used for the unmanaged snippet arrays produced by <see cref="GetLayout{T}"/>.
-    /// </summary>
-    private readonly Allocator m_Allocator;
 
     /// <summary>
     /// The component filter used when the query was created from a <see cref="ComponentFilter"/>.
@@ -98,40 +90,35 @@ public partial struct Chunks
     }
 
     /// <param name="archetypes">The repository's archetypes to query.</param>
-    /// <param name="allocator">The allocator used for the component snippet arrays.</param>
     /// <param name="filter">The component filter to apply.</param>
     /// <param name="clock">The repository write clock, advanced by write-access iteration.</param>
-    internal Chunks(List<Archetype> archetypes, Allocator allocator, ComponentFilter filter, ChangeClock clock)
-        : this(archetypes, allocator, filter, null, clock, ContainsDisabled(filter.Includes)) { }
+    internal Chunks(List<Archetype> archetypes, ComponentFilter filter, ChangeClock clock)
+        : this(archetypes, filter, null, clock, ContainsDisabled(filter.Includes)) { }
 
     /// <param name="archetypes">The repository's archetypes to query.</param>
-    /// <param name="allocator">The allocator used for the component snippet arrays.</param>
     /// <param name="matching">The callback used to select archetypes.</param>
     /// <param name="clock">The repository write clock, advanced by write-access iteration.</param>
-    internal Chunks(List<Archetype> archetypes, Allocator allocator, ComponentTypesMatching matching, ChangeClock clock)
-        : this(archetypes, allocator, default, matching, clock, false) { }
+    internal Chunks(List<Archetype> archetypes, ComponentTypesMatching matching, ChangeClock clock)
+        : this(archetypes, default, matching, clock, false) { }
 
     /// <param name="archetypes">The repository's archetypes to query.</param>
-    /// <param name="allocator">The allocator used for the component snippet arrays.</param>
     /// <param name="filter">The component filter to apply.</param>
     /// <param name="matching">The callback used to select archetypes, when the query has one.</param>
     /// <param name="clock">The repository write clock, advanced by write-access iteration.</param>
     /// <param name="includeDisabled">Whether archetypes carrying <see cref="Disabled"/> are iterated.</param>
-    private Chunks(List<Archetype> archetypes, Allocator allocator, ComponentFilter filter, ComponentTypesMatching? matching, ChangeClock clock, bool includeDisabled)
-        : this(archetypes, allocator, filter, matching, clock, NO_CHANGE_FILTER, includeDisabled) { }
+    private Chunks(List<Archetype> archetypes, ComponentFilter filter, ComponentTypesMatching? matching, ChangeClock clock, bool includeDisabled)
+        : this(archetypes, filter, matching, clock, NO_CHANGE_FILTER, includeDisabled) { }
 
     /// <param name="archetypes">The repository's archetypes to query.</param>
-    /// <param name="allocator">The allocator used for the component snippet arrays.</param>
     /// <param name="filter">The component filter to apply.</param>
     /// <param name="matching">The callback used to select archetypes, when the query has one.</param>
     /// <param name="clock">The repository write clock, advanced by write-access iteration.</param>
     /// <param name="changedSince">The change version a chunk must be newer than, or <see cref="NO_CHANGE_FILTER"/>.</param>
     /// <param name="includeDisabled">Whether archetypes carrying <see cref="Disabled"/> are iterated.</param>
-    /// <param name="deferred">Whether taking a layout leaves the chunks unstamped.</param>
-    private Chunks(List<Archetype> archetypes, Allocator allocator, ComponentFilter filter, ComponentTypesMatching? matching, ChangeClock clock, long changedSince, bool includeDisabled, bool deferred = false)
+    /// <param name="deferred">Whether taking the segments leaves the chunks unstamped.</param>
+    private Chunks(List<Archetype> archetypes, ComponentFilter filter, ComponentTypesMatching? matching, ChangeClock clock, long changedSince, bool includeDisabled, bool deferred = false)
     {
         m_Archetypes = archetypes;
-        m_Allocator = allocator;
         m_Filter = filter;
         m_Matching = matching;
         m_Clock = clock;
@@ -154,19 +141,19 @@ public partial struct Chunks
     /// always selects it, and one captured after the write never does twice.
     /// </remarks>
     public readonly Chunks ChangedSince(long version)
-        => new(m_Archetypes, m_Allocator, m_Filter, m_Matching, m_Clock, version, m_IncludeDisabled, m_Deferred);
+        => new(m_Archetypes, m_Filter, m_Matching, m_Clock, version, m_IncludeDisabled, m_Deferred);
 
     /// <summary>
     /// Returns a read-only view of this query.
     /// </summary>
     /// <remarks>
     /// The view shares the filters of this query but exposes only read access: it iterates through
-    /// <see cref="ReadOnlyChunkLayout{T}"/> and the read-only iteration overloads, cannot write component data, and
+    /// <see cref="ReadOnlyChunkSegments{T}"/> and the read-only iteration overloads, cannot write component data, and
     /// never marks a chunk as changed. Its iteration methods share their names with the write-side ones, so
     /// <c>ForEach</c> and <c>ForEachAsync</c> exist on both sides and the receiver selects the access.
     /// </remarks>
     public readonly ReadOnlyChunks AsReadOnly()
-        => new(new Chunks(m_Archetypes, m_Allocator, m_Filter, m_Matching, m_Clock, m_ChangedSince, m_IncludeDisabled));
+        => new(new Chunks(m_Archetypes, m_Filter, m_Matching, m_Clock, m_ChangedSince, m_IncludeDisabled));
 
     /// <summary>
     /// Returns a query that also iterates disabled entities.
@@ -177,27 +164,27 @@ public partial struct Chunks
     /// list, enable or delete them.
     /// </remarks>
     public readonly Chunks IncludeDisabled()
-        => new(m_Archetypes, m_Allocator, m_Filter, m_Matching, m_Clock, m_ChangedSince, true, m_Deferred);
+        => new(m_Archetypes, m_Filter, m_Matching, m_Clock, m_ChangedSince, true, m_Deferred);
 
     /// <summary>
-    /// Returns the same query with taking a layout leaving the chunks unstamped.
+    /// Returns the same query with taking the segments leaving the chunks unstamped.
     /// </summary>
     /// <remarks>
-    /// A CPU iteration stamps a chunk as it takes the layout, which is the right moment for a write that already
+    /// A CPU iteration stamps a chunk as it takes its segments, which is the right moment for a write that already
     /// happened. A writer whose write happens outside the iteration, such as one that records a device dispatch and
-    /// runs it later, takes its layouts from this query and reports the write with <see cref="MarkWritten"/> once the
+    /// runs it later, takes its segments from this query and reports the write with <see cref="MarkWritten"/> once the
     /// write is finished.
     /// </remarks>
     /// <returns>The query.</returns>
     public readonly Chunks Deferred()
-        => new(m_Archetypes, m_Allocator, m_Filter, m_Matching, m_Clock, m_ChangedSince, m_IncludeDisabled, true);
+        => new(m_Archetypes, m_Filter, m_Matching, m_Clock, m_ChangedSince, m_IncludeDisabled, true);
 
     /// <summary>
     /// Stamps every chunk this query matches as written now.
     /// </summary>
     /// <remarks>
     /// <para>
-    /// This is the other half of <see cref="Deferred"/>: a writer takes its layouts without stamping them, writes the
+    /// This is the other half of <see cref="Deferred"/>: a writer takes the segments without stamping them, writes the
     /// bytes some other way, and calls this once the write is finished. That is what puts the write on the repository's
     /// timeline, so a reader that captured a version before the write cannot miss it and cannot observe it half done.
     /// </para>
@@ -234,9 +221,6 @@ public partial struct Chunks
             }
         }
     }
-
-
-
 
     /// <summary>
     /// Determines whether <paramref name="archetype"/> matches this query.

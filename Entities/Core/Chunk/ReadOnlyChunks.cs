@@ -6,8 +6,8 @@ namespace Gubbins.Entities;
 /// <remarks>
 /// <para>
 /// Obtained from <see cref="Chunks.AsReadOnly"/>. It exposes the same query surface as <see cref="Chunks"/> but hands
-/// out read-only data — <see cref="ReadOnlyChunkLayout{T}"/> instead of <see cref="Components{T}"/> — and never marks a
-/// chunk as changed, so a reader can neither write component data nor make it look hot to a writer's
+/// out read-only data — <see cref="ReadOnlyChunkSegments{T}"/> instead of <see cref="ChunkSegments{T}"/> — and never
+/// marks a chunk as changed, so a reader can neither write component data nor make it look hot to a writer's
 /// <see cref="Chunks.ChangedSince"/> filter.
 /// </para>
 /// <para>
@@ -57,6 +57,4 @@ public partial struct ReadOnlyChunks
     /// anyway, for example to list them before enabling or deleting them.
     /// </remarks>
     public readonly ReadOnlyChunks IncludeDisabled() => new(m_Chunks.IncludeDisabled());
-
-    /// </summary>
 }

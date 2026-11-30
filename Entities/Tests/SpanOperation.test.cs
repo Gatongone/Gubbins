@@ -186,9 +186,7 @@ public partial class SpanOperationTests
         }
     }
 
-    // ------------------------------------------------------------------
-    // ChunkLayout<T> 层：与 ComponentsParallelExtensions 同形的 chunk 级扩展
-    // ------------------------------------------------------------------
+    // The chunk-level extensions, shaped like ComponentsParallelExtensions.
 
     private static float SumSpeed(EntityRepository repository, ComponentFilter filter)
     {
@@ -314,11 +312,10 @@ public partial class SpanOperationTests
         }
     }
 
-    // ------------------------------------------------------------------
-    // SpanTo：布局等价（无成员），可声明 lane 映射（"Field:Lane"，物理顺序必须一致）
-    // ------------------------------------------------------------------
+    // SpanTo: the layout is equivalent and has no member, and it may declare a lane map
+    // ("Field:Lane", which has to follow the physical order).
 
-    /// <summary>四个 float 与 Vector4 布局等价。</summary>
+    /// <summary>Four floats, laid out the same as a <see cref="Vector4"/>.</summary>
     [SpanTo(typeof(ISpanVectorOperation<Vector4>))]
     public partial struct Quat
     {
@@ -328,7 +325,10 @@ public partial class SpanOperationTests
         public float W;
     }
 
-    /// <summary>两个 float 与 Vector2 布局等价，并显式声明 lane 映射 Y→X、Z→Y。</summary>
+    /// <summary>
+    /// Two floats laid out the same as a <see cref="Vector2"/>, with the lane map declared explicitly as Y to X and Z
+    /// to Y.
+    /// </summary>
     [SpanTo(typeof(ISpanVectorOperation<Vector2>), Lane = new[] { "Y:X", "Z:Y" })]
     public partial struct YZ
     {
@@ -368,7 +368,10 @@ public partial class SpanOperationTests
         Assert.That(lengths[0], Is.EqualTo(5f).Within(1e-5f));
     }
 
-    /// <summary>单 float 组件，用 SpanTo 走布局桥接（operand 需要 SpanBridge.AsValue）。</summary>
+    /// <summary>
+    /// A component of one float, bridged by <see cref="SpanToAttribute"/> through its layout; an operand of it goes
+    /// through <c>SpanBridge.AsValue</c>.
+    /// </summary>
     [SpanTo(typeof(ISpanNumberOperation<float>))]
     public partial struct Solo
     {
@@ -388,7 +391,9 @@ public partial class SpanOperationTests
         Assert.That(result[3].Value, Is.EqualTo(10f));
     }
 
-    /// <summary>私有字段：SpanTo 只需布局等价，不需要成员可见性。</summary>
+    /// <summary>
+    /// A private field: <see cref="SpanToAttribute"/> only needs an equivalent layout, not a visible member.
+    /// </summary>
     [SpanTo(typeof(ISpanNumberOperation<float>))]
     public partial record struct PrivateBox
     {

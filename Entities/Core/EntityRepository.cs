@@ -130,10 +130,10 @@ public class EntityRepository : IEntityQuery, IEntityCommand, IDisposable
     /// so another system's change-filtered query picks that chunk up. Readers use <see cref="Query(ComponentFilter)"/>
     /// instead, directly or through <see cref="IEntityQuery"/>.
     /// </remarks>
-    public Chunks Command(ComponentFilter filter) => new(m_Archetypes, m_Allocator, filter, m_Clock);
+    public Chunks Command(ComponentFilter filter) => new(m_Archetypes, filter, m_Clock);
 
     /// <inheritdoc cref="Command(ComponentFilter)"/>
-    public Chunks Command(ComponentTypesMatching filter) => new(m_Archetypes, m_Allocator, filter, m_Clock);
+    public Chunks Command(ComponentTypesMatching filter) => new(m_Archetypes, filter, m_Clock);
 
     /// <inheritdoc cref="Command(ComponentFilter)"/>
     public Chunks Command(ComponentFilter filter, long changedSince) => Command(filter).ChangedSince(changedSince);

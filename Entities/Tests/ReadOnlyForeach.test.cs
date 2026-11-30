@@ -75,19 +75,16 @@ public class ReadOnlyForeachTests
         var filter = new ComponentFilter().Include<CompA>();
         var before = repository.Version;
 
-        {
-            var chunks = repository.Query(filter);
-            chunks.ForEach((in Entity entity, in CompA a) => _ = a.Value);
-        }
+        var chunks = repository.Query(filter);
+        chunks.ForEach((in Entity entity, in CompA a) => _ = a.Value);
 
         Assert.That(
             repository.Query(filter, before).Count,
             Is.EqualTo(0),
             "A read-only view must not make a chunk hot.");
-        {
-            var writable = repository.Command(filter);
-            writable.ForEach((in Entity entity, ref CompA a) => a.Value++);
-        }
+
+        var writable = repository.Command(filter);
+        writable.ForEach((in Entity entity, ref CompA a) => a.Value++);
 
         Assert.That(repository.Query(filter, before).Count, Is.EqualTo(1), "Write iteration must make its chunks hot.");
     }
@@ -113,7 +110,7 @@ public class ReadOnlyForeachTests
     }
 
     [Test]
-    public void GetLayout_ShouldExposeTheSameValues()
+    public void Segments_ShouldExposeTheSameValues()
     {
         using var repository = new EntityRepository(TestAllocator.Shared);
         repository.Insert(new CompA(7));
@@ -135,15 +132,13 @@ public class ReadOnlyForeachTests
             Assert.That(values.ElementCount, Is.EqualTo(2));
             Assert.That(values.Count, Is.EqualTo(1));
             Assert.That(values[0].Length, Is.EqualTo(2));
-
-
             Assert.That(firstValue, Is.EqualTo(7));
             Assert.That(total, Is.EqualTo(15));
         });
     }
 
     [Test]
-    public void GetLayout_ShouldNotStampTheChunks()
+    public void Segments_ShouldNotStampTheChunks()
     {
         using var repository = new EntityRepository(TestAllocator.Shared);
         repository.Insert(new CompA(1));
@@ -152,10 +147,8 @@ public class ReadOnlyForeachTests
 
         var chunks = repository.Query(filter);
         var values = chunks.Segments<CompA>();
-        {
-            Assert.That(values.Count, Is.EqualTo(1));
-        }
 
+        Assert.That(values.Count, Is.EqualTo(1));
         Assert.That(repository.Query(filter, before).Count, Is.EqualTo(0));
     }
 }

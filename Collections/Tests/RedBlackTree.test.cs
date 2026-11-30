@@ -205,7 +205,7 @@ public class RedBlackTreeTests
             if (values.Add(value))
             {
                 tree.Add(value);
-                // 每添加100个元素验证一次属性
+                // Check the tree's invariants every hundred elements.
                 if (values.Count % 100 == 0)
                 {
                     Assert.That(tree.InternalRoot, Is.Not.Null);
