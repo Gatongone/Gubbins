@@ -7,7 +7,7 @@ namespace Gubbins.Graphic;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The type is what the generated entry point of a <c>[GpuKernel]</c> method dispatches through. It knows the artifact it
+/// The type is what the generated entry point of a <c>[Pass]</c> method dispatches through. It knows the artifact it
 /// was loaded from, how many threads a group of it has, and how to turn the buffers of a call into the bindings the
 /// backend expects, including the block that carries their element counts. A kernel that reads two buffers and writes one
 /// takes the two argument overloads; a kernel that declares more takes <see cref="Run(ReadOnlySpan{GpuBuffer}, GpuBuffer?)"/>, which

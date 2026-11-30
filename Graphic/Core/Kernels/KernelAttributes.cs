@@ -1,66 +1,6 @@
 namespace Gubbins.Graphic;
 
 /// <summary>
-/// Marks the method of a class as the entry point of a kernel, so that the same method can be compiled for the device
-/// instead of only run on the central processor.
-/// </summary>
-/// <remarks>
-/// <para>
-/// The method is ordinary C#: it compiles, it can be called from any other method, and it runs as it is written when the
-/// central processor calls it. What the attribute adds is that the translator will also accept it as the body of a
-/// device kernel, which is why it is restricted to the subset the shading language can express: the first parameter is
-/// the thread index, the buffers are declared as <see cref="ReadOnlySpan{T}"/> or <see cref="Span{T}"/>, an optional last
-/// parameter is a structure marked with <see cref="ComponentAttribute"/> that the caller fills in for every dispatch, and
-/// everything the body calls is either an intrinsic of <see cref="GpuIntrinsics"/> or a method marked with
-/// <see cref="GpuCompatibleAttribute"/>.
-/// </para>
-/// <para>
-/// A method is the entry point of exactly one kernel. The class it is declared in does not matter to the device, which
-/// is why it does not have to derive from anything or be partial; the source generator that reads this attribute is
-/// what produces the typed entry point beside it.
-/// </para>
-/// </remarks>
-/// <example>
-/// <code>
-/// public static partial class Scale
-/// {
-///     [GpuKernel]
-///     public static void Add(int index, ReadOnlySpan&lt;uint&gt; source, Span&lt;uint&gt; target)
-///     {
-///         target[index] = source[index] + 1;
-///     }
-/// }
-/// </code>
-/// <para>
-/// A kernel that takes a structure as one value reads it like any other value, and the caller fills it in for every
-/// dispatch, so the same artifact runs with different settings without being translated again:
-/// </para>
-/// <code>
-/// [Component]
-/// public struct Step
-/// {
-///     public float Damping;
-///     public float Offset;
-/// }
-///
-/// public static partial class Motion
-/// {
-///     [GpuKernel]
-///     public static void Integrate(int index, ReadOnlySpan&lt;float&gt; source, Span&lt;float&gt; target, in Step step)
-///     {
-///         target[index] = source[index] * step.Damping + step.Offset;
-///     }
-/// }
-///
-/// // Motion.RunIntegrate(gpu, source, target, new Step { Damping = 0.5f, Offset = 1f });
-/// </code>
-/// </example>
-[AttributeUsage(AttributeTargets.Method, AllowMultiple = false, Inherited = false)]
-public sealed class GpuKernelAttribute : Attribute
-{
-}
-
-/// <summary>
 /// Declares how many threads a group of the kernel has, which is the size the device is dispatched with and the number
 /// the body can divide an element count by.
 /// </summary>
@@ -77,7 +17,7 @@ public sealed class GpuKernelAttribute : Attribute
 /// </remarks>
 /// <example>
 /// <code>
-/// [GpuKernel]
+/// [Pass]
 /// [GpuThreads(128)]
 /// public static void Add(int index, ReadOnlySpan&lt;uint&gt; source, Span&lt;uint&gt; target)
 /// {

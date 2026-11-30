@@ -12,7 +12,7 @@ using Microsoft.CodeAnalysis.Text;
 namespace Gubbins.Graphic.Generator;
 
 /// <summary>
-/// Reads the methods marked <c>[GpuKernel]</c> and generates the typed entry point beside each of them, so that a kernel
+/// Reads the methods marked <c>[Pass]</c> and generates the typed entry point beside each of them, so that a kernel
 /// is called the way any other method of the code base is.
 /// </summary>
 /// <remarks>
@@ -32,15 +32,12 @@ namespace Gubbins.Graphic.Generator;
 public sealed class KernelGenerator : IIncrementalGenerator
 {
     /// <summary>
-    /// The metadata name of the attribute that marks a kernel.
+    /// The metadata name of the attribute that marks a pass, which is one body the central processor always runs and that
+    /// is projected onto the device when it fits the subset.
     /// </summary>
-    private const string KERNEL_ATTRIBUTE = "Gubbins.Graphic.GpuKernelAttribute";
+    private const string PASS_ATTRIBUTE = "Gubbins.Span.PassAttribute";
 
-    /// <summary>
-    /// The metadata name of the portable kernel attribute, which declares a body the central processor runs and that
-    /// may also be translated for the device when it fits the subset.
-    /// </summary>
-    private const string PORTABLE_KERNEL_ATTRIBUTE = "Gubbins.Span.PassAttribute";
+
 
     /// <summary>
     /// The name of the file the generated source is added under.
@@ -48,122 +45,53 @@ public sealed class KernelGenerator : IIncrementalGenerator
     private const string HINT_NAME = "Gubbins.Kernels.g.cs";
 
     /// <summary>
-    /// The descriptor of the error a kernel declared in a type that is not partial is reported with.
+    /// The descriptor of the warning a pass declared in a type the entry point cannot be written into is reported with.
     /// </summary>
     private static readonly DiagnosticDescriptor NotPartial = new(
         "GUBBINS001",
-        "A kernel is declared in a partial type",
-        "The type '{0}' that declares the kernel '{1}' is not partial: the generated entry point is a member of it, so every type that holds the kernel is declared partial.",
+        "A pass the device is projected onto is declared in a partial type",
+        "The pass '{0}' has no device projection: the type '{1}' that declares it is not partial, and the entry point is a member of that type.",
         "Gubbins.Graphic",
-        DiagnosticSeverity.Error,
+        DiagnosticSeverity.Warning,
         isEnabledByDefault: true);
 
     /// <summary>
-    /// The descriptor of the error a kernel outside the subset is reported with.
+    /// The descriptor of the warning a pass outside the subset is reported with.
     /// </summary>
     private static readonly DiagnosticDescriptor OutsideSubset = new(
         "GUBBINS002",
-        "A kernel is inside the subset the device can run",
-        "The kernel '{0}' cannot be translated: {1}",
+        "A pass the device cannot translate says so rather than going missing",
+        "The pass '{0}' has no device projection: {1}",
         "Gubbins.Graphic",
-        DiagnosticSeverity.Error,
+        DiagnosticSeverity.Warning,
         isEnabledByDefault: true);
 
     /// <summary>
-    /// The descriptor of the error a kernel of a shape the generated entry point does not cover is reported with.
+    /// The descriptor of the warning a pass of a shape the device entry point does not cover is reported with.
     /// </summary>
     private static readonly DiagnosticDescriptor UnsupportedShape = new(
         "GUBBINS003",
-        "A kernel takes one read only buffer and one writable buffer",
-        "The kernel '{0}' does not take exactly one ReadOnlySpan<T> and one Span<T>: {1}",
+        "A pass the device is projected onto binds its buffers the way the entry point does",
+        "The pass '{0}' has no device projection: {1}",
         "Gubbins.Graphic",
-        DiagnosticSeverity.Error,
+        DiagnosticSeverity.Warning,
         isEnabledByDefault: true);
 
     /// <inheritdoc/>
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        var declared = context.SyntaxProvider
+        // A pass is one body the central processor always runs; a device projection is a bonus, so a shape or a statement
+        // outside the subset is not an error unless the pass says the device is what it is for.
+        var kernels = context.SyntaxProvider
             .ForAttributeWithMetadataName(
-                KERNEL_ATTRIBUTE,
+                PASS_ATTRIBUTE,
                 static (node, _) => node is MethodDeclarationSyntax,
-                static (syntax, _) => new KernelCandidate((IMethodSymbol) syntax.TargetSymbol, true));
-
-        // A portable kernel is one body the central processor always runs; a device projection is a bonus, so a shape
-        // or a statement outside the subset is not an error here. It simply gets no entry point.
-        var portable = context.SyntaxProvider
-            .ForAttributeWithMetadataName(
-                PORTABLE_KERNEL_ATTRIBUTE,
-                static (node, _) => node is MethodDeclarationSyntax,
-                static (syntax, _) => new KernelCandidate((IMethodSymbol) syntax.TargetSymbol, false));
-
-        var kernels = declared.Collect()
-            .Combine(portable.Collect())
-            .Select(static (pair, _) => Merge(pair.Left, pair.Right));
+                static (syntax, _) => (IMethodSymbol) syntax.TargetSymbol)
+            .Collect();
 
         context.RegisterSourceOutput(
             context.CompilationProvider.Combine(kernels),
             static (production, pair) => Emit(production, pair.Left, pair.Right));
-    }
-
-    /// <summary>
-    /// Combines the two declarations of a kernel, keeping one candidate per method and preferring the one that asked
-    /// for a device projection explicitly.
-    /// </summary>
-    /// <param name="declared">The kernels marked with the device attribute.</param>
-    /// <param name="portable">The kernels marked with the portable attribute.</param>
-    /// <returns>One candidate per method.</returns>
-    private static ImmutableArray<KernelCandidate> Merge(ImmutableArray<KernelCandidate> declared, ImmutableArray<KernelCandidate> portable)
-    {
-        if (portable.IsDefaultOrEmpty)
-        {
-            return declared.IsDefault ? ImmutableArray<KernelCandidate>.Empty : declared;
-        }
-
-        var builder = ImmutableArray.CreateBuilder<KernelCandidate>(declared.Length + portable.Length);
-        builder.AddRange(declared);
-
-        foreach (var candidate in portable)
-        {
-            var alreadyDeclared = false;
-            foreach (var existing in declared)
-            {
-                if (SymbolEqualityComparer.Default.Equals(existing.Method, candidate.Method))
-                {
-                    alreadyDeclared = true;
-                    break;
-                }
-            }
-
-            if (!alreadyDeclared)
-            {
-                builder.Add(candidate);
-            }
-        }
-
-        return builder.ToImmutable();
-    }
-
-    /// <summary>
-    /// One kernel the compilation declares, and whether it asked for a device projection explicitly.
-    /// </summary>
-    private readonly struct KernelCandidate
-    {
-        public KernelCandidate(IMethodSymbol method, bool strict)
-        {
-            Method = method;
-            Strict = strict;
-        }
-
-        /// <summary>
-        /// Gets the method that declares the kernel.
-        /// </summary>
-        public IMethodSymbol Method { get; }
-
-        /// <summary>
-        /// Gets whether a shape outside the subset is an error rather than a reason to skip the projection.
-        /// </summary>
-        public bool Strict { get; }
     }
 
     /// <summary>
@@ -172,7 +100,7 @@ public sealed class KernelGenerator : IIncrementalGenerator
     /// <param name="context">The production context.</param>
     /// <param name="compilation">The compilation the kernels were resolved in.</param>
     /// <param name="kernels">The methods marked as kernels.</param>
-    private static void Emit(SourceProductionContext context, Compilation compilation, ImmutableArray<KernelCandidate> kernels)
+    private static void Emit(SourceProductionContext context, Compilation compilation, ImmutableArray<IMethodSymbol> kernels)
     {
         if (kernels.IsDefaultOrEmpty)
         {
@@ -192,16 +120,15 @@ public sealed class KernelGenerator : IIncrementalGenerator
 
         var index = 0;
 
-        foreach (var candidate in kernels.OrderBy(candidate => candidate.Method.ToDisplayString(), StringComparer.Ordinal))
+        foreach (var kernel in kernels.OrderBy(kernel => kernel.ToDisplayString(), StringComparer.Ordinal))
         {
-            var kernel = candidate.Method;
 
-            if (!Validate(context, kernel, candidate.Strict))
+            if (!Validate(context, kernel))
             {
                 continue;
             }
 
-            if (!TryTranslate(context, compilation, kernel, candidate.Strict, out var program, out var threads))
+            if (!TryTranslate(context, compilation, kernel, out var program, out var threads))
             {
                 continue;
             }
@@ -227,7 +154,7 @@ public sealed class KernelGenerator : IIncrementalGenerator
     /// <param name="context">The production context.</param>
     /// <param name="kernel">The kernel.</param>
     /// <returns><see langword="true"/> when the kernel can be generated.</returns>
-    private static bool Validate(SourceProductionContext context, IMethodSymbol kernel, bool strict)
+    private static bool Validate(SourceProductionContext context, IMethodSymbol kernel)
     {
         var location = kernel.Locations.FirstOrDefault();
 
@@ -235,14 +162,14 @@ public sealed class KernelGenerator : IIncrementalGenerator
         {
             if (!IsPartial(type))
             {
-                if (strict) context.ReportDiagnostic(Diagnostic.Create(NotPartial, location, type.ToDisplayString(), kernel.Name));
+                context.ReportDiagnostic(Diagnostic.Create(NotPartial, location, type.ToDisplayString(), kernel.Name));
                 return false;
             }
         }
 
         if (kernel.ContainingType.TypeKind != TypeKind.Class || kernel.ContainingType.IsGenericType)
         {
-            if (strict) context.ReportDiagnostic(Diagnostic.Create(
+            context.ReportDiagnostic(Diagnostic.Create(
                 UnsupportedShape,
                 location,
                 kernel.ToDisplayString(),
@@ -256,7 +183,7 @@ public sealed class KernelGenerator : IIncrementalGenerator
         // everything before it is read.
         if (buffers.Count == 0 || buffers[buffers.Count - 1].Type is not INamedTypeSymbol { Name: "Span" })
         {
-            if (strict) context.ReportDiagnostic(Diagnostic.Create(
+            context.ReportDiagnostic(Diagnostic.Create(
                 UnsupportedShape,
                 location,
                 kernel.ToDisplayString(),
@@ -268,7 +195,7 @@ public sealed class KernelGenerator : IIncrementalGenerator
         {
             if (buffers[index].Type is not INamedTypeSymbol { Name: "ReadOnlySpan" })
             {
-                if (strict) context.ReportDiagnostic(Diagnostic.Create(
+                context.ReportDiagnostic(Diagnostic.Create(
                     UnsupportedShape,
                     location,
                     kernel.ToDisplayString(),
@@ -286,7 +213,7 @@ public sealed class KernelGenerator : IIncrementalGenerator
               values[0].RefKind is not (RefKind.None or RefKind.In) ||
               !SymbolEqualityComparer.Default.Equals(values[0], kernel.Parameters[kernel.Parameters.Length - 1]))))
         {
-            if (strict) context.ReportDiagnostic(Diagnostic.Create(
+            context.ReportDiagnostic(Diagnostic.Create(
                 UnsupportedShape,
                 location,
                 kernel.ToDisplayString(),
@@ -306,7 +233,7 @@ public sealed class KernelGenerator : IIncrementalGenerator
     /// <param name="program">When the method returns, the kernel as every backend reads it.</param>
     /// <param name="threads">When the method returns, the threads in a group.</param>
     /// <returns><see langword="true"/> when the kernel was translated.</returns>
-    private static bool TryTranslate(SourceProductionContext context, Compilation compilation, IMethodSymbol kernel, bool strict, out KernelProgram program, out int threads)
+    private static bool TryTranslate(SourceProductionContext context, Compilation compilation, IMethodSymbol kernel, out KernelProgram program, out int threads)
     {
         program = null!;
         threads = 64;
@@ -319,7 +246,7 @@ public sealed class KernelGenerator : IIncrementalGenerator
         }
         catch (KernelTranslationException exception)
         {
-            if (strict) context.ReportDiagnostic(Diagnostic.Create(OutsideSubset, kernel.Locations.FirstOrDefault(), kernel.ToDisplayString(), exception.Message));
+            context.ReportDiagnostic(Diagnostic.Create(OutsideSubset, kernel.Locations.FirstOrDefault(), kernel.ToDisplayString(), exception.Message));
             return false;
         }
     }

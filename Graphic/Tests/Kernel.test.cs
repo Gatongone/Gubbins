@@ -1,3 +1,5 @@
+using Gubbins.Span;
+
 using System.Runtime.InteropServices;
 using Gubbins.Graphic.Kernels;
 
@@ -198,7 +200,7 @@ using System;
 
 public static unsafe class Grouped
 {
-    [GpuKernel]
+    [Pass]
     [GpuThreads(128)]
     public static void Kernel(int index, ReadOnlySpan<uint> source, Span<uint> destination)
     {
@@ -464,7 +466,7 @@ public struct Step
 
 public static partial class Motion
 {
-    [GpuKernel]
+    [Pass]
     public static void Scale(int index, ReadOnlySpan<float> source, Span<float> destination, in Step step)
     {
         destination[index] = source[index] * step.Damping + step.Offset;
@@ -496,7 +498,7 @@ public struct Step
 
 public static partial class Motion
 {
-    [GpuKernel]
+    [Pass]
     public static void Scale(int index, ReadOnlySpan<float> source, Span<float> destination, in Step step)
     {
         destination[index] = source[index] * step.Damping + step.Offset;
@@ -542,7 +544,7 @@ public struct Step
 
 public static partial class Motion
 {
-    [GpuKernel]
+    [Pass]
     public static void Scale(int index, ReadOnlySpan<float> source, Span<float> destination, in Step step)
     {
         destination[index] = source[index] * step.Damping + step.Offset;
@@ -622,7 +624,7 @@ public static class Scale
 
 public static partial class Kernels
 {
-    [GpuKernel]
+    [Pass]
     public static void Add(int index, ReadOnlySpan<uint> source, Span<uint> destination)
     {
         destination[index] = Maths.Twice(source[index]);
@@ -659,7 +661,7 @@ public static class Second
 
 public static partial class Kernels
 {
-    [GpuKernel]
+    [Pass]
     public static void Add(int index, ReadOnlySpan<uint> source, Span<uint> destination)
     {
         destination[index] = First.Bump(source[index]) + Second.Bump(source[index]);
@@ -1918,7 +1920,7 @@ public struct Step
 
 public static partial class Motion
 {
-    [GpuKernel]
+    [Pass]
     public static void Scale(int index, ReadOnlySpan<float> source, Span<float> destination, in Step step)
     {
         destination[index] = source[index] * step.Damping + step.Offset;

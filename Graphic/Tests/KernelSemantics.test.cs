@@ -1,3 +1,5 @@
+using Gubbins.Span;
+
 using Gubbins.Graphic.Kernels;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -45,7 +47,7 @@ public sealed class KernelSemanticsTests
             [GpuCompatible]
             public static float Damping(float value) => value * Retention;
 
-            [GpuKernel]
+            [Pass]
             [GpuThreads(64)]
             public static void Integrate(int index, ReadOnlySpan<Position> source, Span<Position> target)
             {
@@ -103,11 +105,11 @@ public sealed class KernelSemanticsTests
     [Test]
     public void Kernel_RefusesOneThatWasNotMarked()
     {
-        var (compilation, kernel) = CompileSource(Source.Replace("[GpuKernel]", string.Empty));
+        var (compilation, kernel) = CompileSource(Source.Replace("[Pass]", string.Empty));
 
         var refusal = Assert.Throws<KernelTranslationException>(() => KernelTranspiler.Transpile(compilation, kernel));
 
-        Assert.That(refusal!.Message, Does.Contain("GpuKernel"), "the method has to say that it is one");
+        Assert.That(refusal!.Message, Does.Contain("Pass"), "the method has to say that it is one");
     }
 
     [Test]
@@ -120,7 +122,7 @@ public sealed class KernelSemanticsTests
 
             public static class Motion
             {
-                [GpuKernel]
+                [Pass]
                 public static void Integrate(int index, ReadOnlySpan<Position> source, Span<Position> target)
                 {
                     var position = source[index];
@@ -175,7 +177,7 @@ public sealed class KernelSemanticsTests
 
             public static class Grouped
             {
-                [GpuKernel]
+                [Pass]
                 public static void Touch(int index, ReadOnlySpan<uint> source, Span<uint> target)
                 {
                     var lane = index % 64;
@@ -208,7 +210,7 @@ public sealed class KernelSemanticsTests
 
             public static class Window
             {
-                [GpuKernel]
+                [Pass]
                 public static void Sum(int index, ReadOnlySpan<uint> source, Span<uint> target)
                 {
                     var inner = source.Slice(1);
@@ -249,11 +251,11 @@ public sealed class KernelSemanticsTests
                           .Select(path => (MetadataReference) MetadataReference.CreateFromFile(path))
                           .ToList();
 
-        references.Add(MetadataReference.CreateFromFile(typeof(GpuKernelAttribute).Assembly.Location));
+        references.Add(MetadataReference.CreateFromFile(typeof(PassAttribute).Assembly.Location));
 
         var compilation = CSharpCompilation.Create(
             "Gubbins.Graphic.KernelSemantics.Tests",
-            sources.Select(source => CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Latest))),
+            sources.Select(source => CSharpSyntaxTree.ParseText("global using Gubbins.Span;\r\n" + source, new CSharpParseOptions(LanguageVersion.Latest))),
             references,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
 

@@ -13,7 +13,7 @@ namespace Gubbins.Graphic;
 /// buffer, or which queue a dispatch ran on; the same code runs on every machine the layer supports.
 /// </para>
 /// <para>
-/// A kernel and the buffers it reads are declared once, in C#: the method carries <c>[GpuKernel]</c> and compiles as an
+/// A kernel and the buffers it reads are declared once, in C#: the method carries <c>[Pass]</c> and compiles as an
 /// ordinary method, so the central processor can call it directly as the reference the device result is compared
 /// against. The source generator produces the typed <c>Run</c> entry point beside it; this type is what that entry point
 /// dispatches through.
