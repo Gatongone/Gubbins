@@ -15,9 +15,9 @@ namespace Gubbins.Span;
 /// vector form is not a fallback, it is a narrower lane width, and the same loop handles both.
 /// </para>
 /// <para>
-/// The type walks the range it is handed on the calling thread. A caller that owns a whole range and wants it split
-/// does that with <see cref="ParallelRange"/> and calls the operation on each slice, which is why no operation here
-/// knows about workers.
+/// A range long enough to be worth a split is handed to <see cref="ParallelRange"/>, and each worker runs the same
+/// loop over its slice. The slices cross a thread boundary as addresses, because a span cannot: the range is pinned
+/// for the length of the call and each worker makes its own span from the address it was given.
 /// </para>
 /// </remarks>
 internal static class SpanKernel
@@ -31,25 +31,62 @@ internal static class SpanKernel
     /// <param name="operand">The operand the kernel takes.</param>
     /// <param name="destination">Where the results are written; at least as long as <paramref name="source"/>.</param>
     /// <param name="execution">How wide to step.</param>
-    internal static void Map<T, TKernel>(Span<T> source, T operand, Span<T> destination, SpanExecution execution)
+    internal static unsafe void Map<T, TKernel>(Span<T> source, T operand, Span<T> destination, SpanExecution execution)
         where T : unmanaged
         where TKernel : struct, IUnaryKernel<T>
     {
         RequireDestination(source, destination);
 
+        var length = source.Length;
+        var workers = Workers<T>(length, execution, 2);
+
+        if (workers > 1)
+        {
+            fixed (T* sourcePointer = source)
+            fixed (T* destinationPointer = destination)
+            {
+                ParallelRange.For(
+                    length,
+                    workers,
+                    new UnaryChunk<T>(sourcePointer, destinationPointer, operand),
+                    static (start, count, state) => MapRange<T, TKernel>(
+                        new Span<T>(state.Source + start, count),
+                        state.Operand,
+                        new Span<T>(state.Destination + start, count),
+                        SpanExecution.Simd));
+
+                return;
+            }
+        }
+
+        MapRange<T, TKernel>(source, operand, destination, execution);
+    }
+
+    /// <summary>
+    /// Applies a unary kernel over one range, on the calling thread.
+    /// </summary>
+    /// <typeparam name="T">The element type.</typeparam>
+    /// <typeparam name="TKernel">The kernel that supplies the arithmetic.</typeparam>
+    /// <param name="source">The elements to read.</param>
+    /// <param name="operand">The operand the kernel takes.</param>
+    /// <param name="destination">Where the results are written.</param>
+    /// <param name="execution">How wide to step.</param>
+    private static void MapRange<T, TKernel>(Span<T> source, T operand, Span<T> destination, SpanExecution execution)
+        where T : unmanaged
+        where TKernel : struct, IUnaryKernel<T>
+    {
         var kernel = default(TKernel);
         var index = 0;
 
         if (execution.UseVector && SpanVectors.Accelerated)
         {
-            var width = Vector<T>.Count;
-            var end = source.Length - source.Length % width;
+            var width = SimdVector<T>.Size;
+            var end = source.Length - width;
             var broadcast = new Vector<T>(operand);
 
-            for (; index < end; index += width)
+            for (; index <= end; index += width)
             {
-                var value = new Vector<T>(source.Slice(index, width));
-                kernel.Apply(value, broadcast).CopyTo(destination.Slice(index, width));
+                SimdVector<T>.Store(kernel.Apply(SimdVector<T>.Load(source, index), broadcast), destination, index);
             }
         }
 
@@ -118,26 +155,66 @@ internal static class SpanKernel
     /// <param name="right">The right operands; the same length as <paramref name="left"/>.</param>
     /// <param name="destination">Where the results are written; at least as long as <paramref name="left"/>.</param>
     /// <param name="execution">How wide to step.</param>
-    internal static void MapPair<T, TKernel>(Span<T> left, Span<T> right, Span<T> destination, SpanExecution execution)
+    internal static unsafe void MapPair<T, TKernel>(Span<T> left, Span<T> right, Span<T> destination, SpanExecution execution)
         where T : unmanaged
         where TKernel : struct, IBinaryKernel<T>
     {
         RequireSameLength(left, right);
         RequireDestination(left, destination);
 
+        var length = left.Length;
+        var workers = Workers<T>(length, execution, 3);
+
+        if (workers > 1)
+        {
+            fixed (T* leftPointer = left)
+            fixed (T* rightPointer = right)
+            fixed (T* destinationPointer = destination)
+            {
+                ParallelRange.For(
+                    length,
+                    workers,
+                    new PairChunk<T>(leftPointer, rightPointer, destinationPointer),
+                    static (start, count, state) => MapPairRange<T, TKernel>(
+                        new Span<T>(state.Left + start, count),
+                        new Span<T>(state.Right + start, count),
+                        new Span<T>(state.Destination + start, count),
+                        SpanExecution.Simd));
+
+                return;
+            }
+        }
+
+        MapPairRange<T, TKernel>(left, right, destination, execution);
+    }
+
+    /// <summary>
+    /// Applies a pair kernel over one range, on the calling thread.
+    /// </summary>
+    /// <typeparam name="T">The element type.</typeparam>
+    /// <typeparam name="TKernel">The kernel that supplies the arithmetic.</typeparam>
+    /// <param name="left">The left operands.</param>
+    /// <param name="right">The right operands.</param>
+    /// <param name="destination">Where the results are written.</param>
+    /// <param name="execution">How wide to step.</param>
+    private static void MapPairRange<T, TKernel>(Span<T> left, Span<T> right, Span<T> destination, SpanExecution execution)
+        where T : unmanaged
+        where TKernel : struct, IBinaryKernel<T>
+    {
         var kernel = default(TKernel);
         var index = 0;
 
         if (execution.UseVector && SpanVectors.Accelerated)
         {
-            var width = Vector<T>.Count;
-            var end = left.Length - left.Length % width;
+            var width = SimdVector<T>.Size;
+            var end = left.Length - width;
 
-            for (; index < end; index += width)
+            for (; index <= end; index += width)
             {
-                var l = new Vector<T>(left.Slice(index, width));
-                var r = new Vector<T>(right.Slice(index, width));
-                kernel.Apply(l, r).CopyTo(destination.Slice(index, width));
+                SimdVector<T>.Store(
+                    kernel.Apply(SimdVector<T>.Load(left, index), SimdVector<T>.Load(right, index)),
+                    destination,
+                    index);
             }
         }
 
@@ -173,6 +250,41 @@ internal static class SpanKernel
                 destination[index] = kernel.Apply(left[index], right[index]);
             }
         }
+    }
+
+    /// <summary>
+    /// The number of workers a range earns: one unless the range is long enough to be worth splitting, and never
+    /// more than the working set or the physical cores support.
+    /// </summary>
+    /// <typeparam name="T">The element type.</typeparam>
+    /// <param name="length">The elements to run over.</param>
+    /// <param name="execution">How wide to step; a range pinned to the serial lowering is never split.</param>
+    /// <param name="columns">How many spans the pass reads and writes, which is what its working set is.</param>
+    private static unsafe int Workers<T>(int length, SpanExecution execution, int columns) where T : unmanaged
+        => execution.UseVector && length >= ParallelRange.CHUNKING_THRESHOLD
+            ? ParallelRange.WorkersForBytes((long)length * columns * sizeof(T))
+            : 1;
+
+    /// <summary>
+    /// One slice of a unary pass, held as addresses because a span cannot cross a thread boundary.
+    /// </summary>
+    /// <typeparam name="T">The element type.</typeparam>
+    private readonly unsafe struct UnaryChunk<T>(T* source, T* destination, T operand) where T : unmanaged
+    {
+        public readonly T* Source      = source;
+        public readonly T* Destination = destination;
+        public readonly T  Operand     = operand;
+    }
+
+    /// <summary>
+    /// One slice of a pair pass, held as addresses because a span cannot cross a thread boundary.
+    /// </summary>
+    /// <typeparam name="T">The element type.</typeparam>
+    private readonly unsafe struct PairChunk<T>(T* left, T* right, T* destination) where T : unmanaged
+    {
+        public readonly T* Left        = left;
+        public readonly T* Right       = right;
+        public readonly T* Destination = destination;
     }
 
     private static void RequireDestination<T>(ReadOnlySpan<T> source, ReadOnlySpan<T> destination) where T : unmanaged

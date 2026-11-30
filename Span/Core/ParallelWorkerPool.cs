@@ -74,6 +74,18 @@ internal static class ParallelWorkerPool
     private static int          s_Pending;
     private static Exception?   s_Exception;
 
+    /// <summary>
+    /// Whether the thread running this is one of the pool's own workers.
+    /// </summary>
+    /// <remarks>
+    /// The pool is not reentrant, and an operation that splits its own range can now be reached from inside a worker:
+    /// a caller that wraps one in <see cref="ParallelRange.For"/> would otherwise dispatch a second batch from a
+    /// thread the first batch is waiting on and stop there. A worker that asks for a batch runs it itself instead,
+    /// which is slower and correct, and cannot happen unless the caller nested the two.
+    /// </remarks>
+    [ThreadStatic]
+    private static bool t_Worker;
+
     static ParallelWorkerPool()
     {
         var count = Math.Max(1, Environment.ProcessorCount - RESERVED_PROCESSORS);
@@ -127,9 +139,9 @@ internal static class ParallelWorkerPool
             count = workers.Length + 1;
         }
 
-        if (workers.Length == 0)
+        if (t_Worker || workers.Length == 0)
         {
-            // A runtime that could not start a thread: every item runs here, one after another.
+            // A runtime that could not start a thread, or a worker that asked for a batch: every item runs here.
             for (var index = 0; index < Math.Max(count, 1); index++)
             {
                 action(index);
@@ -228,6 +240,7 @@ internal static class ParallelWorkerPool
                     var action = s_Action;
                     if (action != null && index < s_Count)
                     {
+                        t_Worker = true;
                         action(index);
                     }
                 }
@@ -238,6 +251,8 @@ internal static class ParallelWorkerPool
                 }
                 finally
                 {
+                    t_Worker = false;
+
                     if (Interlocked.Decrement(ref s_Pending) == 0)
                     {
                         done.Set();

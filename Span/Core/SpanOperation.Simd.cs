@@ -776,12 +776,52 @@ internal static class RealSpanRunner<T> where T : unmanaged
 
     private static readonly int vectorSize = Vector<T>.Count;
 
-    public static void RunUnary<TOp>(Span<T> src, Span<T> result, UnaryScalarOp scalarOp, SpanExecution? execution = null)
+    public static unsafe void RunUnary<TOp>(Span<T> src, Span<T> result, UnaryScalarOp scalarOp, SpanExecution? execution = null)
+        where TOp : struct, IUnaryOp
+    {
+        var useVector = execution?.UseVector != false;
+
+        if (useVector && src.Length >= ParallelRange.CHUNKING_THRESHOLD)
+        {
+            var workers = ParallelRange.WorkersForBytes((long)src.Length * 2 * sizeof(T));
+
+            if (workers > 1)
+            {
+                fixed (T* sourcePointer = src)
+                fixed (T* resultPointer = result)
+                {
+                    ParallelRange.For(
+                        src.Length,
+                        workers,
+                        new UnaryChunk(sourcePointer, resultPointer, scalarOp),
+                        static (start, count, state) => RunUnaryRange<TOp>(
+                            new Span<T>(state.Source + start, count),
+                            new Span<T>(state.Result + start, count),
+                            state.Scalar,
+                            SpanExecution.Simd));
+
+                    return;
+                }
+            }
+        }
+
+        RunUnaryRange<TOp>(src, result, scalarOp, useVector ? SpanExecution.Simd : SpanExecution.Serial);
+    }
+
+    /// <summary>
+    /// Applies a unary vector operation over one range, on the calling thread.
+    /// </summary>
+    /// <typeparam name="TOp">The vector operation.</typeparam>
+    /// <param name="src">The elements to read.</param>
+    /// <param name="result">Where the results are written.</param>
+    /// <param name="scalarOp">The scalar form the elements past the last whole vector take.</param>
+    /// <param name="execution">How wide to step.</param>
+    private static void RunUnaryRange<TOp>(Span<T> src, Span<T> result, UnaryScalarOp scalarOp, SpanExecution execution)
         where TOp : struct, IUnaryOp
     {
         var op = default(TOp);
         var i = 0;
-        var length = execution?.UseVector == false ? -1 : src.Length - vectorSize;
+        var length = execution.UseVector ? src.Length - vectorSize : -1;
         for (; i <= length; i += vectorSize)
         {
             SimdVector<T>.Store(op.Apply(SimdVector<T>.Load(src, i)), result, i);
@@ -793,12 +833,55 @@ internal static class RealSpanRunner<T> where T : unmanaged
         }
     }
 
-    public static void RunBinary<TOp>(Span<T> left, Span<T> right, Span<T> result, BinaryScalarOp scalarOp, SpanExecution? execution = null)
+    public static unsafe void RunBinary<TOp>(Span<T> left, Span<T> right, Span<T> result, BinaryScalarOp scalarOp, SpanExecution? execution = null)
+        where TOp : struct, IBinaryOp
+    {
+        var useVector = execution?.UseVector != false;
+
+        if (useVector && left.Length >= ParallelRange.CHUNKING_THRESHOLD)
+        {
+            var workers = ParallelRange.WorkersForBytes((long)left.Length * 3 * sizeof(T));
+
+            if (workers > 1)
+            {
+                fixed (T* leftPointer = left)
+                fixed (T* rightPointer = right)
+                fixed (T* resultPointer = result)
+                {
+                    ParallelRange.For(
+                        left.Length,
+                        workers,
+                        new BinaryChunk(leftPointer, rightPointer, resultPointer, scalarOp),
+                        static (start, count, state) => RunBinaryRange<TOp>(
+                            new Span<T>(state.Left + start, count),
+                            new Span<T>(state.Right + start, count),
+                            new Span<T>(state.Result + start, count),
+                            state.Scalar,
+                            SpanExecution.Simd));
+
+                    return;
+                }
+            }
+        }
+
+        RunBinaryRange<TOp>(left, right, result, scalarOp, useVector ? SpanExecution.Simd : SpanExecution.Serial);
+    }
+
+    /// <summary>
+    /// Applies a binary vector operation over one range, on the calling thread.
+    /// </summary>
+    /// <typeparam name="TOp">The vector operation.</typeparam>
+    /// <param name="left">The left operands.</param>
+    /// <param name="right">The right operands.</param>
+    /// <param name="result">Where the results are written.</param>
+    /// <param name="scalarOp">The scalar form the elements past the last whole vector take.</param>
+    /// <param name="execution">How wide to step.</param>
+    private static void RunBinaryRange<TOp>(Span<T> left, Span<T> right, Span<T> result, BinaryScalarOp scalarOp, SpanExecution execution)
         where TOp : struct, IBinaryOp
     {
         var op = default(TOp);
         var i = 0;
-        var length = execution?.UseVector == false ? -1 : left.Length - vectorSize;
+        var length = execution.UseVector ? left.Length - vectorSize : -1;
         for (; i <= length; i += vectorSize)
         {
             SimdVector<T>.Store(op.Apply(SimdVector<T>.Load(left, i), SimdVector<T>.Load(right, i)), result, i);
@@ -808,6 +891,27 @@ internal static class RealSpanRunner<T> where T : unmanaged
         {
             result[i] = scalarOp(left[i], right[i]);
         }
+    }
+
+    /// <summary>
+    /// One slice of a unary real pass, held as addresses because a span cannot cross a thread boundary.
+    /// </summary>
+    private readonly unsafe struct UnaryChunk(T* source, T* result, UnaryScalarOp scalar)
+    {
+        public readonly T*  Source = source;
+        public readonly T*  Result = result;
+        public readonly UnaryScalarOp Scalar = scalar;
+    }
+
+    /// <summary>
+    /// One slice of a binary real pass, held as addresses because a span cannot cross a thread boundary.
+    /// </summary>
+    private readonly unsafe struct BinaryChunk(T* left, T* right, T* result, BinaryScalarOp scalar)
+    {
+        public readonly T*  Left   = left;
+        public readonly T*  Right  = right;
+        public readonly T*  Result = result;
+        public readonly BinaryScalarOp Scalar = scalar;
     }
 
     public static void RunBinaryRightScalar<TOp>(Span<T> left, T right, Span<T> result, BinaryScalarOp scalarOp, SpanExecution? execution = null)

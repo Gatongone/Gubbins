@@ -83,9 +83,24 @@ public static class ParallelRange
     /// </remarks>
     public static int WorkersForBytes(long bytes)
     {
-        var ceiling = Math.Max(1, Math.Min(ParallelWorkerPool.ThreadCount, Environment.ProcessorCount / 2));
+        var ceiling = bytes <= CACHE_RESIDENT_BYTES
+            ? ParallelWorkerPool.ThreadCount
+            : Math.Max(1, Math.Min(ParallelWorkerPool.ThreadCount, Environment.ProcessorCount / 2));
+
         return (int)Math.Clamp(bytes / BYTES_PER_WORKER, 1, ceiling);
     }
+
+    /// <summary>
+    /// The working set a pass can run over and still be served by the shared cache, which is what decides whether the
+    /// second thread on a core is worth anything.
+    /// </summary>
+    /// <remarks>
+    /// A pass that fits here is served by the cache and scales with the threads that issue the loads. A pass that
+    /// streams memory scales with the bandwidth of the machine instead, and the threads past the physical cores only
+    /// contend for it: measured here, a pass over eight megabytes ran faster with eleven threads than with six, and
+    /// the same pass over thirty-two ran faster with six. Eight megabytes is a desktop class shared cache.
+    /// </remarks>
+    public const int CACHE_RESIDENT_BYTES = 8 * 1024 * 1024;
 
     /// <summary>
     /// Runs <paramref name="body"/> over contiguous ranges of <c>[0, length)</c> across the worker pool.
