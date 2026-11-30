@@ -89,6 +89,26 @@ public sealed class AllocationTests
     }
 
     /// <summary>
+    /// The projection the kernel generator emits allocates nothing, whether the caller hands it spans or arrays.
+    /// </summary>
+    [Test]
+    public void KernelProjections_DoNotAllocateAPerCall()
+    {
+        var left = new float[Length];
+        var right = new float[Length];
+        var result = new float[Length];
+
+        for (var index = 0; index < Length; index++)
+        {
+            left[index] = index;
+            right[index] = index * 0.5f;
+        }
+
+        AssertZero("a projection over spans", () => KernelTestKernels.Add(left.AsSpan(), right.AsSpan(), result.AsSpan()));
+        AssertZero("a projection over arrays", () => KernelTestKernels.Add(left, right, result));
+    }
+
+    /// <summary>
     /// Warms an action up and then asserts that repeating it leaves the heap where it was.
     /// </summary>
     /// <param name="label">What is being called.</param>

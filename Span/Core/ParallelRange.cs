@@ -11,6 +11,16 @@ namespace Gubbins.Span;
 public static class ParallelRange
 {
     /// <summary>
+    /// The range length below which handing the range to the pool costs more than the range itself.
+    /// </summary>
+    /// <remarks>
+    /// A worker has to be woken and the calling thread has to wait for it, which on a twelve core machine costs
+    /// around a fifth of a millisecond; an elementwise operation has to run over a few hundred thousand elements
+    /// before that is earned back. Generated projections read this so the decision is made in one place.
+    /// </remarks>
+    public const int ChunkingThreshold = 262_144;
+
+    /// <summary>
     /// Runs <paramref name="body"/> over contiguous ranges of <c>[0, length)</c> across the worker pool.
     /// The number of workers is derived from the length, at most one worker per 32,768 elements.
     /// </summary>
