@@ -85,6 +85,13 @@ internal sealed class VectorPlan
     public IReadOnlyList<string> Splats { get; }
 
     /// <summary>
+    /// Whether the expression reads <paramref name="column"/>, which is what decides whether the projection has to name
+    /// the span it steps over at all.
+    /// </summary>
+    /// <param name="column">The column index.</param>
+    public bool Reads(int column) => Expression.Contains(Marker(column));
+
+    /// <summary>
     /// Resolves every marker in the expression: a column to a load of it, a value to the way the projection reaches
     /// it, which is the parameter itself outside a chunk and the state inside one.
     /// </summary>

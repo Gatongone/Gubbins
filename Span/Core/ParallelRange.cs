@@ -69,26 +69,37 @@ public static class ParallelRange
     /// <remarks>
     /// <para>
     /// The count is bounded twice. By the bytes, because a pass has to have something to hand each worker: an eighth of
-    /// a megabyte of working set per worker is what the wake-up is worth. And by the physical cores, because a
-    /// bandwidth bound pass gains nothing from the second thread on a core: measured on a six core machine with a
-    /// two column <c>int</c> loop, two megabytes of working set ran fastest at six workers (1.5 times one thread) and
-    /// thirty-two megabytes also peaked at six (3.3 times), while the pool's ten ran the same two megabytes at less
-    /// than half the speed of one thread.
+    /// a megabyte of working set per worker is what the wake-up is worth. And by the memory, because a pass that
+    /// streams no longer scales with the threads that issue its loads: measured on this six core machine, a two column
+    /// float loop over twelve megabytes ran fastest with two workers and at two and a half times slower with six, and a
+    /// square root per lane over four megabytes peaked at two as well. A pass that fits in the shared cache does scale,
+    /// and keeps the pool's own ceiling.
     /// </para>
     /// <para>
-    /// No runtime reports its physical core count, so it is estimated as half the logical count, which is what an SMT
-    /// machine has. A generated projection asks for this, because a projection knows the element types of its columns
-    /// and therefore how much memory it touches; a caller that only knows a length asks for <see cref="WorkersFor"/>.
+    /// No runtime reports its physical core count, so the ceiling below the cache is estimated as half the logical
+    /// count, which is what an SMT machine has. A generated projection asks for this, because a projection knows the
+    /// element types of its columns and therefore how much memory it touches; a caller that only knows a length asks
+    /// for <see cref="WorkersFor"/>.
     /// </para>
     /// </remarks>
     public static int WorkersForBytes(long bytes)
     {
-        var ceiling = bytes <= CACHE_RESIDENT_BYTES
-            ? ParallelWorkerPool.ThreadCount
-            : Math.Max(1, Math.Min(ParallelWorkerPool.ThreadCount, Environment.ProcessorCount / 2));
+        var workers = (int)Math.Clamp(bytes / BYTES_PER_WORKER, 1, ParallelWorkerPool.ThreadCount);
 
-        return (int)Math.Clamp(bytes / BYTES_PER_WORKER, 1, ceiling);
+        return bytes <= CACHE_RESIDENT_BYTES
+            ? workers
+            : Math.Min(workers, STREAMING_WORKERS);
     }
+
+    /// <summary>
+    /// The number of workers a pass over more than the shared cache is worth.
+    /// </summary>
+    /// <remarks>
+    /// Two threads already saturate the bandwidth of a desktop machine, and the workers past them only contend for it.
+    /// The count is a portable choice rather than an optimum: a quieter machine measured six for a wider pass, so a
+    /// body that does much more per element than it moves can want more than this.
+    /// </remarks>
+    private const int STREAMING_WORKERS = 2;
 
     /// <summary>
     /// The working set a pass can run over and still be served by the shared cache, which is what decides whether the

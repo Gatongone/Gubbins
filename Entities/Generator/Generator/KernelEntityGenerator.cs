@@ -432,6 +432,25 @@ public sealed class KernelEntityGenerator : ISourceGenerator
             builder.AppendLine();
         }
 
+        // A column of a component that holds one primitive is stepped over the span of that field, and the cast is the
+        // same for every block: it is taken once here rather than on each of them, which is the same reason a value the
+        // kernel is given is broadcast once.
+        var casts = 0;
+
+        for (var column = 0; column < kernel.Columns.Count; column++)
+        {
+            if (column != plan.Target && !plan.Reads(column)) continue;
+            if (IsLane(kernel, plan, column)) continue;
+
+            builder.AppendLine(indent + "    var __lane" + column + " = " + Cast(kernel, plan, column) + ";");
+            casts++;
+        }
+
+        if (casts > 0)
+        {
+            builder.AppendLine();
+        }
+
         builder.AppendLine(indent + "    var __width = global::System.Numerics.Vector<" + plan.Lane + ">.Count;");
         builder.AppendLine(indent + "    var __end = length - length % __width;");
         builder.AppendLine();
@@ -454,19 +473,33 @@ public sealed class KernelEntityGenerator : ISourceGenerator
 
     /// <summary>
     /// The span of one column as the vector steps over it: the segment itself when the component is the lane, and the
-    /// segment cast to the field's type when the component holds a single primitive, because that field is the lane.
+    /// span of the field it holds otherwise, which the projection took once before the loop.
     /// </summary>
+    /// <param name="kernel">The kernel.</param>
     /// <param name="plan">The vector form of the body.</param>
     /// <param name="column">The column index.</param>
     private static string Lane(Kernel kernel, VectorPlan plan, int column)
-    {
-        var segment = "column" + column + "Segment";
-        var element = kernel.Columns[column].Element.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+        => IsLane(kernel, plan, column) ? "column" + column + "Segment" : "__lane" + column;
 
-        return element == plan.Lane
-            ? segment
-            : "global::System.Runtime.InteropServices.MemoryMarshal.Cast<" + element + ", " + plan.Lane + ">(" + segment + ")";
-    }
+    /// <summary>
+    /// Whether the component of <paramref name="column"/> is the lane itself, rather than one field of it.
+    /// </summary>
+    /// <param name="kernel">The kernel.</param>
+    /// <param name="plan">The vector form of the body.</param>
+    /// <param name="column">The column index.</param>
+    private static bool IsLane(Kernel kernel, VectorPlan plan, int column)
+        => kernel.Columns[column].Element.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat) == plan.Lane;
+
+    /// <summary>
+    /// The segment of a column as the span of the field the vector steps over.
+    /// </summary>
+    /// <param name="kernel">The kernel.</param>
+    /// <param name="plan">The vector form of the body.</param>
+    /// <param name="column">The column index.</param>
+    private static string Cast(Kernel kernel, VectorPlan plan, int column)
+        => "global::System.Runtime.InteropServices.MemoryMarshal.Cast<" +
+           kernel.Columns[column].Element.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat) +
+           ", " + plan.Lane + ">(column" + column + "Segment)";
 
     private static string Load(Kernel kernel, VectorPlan plan, int column, string index)
         => "global::System.Numerics.Vector.LoadUnsafe(ref global::System.Runtime.InteropServices.MemoryMarshal.GetReference(" + Lane(kernel, plan, column) + "), (nuint)" + index + ")";
