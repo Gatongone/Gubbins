@@ -78,10 +78,12 @@ public static class ChunkLayoutForeachExtensions
         /// <param name="action">The action to perform on each element in chunks.</param>
         public void ForEach(ElementForeach action)
         {
-            var segments = chunks.Segments<Entity>();
-            for (var i = 0; i < segments.Count; i++)
+            var segments = chunks.Segments<Entity>().GetEnumerator();
+
+            while (segments.MoveNext())
             {
-                var span = segments[i];
+                var span = segments.Current;
+
                 for (var j = 0; j < span.Length; j++)
                 {
                     action(in span[j]);
@@ -95,12 +97,14 @@ public static class ChunkLayoutForeachExtensions
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T>(ElementForeach<T> action) where T : unmanaged
         {
-            var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T>();
-            for (var i = 0; i < segments0.Count; i++)
+            var segments0 = chunks.Segments<Entity>().GetEnumerator();
+            var segments1 = chunks.Segments<T>().GetEnumerator();
+
+            while (segments0.MoveNext() && segments1.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
+                var span0 = segments0.Current;
+                var span1 = segments1.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], ref span1[j]);
@@ -112,9 +116,10 @@ public static class ChunkLayoutForeachExtensions
     {
         var genericTypes = string.Join(", ", from index in Enumerable.Range(1, i) select $"T{index}");
         var genericConstraints = string.Join(" ", from index in Enumerable.Range(1, i) select $"where T{index} : unmanaged");
-        var componentStatements = string.Empty;
-        var componentSegments = string.Join(Environment.NewLine, from index in Enumerable.Range(1, i) select $"var segments{index} = chunks.Segments<T{index}>();");
-        var segmentSpans = string.Join(Environment.NewLine, from index in Enumerable.Range(1, i) select $"var span{index} = segments{index}[i];");
+        var componentSegments = string.Join(Environment.NewLine, from index in Enumerable.Range(1, i) select $"            var segments{index} = chunks.Segments<T{index}>();");
+        var readers = string.Join(Environment.NewLine, from index in Enumerable.Range(1, i) select $"            var reader{index} = segments{index}.GetEnumerator();");
+        var condition = string.Join(" && ", from index in Enumerable.Range(0, i + 1) select $"reader{index}.MoveNext()");
+        var segmentSpans = string.Join(Environment.NewLine, new[] { "                var span0 = reader0.Current;" }.Concat(Enumerable.Range(1, i).Select(index => $"                var span{index} = reader{index}.Current;")));
 #>
         /// <summary>
         /// Iterates over each element in chunks in the collection and applies the specified action to it.
@@ -122,13 +127,16 @@ public static class ChunkLayoutForeachExtensions
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<#= $"<{genericTypes}>" #>(ElementForeach<#= $"<{genericTypes}>" #> action) <#= genericConstraints #>
         {
-            <#= componentStatements #>
             var segments0 = chunks.Segments<Entity>();
             <#= componentSegments #>
-            for (var i = 0; i < segments0.Count; i++)
+
+            var reader0 = segments0.GetEnumerator();
+<#= readers #>
+
+            while (<#= condition #>)
             {
-                var span0 = segments0[i];
-                <#= segmentSpans #>
+<#= segmentSpans #>
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], <#= string.Join(", ", from index in Enumerable.Range(1, i) select $"ref span{index}[j]") #>);
@@ -144,10 +152,11 @@ public static class ChunkLayoutForeachExtensions
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach(SegmentForeach action)
         {
-            var segments = chunks.Segments<Entity>();
-            for (var i = 0; i < segments.Count; i++)
+            var segments = chunks.Segments<Entity>().GetEnumerator();
+
+            while (segments.MoveNext())
             {
-                action(segments[i]);
+                action(segments.Current);
             }
         }
 
@@ -157,11 +166,12 @@ public static class ChunkLayoutForeachExtensions
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T>(SegmentForeach<T> action) where T : unmanaged
         {
-            var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T>();
-            for (var i = 0; i < segment0.Count; i++)
+            var segment0 = chunks.Segments<Entity>().GetEnumerator();
+            var segment1 = chunks.Segments<T>().GetEnumerator();
+
+            while (segment0.MoveNext() && segment1.MoveNext())
             {
-                action(segment0[i], segment1[i]);
+                action(segment0.Current, segment1.Current);
             }
         }
 <#
@@ -169,8 +179,9 @@ public static class ChunkLayoutForeachExtensions
     {
         var genericTypes = string.Join(", ", from index in Enumerable.Range(1, i) select $"T{index}");
         var genericConstraints = string.Join(" ", from index in Enumerable.Range(1, i) select $"where T{index} : unmanaged");
-        var componentStatements = string.Empty;
-        var componentSegments = string.Join(Environment.NewLine, from index in Enumerable.Range(1, i) select $"var segment{index} = chunks.Segments<T{index}>();");
+        var componentSegments = string.Join(Environment.NewLine, from index in Enumerable.Range(1, i) select $"            var segment{index} = chunks.Segments<T{index}>();");
+        var readers = string.Join(Environment.NewLine, from index in Enumerable.Range(1, i) select $"            var reader{index} = segment{index}.GetEnumerator();");
+        var condition = string.Join(" && ", from index in Enumerable.Range(0, i + 1) select $"reader{index}.MoveNext()");
 #>
         /// <summary>
         /// Iterates over each chunk in the collection and applies the specified action to it.
@@ -178,12 +189,15 @@ public static class ChunkLayoutForeachExtensions
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<#= $"<{genericTypes}>" #>(SegmentForeach<#= $"<{genericTypes}>" #> action) <#= genericConstraints #>
         {
-            <#= componentStatements #>
             var segment0 = chunks.Segments<Entity>();
             <#= componentSegments #>
-            for (var i = 0; i < segment0.Count; i++)
+
+            var reader0 = segment0.GetEnumerator();
+<#= readers #>
+
+            while (<#= condition #>)
             {
-                action(segment0[i], <#= string.Join(", ", from index in Enumerable.Range(1, i) select $"segment{index}[i]") #>);
+                action(reader0.Current, <#= string.Join(", ", from index in Enumerable.Range(1, i) select $"reader{index}.Current") #>);
             }
         }
 <#
@@ -203,10 +217,12 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach(ReadOnlyElementForeach action)
         {
-            var segments = chunks.Segments<Entity>();
-            for (var i = 0; i < segments.Count; i++)
+            var segments = chunks.Segments<Entity>().GetEnumerator();
+
+            while (segments.MoveNext())
             {
-                var span = segments[i];
+                var span = segments.Current;
+
                 for (var j = 0; j < span.Length; j++)
                 {
                     action(in span[j]);
@@ -221,12 +237,14 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T>(ReadOnlyElementForeach<T> action) where T : unmanaged
         {
-            var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T>();
-            for (var i = 0; i < segments0.Count; i++)
+            var segments0 = chunks.Segments<Entity>().GetEnumerator();
+            var segments1 = chunks.Segments<T>().GetEnumerator();
+
+            while (segments0.MoveNext() && segments1.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
+                var span0 = segments0.Current;
+                var span1 = segments1.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], in span1[j]);
@@ -238,9 +256,10 @@ public static class ChunkLayoutForeachReadOnlyExtensions
     {
         var genericTypes = string.Join(", ", from index in Enumerable.Range(1, i) select $"T{index}");
         var genericConstraints = string.Join(" ", from index in Enumerable.Range(1, i) select $"where T{index} : unmanaged");
-        var componentStatements = string.Empty;
-        var componentSegments = string.Join(Environment.NewLine, from index in Enumerable.Range(1, i) select $"var segments{index} = chunks.Segments<T{index}>();");
-        var segmentSpans = string.Join(Environment.NewLine, from index in Enumerable.Range(1, i) select $"var span{index} = segments{index}[i];");
+        var componentSegments = string.Join(Environment.NewLine, from index in Enumerable.Range(1, i) select $"            var segments{index} = chunks.Segments<T{index}>();");
+        var readers = string.Join(Environment.NewLine, from index in Enumerable.Range(1, i) select $"            var reader{index} = segments{index}.GetEnumerator();");
+        var condition = string.Join(" && ", from index in Enumerable.Range(0, i + 1) select $"reader{index}.MoveNext()");
+        var segmentSpans = string.Join(Environment.NewLine, new[] { "                var span0 = reader0.Current;" }.Concat(Enumerable.Range(1, i).Select(index => $"                var span{index} = reader{index}.Current;")));
 #>
         /// <summary>
         /// Iterates over each element in chunks in the collection and passes it to the specified action as read-only.
@@ -249,13 +268,16 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<#= $"<{genericTypes}>" #>(ReadOnlyElementForeach<#= $"<{genericTypes}>" #> action) <#= genericConstraints #>
         {
-            <#= componentStatements #>
             var segments0 = chunks.Segments<Entity>();
             <#= componentSegments #>
-            for (var i = 0; i < segments0.Count; i++)
+
+            var reader0 = segments0.GetEnumerator();
+<#= readers #>
+
+            while (<#= condition #>)
             {
-                var span0 = segments0[i];
-                <#= segmentSpans #>
+<#= segmentSpans #>
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], <#= string.Join(", ", from index in Enumerable.Range(1, i) select $"in span{index}[j]") #>);
@@ -272,10 +294,11 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach(ReadOnlySegmentForeach action)
         {
-            var segments = chunks.Segments<Entity>();
-            for (var i = 0; i < segments.Count; i++)
+            var segments = chunks.Segments<Entity>().GetEnumerator();
+
+            while (segments.MoveNext())
             {
-                action(segments[i]);
+                action(segments.Current);
             }
         }
 
@@ -286,11 +309,12 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T>(ReadOnlySegmentForeach<T> action) where T : unmanaged
         {
-            var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T>();
-            for (var i = 0; i < segment0.Count; i++)
+            var segment0 = chunks.Segments<Entity>().GetEnumerator();
+            var segment1 = chunks.Segments<T>().GetEnumerator();
+
+            while (segment0.MoveNext() && segment1.MoveNext())
             {
-                action(segment0[i], segment1[i]);
+                action(segment0.Current, segment1.Current);
             }
         }
 <#
@@ -298,8 +322,9 @@ public static class ChunkLayoutForeachReadOnlyExtensions
     {
         var genericTypes = string.Join(", ", from index in Enumerable.Range(1, i) select $"T{index}");
         var genericConstraints = string.Join(" ", from index in Enumerable.Range(1, i) select $"where T{index} : unmanaged");
-        var componentStatements = string.Empty;
-        var componentSegments = string.Join(Environment.NewLine, from index in Enumerable.Range(1, i) select $"var segment{index} = chunks.Segments<T{index}>();");
+        var componentSegments = string.Join(Environment.NewLine, from index in Enumerable.Range(1, i) select $"            var segment{index} = chunks.Segments<T{index}>();");
+        var readers = string.Join(Environment.NewLine, from index in Enumerable.Range(1, i) select $"            var reader{index} = segment{index}.GetEnumerator();");
+        var condition = string.Join(" && ", from index in Enumerable.Range(0, i + 1) select $"reader{index}.MoveNext()");
 #>
         /// <summary>
         /// Iterates over each chunk in the collection and passes its read-only spans to the specified action.
@@ -308,12 +333,15 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<#= $"<{genericTypes}>" #>(ReadOnlySegmentForeach<#= $"<{genericTypes}>" #> action) <#= genericConstraints #>
         {
-            <#= componentStatements #>
             var segment0 = chunks.Segments<Entity>();
             <#= componentSegments #>
-            for (var i = 0; i < segment0.Count; i++)
+
+            var reader0 = segment0.GetEnumerator();
+<#= readers #>
+
+            while (<#= condition #>)
             {
-                action(segment0[i], <#= string.Join(", ", from index in Enumerable.Range(1, i) select $"segment{index}[i]") #>);
+                action(reader0.Current, <#= string.Join(", ", from index in Enumerable.Range(1, i) select $"reader{index}.Current") #>);
             }
         }
 <#

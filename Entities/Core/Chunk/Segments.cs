@@ -41,15 +41,6 @@ public readonly struct ChunkSegments<T> where T : unmanaged
         get => m_Count;
     }
 
-    /// <summary>
-    /// Gets the components of one segment.
-    /// </summary>
-    /// <param name="index">The segment index, in the order the query returns the chunks.</param>
-    public Span<T> this[int index]
-    {
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        get => m_Chunks.Segment<T>(index);
-    }
 
     /// <summary>
     /// Gets the number of elements across every segment, which costs one walk over the chunks.
@@ -110,15 +101,6 @@ public readonly struct ReadOnlyChunkSegments<T> where T : unmanaged
     /// <remarks>The count is taken once, when the view is made, so reading it in a loop costs nothing.</remarks>
     public int Count => m_Count;
 
-    /// <summary>
-    /// Gets the components of one segment, read-only.
-    /// </summary>
-    /// <param name="index">The segment index, in the order the query returns the chunks.</param>
-    public ReadOnlySpan<T> this[int index]
-    {
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        get => m_Chunks.Segment<T>(index);
-    }
 
     /// <summary>
     /// Gets the number of elements across every segment, which costs one walk over the chunks.
@@ -196,8 +178,9 @@ readonly partial struct ChunkLayout
             }
 
             var column = archetype.ResolveColumn<T>();
+            var limit = m_Snapshot.Counts[i];
 
-            for (var j = 0; j < chunks.Count; j++)
+            for (var j = 0; j < limit; j++)
             {
                 if (IsChanged(chunks[j]))
                 {
@@ -445,8 +428,9 @@ readonly partial struct ChunkLayout
                 }
 
                 var chunks = archetype.ChunkList;
+                var limit = m_Chunks.ChunkCountOf(m_Archetype);
 
-                for (; m_Chunk < chunks.Count; m_Chunk++)
+                for (; m_Chunk < limit; m_Chunk++)
                 {
                     if (!m_Chunks.IsChanged(chunks[m_Chunk]))
                     {

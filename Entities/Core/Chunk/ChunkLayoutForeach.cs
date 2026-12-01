@@ -95,10 +95,12 @@ public static class ChunkLayoutForeachExtensions
         /// <param name="action">The action to perform on each element in chunks.</param>
         public void ForEach(ElementForeach action)
         {
-            var segments = chunks.Segments<Entity>();
-            for (var i = 0; i < segments.Count; i++)
+            var segments = chunks.Segments<Entity>().GetEnumerator();
+
+            while (segments.MoveNext())
             {
-                var span = segments[i];
+                var span = segments.Current;
+
                 for (var j = 0; j < span.Length; j++)
                 {
                     action(in span[j]);
@@ -112,12 +114,14 @@ public static class ChunkLayoutForeachExtensions
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T>(ElementForeach<T> action) where T : unmanaged
         {
-            var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T>();
-            for (var i = 0; i < segments0.Count; i++)
+            var segments0 = chunks.Segments<Entity>().GetEnumerator();
+            var segments1 = chunks.Segments<T>().GetEnumerator();
+
+            while (segments0.MoveNext() && segments1.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
+                var span0 = segments0.Current;
+                var span1 = segments1.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], ref span1[j]);
@@ -130,15 +134,20 @@ public static class ChunkLayoutForeachExtensions
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2>(ElementForeach<T1, T2> action) where T1 : unmanaged where T2 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], ref span1[j], ref span2[j]);
@@ -151,17 +160,23 @@ var span2 = segments2[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3>(ElementForeach<T1, T2, T3> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-var segments3 = chunks.Segments<T3>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+            var reader3 = segments3.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
-var span3 = segments3[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+                var span3 = reader3.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], ref span1[j], ref span2[j], ref span3[j]);
@@ -174,19 +189,26 @@ var span3 = segments3[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4>(ElementForeach<T1, T2, T3, T4> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-var segments3 = chunks.Segments<T3>();
-var segments4 = chunks.Segments<T4>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+            var reader3 = segments3.GetEnumerator();
+            var reader4 = segments4.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
-var span3 = segments3[i];
-var span4 = segments4[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+                var span3 = reader3.Current;
+                var span4 = reader4.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], ref span1[j], ref span2[j], ref span3[j], ref span4[j]);
@@ -199,21 +221,29 @@ var span4 = segments4[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5>(ElementForeach<T1, T2, T3, T4, T5> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-var segments3 = chunks.Segments<T3>();
-var segments4 = chunks.Segments<T4>();
-var segments5 = chunks.Segments<T5>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+            var reader3 = segments3.GetEnumerator();
+            var reader4 = segments4.GetEnumerator();
+            var reader5 = segments5.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
-var span3 = segments3[i];
-var span4 = segments4[i];
-var span5 = segments5[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+                var span3 = reader3.Current;
+                var span4 = reader4.Current;
+                var span5 = reader5.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], ref span1[j], ref span2[j], ref span3[j], ref span4[j], ref span5[j]);
@@ -226,23 +256,32 @@ var span5 = segments5[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6>(ElementForeach<T1, T2, T3, T4, T5, T6> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-var segments3 = chunks.Segments<T3>();
-var segments4 = chunks.Segments<T4>();
-var segments5 = chunks.Segments<T5>();
-var segments6 = chunks.Segments<T6>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+            var reader3 = segments3.GetEnumerator();
+            var reader4 = segments4.GetEnumerator();
+            var reader5 = segments5.GetEnumerator();
+            var reader6 = segments6.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
-var span3 = segments3[i];
-var span4 = segments4[i];
-var span5 = segments5[i];
-var span6 = segments6[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+                var span3 = reader3.Current;
+                var span4 = reader4.Current;
+                var span5 = reader5.Current;
+                var span6 = reader6.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], ref span1[j], ref span2[j], ref span3[j], ref span4[j], ref span5[j], ref span6[j]);
@@ -255,25 +294,35 @@ var span6 = segments6[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7>(ElementForeach<T1, T2, T3, T4, T5, T6, T7> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-var segments3 = chunks.Segments<T3>();
-var segments4 = chunks.Segments<T4>();
-var segments5 = chunks.Segments<T5>();
-var segments6 = chunks.Segments<T6>();
-var segments7 = chunks.Segments<T7>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+            var reader3 = segments3.GetEnumerator();
+            var reader4 = segments4.GetEnumerator();
+            var reader5 = segments5.GetEnumerator();
+            var reader6 = segments6.GetEnumerator();
+            var reader7 = segments7.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
-var span3 = segments3[i];
-var span4 = segments4[i];
-var span5 = segments5[i];
-var span6 = segments6[i];
-var span7 = segments7[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+                var span3 = reader3.Current;
+                var span4 = reader4.Current;
+                var span5 = reader5.Current;
+                var span6 = reader6.Current;
+                var span7 = reader7.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], ref span1[j], ref span2[j], ref span3[j], ref span4[j], ref span5[j], ref span6[j], ref span7[j]);
@@ -286,27 +335,38 @@ var span7 = segments7[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-var segments3 = chunks.Segments<T3>();
-var segments4 = chunks.Segments<T4>();
-var segments5 = chunks.Segments<T5>();
-var segments6 = chunks.Segments<T6>();
-var segments7 = chunks.Segments<T7>();
-var segments8 = chunks.Segments<T8>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+            var reader3 = segments3.GetEnumerator();
+            var reader4 = segments4.GetEnumerator();
+            var reader5 = segments5.GetEnumerator();
+            var reader6 = segments6.GetEnumerator();
+            var reader7 = segments7.GetEnumerator();
+            var reader8 = segments8.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
-var span3 = segments3[i];
-var span4 = segments4[i];
-var span5 = segments5[i];
-var span6 = segments6[i];
-var span7 = segments7[i];
-var span8 = segments8[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+                var span3 = reader3.Current;
+                var span4 = reader4.Current;
+                var span5 = reader5.Current;
+                var span6 = reader6.Current;
+                var span7 = reader7.Current;
+                var span8 = reader8.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], ref span1[j], ref span2[j], ref span3[j], ref span4[j], ref span5[j], ref span6[j], ref span7[j], ref span8[j]);
@@ -319,29 +379,41 @@ var span8 = segments8[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-var segments3 = chunks.Segments<T3>();
-var segments4 = chunks.Segments<T4>();
-var segments5 = chunks.Segments<T5>();
-var segments6 = chunks.Segments<T6>();
-var segments7 = chunks.Segments<T7>();
-var segments8 = chunks.Segments<T8>();
-var segments9 = chunks.Segments<T9>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+            var reader3 = segments3.GetEnumerator();
+            var reader4 = segments4.GetEnumerator();
+            var reader5 = segments5.GetEnumerator();
+            var reader6 = segments6.GetEnumerator();
+            var reader7 = segments7.GetEnumerator();
+            var reader8 = segments8.GetEnumerator();
+            var reader9 = segments9.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
-var span3 = segments3[i];
-var span4 = segments4[i];
-var span5 = segments5[i];
-var span6 = segments6[i];
-var span7 = segments7[i];
-var span8 = segments8[i];
-var span9 = segments9[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+                var span3 = reader3.Current;
+                var span4 = reader4.Current;
+                var span5 = reader5.Current;
+                var span6 = reader6.Current;
+                var span7 = reader7.Current;
+                var span8 = reader8.Current;
+                var span9 = reader9.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], ref span1[j], ref span2[j], ref span3[j], ref span4[j], ref span5[j], ref span6[j], ref span7[j], ref span8[j], ref span9[j]);
@@ -354,31 +426,44 @@ var span9 = segments9[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-var segments3 = chunks.Segments<T3>();
-var segments4 = chunks.Segments<T4>();
-var segments5 = chunks.Segments<T5>();
-var segments6 = chunks.Segments<T6>();
-var segments7 = chunks.Segments<T7>();
-var segments8 = chunks.Segments<T8>();
-var segments9 = chunks.Segments<T9>();
-var segments10 = chunks.Segments<T10>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+            var segments10 = chunks.Segments<T10>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+            var reader3 = segments3.GetEnumerator();
+            var reader4 = segments4.GetEnumerator();
+            var reader5 = segments5.GetEnumerator();
+            var reader6 = segments6.GetEnumerator();
+            var reader7 = segments7.GetEnumerator();
+            var reader8 = segments8.GetEnumerator();
+            var reader9 = segments9.GetEnumerator();
+            var reader10 = segments10.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext() && reader10.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
-var span3 = segments3[i];
-var span4 = segments4[i];
-var span5 = segments5[i];
-var span6 = segments6[i];
-var span7 = segments7[i];
-var span8 = segments8[i];
-var span9 = segments9[i];
-var span10 = segments10[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+                var span3 = reader3.Current;
+                var span4 = reader4.Current;
+                var span5 = reader5.Current;
+                var span6 = reader6.Current;
+                var span7 = reader7.Current;
+                var span8 = reader8.Current;
+                var span9 = reader9.Current;
+                var span10 = reader10.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], ref span1[j], ref span2[j], ref span3[j], ref span4[j], ref span5[j], ref span6[j], ref span7[j], ref span8[j], ref span9[j], ref span10[j]);
@@ -391,33 +476,47 @@ var span10 = segments10[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-var segments3 = chunks.Segments<T3>();
-var segments4 = chunks.Segments<T4>();
-var segments5 = chunks.Segments<T5>();
-var segments6 = chunks.Segments<T6>();
-var segments7 = chunks.Segments<T7>();
-var segments8 = chunks.Segments<T8>();
-var segments9 = chunks.Segments<T9>();
-var segments10 = chunks.Segments<T10>();
-var segments11 = chunks.Segments<T11>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+            var segments10 = chunks.Segments<T10>();
+            var segments11 = chunks.Segments<T11>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+            var reader3 = segments3.GetEnumerator();
+            var reader4 = segments4.GetEnumerator();
+            var reader5 = segments5.GetEnumerator();
+            var reader6 = segments6.GetEnumerator();
+            var reader7 = segments7.GetEnumerator();
+            var reader8 = segments8.GetEnumerator();
+            var reader9 = segments9.GetEnumerator();
+            var reader10 = segments10.GetEnumerator();
+            var reader11 = segments11.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext() && reader10.MoveNext() && reader11.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
-var span3 = segments3[i];
-var span4 = segments4[i];
-var span5 = segments5[i];
-var span6 = segments6[i];
-var span7 = segments7[i];
-var span8 = segments8[i];
-var span9 = segments9[i];
-var span10 = segments10[i];
-var span11 = segments11[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+                var span3 = reader3.Current;
+                var span4 = reader4.Current;
+                var span5 = reader5.Current;
+                var span6 = reader6.Current;
+                var span7 = reader7.Current;
+                var span8 = reader8.Current;
+                var span9 = reader9.Current;
+                var span10 = reader10.Current;
+                var span11 = reader11.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], ref span1[j], ref span2[j], ref span3[j], ref span4[j], ref span5[j], ref span6[j], ref span7[j], ref span8[j], ref span9[j], ref span10[j], ref span11[j]);
@@ -430,35 +529,50 @@ var span11 = segments11[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-var segments3 = chunks.Segments<T3>();
-var segments4 = chunks.Segments<T4>();
-var segments5 = chunks.Segments<T5>();
-var segments6 = chunks.Segments<T6>();
-var segments7 = chunks.Segments<T7>();
-var segments8 = chunks.Segments<T8>();
-var segments9 = chunks.Segments<T9>();
-var segments10 = chunks.Segments<T10>();
-var segments11 = chunks.Segments<T11>();
-var segments12 = chunks.Segments<T12>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+            var segments10 = chunks.Segments<T10>();
+            var segments11 = chunks.Segments<T11>();
+            var segments12 = chunks.Segments<T12>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+            var reader3 = segments3.GetEnumerator();
+            var reader4 = segments4.GetEnumerator();
+            var reader5 = segments5.GetEnumerator();
+            var reader6 = segments6.GetEnumerator();
+            var reader7 = segments7.GetEnumerator();
+            var reader8 = segments8.GetEnumerator();
+            var reader9 = segments9.GetEnumerator();
+            var reader10 = segments10.GetEnumerator();
+            var reader11 = segments11.GetEnumerator();
+            var reader12 = segments12.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext() && reader10.MoveNext() && reader11.MoveNext() && reader12.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
-var span3 = segments3[i];
-var span4 = segments4[i];
-var span5 = segments5[i];
-var span6 = segments6[i];
-var span7 = segments7[i];
-var span8 = segments8[i];
-var span9 = segments9[i];
-var span10 = segments10[i];
-var span11 = segments11[i];
-var span12 = segments12[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+                var span3 = reader3.Current;
+                var span4 = reader4.Current;
+                var span5 = reader5.Current;
+                var span6 = reader6.Current;
+                var span7 = reader7.Current;
+                var span8 = reader8.Current;
+                var span9 = reader9.Current;
+                var span10 = reader10.Current;
+                var span11 = reader11.Current;
+                var span12 = reader12.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], ref span1[j], ref span2[j], ref span3[j], ref span4[j], ref span5[j], ref span6[j], ref span7[j], ref span8[j], ref span9[j], ref span10[j], ref span11[j], ref span12[j]);
@@ -471,37 +585,53 @@ var span12 = segments12[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-var segments3 = chunks.Segments<T3>();
-var segments4 = chunks.Segments<T4>();
-var segments5 = chunks.Segments<T5>();
-var segments6 = chunks.Segments<T6>();
-var segments7 = chunks.Segments<T7>();
-var segments8 = chunks.Segments<T8>();
-var segments9 = chunks.Segments<T9>();
-var segments10 = chunks.Segments<T10>();
-var segments11 = chunks.Segments<T11>();
-var segments12 = chunks.Segments<T12>();
-var segments13 = chunks.Segments<T13>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+            var segments10 = chunks.Segments<T10>();
+            var segments11 = chunks.Segments<T11>();
+            var segments12 = chunks.Segments<T12>();
+            var segments13 = chunks.Segments<T13>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+            var reader3 = segments3.GetEnumerator();
+            var reader4 = segments4.GetEnumerator();
+            var reader5 = segments5.GetEnumerator();
+            var reader6 = segments6.GetEnumerator();
+            var reader7 = segments7.GetEnumerator();
+            var reader8 = segments8.GetEnumerator();
+            var reader9 = segments9.GetEnumerator();
+            var reader10 = segments10.GetEnumerator();
+            var reader11 = segments11.GetEnumerator();
+            var reader12 = segments12.GetEnumerator();
+            var reader13 = segments13.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext() && reader10.MoveNext() && reader11.MoveNext() && reader12.MoveNext() && reader13.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
-var span3 = segments3[i];
-var span4 = segments4[i];
-var span5 = segments5[i];
-var span6 = segments6[i];
-var span7 = segments7[i];
-var span8 = segments8[i];
-var span9 = segments9[i];
-var span10 = segments10[i];
-var span11 = segments11[i];
-var span12 = segments12[i];
-var span13 = segments13[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+                var span3 = reader3.Current;
+                var span4 = reader4.Current;
+                var span5 = reader5.Current;
+                var span6 = reader6.Current;
+                var span7 = reader7.Current;
+                var span8 = reader8.Current;
+                var span9 = reader9.Current;
+                var span10 = reader10.Current;
+                var span11 = reader11.Current;
+                var span12 = reader12.Current;
+                var span13 = reader13.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], ref span1[j], ref span2[j], ref span3[j], ref span4[j], ref span5[j], ref span6[j], ref span7[j], ref span8[j], ref span9[j], ref span10[j], ref span11[j], ref span12[j], ref span13[j]);
@@ -514,39 +644,56 @@ var span13 = segments13[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-var segments3 = chunks.Segments<T3>();
-var segments4 = chunks.Segments<T4>();
-var segments5 = chunks.Segments<T5>();
-var segments6 = chunks.Segments<T6>();
-var segments7 = chunks.Segments<T7>();
-var segments8 = chunks.Segments<T8>();
-var segments9 = chunks.Segments<T9>();
-var segments10 = chunks.Segments<T10>();
-var segments11 = chunks.Segments<T11>();
-var segments12 = chunks.Segments<T12>();
-var segments13 = chunks.Segments<T13>();
-var segments14 = chunks.Segments<T14>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+            var segments10 = chunks.Segments<T10>();
+            var segments11 = chunks.Segments<T11>();
+            var segments12 = chunks.Segments<T12>();
+            var segments13 = chunks.Segments<T13>();
+            var segments14 = chunks.Segments<T14>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+            var reader3 = segments3.GetEnumerator();
+            var reader4 = segments4.GetEnumerator();
+            var reader5 = segments5.GetEnumerator();
+            var reader6 = segments6.GetEnumerator();
+            var reader7 = segments7.GetEnumerator();
+            var reader8 = segments8.GetEnumerator();
+            var reader9 = segments9.GetEnumerator();
+            var reader10 = segments10.GetEnumerator();
+            var reader11 = segments11.GetEnumerator();
+            var reader12 = segments12.GetEnumerator();
+            var reader13 = segments13.GetEnumerator();
+            var reader14 = segments14.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext() && reader10.MoveNext() && reader11.MoveNext() && reader12.MoveNext() && reader13.MoveNext() && reader14.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
-var span3 = segments3[i];
-var span4 = segments4[i];
-var span5 = segments5[i];
-var span6 = segments6[i];
-var span7 = segments7[i];
-var span8 = segments8[i];
-var span9 = segments9[i];
-var span10 = segments10[i];
-var span11 = segments11[i];
-var span12 = segments12[i];
-var span13 = segments13[i];
-var span14 = segments14[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+                var span3 = reader3.Current;
+                var span4 = reader4.Current;
+                var span5 = reader5.Current;
+                var span6 = reader6.Current;
+                var span7 = reader7.Current;
+                var span8 = reader8.Current;
+                var span9 = reader9.Current;
+                var span10 = reader10.Current;
+                var span11 = reader11.Current;
+                var span12 = reader12.Current;
+                var span13 = reader13.Current;
+                var span14 = reader14.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], ref span1[j], ref span2[j], ref span3[j], ref span4[j], ref span5[j], ref span6[j], ref span7[j], ref span8[j], ref span9[j], ref span10[j], ref span11[j], ref span12[j], ref span13[j], ref span14[j]);
@@ -559,41 +706,59 @@ var span14 = segments14[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-var segments3 = chunks.Segments<T3>();
-var segments4 = chunks.Segments<T4>();
-var segments5 = chunks.Segments<T5>();
-var segments6 = chunks.Segments<T6>();
-var segments7 = chunks.Segments<T7>();
-var segments8 = chunks.Segments<T8>();
-var segments9 = chunks.Segments<T9>();
-var segments10 = chunks.Segments<T10>();
-var segments11 = chunks.Segments<T11>();
-var segments12 = chunks.Segments<T12>();
-var segments13 = chunks.Segments<T13>();
-var segments14 = chunks.Segments<T14>();
-var segments15 = chunks.Segments<T15>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+            var segments10 = chunks.Segments<T10>();
+            var segments11 = chunks.Segments<T11>();
+            var segments12 = chunks.Segments<T12>();
+            var segments13 = chunks.Segments<T13>();
+            var segments14 = chunks.Segments<T14>();
+            var segments15 = chunks.Segments<T15>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+            var reader3 = segments3.GetEnumerator();
+            var reader4 = segments4.GetEnumerator();
+            var reader5 = segments5.GetEnumerator();
+            var reader6 = segments6.GetEnumerator();
+            var reader7 = segments7.GetEnumerator();
+            var reader8 = segments8.GetEnumerator();
+            var reader9 = segments9.GetEnumerator();
+            var reader10 = segments10.GetEnumerator();
+            var reader11 = segments11.GetEnumerator();
+            var reader12 = segments12.GetEnumerator();
+            var reader13 = segments13.GetEnumerator();
+            var reader14 = segments14.GetEnumerator();
+            var reader15 = segments15.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext() && reader10.MoveNext() && reader11.MoveNext() && reader12.MoveNext() && reader13.MoveNext() && reader14.MoveNext() && reader15.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
-var span3 = segments3[i];
-var span4 = segments4[i];
-var span5 = segments5[i];
-var span6 = segments6[i];
-var span7 = segments7[i];
-var span8 = segments8[i];
-var span9 = segments9[i];
-var span10 = segments10[i];
-var span11 = segments11[i];
-var span12 = segments12[i];
-var span13 = segments13[i];
-var span14 = segments14[i];
-var span15 = segments15[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+                var span3 = reader3.Current;
+                var span4 = reader4.Current;
+                var span5 = reader5.Current;
+                var span6 = reader6.Current;
+                var span7 = reader7.Current;
+                var span8 = reader8.Current;
+                var span9 = reader9.Current;
+                var span10 = reader10.Current;
+                var span11 = reader11.Current;
+                var span12 = reader12.Current;
+                var span13 = reader13.Current;
+                var span14 = reader14.Current;
+                var span15 = reader15.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], ref span1[j], ref span2[j], ref span3[j], ref span4[j], ref span5[j], ref span6[j], ref span7[j], ref span8[j], ref span9[j], ref span10[j], ref span11[j], ref span12[j], ref span13[j], ref span14[j], ref span15[j]);
@@ -606,43 +771,62 @@ var span15 = segments15[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged where T16 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-var segments3 = chunks.Segments<T3>();
-var segments4 = chunks.Segments<T4>();
-var segments5 = chunks.Segments<T5>();
-var segments6 = chunks.Segments<T6>();
-var segments7 = chunks.Segments<T7>();
-var segments8 = chunks.Segments<T8>();
-var segments9 = chunks.Segments<T9>();
-var segments10 = chunks.Segments<T10>();
-var segments11 = chunks.Segments<T11>();
-var segments12 = chunks.Segments<T12>();
-var segments13 = chunks.Segments<T13>();
-var segments14 = chunks.Segments<T14>();
-var segments15 = chunks.Segments<T15>();
-var segments16 = chunks.Segments<T16>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+            var segments10 = chunks.Segments<T10>();
+            var segments11 = chunks.Segments<T11>();
+            var segments12 = chunks.Segments<T12>();
+            var segments13 = chunks.Segments<T13>();
+            var segments14 = chunks.Segments<T14>();
+            var segments15 = chunks.Segments<T15>();
+            var segments16 = chunks.Segments<T16>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+            var reader3 = segments3.GetEnumerator();
+            var reader4 = segments4.GetEnumerator();
+            var reader5 = segments5.GetEnumerator();
+            var reader6 = segments6.GetEnumerator();
+            var reader7 = segments7.GetEnumerator();
+            var reader8 = segments8.GetEnumerator();
+            var reader9 = segments9.GetEnumerator();
+            var reader10 = segments10.GetEnumerator();
+            var reader11 = segments11.GetEnumerator();
+            var reader12 = segments12.GetEnumerator();
+            var reader13 = segments13.GetEnumerator();
+            var reader14 = segments14.GetEnumerator();
+            var reader15 = segments15.GetEnumerator();
+            var reader16 = segments16.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext() && reader10.MoveNext() && reader11.MoveNext() && reader12.MoveNext() && reader13.MoveNext() && reader14.MoveNext() && reader15.MoveNext() && reader16.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
-var span3 = segments3[i];
-var span4 = segments4[i];
-var span5 = segments5[i];
-var span6 = segments6[i];
-var span7 = segments7[i];
-var span8 = segments8[i];
-var span9 = segments9[i];
-var span10 = segments10[i];
-var span11 = segments11[i];
-var span12 = segments12[i];
-var span13 = segments13[i];
-var span14 = segments14[i];
-var span15 = segments15[i];
-var span16 = segments16[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+                var span3 = reader3.Current;
+                var span4 = reader4.Current;
+                var span5 = reader5.Current;
+                var span6 = reader6.Current;
+                var span7 = reader7.Current;
+                var span8 = reader8.Current;
+                var span9 = reader9.Current;
+                var span10 = reader10.Current;
+                var span11 = reader11.Current;
+                var span12 = reader12.Current;
+                var span13 = reader13.Current;
+                var span14 = reader14.Current;
+                var span15 = reader15.Current;
+                var span16 = reader16.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], ref span1[j], ref span2[j], ref span3[j], ref span4[j], ref span5[j], ref span6[j], ref span7[j], ref span8[j], ref span9[j], ref span10[j], ref span11[j], ref span12[j], ref span13[j], ref span14[j], ref span15[j], ref span16[j]);
@@ -655,10 +839,11 @@ var span16 = segments16[i];
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach(SegmentForeach action)
         {
-            var segments = chunks.Segments<Entity>();
-            for (var i = 0; i < segments.Count; i++)
+            var segments = chunks.Segments<Entity>().GetEnumerator();
+
+            while (segments.MoveNext())
             {
-                action(segments[i]);
+                action(segments.Current);
             }
         }
 
@@ -668,11 +853,12 @@ var span16 = segments16[i];
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T>(SegmentForeach<T> action) where T : unmanaged
         {
-            var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T>();
-            for (var i = 0; i < segment0.Count; i++)
+            var segment0 = chunks.Segments<Entity>().GetEnumerator();
+            var segment1 = chunks.Segments<T>().GetEnumerator();
+
+            while (segment0.MoveNext() && segment1.MoveNext())
             {
-                action(segment0[i], segment1[i]);
+                action(segment0.Current, segment1.Current);
             }
         }
         /// <summary>
@@ -681,13 +867,17 @@ var span16 = segments16[i];
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2>(SegmentForeach<T1, T2> action) where T1 : unmanaged where T2 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i]);
+                action(reader0.Current, reader1.Current, reader2.Current);
             }
         }
         /// <summary>
@@ -696,14 +886,19 @@ var segment2 = chunks.Segments<T2>();
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3>(SegmentForeach<T1, T2, T3> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-var segment3 = chunks.Segments<T3>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+            var reader3 = segment3.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i], segment3[i]);
+                action(reader0.Current, reader1.Current, reader2.Current, reader3.Current);
             }
         }
         /// <summary>
@@ -712,15 +907,21 @@ var segment3 = chunks.Segments<T3>();
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4>(SegmentForeach<T1, T2, T3, T4> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-var segment3 = chunks.Segments<T3>();
-var segment4 = chunks.Segments<T4>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+            var reader3 = segment3.GetEnumerator();
+            var reader4 = segment4.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i]);
+                action(reader0.Current, reader1.Current, reader2.Current, reader3.Current, reader4.Current);
             }
         }
         /// <summary>
@@ -729,16 +930,23 @@ var segment4 = chunks.Segments<T4>();
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5>(SegmentForeach<T1, T2, T3, T4, T5> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-var segment3 = chunks.Segments<T3>();
-var segment4 = chunks.Segments<T4>();
-var segment5 = chunks.Segments<T5>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+            var reader3 = segment3.GetEnumerator();
+            var reader4 = segment4.GetEnumerator();
+            var reader5 = segment5.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i]);
+                action(reader0.Current, reader1.Current, reader2.Current, reader3.Current, reader4.Current, reader5.Current);
             }
         }
         /// <summary>
@@ -747,17 +955,25 @@ var segment5 = chunks.Segments<T5>();
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6>(SegmentForeach<T1, T2, T3, T4, T5, T6> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-var segment3 = chunks.Segments<T3>();
-var segment4 = chunks.Segments<T4>();
-var segment5 = chunks.Segments<T5>();
-var segment6 = chunks.Segments<T6>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+            var reader3 = segment3.GetEnumerator();
+            var reader4 = segment4.GetEnumerator();
+            var reader5 = segment5.GetEnumerator();
+            var reader6 = segment6.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i]);
+                action(reader0.Current, reader1.Current, reader2.Current, reader3.Current, reader4.Current, reader5.Current, reader6.Current);
             }
         }
         /// <summary>
@@ -766,18 +982,27 @@ var segment6 = chunks.Segments<T6>();
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-var segment3 = chunks.Segments<T3>();
-var segment4 = chunks.Segments<T4>();
-var segment5 = chunks.Segments<T5>();
-var segment6 = chunks.Segments<T6>();
-var segment7 = chunks.Segments<T7>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+            var reader3 = segment3.GetEnumerator();
+            var reader4 = segment4.GetEnumerator();
+            var reader5 = segment5.GetEnumerator();
+            var reader6 = segment6.GetEnumerator();
+            var reader7 = segment7.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i]);
+                action(reader0.Current, reader1.Current, reader2.Current, reader3.Current, reader4.Current, reader5.Current, reader6.Current, reader7.Current);
             }
         }
         /// <summary>
@@ -786,19 +1011,29 @@ var segment7 = chunks.Segments<T7>();
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-var segment3 = chunks.Segments<T3>();
-var segment4 = chunks.Segments<T4>();
-var segment5 = chunks.Segments<T5>();
-var segment6 = chunks.Segments<T6>();
-var segment7 = chunks.Segments<T7>();
-var segment8 = chunks.Segments<T8>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+            var segment8 = chunks.Segments<T8>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+            var reader3 = segment3.GetEnumerator();
+            var reader4 = segment4.GetEnumerator();
+            var reader5 = segment5.GetEnumerator();
+            var reader6 = segment6.GetEnumerator();
+            var reader7 = segment7.GetEnumerator();
+            var reader8 = segment8.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i]);
+                action(reader0.Current, reader1.Current, reader2.Current, reader3.Current, reader4.Current, reader5.Current, reader6.Current, reader7.Current, reader8.Current);
             }
         }
         /// <summary>
@@ -807,20 +1042,31 @@ var segment8 = chunks.Segments<T8>();
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-var segment3 = chunks.Segments<T3>();
-var segment4 = chunks.Segments<T4>();
-var segment5 = chunks.Segments<T5>();
-var segment6 = chunks.Segments<T6>();
-var segment7 = chunks.Segments<T7>();
-var segment8 = chunks.Segments<T8>();
-var segment9 = chunks.Segments<T9>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+            var segment8 = chunks.Segments<T8>();
+            var segment9 = chunks.Segments<T9>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+            var reader3 = segment3.GetEnumerator();
+            var reader4 = segment4.GetEnumerator();
+            var reader5 = segment5.GetEnumerator();
+            var reader6 = segment6.GetEnumerator();
+            var reader7 = segment7.GetEnumerator();
+            var reader8 = segment8.GetEnumerator();
+            var reader9 = segment9.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i]);
+                action(reader0.Current, reader1.Current, reader2.Current, reader3.Current, reader4.Current, reader5.Current, reader6.Current, reader7.Current, reader8.Current, reader9.Current);
             }
         }
         /// <summary>
@@ -829,21 +1075,33 @@ var segment9 = chunks.Segments<T9>();
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-var segment3 = chunks.Segments<T3>();
-var segment4 = chunks.Segments<T4>();
-var segment5 = chunks.Segments<T5>();
-var segment6 = chunks.Segments<T6>();
-var segment7 = chunks.Segments<T7>();
-var segment8 = chunks.Segments<T8>();
-var segment9 = chunks.Segments<T9>();
-var segment10 = chunks.Segments<T10>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+            var segment8 = chunks.Segments<T8>();
+            var segment9 = chunks.Segments<T9>();
+            var segment10 = chunks.Segments<T10>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+            var reader3 = segment3.GetEnumerator();
+            var reader4 = segment4.GetEnumerator();
+            var reader5 = segment5.GetEnumerator();
+            var reader6 = segment6.GetEnumerator();
+            var reader7 = segment7.GetEnumerator();
+            var reader8 = segment8.GetEnumerator();
+            var reader9 = segment9.GetEnumerator();
+            var reader10 = segment10.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext() && reader10.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i], segment10[i]);
+                action(reader0.Current, reader1.Current, reader2.Current, reader3.Current, reader4.Current, reader5.Current, reader6.Current, reader7.Current, reader8.Current, reader9.Current, reader10.Current);
             }
         }
         /// <summary>
@@ -852,22 +1110,35 @@ var segment10 = chunks.Segments<T10>();
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-var segment3 = chunks.Segments<T3>();
-var segment4 = chunks.Segments<T4>();
-var segment5 = chunks.Segments<T5>();
-var segment6 = chunks.Segments<T6>();
-var segment7 = chunks.Segments<T7>();
-var segment8 = chunks.Segments<T8>();
-var segment9 = chunks.Segments<T9>();
-var segment10 = chunks.Segments<T10>();
-var segment11 = chunks.Segments<T11>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+            var segment8 = chunks.Segments<T8>();
+            var segment9 = chunks.Segments<T9>();
+            var segment10 = chunks.Segments<T10>();
+            var segment11 = chunks.Segments<T11>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+            var reader3 = segment3.GetEnumerator();
+            var reader4 = segment4.GetEnumerator();
+            var reader5 = segment5.GetEnumerator();
+            var reader6 = segment6.GetEnumerator();
+            var reader7 = segment7.GetEnumerator();
+            var reader8 = segment8.GetEnumerator();
+            var reader9 = segment9.GetEnumerator();
+            var reader10 = segment10.GetEnumerator();
+            var reader11 = segment11.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext() && reader10.MoveNext() && reader11.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i], segment10[i], segment11[i]);
+                action(reader0.Current, reader1.Current, reader2.Current, reader3.Current, reader4.Current, reader5.Current, reader6.Current, reader7.Current, reader8.Current, reader9.Current, reader10.Current, reader11.Current);
             }
         }
         /// <summary>
@@ -876,23 +1147,37 @@ var segment11 = chunks.Segments<T11>();
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-var segment3 = chunks.Segments<T3>();
-var segment4 = chunks.Segments<T4>();
-var segment5 = chunks.Segments<T5>();
-var segment6 = chunks.Segments<T6>();
-var segment7 = chunks.Segments<T7>();
-var segment8 = chunks.Segments<T8>();
-var segment9 = chunks.Segments<T9>();
-var segment10 = chunks.Segments<T10>();
-var segment11 = chunks.Segments<T11>();
-var segment12 = chunks.Segments<T12>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+            var segment8 = chunks.Segments<T8>();
+            var segment9 = chunks.Segments<T9>();
+            var segment10 = chunks.Segments<T10>();
+            var segment11 = chunks.Segments<T11>();
+            var segment12 = chunks.Segments<T12>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+            var reader3 = segment3.GetEnumerator();
+            var reader4 = segment4.GetEnumerator();
+            var reader5 = segment5.GetEnumerator();
+            var reader6 = segment6.GetEnumerator();
+            var reader7 = segment7.GetEnumerator();
+            var reader8 = segment8.GetEnumerator();
+            var reader9 = segment9.GetEnumerator();
+            var reader10 = segment10.GetEnumerator();
+            var reader11 = segment11.GetEnumerator();
+            var reader12 = segment12.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext() && reader10.MoveNext() && reader11.MoveNext() && reader12.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i], segment10[i], segment11[i], segment12[i]);
+                action(reader0.Current, reader1.Current, reader2.Current, reader3.Current, reader4.Current, reader5.Current, reader6.Current, reader7.Current, reader8.Current, reader9.Current, reader10.Current, reader11.Current, reader12.Current);
             }
         }
         /// <summary>
@@ -901,24 +1186,39 @@ var segment12 = chunks.Segments<T12>();
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-var segment3 = chunks.Segments<T3>();
-var segment4 = chunks.Segments<T4>();
-var segment5 = chunks.Segments<T5>();
-var segment6 = chunks.Segments<T6>();
-var segment7 = chunks.Segments<T7>();
-var segment8 = chunks.Segments<T8>();
-var segment9 = chunks.Segments<T9>();
-var segment10 = chunks.Segments<T10>();
-var segment11 = chunks.Segments<T11>();
-var segment12 = chunks.Segments<T12>();
-var segment13 = chunks.Segments<T13>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+            var segment8 = chunks.Segments<T8>();
+            var segment9 = chunks.Segments<T9>();
+            var segment10 = chunks.Segments<T10>();
+            var segment11 = chunks.Segments<T11>();
+            var segment12 = chunks.Segments<T12>();
+            var segment13 = chunks.Segments<T13>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+            var reader3 = segment3.GetEnumerator();
+            var reader4 = segment4.GetEnumerator();
+            var reader5 = segment5.GetEnumerator();
+            var reader6 = segment6.GetEnumerator();
+            var reader7 = segment7.GetEnumerator();
+            var reader8 = segment8.GetEnumerator();
+            var reader9 = segment9.GetEnumerator();
+            var reader10 = segment10.GetEnumerator();
+            var reader11 = segment11.GetEnumerator();
+            var reader12 = segment12.GetEnumerator();
+            var reader13 = segment13.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext() && reader10.MoveNext() && reader11.MoveNext() && reader12.MoveNext() && reader13.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i], segment10[i], segment11[i], segment12[i], segment13[i]);
+                action(reader0.Current, reader1.Current, reader2.Current, reader3.Current, reader4.Current, reader5.Current, reader6.Current, reader7.Current, reader8.Current, reader9.Current, reader10.Current, reader11.Current, reader12.Current, reader13.Current);
             }
         }
         /// <summary>
@@ -927,25 +1227,41 @@ var segment13 = chunks.Segments<T13>();
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-var segment3 = chunks.Segments<T3>();
-var segment4 = chunks.Segments<T4>();
-var segment5 = chunks.Segments<T5>();
-var segment6 = chunks.Segments<T6>();
-var segment7 = chunks.Segments<T7>();
-var segment8 = chunks.Segments<T8>();
-var segment9 = chunks.Segments<T9>();
-var segment10 = chunks.Segments<T10>();
-var segment11 = chunks.Segments<T11>();
-var segment12 = chunks.Segments<T12>();
-var segment13 = chunks.Segments<T13>();
-var segment14 = chunks.Segments<T14>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+            var segment8 = chunks.Segments<T8>();
+            var segment9 = chunks.Segments<T9>();
+            var segment10 = chunks.Segments<T10>();
+            var segment11 = chunks.Segments<T11>();
+            var segment12 = chunks.Segments<T12>();
+            var segment13 = chunks.Segments<T13>();
+            var segment14 = chunks.Segments<T14>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+            var reader3 = segment3.GetEnumerator();
+            var reader4 = segment4.GetEnumerator();
+            var reader5 = segment5.GetEnumerator();
+            var reader6 = segment6.GetEnumerator();
+            var reader7 = segment7.GetEnumerator();
+            var reader8 = segment8.GetEnumerator();
+            var reader9 = segment9.GetEnumerator();
+            var reader10 = segment10.GetEnumerator();
+            var reader11 = segment11.GetEnumerator();
+            var reader12 = segment12.GetEnumerator();
+            var reader13 = segment13.GetEnumerator();
+            var reader14 = segment14.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext() && reader10.MoveNext() && reader11.MoveNext() && reader12.MoveNext() && reader13.MoveNext() && reader14.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i], segment10[i], segment11[i], segment12[i], segment13[i], segment14[i]);
+                action(reader0.Current, reader1.Current, reader2.Current, reader3.Current, reader4.Current, reader5.Current, reader6.Current, reader7.Current, reader8.Current, reader9.Current, reader10.Current, reader11.Current, reader12.Current, reader13.Current, reader14.Current);
             }
         }
         /// <summary>
@@ -954,26 +1270,43 @@ var segment14 = chunks.Segments<T14>();
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-var segment3 = chunks.Segments<T3>();
-var segment4 = chunks.Segments<T4>();
-var segment5 = chunks.Segments<T5>();
-var segment6 = chunks.Segments<T6>();
-var segment7 = chunks.Segments<T7>();
-var segment8 = chunks.Segments<T8>();
-var segment9 = chunks.Segments<T9>();
-var segment10 = chunks.Segments<T10>();
-var segment11 = chunks.Segments<T11>();
-var segment12 = chunks.Segments<T12>();
-var segment13 = chunks.Segments<T13>();
-var segment14 = chunks.Segments<T14>();
-var segment15 = chunks.Segments<T15>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+            var segment8 = chunks.Segments<T8>();
+            var segment9 = chunks.Segments<T9>();
+            var segment10 = chunks.Segments<T10>();
+            var segment11 = chunks.Segments<T11>();
+            var segment12 = chunks.Segments<T12>();
+            var segment13 = chunks.Segments<T13>();
+            var segment14 = chunks.Segments<T14>();
+            var segment15 = chunks.Segments<T15>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+            var reader3 = segment3.GetEnumerator();
+            var reader4 = segment4.GetEnumerator();
+            var reader5 = segment5.GetEnumerator();
+            var reader6 = segment6.GetEnumerator();
+            var reader7 = segment7.GetEnumerator();
+            var reader8 = segment8.GetEnumerator();
+            var reader9 = segment9.GetEnumerator();
+            var reader10 = segment10.GetEnumerator();
+            var reader11 = segment11.GetEnumerator();
+            var reader12 = segment12.GetEnumerator();
+            var reader13 = segment13.GetEnumerator();
+            var reader14 = segment14.GetEnumerator();
+            var reader15 = segment15.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext() && reader10.MoveNext() && reader11.MoveNext() && reader12.MoveNext() && reader13.MoveNext() && reader14.MoveNext() && reader15.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i], segment10[i], segment11[i], segment12[i], segment13[i], segment14[i], segment15[i]);
+                action(reader0.Current, reader1.Current, reader2.Current, reader3.Current, reader4.Current, reader5.Current, reader6.Current, reader7.Current, reader8.Current, reader9.Current, reader10.Current, reader11.Current, reader12.Current, reader13.Current, reader14.Current, reader15.Current);
             }
         }
         /// <summary>
@@ -982,27 +1315,45 @@ var segment15 = chunks.Segments<T15>();
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged where T16 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-var segment3 = chunks.Segments<T3>();
-var segment4 = chunks.Segments<T4>();
-var segment5 = chunks.Segments<T5>();
-var segment6 = chunks.Segments<T6>();
-var segment7 = chunks.Segments<T7>();
-var segment8 = chunks.Segments<T8>();
-var segment9 = chunks.Segments<T9>();
-var segment10 = chunks.Segments<T10>();
-var segment11 = chunks.Segments<T11>();
-var segment12 = chunks.Segments<T12>();
-var segment13 = chunks.Segments<T13>();
-var segment14 = chunks.Segments<T14>();
-var segment15 = chunks.Segments<T15>();
-var segment16 = chunks.Segments<T16>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+            var segment8 = chunks.Segments<T8>();
+            var segment9 = chunks.Segments<T9>();
+            var segment10 = chunks.Segments<T10>();
+            var segment11 = chunks.Segments<T11>();
+            var segment12 = chunks.Segments<T12>();
+            var segment13 = chunks.Segments<T13>();
+            var segment14 = chunks.Segments<T14>();
+            var segment15 = chunks.Segments<T15>();
+            var segment16 = chunks.Segments<T16>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+            var reader3 = segment3.GetEnumerator();
+            var reader4 = segment4.GetEnumerator();
+            var reader5 = segment5.GetEnumerator();
+            var reader6 = segment6.GetEnumerator();
+            var reader7 = segment7.GetEnumerator();
+            var reader8 = segment8.GetEnumerator();
+            var reader9 = segment9.GetEnumerator();
+            var reader10 = segment10.GetEnumerator();
+            var reader11 = segment11.GetEnumerator();
+            var reader12 = segment12.GetEnumerator();
+            var reader13 = segment13.GetEnumerator();
+            var reader14 = segment14.GetEnumerator();
+            var reader15 = segment15.GetEnumerator();
+            var reader16 = segment16.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext() && reader10.MoveNext() && reader11.MoveNext() && reader12.MoveNext() && reader13.MoveNext() && reader14.MoveNext() && reader15.MoveNext() && reader16.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i], segment10[i], segment11[i], segment12[i], segment13[i], segment14[i], segment15[i], segment16[i]);
+                action(reader0.Current, reader1.Current, reader2.Current, reader3.Current, reader4.Current, reader5.Current, reader6.Current, reader7.Current, reader8.Current, reader9.Current, reader10.Current, reader11.Current, reader12.Current, reader13.Current, reader14.Current, reader15.Current, reader16.Current);
             }
         }
     }
@@ -1019,10 +1370,12 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach(ReadOnlyElementForeach action)
         {
-            var segments = chunks.Segments<Entity>();
-            for (var i = 0; i < segments.Count; i++)
+            var segments = chunks.Segments<Entity>().GetEnumerator();
+
+            while (segments.MoveNext())
             {
-                var span = segments[i];
+                var span = segments.Current;
+
                 for (var j = 0; j < span.Length; j++)
                 {
                     action(in span[j]);
@@ -1037,12 +1390,14 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T>(ReadOnlyElementForeach<T> action) where T : unmanaged
         {
-            var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T>();
-            for (var i = 0; i < segments0.Count; i++)
+            var segments0 = chunks.Segments<Entity>().GetEnumerator();
+            var segments1 = chunks.Segments<T>().GetEnumerator();
+
+            while (segments0.MoveNext() && segments1.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
+                var span0 = segments0.Current;
+                var span1 = segments1.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], in span1[j]);
@@ -1056,15 +1411,20 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2>(ReadOnlyElementForeach<T1, T2> action) where T1 : unmanaged where T2 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], in span1[j], in span2[j]);
@@ -1078,17 +1438,23 @@ var span2 = segments2[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3>(ReadOnlyElementForeach<T1, T2, T3> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-var segments3 = chunks.Segments<T3>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+            var reader3 = segments3.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
-var span3 = segments3[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+                var span3 = reader3.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], in span1[j], in span2[j], in span3[j]);
@@ -1102,19 +1468,26 @@ var span3 = segments3[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4>(ReadOnlyElementForeach<T1, T2, T3, T4> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-var segments3 = chunks.Segments<T3>();
-var segments4 = chunks.Segments<T4>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+            var reader3 = segments3.GetEnumerator();
+            var reader4 = segments4.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
-var span3 = segments3[i];
-var span4 = segments4[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+                var span3 = reader3.Current;
+                var span4 = reader4.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], in span1[j], in span2[j], in span3[j], in span4[j]);
@@ -1128,21 +1501,29 @@ var span4 = segments4[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5>(ReadOnlyElementForeach<T1, T2, T3, T4, T5> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-var segments3 = chunks.Segments<T3>();
-var segments4 = chunks.Segments<T4>();
-var segments5 = chunks.Segments<T5>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+            var reader3 = segments3.GetEnumerator();
+            var reader4 = segments4.GetEnumerator();
+            var reader5 = segments5.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
-var span3 = segments3[i];
-var span4 = segments4[i];
-var span5 = segments5[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+                var span3 = reader3.Current;
+                var span4 = reader4.Current;
+                var span5 = reader5.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], in span1[j], in span2[j], in span3[j], in span4[j], in span5[j]);
@@ -1156,23 +1537,32 @@ var span5 = segments5[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-var segments3 = chunks.Segments<T3>();
-var segments4 = chunks.Segments<T4>();
-var segments5 = chunks.Segments<T5>();
-var segments6 = chunks.Segments<T6>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+            var reader3 = segments3.GetEnumerator();
+            var reader4 = segments4.GetEnumerator();
+            var reader5 = segments5.GetEnumerator();
+            var reader6 = segments6.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
-var span3 = segments3[i];
-var span4 = segments4[i];
-var span5 = segments5[i];
-var span6 = segments6[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+                var span3 = reader3.Current;
+                var span4 = reader4.Current;
+                var span5 = reader5.Current;
+                var span6 = reader6.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], in span1[j], in span2[j], in span3[j], in span4[j], in span5[j], in span6[j]);
@@ -1186,25 +1576,35 @@ var span6 = segments6[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-var segments3 = chunks.Segments<T3>();
-var segments4 = chunks.Segments<T4>();
-var segments5 = chunks.Segments<T5>();
-var segments6 = chunks.Segments<T6>();
-var segments7 = chunks.Segments<T7>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+            var reader3 = segments3.GetEnumerator();
+            var reader4 = segments4.GetEnumerator();
+            var reader5 = segments5.GetEnumerator();
+            var reader6 = segments6.GetEnumerator();
+            var reader7 = segments7.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
-var span3 = segments3[i];
-var span4 = segments4[i];
-var span5 = segments5[i];
-var span6 = segments6[i];
-var span7 = segments7[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+                var span3 = reader3.Current;
+                var span4 = reader4.Current;
+                var span5 = reader5.Current;
+                var span6 = reader6.Current;
+                var span7 = reader7.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], in span1[j], in span2[j], in span3[j], in span4[j], in span5[j], in span6[j], in span7[j]);
@@ -1218,27 +1618,38 @@ var span7 = segments7[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-var segments3 = chunks.Segments<T3>();
-var segments4 = chunks.Segments<T4>();
-var segments5 = chunks.Segments<T5>();
-var segments6 = chunks.Segments<T6>();
-var segments7 = chunks.Segments<T7>();
-var segments8 = chunks.Segments<T8>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+            var reader3 = segments3.GetEnumerator();
+            var reader4 = segments4.GetEnumerator();
+            var reader5 = segments5.GetEnumerator();
+            var reader6 = segments6.GetEnumerator();
+            var reader7 = segments7.GetEnumerator();
+            var reader8 = segments8.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
-var span3 = segments3[i];
-var span4 = segments4[i];
-var span5 = segments5[i];
-var span6 = segments6[i];
-var span7 = segments7[i];
-var span8 = segments8[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+                var span3 = reader3.Current;
+                var span4 = reader4.Current;
+                var span5 = reader5.Current;
+                var span6 = reader6.Current;
+                var span7 = reader7.Current;
+                var span8 = reader8.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], in span1[j], in span2[j], in span3[j], in span4[j], in span5[j], in span6[j], in span7[j], in span8[j]);
@@ -1252,29 +1663,41 @@ var span8 = segments8[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-var segments3 = chunks.Segments<T3>();
-var segments4 = chunks.Segments<T4>();
-var segments5 = chunks.Segments<T5>();
-var segments6 = chunks.Segments<T6>();
-var segments7 = chunks.Segments<T7>();
-var segments8 = chunks.Segments<T8>();
-var segments9 = chunks.Segments<T9>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+            var reader3 = segments3.GetEnumerator();
+            var reader4 = segments4.GetEnumerator();
+            var reader5 = segments5.GetEnumerator();
+            var reader6 = segments6.GetEnumerator();
+            var reader7 = segments7.GetEnumerator();
+            var reader8 = segments8.GetEnumerator();
+            var reader9 = segments9.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
-var span3 = segments3[i];
-var span4 = segments4[i];
-var span5 = segments5[i];
-var span6 = segments6[i];
-var span7 = segments7[i];
-var span8 = segments8[i];
-var span9 = segments9[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+                var span3 = reader3.Current;
+                var span4 = reader4.Current;
+                var span5 = reader5.Current;
+                var span6 = reader6.Current;
+                var span7 = reader7.Current;
+                var span8 = reader8.Current;
+                var span9 = reader9.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], in span1[j], in span2[j], in span3[j], in span4[j], in span5[j], in span6[j], in span7[j], in span8[j], in span9[j]);
@@ -1288,31 +1711,44 @@ var span9 = segments9[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-var segments3 = chunks.Segments<T3>();
-var segments4 = chunks.Segments<T4>();
-var segments5 = chunks.Segments<T5>();
-var segments6 = chunks.Segments<T6>();
-var segments7 = chunks.Segments<T7>();
-var segments8 = chunks.Segments<T8>();
-var segments9 = chunks.Segments<T9>();
-var segments10 = chunks.Segments<T10>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+            var segments10 = chunks.Segments<T10>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+            var reader3 = segments3.GetEnumerator();
+            var reader4 = segments4.GetEnumerator();
+            var reader5 = segments5.GetEnumerator();
+            var reader6 = segments6.GetEnumerator();
+            var reader7 = segments7.GetEnumerator();
+            var reader8 = segments8.GetEnumerator();
+            var reader9 = segments9.GetEnumerator();
+            var reader10 = segments10.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext() && reader10.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
-var span3 = segments3[i];
-var span4 = segments4[i];
-var span5 = segments5[i];
-var span6 = segments6[i];
-var span7 = segments7[i];
-var span8 = segments8[i];
-var span9 = segments9[i];
-var span10 = segments10[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+                var span3 = reader3.Current;
+                var span4 = reader4.Current;
+                var span5 = reader5.Current;
+                var span6 = reader6.Current;
+                var span7 = reader7.Current;
+                var span8 = reader8.Current;
+                var span9 = reader9.Current;
+                var span10 = reader10.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], in span1[j], in span2[j], in span3[j], in span4[j], in span5[j], in span6[j], in span7[j], in span8[j], in span9[j], in span10[j]);
@@ -1326,33 +1762,47 @@ var span10 = segments10[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-var segments3 = chunks.Segments<T3>();
-var segments4 = chunks.Segments<T4>();
-var segments5 = chunks.Segments<T5>();
-var segments6 = chunks.Segments<T6>();
-var segments7 = chunks.Segments<T7>();
-var segments8 = chunks.Segments<T8>();
-var segments9 = chunks.Segments<T9>();
-var segments10 = chunks.Segments<T10>();
-var segments11 = chunks.Segments<T11>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+            var segments10 = chunks.Segments<T10>();
+            var segments11 = chunks.Segments<T11>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+            var reader3 = segments3.GetEnumerator();
+            var reader4 = segments4.GetEnumerator();
+            var reader5 = segments5.GetEnumerator();
+            var reader6 = segments6.GetEnumerator();
+            var reader7 = segments7.GetEnumerator();
+            var reader8 = segments8.GetEnumerator();
+            var reader9 = segments9.GetEnumerator();
+            var reader10 = segments10.GetEnumerator();
+            var reader11 = segments11.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext() && reader10.MoveNext() && reader11.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
-var span3 = segments3[i];
-var span4 = segments4[i];
-var span5 = segments5[i];
-var span6 = segments6[i];
-var span7 = segments7[i];
-var span8 = segments8[i];
-var span9 = segments9[i];
-var span10 = segments10[i];
-var span11 = segments11[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+                var span3 = reader3.Current;
+                var span4 = reader4.Current;
+                var span5 = reader5.Current;
+                var span6 = reader6.Current;
+                var span7 = reader7.Current;
+                var span8 = reader8.Current;
+                var span9 = reader9.Current;
+                var span10 = reader10.Current;
+                var span11 = reader11.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], in span1[j], in span2[j], in span3[j], in span4[j], in span5[j], in span6[j], in span7[j], in span8[j], in span9[j], in span10[j], in span11[j]);
@@ -1366,35 +1816,50 @@ var span11 = segments11[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-var segments3 = chunks.Segments<T3>();
-var segments4 = chunks.Segments<T4>();
-var segments5 = chunks.Segments<T5>();
-var segments6 = chunks.Segments<T6>();
-var segments7 = chunks.Segments<T7>();
-var segments8 = chunks.Segments<T8>();
-var segments9 = chunks.Segments<T9>();
-var segments10 = chunks.Segments<T10>();
-var segments11 = chunks.Segments<T11>();
-var segments12 = chunks.Segments<T12>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+            var segments10 = chunks.Segments<T10>();
+            var segments11 = chunks.Segments<T11>();
+            var segments12 = chunks.Segments<T12>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+            var reader3 = segments3.GetEnumerator();
+            var reader4 = segments4.GetEnumerator();
+            var reader5 = segments5.GetEnumerator();
+            var reader6 = segments6.GetEnumerator();
+            var reader7 = segments7.GetEnumerator();
+            var reader8 = segments8.GetEnumerator();
+            var reader9 = segments9.GetEnumerator();
+            var reader10 = segments10.GetEnumerator();
+            var reader11 = segments11.GetEnumerator();
+            var reader12 = segments12.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext() && reader10.MoveNext() && reader11.MoveNext() && reader12.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
-var span3 = segments3[i];
-var span4 = segments4[i];
-var span5 = segments5[i];
-var span6 = segments6[i];
-var span7 = segments7[i];
-var span8 = segments8[i];
-var span9 = segments9[i];
-var span10 = segments10[i];
-var span11 = segments11[i];
-var span12 = segments12[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+                var span3 = reader3.Current;
+                var span4 = reader4.Current;
+                var span5 = reader5.Current;
+                var span6 = reader6.Current;
+                var span7 = reader7.Current;
+                var span8 = reader8.Current;
+                var span9 = reader9.Current;
+                var span10 = reader10.Current;
+                var span11 = reader11.Current;
+                var span12 = reader12.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], in span1[j], in span2[j], in span3[j], in span4[j], in span5[j], in span6[j], in span7[j], in span8[j], in span9[j], in span10[j], in span11[j], in span12[j]);
@@ -1408,37 +1873,53 @@ var span12 = segments12[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-var segments3 = chunks.Segments<T3>();
-var segments4 = chunks.Segments<T4>();
-var segments5 = chunks.Segments<T5>();
-var segments6 = chunks.Segments<T6>();
-var segments7 = chunks.Segments<T7>();
-var segments8 = chunks.Segments<T8>();
-var segments9 = chunks.Segments<T9>();
-var segments10 = chunks.Segments<T10>();
-var segments11 = chunks.Segments<T11>();
-var segments12 = chunks.Segments<T12>();
-var segments13 = chunks.Segments<T13>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+            var segments10 = chunks.Segments<T10>();
+            var segments11 = chunks.Segments<T11>();
+            var segments12 = chunks.Segments<T12>();
+            var segments13 = chunks.Segments<T13>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+            var reader3 = segments3.GetEnumerator();
+            var reader4 = segments4.GetEnumerator();
+            var reader5 = segments5.GetEnumerator();
+            var reader6 = segments6.GetEnumerator();
+            var reader7 = segments7.GetEnumerator();
+            var reader8 = segments8.GetEnumerator();
+            var reader9 = segments9.GetEnumerator();
+            var reader10 = segments10.GetEnumerator();
+            var reader11 = segments11.GetEnumerator();
+            var reader12 = segments12.GetEnumerator();
+            var reader13 = segments13.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext() && reader10.MoveNext() && reader11.MoveNext() && reader12.MoveNext() && reader13.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
-var span3 = segments3[i];
-var span4 = segments4[i];
-var span5 = segments5[i];
-var span6 = segments6[i];
-var span7 = segments7[i];
-var span8 = segments8[i];
-var span9 = segments9[i];
-var span10 = segments10[i];
-var span11 = segments11[i];
-var span12 = segments12[i];
-var span13 = segments13[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+                var span3 = reader3.Current;
+                var span4 = reader4.Current;
+                var span5 = reader5.Current;
+                var span6 = reader6.Current;
+                var span7 = reader7.Current;
+                var span8 = reader8.Current;
+                var span9 = reader9.Current;
+                var span10 = reader10.Current;
+                var span11 = reader11.Current;
+                var span12 = reader12.Current;
+                var span13 = reader13.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], in span1[j], in span2[j], in span3[j], in span4[j], in span5[j], in span6[j], in span7[j], in span8[j], in span9[j], in span10[j], in span11[j], in span12[j], in span13[j]);
@@ -1452,39 +1933,56 @@ var span13 = segments13[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-var segments3 = chunks.Segments<T3>();
-var segments4 = chunks.Segments<T4>();
-var segments5 = chunks.Segments<T5>();
-var segments6 = chunks.Segments<T6>();
-var segments7 = chunks.Segments<T7>();
-var segments8 = chunks.Segments<T8>();
-var segments9 = chunks.Segments<T9>();
-var segments10 = chunks.Segments<T10>();
-var segments11 = chunks.Segments<T11>();
-var segments12 = chunks.Segments<T12>();
-var segments13 = chunks.Segments<T13>();
-var segments14 = chunks.Segments<T14>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+            var segments10 = chunks.Segments<T10>();
+            var segments11 = chunks.Segments<T11>();
+            var segments12 = chunks.Segments<T12>();
+            var segments13 = chunks.Segments<T13>();
+            var segments14 = chunks.Segments<T14>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+            var reader3 = segments3.GetEnumerator();
+            var reader4 = segments4.GetEnumerator();
+            var reader5 = segments5.GetEnumerator();
+            var reader6 = segments6.GetEnumerator();
+            var reader7 = segments7.GetEnumerator();
+            var reader8 = segments8.GetEnumerator();
+            var reader9 = segments9.GetEnumerator();
+            var reader10 = segments10.GetEnumerator();
+            var reader11 = segments11.GetEnumerator();
+            var reader12 = segments12.GetEnumerator();
+            var reader13 = segments13.GetEnumerator();
+            var reader14 = segments14.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext() && reader10.MoveNext() && reader11.MoveNext() && reader12.MoveNext() && reader13.MoveNext() && reader14.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
-var span3 = segments3[i];
-var span4 = segments4[i];
-var span5 = segments5[i];
-var span6 = segments6[i];
-var span7 = segments7[i];
-var span8 = segments8[i];
-var span9 = segments9[i];
-var span10 = segments10[i];
-var span11 = segments11[i];
-var span12 = segments12[i];
-var span13 = segments13[i];
-var span14 = segments14[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+                var span3 = reader3.Current;
+                var span4 = reader4.Current;
+                var span5 = reader5.Current;
+                var span6 = reader6.Current;
+                var span7 = reader7.Current;
+                var span8 = reader8.Current;
+                var span9 = reader9.Current;
+                var span10 = reader10.Current;
+                var span11 = reader11.Current;
+                var span12 = reader12.Current;
+                var span13 = reader13.Current;
+                var span14 = reader14.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], in span1[j], in span2[j], in span3[j], in span4[j], in span5[j], in span6[j], in span7[j], in span8[j], in span9[j], in span10[j], in span11[j], in span12[j], in span13[j], in span14[j]);
@@ -1498,41 +1996,59 @@ var span14 = segments14[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-var segments3 = chunks.Segments<T3>();
-var segments4 = chunks.Segments<T4>();
-var segments5 = chunks.Segments<T5>();
-var segments6 = chunks.Segments<T6>();
-var segments7 = chunks.Segments<T7>();
-var segments8 = chunks.Segments<T8>();
-var segments9 = chunks.Segments<T9>();
-var segments10 = chunks.Segments<T10>();
-var segments11 = chunks.Segments<T11>();
-var segments12 = chunks.Segments<T12>();
-var segments13 = chunks.Segments<T13>();
-var segments14 = chunks.Segments<T14>();
-var segments15 = chunks.Segments<T15>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+            var segments10 = chunks.Segments<T10>();
+            var segments11 = chunks.Segments<T11>();
+            var segments12 = chunks.Segments<T12>();
+            var segments13 = chunks.Segments<T13>();
+            var segments14 = chunks.Segments<T14>();
+            var segments15 = chunks.Segments<T15>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+            var reader3 = segments3.GetEnumerator();
+            var reader4 = segments4.GetEnumerator();
+            var reader5 = segments5.GetEnumerator();
+            var reader6 = segments6.GetEnumerator();
+            var reader7 = segments7.GetEnumerator();
+            var reader8 = segments8.GetEnumerator();
+            var reader9 = segments9.GetEnumerator();
+            var reader10 = segments10.GetEnumerator();
+            var reader11 = segments11.GetEnumerator();
+            var reader12 = segments12.GetEnumerator();
+            var reader13 = segments13.GetEnumerator();
+            var reader14 = segments14.GetEnumerator();
+            var reader15 = segments15.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext() && reader10.MoveNext() && reader11.MoveNext() && reader12.MoveNext() && reader13.MoveNext() && reader14.MoveNext() && reader15.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
-var span3 = segments3[i];
-var span4 = segments4[i];
-var span5 = segments5[i];
-var span6 = segments6[i];
-var span7 = segments7[i];
-var span8 = segments8[i];
-var span9 = segments9[i];
-var span10 = segments10[i];
-var span11 = segments11[i];
-var span12 = segments12[i];
-var span13 = segments13[i];
-var span14 = segments14[i];
-var span15 = segments15[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+                var span3 = reader3.Current;
+                var span4 = reader4.Current;
+                var span5 = reader5.Current;
+                var span6 = reader6.Current;
+                var span7 = reader7.Current;
+                var span8 = reader8.Current;
+                var span9 = reader9.Current;
+                var span10 = reader10.Current;
+                var span11 = reader11.Current;
+                var span12 = reader12.Current;
+                var span13 = reader13.Current;
+                var span14 = reader14.Current;
+                var span15 = reader15.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], in span1[j], in span2[j], in span3[j], in span4[j], in span5[j], in span6[j], in span7[j], in span8[j], in span9[j], in span10[j], in span11[j], in span12[j], in span13[j], in span14[j], in span15[j]);
@@ -1546,43 +2062,62 @@ var span15 = segments15[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged where T16 : unmanaged
         {
-            
             var segments0 = chunks.Segments<Entity>();
-            var segments1 = chunks.Segments<T1>();
-var segments2 = chunks.Segments<T2>();
-var segments3 = chunks.Segments<T3>();
-var segments4 = chunks.Segments<T4>();
-var segments5 = chunks.Segments<T5>();
-var segments6 = chunks.Segments<T6>();
-var segments7 = chunks.Segments<T7>();
-var segments8 = chunks.Segments<T8>();
-var segments9 = chunks.Segments<T9>();
-var segments10 = chunks.Segments<T10>();
-var segments11 = chunks.Segments<T11>();
-var segments12 = chunks.Segments<T12>();
-var segments13 = chunks.Segments<T13>();
-var segments14 = chunks.Segments<T14>();
-var segments15 = chunks.Segments<T15>();
-var segments16 = chunks.Segments<T16>();
-            for (var i = 0; i < segments0.Count; i++)
+                        var segments1 = chunks.Segments<T1>();
+            var segments2 = chunks.Segments<T2>();
+            var segments3 = chunks.Segments<T3>();
+            var segments4 = chunks.Segments<T4>();
+            var segments5 = chunks.Segments<T5>();
+            var segments6 = chunks.Segments<T6>();
+            var segments7 = chunks.Segments<T7>();
+            var segments8 = chunks.Segments<T8>();
+            var segments9 = chunks.Segments<T9>();
+            var segments10 = chunks.Segments<T10>();
+            var segments11 = chunks.Segments<T11>();
+            var segments12 = chunks.Segments<T12>();
+            var segments13 = chunks.Segments<T13>();
+            var segments14 = chunks.Segments<T14>();
+            var segments15 = chunks.Segments<T15>();
+            var segments16 = chunks.Segments<T16>();
+
+            var reader0 = segments0.GetEnumerator();
+            var reader1 = segments1.GetEnumerator();
+            var reader2 = segments2.GetEnumerator();
+            var reader3 = segments3.GetEnumerator();
+            var reader4 = segments4.GetEnumerator();
+            var reader5 = segments5.GetEnumerator();
+            var reader6 = segments6.GetEnumerator();
+            var reader7 = segments7.GetEnumerator();
+            var reader8 = segments8.GetEnumerator();
+            var reader9 = segments9.GetEnumerator();
+            var reader10 = segments10.GetEnumerator();
+            var reader11 = segments11.GetEnumerator();
+            var reader12 = segments12.GetEnumerator();
+            var reader13 = segments13.GetEnumerator();
+            var reader14 = segments14.GetEnumerator();
+            var reader15 = segments15.GetEnumerator();
+            var reader16 = segments16.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext() && reader10.MoveNext() && reader11.MoveNext() && reader12.MoveNext() && reader13.MoveNext() && reader14.MoveNext() && reader15.MoveNext() && reader16.MoveNext())
             {
-                var span0 = segments0[i];
-                var span1 = segments1[i];
-var span2 = segments2[i];
-var span3 = segments3[i];
-var span4 = segments4[i];
-var span5 = segments5[i];
-var span6 = segments6[i];
-var span7 = segments7[i];
-var span8 = segments8[i];
-var span9 = segments9[i];
-var span10 = segments10[i];
-var span11 = segments11[i];
-var span12 = segments12[i];
-var span13 = segments13[i];
-var span14 = segments14[i];
-var span15 = segments15[i];
-var span16 = segments16[i];
+                var span0 = reader0.Current;
+                var span1 = reader1.Current;
+                var span2 = reader2.Current;
+                var span3 = reader3.Current;
+                var span4 = reader4.Current;
+                var span5 = reader5.Current;
+                var span6 = reader6.Current;
+                var span7 = reader7.Current;
+                var span8 = reader8.Current;
+                var span9 = reader9.Current;
+                var span10 = reader10.Current;
+                var span11 = reader11.Current;
+                var span12 = reader12.Current;
+                var span13 = reader13.Current;
+                var span14 = reader14.Current;
+                var span15 = reader15.Current;
+                var span16 = reader16.Current;
+
                 for (var j = 0; j < span0.Length; j++)
                 {
                     action(in span0[j], in span1[j], in span2[j], in span3[j], in span4[j], in span5[j], in span6[j], in span7[j], in span8[j], in span9[j], in span10[j], in span11[j], in span12[j], in span13[j], in span14[j], in span15[j], in span16[j]);
@@ -1596,10 +2131,11 @@ var span16 = segments16[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach(ReadOnlySegmentForeach action)
         {
-            var segments = chunks.Segments<Entity>();
-            for (var i = 0; i < segments.Count; i++)
+            var segments = chunks.Segments<Entity>().GetEnumerator();
+
+            while (segments.MoveNext())
             {
-                action(segments[i]);
+                action(segments.Current);
             }
         }
 
@@ -1610,11 +2146,12 @@ var span16 = segments16[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T>(ReadOnlySegmentForeach<T> action) where T : unmanaged
         {
-            var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T>();
-            for (var i = 0; i < segment0.Count; i++)
+            var segment0 = chunks.Segments<Entity>().GetEnumerator();
+            var segment1 = chunks.Segments<T>().GetEnumerator();
+
+            while (segment0.MoveNext() && segment1.MoveNext())
             {
-                action(segment0[i], segment1[i]);
+                action(segment0.Current, segment1.Current);
             }
         }
         /// <summary>
@@ -1624,13 +2161,17 @@ var span16 = segments16[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2>(ReadOnlySegmentForeach<T1, T2> action) where T1 : unmanaged where T2 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i]);
+                action(reader0.Current, reader1.Current, reader2.Current);
             }
         }
         /// <summary>
@@ -1640,14 +2181,19 @@ var segment2 = chunks.Segments<T2>();
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3>(ReadOnlySegmentForeach<T1, T2, T3> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-var segment3 = chunks.Segments<T3>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+            var reader3 = segment3.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i], segment3[i]);
+                action(reader0.Current, reader1.Current, reader2.Current, reader3.Current);
             }
         }
         /// <summary>
@@ -1657,15 +2203,21 @@ var segment3 = chunks.Segments<T3>();
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4>(ReadOnlySegmentForeach<T1, T2, T3, T4> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-var segment3 = chunks.Segments<T3>();
-var segment4 = chunks.Segments<T4>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+            var reader3 = segment3.GetEnumerator();
+            var reader4 = segment4.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i]);
+                action(reader0.Current, reader1.Current, reader2.Current, reader3.Current, reader4.Current);
             }
         }
         /// <summary>
@@ -1675,16 +2227,23 @@ var segment4 = chunks.Segments<T4>();
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-var segment3 = chunks.Segments<T3>();
-var segment4 = chunks.Segments<T4>();
-var segment5 = chunks.Segments<T5>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+            var reader3 = segment3.GetEnumerator();
+            var reader4 = segment4.GetEnumerator();
+            var reader5 = segment5.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i]);
+                action(reader0.Current, reader1.Current, reader2.Current, reader3.Current, reader4.Current, reader5.Current);
             }
         }
         /// <summary>
@@ -1694,17 +2253,25 @@ var segment5 = chunks.Segments<T5>();
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-var segment3 = chunks.Segments<T3>();
-var segment4 = chunks.Segments<T4>();
-var segment5 = chunks.Segments<T5>();
-var segment6 = chunks.Segments<T6>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+            var reader3 = segment3.GetEnumerator();
+            var reader4 = segment4.GetEnumerator();
+            var reader5 = segment5.GetEnumerator();
+            var reader6 = segment6.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i]);
+                action(reader0.Current, reader1.Current, reader2.Current, reader3.Current, reader4.Current, reader5.Current, reader6.Current);
             }
         }
         /// <summary>
@@ -1714,18 +2281,27 @@ var segment6 = chunks.Segments<T6>();
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-var segment3 = chunks.Segments<T3>();
-var segment4 = chunks.Segments<T4>();
-var segment5 = chunks.Segments<T5>();
-var segment6 = chunks.Segments<T6>();
-var segment7 = chunks.Segments<T7>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+            var reader3 = segment3.GetEnumerator();
+            var reader4 = segment4.GetEnumerator();
+            var reader5 = segment5.GetEnumerator();
+            var reader6 = segment6.GetEnumerator();
+            var reader7 = segment7.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i]);
+                action(reader0.Current, reader1.Current, reader2.Current, reader3.Current, reader4.Current, reader5.Current, reader6.Current, reader7.Current);
             }
         }
         /// <summary>
@@ -1735,19 +2311,29 @@ var segment7 = chunks.Segments<T7>();
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-var segment3 = chunks.Segments<T3>();
-var segment4 = chunks.Segments<T4>();
-var segment5 = chunks.Segments<T5>();
-var segment6 = chunks.Segments<T6>();
-var segment7 = chunks.Segments<T7>();
-var segment8 = chunks.Segments<T8>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+            var segment8 = chunks.Segments<T8>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+            var reader3 = segment3.GetEnumerator();
+            var reader4 = segment4.GetEnumerator();
+            var reader5 = segment5.GetEnumerator();
+            var reader6 = segment6.GetEnumerator();
+            var reader7 = segment7.GetEnumerator();
+            var reader8 = segment8.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i]);
+                action(reader0.Current, reader1.Current, reader2.Current, reader3.Current, reader4.Current, reader5.Current, reader6.Current, reader7.Current, reader8.Current);
             }
         }
         /// <summary>
@@ -1757,20 +2343,31 @@ var segment8 = chunks.Segments<T8>();
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-var segment3 = chunks.Segments<T3>();
-var segment4 = chunks.Segments<T4>();
-var segment5 = chunks.Segments<T5>();
-var segment6 = chunks.Segments<T6>();
-var segment7 = chunks.Segments<T7>();
-var segment8 = chunks.Segments<T8>();
-var segment9 = chunks.Segments<T9>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+            var segment8 = chunks.Segments<T8>();
+            var segment9 = chunks.Segments<T9>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+            var reader3 = segment3.GetEnumerator();
+            var reader4 = segment4.GetEnumerator();
+            var reader5 = segment5.GetEnumerator();
+            var reader6 = segment6.GetEnumerator();
+            var reader7 = segment7.GetEnumerator();
+            var reader8 = segment8.GetEnumerator();
+            var reader9 = segment9.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i]);
+                action(reader0.Current, reader1.Current, reader2.Current, reader3.Current, reader4.Current, reader5.Current, reader6.Current, reader7.Current, reader8.Current, reader9.Current);
             }
         }
         /// <summary>
@@ -1780,21 +2377,33 @@ var segment9 = chunks.Segments<T9>();
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-var segment3 = chunks.Segments<T3>();
-var segment4 = chunks.Segments<T4>();
-var segment5 = chunks.Segments<T5>();
-var segment6 = chunks.Segments<T6>();
-var segment7 = chunks.Segments<T7>();
-var segment8 = chunks.Segments<T8>();
-var segment9 = chunks.Segments<T9>();
-var segment10 = chunks.Segments<T10>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+            var segment8 = chunks.Segments<T8>();
+            var segment9 = chunks.Segments<T9>();
+            var segment10 = chunks.Segments<T10>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+            var reader3 = segment3.GetEnumerator();
+            var reader4 = segment4.GetEnumerator();
+            var reader5 = segment5.GetEnumerator();
+            var reader6 = segment6.GetEnumerator();
+            var reader7 = segment7.GetEnumerator();
+            var reader8 = segment8.GetEnumerator();
+            var reader9 = segment9.GetEnumerator();
+            var reader10 = segment10.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext() && reader10.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i], segment10[i]);
+                action(reader0.Current, reader1.Current, reader2.Current, reader3.Current, reader4.Current, reader5.Current, reader6.Current, reader7.Current, reader8.Current, reader9.Current, reader10.Current);
             }
         }
         /// <summary>
@@ -1804,22 +2413,35 @@ var segment10 = chunks.Segments<T10>();
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-var segment3 = chunks.Segments<T3>();
-var segment4 = chunks.Segments<T4>();
-var segment5 = chunks.Segments<T5>();
-var segment6 = chunks.Segments<T6>();
-var segment7 = chunks.Segments<T7>();
-var segment8 = chunks.Segments<T8>();
-var segment9 = chunks.Segments<T9>();
-var segment10 = chunks.Segments<T10>();
-var segment11 = chunks.Segments<T11>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+            var segment8 = chunks.Segments<T8>();
+            var segment9 = chunks.Segments<T9>();
+            var segment10 = chunks.Segments<T10>();
+            var segment11 = chunks.Segments<T11>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+            var reader3 = segment3.GetEnumerator();
+            var reader4 = segment4.GetEnumerator();
+            var reader5 = segment5.GetEnumerator();
+            var reader6 = segment6.GetEnumerator();
+            var reader7 = segment7.GetEnumerator();
+            var reader8 = segment8.GetEnumerator();
+            var reader9 = segment9.GetEnumerator();
+            var reader10 = segment10.GetEnumerator();
+            var reader11 = segment11.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext() && reader10.MoveNext() && reader11.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i], segment10[i], segment11[i]);
+                action(reader0.Current, reader1.Current, reader2.Current, reader3.Current, reader4.Current, reader5.Current, reader6.Current, reader7.Current, reader8.Current, reader9.Current, reader10.Current, reader11.Current);
             }
         }
         /// <summary>
@@ -1829,23 +2451,37 @@ var segment11 = chunks.Segments<T11>();
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-var segment3 = chunks.Segments<T3>();
-var segment4 = chunks.Segments<T4>();
-var segment5 = chunks.Segments<T5>();
-var segment6 = chunks.Segments<T6>();
-var segment7 = chunks.Segments<T7>();
-var segment8 = chunks.Segments<T8>();
-var segment9 = chunks.Segments<T9>();
-var segment10 = chunks.Segments<T10>();
-var segment11 = chunks.Segments<T11>();
-var segment12 = chunks.Segments<T12>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+            var segment8 = chunks.Segments<T8>();
+            var segment9 = chunks.Segments<T9>();
+            var segment10 = chunks.Segments<T10>();
+            var segment11 = chunks.Segments<T11>();
+            var segment12 = chunks.Segments<T12>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+            var reader3 = segment3.GetEnumerator();
+            var reader4 = segment4.GetEnumerator();
+            var reader5 = segment5.GetEnumerator();
+            var reader6 = segment6.GetEnumerator();
+            var reader7 = segment7.GetEnumerator();
+            var reader8 = segment8.GetEnumerator();
+            var reader9 = segment9.GetEnumerator();
+            var reader10 = segment10.GetEnumerator();
+            var reader11 = segment11.GetEnumerator();
+            var reader12 = segment12.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext() && reader10.MoveNext() && reader11.MoveNext() && reader12.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i], segment10[i], segment11[i], segment12[i]);
+                action(reader0.Current, reader1.Current, reader2.Current, reader3.Current, reader4.Current, reader5.Current, reader6.Current, reader7.Current, reader8.Current, reader9.Current, reader10.Current, reader11.Current, reader12.Current);
             }
         }
         /// <summary>
@@ -1855,24 +2491,39 @@ var segment12 = chunks.Segments<T12>();
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-var segment3 = chunks.Segments<T3>();
-var segment4 = chunks.Segments<T4>();
-var segment5 = chunks.Segments<T5>();
-var segment6 = chunks.Segments<T6>();
-var segment7 = chunks.Segments<T7>();
-var segment8 = chunks.Segments<T8>();
-var segment9 = chunks.Segments<T9>();
-var segment10 = chunks.Segments<T10>();
-var segment11 = chunks.Segments<T11>();
-var segment12 = chunks.Segments<T12>();
-var segment13 = chunks.Segments<T13>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+            var segment8 = chunks.Segments<T8>();
+            var segment9 = chunks.Segments<T9>();
+            var segment10 = chunks.Segments<T10>();
+            var segment11 = chunks.Segments<T11>();
+            var segment12 = chunks.Segments<T12>();
+            var segment13 = chunks.Segments<T13>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+            var reader3 = segment3.GetEnumerator();
+            var reader4 = segment4.GetEnumerator();
+            var reader5 = segment5.GetEnumerator();
+            var reader6 = segment6.GetEnumerator();
+            var reader7 = segment7.GetEnumerator();
+            var reader8 = segment8.GetEnumerator();
+            var reader9 = segment9.GetEnumerator();
+            var reader10 = segment10.GetEnumerator();
+            var reader11 = segment11.GetEnumerator();
+            var reader12 = segment12.GetEnumerator();
+            var reader13 = segment13.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext() && reader10.MoveNext() && reader11.MoveNext() && reader12.MoveNext() && reader13.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i], segment10[i], segment11[i], segment12[i], segment13[i]);
+                action(reader0.Current, reader1.Current, reader2.Current, reader3.Current, reader4.Current, reader5.Current, reader6.Current, reader7.Current, reader8.Current, reader9.Current, reader10.Current, reader11.Current, reader12.Current, reader13.Current);
             }
         }
         /// <summary>
@@ -1882,25 +2533,41 @@ var segment13 = chunks.Segments<T13>();
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-var segment3 = chunks.Segments<T3>();
-var segment4 = chunks.Segments<T4>();
-var segment5 = chunks.Segments<T5>();
-var segment6 = chunks.Segments<T6>();
-var segment7 = chunks.Segments<T7>();
-var segment8 = chunks.Segments<T8>();
-var segment9 = chunks.Segments<T9>();
-var segment10 = chunks.Segments<T10>();
-var segment11 = chunks.Segments<T11>();
-var segment12 = chunks.Segments<T12>();
-var segment13 = chunks.Segments<T13>();
-var segment14 = chunks.Segments<T14>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+            var segment8 = chunks.Segments<T8>();
+            var segment9 = chunks.Segments<T9>();
+            var segment10 = chunks.Segments<T10>();
+            var segment11 = chunks.Segments<T11>();
+            var segment12 = chunks.Segments<T12>();
+            var segment13 = chunks.Segments<T13>();
+            var segment14 = chunks.Segments<T14>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+            var reader3 = segment3.GetEnumerator();
+            var reader4 = segment4.GetEnumerator();
+            var reader5 = segment5.GetEnumerator();
+            var reader6 = segment6.GetEnumerator();
+            var reader7 = segment7.GetEnumerator();
+            var reader8 = segment8.GetEnumerator();
+            var reader9 = segment9.GetEnumerator();
+            var reader10 = segment10.GetEnumerator();
+            var reader11 = segment11.GetEnumerator();
+            var reader12 = segment12.GetEnumerator();
+            var reader13 = segment13.GetEnumerator();
+            var reader14 = segment14.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext() && reader10.MoveNext() && reader11.MoveNext() && reader12.MoveNext() && reader13.MoveNext() && reader14.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i], segment10[i], segment11[i], segment12[i], segment13[i], segment14[i]);
+                action(reader0.Current, reader1.Current, reader2.Current, reader3.Current, reader4.Current, reader5.Current, reader6.Current, reader7.Current, reader8.Current, reader9.Current, reader10.Current, reader11.Current, reader12.Current, reader13.Current, reader14.Current);
             }
         }
         /// <summary>
@@ -1910,26 +2577,43 @@ var segment14 = chunks.Segments<T14>();
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-var segment3 = chunks.Segments<T3>();
-var segment4 = chunks.Segments<T4>();
-var segment5 = chunks.Segments<T5>();
-var segment6 = chunks.Segments<T6>();
-var segment7 = chunks.Segments<T7>();
-var segment8 = chunks.Segments<T8>();
-var segment9 = chunks.Segments<T9>();
-var segment10 = chunks.Segments<T10>();
-var segment11 = chunks.Segments<T11>();
-var segment12 = chunks.Segments<T12>();
-var segment13 = chunks.Segments<T13>();
-var segment14 = chunks.Segments<T14>();
-var segment15 = chunks.Segments<T15>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+            var segment8 = chunks.Segments<T8>();
+            var segment9 = chunks.Segments<T9>();
+            var segment10 = chunks.Segments<T10>();
+            var segment11 = chunks.Segments<T11>();
+            var segment12 = chunks.Segments<T12>();
+            var segment13 = chunks.Segments<T13>();
+            var segment14 = chunks.Segments<T14>();
+            var segment15 = chunks.Segments<T15>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+            var reader3 = segment3.GetEnumerator();
+            var reader4 = segment4.GetEnumerator();
+            var reader5 = segment5.GetEnumerator();
+            var reader6 = segment6.GetEnumerator();
+            var reader7 = segment7.GetEnumerator();
+            var reader8 = segment8.GetEnumerator();
+            var reader9 = segment9.GetEnumerator();
+            var reader10 = segment10.GetEnumerator();
+            var reader11 = segment11.GetEnumerator();
+            var reader12 = segment12.GetEnumerator();
+            var reader13 = segment13.GetEnumerator();
+            var reader14 = segment14.GetEnumerator();
+            var reader15 = segment15.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext() && reader10.MoveNext() && reader11.MoveNext() && reader12.MoveNext() && reader13.MoveNext() && reader14.MoveNext() && reader15.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i], segment10[i], segment11[i], segment12[i], segment13[i], segment14[i], segment15[i]);
+                action(reader0.Current, reader1.Current, reader2.Current, reader3.Current, reader4.Current, reader5.Current, reader6.Current, reader7.Current, reader8.Current, reader9.Current, reader10.Current, reader11.Current, reader12.Current, reader13.Current, reader14.Current, reader15.Current);
             }
         }
         /// <summary>
@@ -1939,27 +2623,45 @@ var segment15 = chunks.Segments<T15>();
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged where T16 : unmanaged
         {
-            
             var segment0 = chunks.Segments<Entity>();
-            var segment1 = chunks.Segments<T1>();
-var segment2 = chunks.Segments<T2>();
-var segment3 = chunks.Segments<T3>();
-var segment4 = chunks.Segments<T4>();
-var segment5 = chunks.Segments<T5>();
-var segment6 = chunks.Segments<T6>();
-var segment7 = chunks.Segments<T7>();
-var segment8 = chunks.Segments<T8>();
-var segment9 = chunks.Segments<T9>();
-var segment10 = chunks.Segments<T10>();
-var segment11 = chunks.Segments<T11>();
-var segment12 = chunks.Segments<T12>();
-var segment13 = chunks.Segments<T13>();
-var segment14 = chunks.Segments<T14>();
-var segment15 = chunks.Segments<T15>();
-var segment16 = chunks.Segments<T16>();
-            for (var i = 0; i < segment0.Count; i++)
+                        var segment1 = chunks.Segments<T1>();
+            var segment2 = chunks.Segments<T2>();
+            var segment3 = chunks.Segments<T3>();
+            var segment4 = chunks.Segments<T4>();
+            var segment5 = chunks.Segments<T5>();
+            var segment6 = chunks.Segments<T6>();
+            var segment7 = chunks.Segments<T7>();
+            var segment8 = chunks.Segments<T8>();
+            var segment9 = chunks.Segments<T9>();
+            var segment10 = chunks.Segments<T10>();
+            var segment11 = chunks.Segments<T11>();
+            var segment12 = chunks.Segments<T12>();
+            var segment13 = chunks.Segments<T13>();
+            var segment14 = chunks.Segments<T14>();
+            var segment15 = chunks.Segments<T15>();
+            var segment16 = chunks.Segments<T16>();
+
+            var reader0 = segment0.GetEnumerator();
+            var reader1 = segment1.GetEnumerator();
+            var reader2 = segment2.GetEnumerator();
+            var reader3 = segment3.GetEnumerator();
+            var reader4 = segment4.GetEnumerator();
+            var reader5 = segment5.GetEnumerator();
+            var reader6 = segment6.GetEnumerator();
+            var reader7 = segment7.GetEnumerator();
+            var reader8 = segment8.GetEnumerator();
+            var reader9 = segment9.GetEnumerator();
+            var reader10 = segment10.GetEnumerator();
+            var reader11 = segment11.GetEnumerator();
+            var reader12 = segment12.GetEnumerator();
+            var reader13 = segment13.GetEnumerator();
+            var reader14 = segment14.GetEnumerator();
+            var reader15 = segment15.GetEnumerator();
+            var reader16 = segment16.GetEnumerator();
+
+            while (reader0.MoveNext() && reader1.MoveNext() && reader2.MoveNext() && reader3.MoveNext() && reader4.MoveNext() && reader5.MoveNext() && reader6.MoveNext() && reader7.MoveNext() && reader8.MoveNext() && reader9.MoveNext() && reader10.MoveNext() && reader11.MoveNext() && reader12.MoveNext() && reader13.MoveNext() && reader14.MoveNext() && reader15.MoveNext() && reader16.MoveNext())
             {
-                action(segment0[i], segment1[i], segment2[i], segment3[i], segment4[i], segment5[i], segment6[i], segment7[i], segment8[i], segment9[i], segment10[i], segment11[i], segment12[i], segment13[i], segment14[i], segment15[i], segment16[i]);
+                action(reader0.Current, reader1.Current, reader2.Current, reader3.Current, reader4.Current, reader5.Current, reader6.Current, reader7.Current, reader8.Current, reader9.Current, reader10.Current, reader11.Current, reader12.Current, reader13.Current, reader14.Current, reader15.Current, reader16.Current);
             }
         }
     }

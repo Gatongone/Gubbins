@@ -275,9 +275,9 @@ public sealed class ComponentsOperationsGenerator : ISourceGenerator
                         sb.AppendLine();
                         sb.AppendLine($"{bodyIndent}var segments = components;");
                         sb.AppendLine($"{bodyIndent}var offset = 0;");
-                        sb.AppendLine($"{bodyIndent}for (var i = 0; i < segments.Count; i++)");
+                        sb.AppendLine($"{bodyIndent}foreach (var segment in segments)");
                         sb.AppendLine($"{bodyIndent}{{");
-                        sb.AppendLine($"{bodyIndent}    var view = MemoryMarshal.Cast<{componentTypeName}, {valueTypeName}>(segments[i]);");
+                        sb.AppendLine($"{bodyIndent}    var view = MemoryMarshal.Cast<{componentTypeName}, {valueTypeName}>(segment);");
                         sb.AppendLine($"{bodyIndent}    kernel.{method.Name}({directArguments});");
                         sb.AppendLine($"{bodyIndent}    offset += view.Length;");
                         sb.AppendLine($"{bodyIndent}}}");

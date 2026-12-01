@@ -119,6 +119,10 @@ public class ReadOnlyForeachTests
         var chunks = repository.Query(new ComponentFilter().Include<CompA>());
         var values = chunks.Segments<CompA>();
 
+        var firstSegment = values.From(0);
+        firstSegment.MoveNext();
+        var firstSegmentLength = firstSegment.Current.Length;
+
         ref readonly var first = ref values.Elements[0];
         var firstValue = first.Value;
         var total = 0;
@@ -131,7 +135,7 @@ public class ReadOnlyForeachTests
         {
             Assert.That(values.ElementCount, Is.EqualTo(2));
             Assert.That(values.Count, Is.EqualTo(1));
-            Assert.That(values[0].Length, Is.EqualTo(2));
+            Assert.That(firstSegmentLength, Is.EqualTo(2));
             Assert.That(firstValue, Is.EqualTo(7));
             Assert.That(total, Is.EqualTo(15));
         });

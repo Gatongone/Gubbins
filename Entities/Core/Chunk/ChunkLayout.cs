@@ -90,6 +90,13 @@ public readonly partial struct ChunkLayout
     internal int[] Prefix => m_Snapshot.Prefix;
 
     /// <summary>
+    /// Gets the number of chunks one matched archetype held when the layout was made.
+    /// </summary>
+    /// <param name="archetypeIndex">The index of the archetype in the match.</param>
+    /// <returns>The number of chunks.</returns>
+    internal int ChunkCountOf(int archetypeIndex) => m_Snapshot.Counts[archetypeIndex];
+
+    /// <summary>
     /// Gets the number of chunks in this collection.
     /// </summary>
     /// <remarks>
@@ -173,8 +180,9 @@ public readonly partial struct ChunkLayout
         for (var i = 0; i < archetypes.Count; i++)
         {
             var chunks = archetypes[i].ChunkList;
+            var limit = m_Snapshot.Counts[i];
 
-            for (var j = 0; j < chunks.Count; j++)
+            for (var j = 0; j < limit; j++)
             {
                 if (IsChanged(chunks[j]))
                 {

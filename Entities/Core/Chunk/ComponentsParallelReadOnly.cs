@@ -92,9 +92,8 @@ public static class ComponentsParallelReadOnlyExtensions
             var offset = 0;
             var segments = m_Segments;
 
-            for (var i = 0; i < segments.Count; i++)
+            foreach (var segment in segments)
             {
-                var segment = segments[i];
                 var segmentEnd = offset + segment.Length;
 
                 if (segmentEnd <= start)

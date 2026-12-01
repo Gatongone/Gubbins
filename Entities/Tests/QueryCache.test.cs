@@ -102,11 +102,10 @@ public class QueryCacheTests
         Assert.That(view.Count, Is.GreaterThan(1), "the repository holds more than one chunk");
 
         var expected = new List<int>();
-        var segments = view.Segments<Cached>();
 
-        for (var segment = 0; segment < segments.Count; segment++)
+        foreach (var segment in view.Segments<Cached>())
         {
-            expected.Add(segments[segment][0].Value);
+            expected.Add(segment[0].Value);
         }
 
         for (var i = 10; i < 30; i++)
@@ -114,12 +113,15 @@ public class QueryCacheTests
             repository.Insert(new Cached(i));
         }
 
-        // The first segments still hold the entities they held before the inserts, in the same order.
-        var after = view.Segments<Cached>();
 
-        for (var segment = 0; segment < expected.Count; segment++)
+        // The first segments still hold the entities they held before the inserts, in the same order.
+        var actual = new List<int>();
+
+        foreach (var segment in view.Segments<Cached>())
         {
-            Assert.That(after[segment][0].Value, Is.EqualTo(expected[segment]), "segment {0} is the one it was", segment);
+            actual.Add(segment[0].Value);
         }
+
+        Assert.That(actual, Is.EqualTo(expected), "the segments are the ones they were, in the same order");
     }
 }

@@ -47,13 +47,18 @@ internal sealed class QuerySnapshot
 
         Archetypes = matched;
 
+        // The count per archetype is part of the snapshot: an archetype hands out the chunks it holds now, and a chunk
+        // that appears later belongs to a layout made later, not to this one.
+        var counts = new int[matched.Count];
         var prefix = new int[matched.Count + 1];
 
         for (var i = 0; i < matched.Count; i++)
         {
-            prefix[i + 1] = prefix[i] + matched[i].ChunkList.Count;
+            counts[i] = matched[i].ChunkList.Count;
+            prefix[i + 1] = prefix[i] + counts[i];
         }
 
+        Counts = counts;
         Prefix = prefix;
     }
 
@@ -61,6 +66,11 @@ internal sealed class QuerySnapshot
     /// Gets the matched archetypes, in the order the repository holds them.
     /// </summary>
     internal List<Archetype> Archetypes { get; }
+
+    /// <summary>
+    /// Gets the number of chunks each matched archetype held when the snapshot was taken.
+    /// </summary>
+    internal int[] Counts { get; }
 
     /// <summary>
     /// Gets the number of chunks before each matched archetype, with the total at the end.
@@ -94,8 +104,9 @@ internal sealed class QuerySnapshot
         for (var i = 0; i < Archetypes.Count; i++)
         {
             var chunks = Archetypes[i].ChunkList;
+            var limit = Counts[i];
 
-            for (var j = 0; j < chunks.Count; j++)
+            for (var j = 0; j < limit; j++)
             {
                 if (chunks[j].WrittenVersion > changedSince)
                 {

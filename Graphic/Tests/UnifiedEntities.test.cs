@@ -37,7 +37,7 @@ public sealed unsafe partial class UnifiedAllocatorTests
 
         Assert.That(components.Count, Is.GreaterThan(0), "the query must expose at least one chunk segment");
 
-        var span = components[0];
+        var span = components.First();
         fixed (int* data = span)
         {
             Assert.That(impl.TryGetSegment(data, out var segment), Is.True, "chunk storage must come from the unified arena");
@@ -89,7 +89,7 @@ public sealed unsafe partial class UnifiedAllocatorTests
         var chunks = repository.Command(new ComponentFilter().Include<int>());
         var components = chunks.Segments<int>();
 
-        var span = components[0];
+        var span = components.First();
         fixed (int* data = span)
         {
             impl.Flush(data, (nuint)(span.Length * sizeof(int)));

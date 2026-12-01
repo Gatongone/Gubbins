@@ -148,7 +148,7 @@ public sealed class EntityManyColumnsTests
 
             var chunks = repository.Command(new ComponentFilter().Include<ProbePosition>());
             var column = chunks.Segments<ProbePosition>();
-            var span = column[0];
+            var span = column.First();
 
             Assert.That(span[0].Value, Is.EqualTo(15), "both read columns reached the kernel and the result came back");
             Assert.That(span[ENTITY_COUNT - 1].Value, Is.EqualTo(15));
@@ -190,7 +190,7 @@ public sealed class EntityManyColumnsTests
 
             var chunks = repository.Command(new ComponentFilter().Include<ProbePosition>());
             var column = chunks.Segments<ProbePosition>();
-            var span = column[0];
+            var span = column.First();
 
             Assert.That(span[0].Value, Is.EqualTo(19), "every read column reached the kernel and the result came back");
             Assert.That(span[ENTITY_COUNT - 1].Value, Is.EqualTo(19));
@@ -232,7 +232,7 @@ public sealed class EntityManyColumnsTests
 
             var chunks = repository.Command(new ComponentFilter().Include<ProbePosition>());
             var column = chunks.Segments<ProbePosition>();
-            var span = column[0];
+            var span = column.First();
 
             Assert.That(span[0].Value, Is.EqualTo(16), "the value every element is computed with reached the kernel");
             Assert.That(span[ENTITY_COUNT - 1].Value, Is.EqualTo(16));

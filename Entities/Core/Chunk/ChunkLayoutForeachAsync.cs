@@ -229,6 +229,9 @@ public static class ChunkLayoutForeachAsync
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -236,9 +239,14 @@ public static class ChunkLayoutForeachAsync
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
+                if (!cursor0.MoveNext())
+                {
+                    return;
+                }
 
+                var entities = cursor0.Current;
+
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i]);
@@ -314,6 +322,9 @@ public static class ChunkLayoutForeachAsync
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -321,9 +332,14 @@ public static class ChunkLayoutForeachAsync
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], ref component1[i]);
@@ -402,6 +418,10 @@ public static class ChunkLayoutForeachAsync
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -409,10 +429,15 @@ public static class ChunkLayoutForeachAsync
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], ref component1[i], ref component2[i]);
@@ -495,6 +520,11 @@ public static class ChunkLayoutForeachAsync
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+            var cursor3 = m_Segments3.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -502,11 +532,16 @@ public static class ChunkLayoutForeachAsync
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
-                var component3 = m_Segments3[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext() || !cursor3.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var component3 = cursor3.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], ref component1[i], ref component2[i], ref component3[i]);
@@ -593,6 +628,12 @@ public static class ChunkLayoutForeachAsync
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+            var cursor3 = m_Segments3.From(start);
+            var cursor4 = m_Segments4.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -600,12 +641,17 @@ public static class ChunkLayoutForeachAsync
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
-                var component3 = m_Segments3[index];
-                var component4 = m_Segments4[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext() || !cursor3.MoveNext() || !cursor4.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var component3 = cursor3.Current;
+                var component4 = cursor4.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], ref component1[i], ref component2[i], ref component3[i], ref component4[i]);
@@ -696,6 +742,13 @@ public static class ChunkLayoutForeachAsync
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+            var cursor3 = m_Segments3.From(start);
+            var cursor4 = m_Segments4.From(start);
+            var cursor5 = m_Segments5.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -703,13 +756,18 @@ public static class ChunkLayoutForeachAsync
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
-                var component3 = m_Segments3[index];
-                var component4 = m_Segments4[index];
-                var component5 = m_Segments5[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext() || !cursor3.MoveNext() || !cursor4.MoveNext() || !cursor5.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var component3 = cursor3.Current;
+                var component4 = cursor4.Current;
+                var component5 = cursor5.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], ref component1[i], ref component2[i], ref component3[i], ref component4[i], ref component5[i]);
@@ -804,6 +862,14 @@ public static class ChunkLayoutForeachAsync
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+            var cursor3 = m_Segments3.From(start);
+            var cursor4 = m_Segments4.From(start);
+            var cursor5 = m_Segments5.From(start);
+            var cursor6 = m_Segments6.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -811,14 +877,19 @@ public static class ChunkLayoutForeachAsync
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
-                var component3 = m_Segments3[index];
-                var component4 = m_Segments4[index];
-                var component5 = m_Segments5[index];
-                var component6 = m_Segments6[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext() || !cursor3.MoveNext() || !cursor4.MoveNext() || !cursor5.MoveNext() || !cursor6.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var component3 = cursor3.Current;
+                var component4 = cursor4.Current;
+                var component5 = cursor5.Current;
+                var component6 = cursor6.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], ref component1[i], ref component2[i], ref component3[i], ref component4[i], ref component5[i], ref component6[i]);
@@ -917,6 +988,15 @@ public static class ChunkLayoutForeachAsync
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+            var cursor3 = m_Segments3.From(start);
+            var cursor4 = m_Segments4.From(start);
+            var cursor5 = m_Segments5.From(start);
+            var cursor6 = m_Segments6.From(start);
+            var cursor7 = m_Segments7.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -924,15 +1004,20 @@ public static class ChunkLayoutForeachAsync
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
-                var component3 = m_Segments3[index];
-                var component4 = m_Segments4[index];
-                var component5 = m_Segments5[index];
-                var component6 = m_Segments6[index];
-                var component7 = m_Segments7[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext() || !cursor3.MoveNext() || !cursor4.MoveNext() || !cursor5.MoveNext() || !cursor6.MoveNext() || !cursor7.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var component3 = cursor3.Current;
+                var component4 = cursor4.Current;
+                var component5 = cursor5.Current;
+                var component6 = cursor6.Current;
+                var component7 = cursor7.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], ref component1[i], ref component2[i], ref component3[i], ref component4[i], ref component5[i], ref component6[i], ref component7[i]);
@@ -1035,6 +1120,16 @@ public static class ChunkLayoutForeachAsync
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+            var cursor3 = m_Segments3.From(start);
+            var cursor4 = m_Segments4.From(start);
+            var cursor5 = m_Segments5.From(start);
+            var cursor6 = m_Segments6.From(start);
+            var cursor7 = m_Segments7.From(start);
+            var cursor8 = m_Segments8.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -1042,16 +1137,21 @@ public static class ChunkLayoutForeachAsync
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
-                var component3 = m_Segments3[index];
-                var component4 = m_Segments4[index];
-                var component5 = m_Segments5[index];
-                var component6 = m_Segments6[index];
-                var component7 = m_Segments7[index];
-                var component8 = m_Segments8[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext() || !cursor3.MoveNext() || !cursor4.MoveNext() || !cursor5.MoveNext() || !cursor6.MoveNext() || !cursor7.MoveNext() || !cursor8.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var component3 = cursor3.Current;
+                var component4 = cursor4.Current;
+                var component5 = cursor5.Current;
+                var component6 = cursor6.Current;
+                var component7 = cursor7.Current;
+                var component8 = cursor8.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], ref component1[i], ref component2[i], ref component3[i], ref component4[i], ref component5[i], ref component6[i], ref component7[i], ref component8[i]);
@@ -1158,6 +1258,17 @@ public static class ChunkLayoutForeachAsync
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+            var cursor3 = m_Segments3.From(start);
+            var cursor4 = m_Segments4.From(start);
+            var cursor5 = m_Segments5.From(start);
+            var cursor6 = m_Segments6.From(start);
+            var cursor7 = m_Segments7.From(start);
+            var cursor8 = m_Segments8.From(start);
+            var cursor9 = m_Segments9.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -1165,17 +1276,22 @@ public static class ChunkLayoutForeachAsync
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
-                var component3 = m_Segments3[index];
-                var component4 = m_Segments4[index];
-                var component5 = m_Segments5[index];
-                var component6 = m_Segments6[index];
-                var component7 = m_Segments7[index];
-                var component8 = m_Segments8[index];
-                var component9 = m_Segments9[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext() || !cursor3.MoveNext() || !cursor4.MoveNext() || !cursor5.MoveNext() || !cursor6.MoveNext() || !cursor7.MoveNext() || !cursor8.MoveNext() || !cursor9.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var component3 = cursor3.Current;
+                var component4 = cursor4.Current;
+                var component5 = cursor5.Current;
+                var component6 = cursor6.Current;
+                var component7 = cursor7.Current;
+                var component8 = cursor8.Current;
+                var component9 = cursor9.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], ref component1[i], ref component2[i], ref component3[i], ref component4[i], ref component5[i], ref component6[i], ref component7[i], ref component8[i], ref component9[i]);
@@ -1286,6 +1402,18 @@ public static class ChunkLayoutForeachAsync
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+            var cursor3 = m_Segments3.From(start);
+            var cursor4 = m_Segments4.From(start);
+            var cursor5 = m_Segments5.From(start);
+            var cursor6 = m_Segments6.From(start);
+            var cursor7 = m_Segments7.From(start);
+            var cursor8 = m_Segments8.From(start);
+            var cursor9 = m_Segments9.From(start);
+            var cursor10 = m_Segments10.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -1293,18 +1421,23 @@ public static class ChunkLayoutForeachAsync
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
-                var component3 = m_Segments3[index];
-                var component4 = m_Segments4[index];
-                var component5 = m_Segments5[index];
-                var component6 = m_Segments6[index];
-                var component7 = m_Segments7[index];
-                var component8 = m_Segments8[index];
-                var component9 = m_Segments9[index];
-                var component10 = m_Segments10[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext() || !cursor3.MoveNext() || !cursor4.MoveNext() || !cursor5.MoveNext() || !cursor6.MoveNext() || !cursor7.MoveNext() || !cursor8.MoveNext() || !cursor9.MoveNext() || !cursor10.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var component3 = cursor3.Current;
+                var component4 = cursor4.Current;
+                var component5 = cursor5.Current;
+                var component6 = cursor6.Current;
+                var component7 = cursor7.Current;
+                var component8 = cursor8.Current;
+                var component9 = cursor9.Current;
+                var component10 = cursor10.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], ref component1[i], ref component2[i], ref component3[i], ref component4[i], ref component5[i], ref component6[i], ref component7[i], ref component8[i], ref component9[i], ref component10[i]);
@@ -1419,6 +1552,19 @@ public static class ChunkLayoutForeachAsync
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+            var cursor3 = m_Segments3.From(start);
+            var cursor4 = m_Segments4.From(start);
+            var cursor5 = m_Segments5.From(start);
+            var cursor6 = m_Segments6.From(start);
+            var cursor7 = m_Segments7.From(start);
+            var cursor8 = m_Segments8.From(start);
+            var cursor9 = m_Segments9.From(start);
+            var cursor10 = m_Segments10.From(start);
+            var cursor11 = m_Segments11.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -1426,19 +1572,24 @@ public static class ChunkLayoutForeachAsync
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
-                var component3 = m_Segments3[index];
-                var component4 = m_Segments4[index];
-                var component5 = m_Segments5[index];
-                var component6 = m_Segments6[index];
-                var component7 = m_Segments7[index];
-                var component8 = m_Segments8[index];
-                var component9 = m_Segments9[index];
-                var component10 = m_Segments10[index];
-                var component11 = m_Segments11[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext() || !cursor3.MoveNext() || !cursor4.MoveNext() || !cursor5.MoveNext() || !cursor6.MoveNext() || !cursor7.MoveNext() || !cursor8.MoveNext() || !cursor9.MoveNext() || !cursor10.MoveNext() || !cursor11.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var component3 = cursor3.Current;
+                var component4 = cursor4.Current;
+                var component5 = cursor5.Current;
+                var component6 = cursor6.Current;
+                var component7 = cursor7.Current;
+                var component8 = cursor8.Current;
+                var component9 = cursor9.Current;
+                var component10 = cursor10.Current;
+                var component11 = cursor11.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], ref component1[i], ref component2[i], ref component3[i], ref component4[i], ref component5[i], ref component6[i], ref component7[i], ref component8[i], ref component9[i], ref component10[i], ref component11[i]);
@@ -1557,6 +1708,20 @@ public static class ChunkLayoutForeachAsync
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+            var cursor3 = m_Segments3.From(start);
+            var cursor4 = m_Segments4.From(start);
+            var cursor5 = m_Segments5.From(start);
+            var cursor6 = m_Segments6.From(start);
+            var cursor7 = m_Segments7.From(start);
+            var cursor8 = m_Segments8.From(start);
+            var cursor9 = m_Segments9.From(start);
+            var cursor10 = m_Segments10.From(start);
+            var cursor11 = m_Segments11.From(start);
+            var cursor12 = m_Segments12.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -1564,20 +1729,25 @@ public static class ChunkLayoutForeachAsync
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
-                var component3 = m_Segments3[index];
-                var component4 = m_Segments4[index];
-                var component5 = m_Segments5[index];
-                var component6 = m_Segments6[index];
-                var component7 = m_Segments7[index];
-                var component8 = m_Segments8[index];
-                var component9 = m_Segments9[index];
-                var component10 = m_Segments10[index];
-                var component11 = m_Segments11[index];
-                var component12 = m_Segments12[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext() || !cursor3.MoveNext() || !cursor4.MoveNext() || !cursor5.MoveNext() || !cursor6.MoveNext() || !cursor7.MoveNext() || !cursor8.MoveNext() || !cursor9.MoveNext() || !cursor10.MoveNext() || !cursor11.MoveNext() || !cursor12.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var component3 = cursor3.Current;
+                var component4 = cursor4.Current;
+                var component5 = cursor5.Current;
+                var component6 = cursor6.Current;
+                var component7 = cursor7.Current;
+                var component8 = cursor8.Current;
+                var component9 = cursor9.Current;
+                var component10 = cursor10.Current;
+                var component11 = cursor11.Current;
+                var component12 = cursor12.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], ref component1[i], ref component2[i], ref component3[i], ref component4[i], ref component5[i], ref component6[i], ref component7[i], ref component8[i], ref component9[i], ref component10[i], ref component11[i], ref component12[i]);
@@ -1700,6 +1870,21 @@ public static class ChunkLayoutForeachAsync
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+            var cursor3 = m_Segments3.From(start);
+            var cursor4 = m_Segments4.From(start);
+            var cursor5 = m_Segments5.From(start);
+            var cursor6 = m_Segments6.From(start);
+            var cursor7 = m_Segments7.From(start);
+            var cursor8 = m_Segments8.From(start);
+            var cursor9 = m_Segments9.From(start);
+            var cursor10 = m_Segments10.From(start);
+            var cursor11 = m_Segments11.From(start);
+            var cursor12 = m_Segments12.From(start);
+            var cursor13 = m_Segments13.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -1707,21 +1892,26 @@ public static class ChunkLayoutForeachAsync
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
-                var component3 = m_Segments3[index];
-                var component4 = m_Segments4[index];
-                var component5 = m_Segments5[index];
-                var component6 = m_Segments6[index];
-                var component7 = m_Segments7[index];
-                var component8 = m_Segments8[index];
-                var component9 = m_Segments9[index];
-                var component10 = m_Segments10[index];
-                var component11 = m_Segments11[index];
-                var component12 = m_Segments12[index];
-                var component13 = m_Segments13[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext() || !cursor3.MoveNext() || !cursor4.MoveNext() || !cursor5.MoveNext() || !cursor6.MoveNext() || !cursor7.MoveNext() || !cursor8.MoveNext() || !cursor9.MoveNext() || !cursor10.MoveNext() || !cursor11.MoveNext() || !cursor12.MoveNext() || !cursor13.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var component3 = cursor3.Current;
+                var component4 = cursor4.Current;
+                var component5 = cursor5.Current;
+                var component6 = cursor6.Current;
+                var component7 = cursor7.Current;
+                var component8 = cursor8.Current;
+                var component9 = cursor9.Current;
+                var component10 = cursor10.Current;
+                var component11 = cursor11.Current;
+                var component12 = cursor12.Current;
+                var component13 = cursor13.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], ref component1[i], ref component2[i], ref component3[i], ref component4[i], ref component5[i], ref component6[i], ref component7[i], ref component8[i], ref component9[i], ref component10[i], ref component11[i], ref component12[i], ref component13[i]);
@@ -1848,6 +2038,22 @@ public static class ChunkLayoutForeachAsync
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+            var cursor3 = m_Segments3.From(start);
+            var cursor4 = m_Segments4.From(start);
+            var cursor5 = m_Segments5.From(start);
+            var cursor6 = m_Segments6.From(start);
+            var cursor7 = m_Segments7.From(start);
+            var cursor8 = m_Segments8.From(start);
+            var cursor9 = m_Segments9.From(start);
+            var cursor10 = m_Segments10.From(start);
+            var cursor11 = m_Segments11.From(start);
+            var cursor12 = m_Segments12.From(start);
+            var cursor13 = m_Segments13.From(start);
+            var cursor14 = m_Segments14.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -1855,22 +2061,27 @@ public static class ChunkLayoutForeachAsync
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
-                var component3 = m_Segments3[index];
-                var component4 = m_Segments4[index];
-                var component5 = m_Segments5[index];
-                var component6 = m_Segments6[index];
-                var component7 = m_Segments7[index];
-                var component8 = m_Segments8[index];
-                var component9 = m_Segments9[index];
-                var component10 = m_Segments10[index];
-                var component11 = m_Segments11[index];
-                var component12 = m_Segments12[index];
-                var component13 = m_Segments13[index];
-                var component14 = m_Segments14[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext() || !cursor3.MoveNext() || !cursor4.MoveNext() || !cursor5.MoveNext() || !cursor6.MoveNext() || !cursor7.MoveNext() || !cursor8.MoveNext() || !cursor9.MoveNext() || !cursor10.MoveNext() || !cursor11.MoveNext() || !cursor12.MoveNext() || !cursor13.MoveNext() || !cursor14.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var component3 = cursor3.Current;
+                var component4 = cursor4.Current;
+                var component5 = cursor5.Current;
+                var component6 = cursor6.Current;
+                var component7 = cursor7.Current;
+                var component8 = cursor8.Current;
+                var component9 = cursor9.Current;
+                var component10 = cursor10.Current;
+                var component11 = cursor11.Current;
+                var component12 = cursor12.Current;
+                var component13 = cursor13.Current;
+                var component14 = cursor14.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], ref component1[i], ref component2[i], ref component3[i], ref component4[i], ref component5[i], ref component6[i], ref component7[i], ref component8[i], ref component9[i], ref component10[i], ref component11[i], ref component12[i], ref component13[i], ref component14[i]);
@@ -2001,6 +2212,23 @@ public static class ChunkLayoutForeachAsync
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+            var cursor3 = m_Segments3.From(start);
+            var cursor4 = m_Segments4.From(start);
+            var cursor5 = m_Segments5.From(start);
+            var cursor6 = m_Segments6.From(start);
+            var cursor7 = m_Segments7.From(start);
+            var cursor8 = m_Segments8.From(start);
+            var cursor9 = m_Segments9.From(start);
+            var cursor10 = m_Segments10.From(start);
+            var cursor11 = m_Segments11.From(start);
+            var cursor12 = m_Segments12.From(start);
+            var cursor13 = m_Segments13.From(start);
+            var cursor14 = m_Segments14.From(start);
+            var cursor15 = m_Segments15.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -2008,23 +2236,28 @@ public static class ChunkLayoutForeachAsync
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
-                var component3 = m_Segments3[index];
-                var component4 = m_Segments4[index];
-                var component5 = m_Segments5[index];
-                var component6 = m_Segments6[index];
-                var component7 = m_Segments7[index];
-                var component8 = m_Segments8[index];
-                var component9 = m_Segments9[index];
-                var component10 = m_Segments10[index];
-                var component11 = m_Segments11[index];
-                var component12 = m_Segments12[index];
-                var component13 = m_Segments13[index];
-                var component14 = m_Segments14[index];
-                var component15 = m_Segments15[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext() || !cursor3.MoveNext() || !cursor4.MoveNext() || !cursor5.MoveNext() || !cursor6.MoveNext() || !cursor7.MoveNext() || !cursor8.MoveNext() || !cursor9.MoveNext() || !cursor10.MoveNext() || !cursor11.MoveNext() || !cursor12.MoveNext() || !cursor13.MoveNext() || !cursor14.MoveNext() || !cursor15.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var component3 = cursor3.Current;
+                var component4 = cursor4.Current;
+                var component5 = cursor5.Current;
+                var component6 = cursor6.Current;
+                var component7 = cursor7.Current;
+                var component8 = cursor8.Current;
+                var component9 = cursor9.Current;
+                var component10 = cursor10.Current;
+                var component11 = cursor11.Current;
+                var component12 = cursor12.Current;
+                var component13 = cursor13.Current;
+                var component14 = cursor14.Current;
+                var component15 = cursor15.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], ref component1[i], ref component2[i], ref component3[i], ref component4[i], ref component5[i], ref component6[i], ref component7[i], ref component8[i], ref component9[i], ref component10[i], ref component11[i], ref component12[i], ref component13[i], ref component14[i], ref component15[i]);
@@ -2159,6 +2392,24 @@ public static class ChunkLayoutForeachAsync
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+            var cursor3 = m_Segments3.From(start);
+            var cursor4 = m_Segments4.From(start);
+            var cursor5 = m_Segments5.From(start);
+            var cursor6 = m_Segments6.From(start);
+            var cursor7 = m_Segments7.From(start);
+            var cursor8 = m_Segments8.From(start);
+            var cursor9 = m_Segments9.From(start);
+            var cursor10 = m_Segments10.From(start);
+            var cursor11 = m_Segments11.From(start);
+            var cursor12 = m_Segments12.From(start);
+            var cursor13 = m_Segments13.From(start);
+            var cursor14 = m_Segments14.From(start);
+            var cursor15 = m_Segments15.From(start);
+            var cursor16 = m_Segments16.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -2166,24 +2417,29 @@ public static class ChunkLayoutForeachAsync
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
-                var component3 = m_Segments3[index];
-                var component4 = m_Segments4[index];
-                var component5 = m_Segments5[index];
-                var component6 = m_Segments6[index];
-                var component7 = m_Segments7[index];
-                var component8 = m_Segments8[index];
-                var component9 = m_Segments9[index];
-                var component10 = m_Segments10[index];
-                var component11 = m_Segments11[index];
-                var component12 = m_Segments12[index];
-                var component13 = m_Segments13[index];
-                var component14 = m_Segments14[index];
-                var component15 = m_Segments15[index];
-                var component16 = m_Segments16[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext() || !cursor3.MoveNext() || !cursor4.MoveNext() || !cursor5.MoveNext() || !cursor6.MoveNext() || !cursor7.MoveNext() || !cursor8.MoveNext() || !cursor9.MoveNext() || !cursor10.MoveNext() || !cursor11.MoveNext() || !cursor12.MoveNext() || !cursor13.MoveNext() || !cursor14.MoveNext() || !cursor15.MoveNext() || !cursor16.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var component3 = cursor3.Current;
+                var component4 = cursor4.Current;
+                var component5 = cursor5.Current;
+                var component6 = cursor6.Current;
+                var component7 = cursor7.Current;
+                var component8 = cursor8.Current;
+                var component9 = cursor9.Current;
+                var component10 = cursor10.Current;
+                var component11 = cursor11.Current;
+                var component12 = cursor12.Current;
+                var component13 = cursor13.Current;
+                var component14 = cursor14.Current;
+                var component15 = cursor15.Current;
+                var component16 = cursor16.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], ref component1[i], ref component2[i], ref component3[i], ref component4[i], ref component5[i], ref component6[i], ref component7[i], ref component8[i], ref component9[i], ref component10[i], ref component11[i], ref component12[i], ref component13[i], ref component14[i], ref component15[i], ref component16[i]);
@@ -2452,6 +2708,9 @@ public static class ChunkLayoutForeachAsyncReadOnly
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -2459,9 +2718,14 @@ public static class ChunkLayoutForeachAsyncReadOnly
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
+                if (!cursor0.MoveNext())
+                {
+                    return;
+                }
 
+                var entities = cursor0.Current;
+
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i]);
@@ -2537,6 +2801,9 @@ public static class ChunkLayoutForeachAsyncReadOnly
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -2544,9 +2811,14 @@ public static class ChunkLayoutForeachAsyncReadOnly
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], in component1[i]);
@@ -2625,6 +2897,10 @@ public static class ChunkLayoutForeachAsyncReadOnly
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -2632,10 +2908,15 @@ public static class ChunkLayoutForeachAsyncReadOnly
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], in component1[i], in component2[i]);
@@ -2718,6 +2999,11 @@ public static class ChunkLayoutForeachAsyncReadOnly
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+            var cursor3 = m_Segments3.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -2725,11 +3011,16 @@ public static class ChunkLayoutForeachAsyncReadOnly
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
-                var component3 = m_Segments3[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext() || !cursor3.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var component3 = cursor3.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], in component1[i], in component2[i], in component3[i]);
@@ -2816,6 +3107,12 @@ public static class ChunkLayoutForeachAsyncReadOnly
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+            var cursor3 = m_Segments3.From(start);
+            var cursor4 = m_Segments4.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -2823,12 +3120,17 @@ public static class ChunkLayoutForeachAsyncReadOnly
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
-                var component3 = m_Segments3[index];
-                var component4 = m_Segments4[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext() || !cursor3.MoveNext() || !cursor4.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var component3 = cursor3.Current;
+                var component4 = cursor4.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], in component1[i], in component2[i], in component3[i], in component4[i]);
@@ -2919,6 +3221,13 @@ public static class ChunkLayoutForeachAsyncReadOnly
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+            var cursor3 = m_Segments3.From(start);
+            var cursor4 = m_Segments4.From(start);
+            var cursor5 = m_Segments5.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -2926,13 +3235,18 @@ public static class ChunkLayoutForeachAsyncReadOnly
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
-                var component3 = m_Segments3[index];
-                var component4 = m_Segments4[index];
-                var component5 = m_Segments5[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext() || !cursor3.MoveNext() || !cursor4.MoveNext() || !cursor5.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var component3 = cursor3.Current;
+                var component4 = cursor4.Current;
+                var component5 = cursor5.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], in component1[i], in component2[i], in component3[i], in component4[i], in component5[i]);
@@ -3027,6 +3341,14 @@ public static class ChunkLayoutForeachAsyncReadOnly
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+            var cursor3 = m_Segments3.From(start);
+            var cursor4 = m_Segments4.From(start);
+            var cursor5 = m_Segments5.From(start);
+            var cursor6 = m_Segments6.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -3034,14 +3356,19 @@ public static class ChunkLayoutForeachAsyncReadOnly
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
-                var component3 = m_Segments3[index];
-                var component4 = m_Segments4[index];
-                var component5 = m_Segments5[index];
-                var component6 = m_Segments6[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext() || !cursor3.MoveNext() || !cursor4.MoveNext() || !cursor5.MoveNext() || !cursor6.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var component3 = cursor3.Current;
+                var component4 = cursor4.Current;
+                var component5 = cursor5.Current;
+                var component6 = cursor6.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], in component1[i], in component2[i], in component3[i], in component4[i], in component5[i], in component6[i]);
@@ -3140,6 +3467,15 @@ public static class ChunkLayoutForeachAsyncReadOnly
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+            var cursor3 = m_Segments3.From(start);
+            var cursor4 = m_Segments4.From(start);
+            var cursor5 = m_Segments5.From(start);
+            var cursor6 = m_Segments6.From(start);
+            var cursor7 = m_Segments7.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -3147,15 +3483,20 @@ public static class ChunkLayoutForeachAsyncReadOnly
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
-                var component3 = m_Segments3[index];
-                var component4 = m_Segments4[index];
-                var component5 = m_Segments5[index];
-                var component6 = m_Segments6[index];
-                var component7 = m_Segments7[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext() || !cursor3.MoveNext() || !cursor4.MoveNext() || !cursor5.MoveNext() || !cursor6.MoveNext() || !cursor7.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var component3 = cursor3.Current;
+                var component4 = cursor4.Current;
+                var component5 = cursor5.Current;
+                var component6 = cursor6.Current;
+                var component7 = cursor7.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], in component1[i], in component2[i], in component3[i], in component4[i], in component5[i], in component6[i], in component7[i]);
@@ -3258,6 +3599,16 @@ public static class ChunkLayoutForeachAsyncReadOnly
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+            var cursor3 = m_Segments3.From(start);
+            var cursor4 = m_Segments4.From(start);
+            var cursor5 = m_Segments5.From(start);
+            var cursor6 = m_Segments6.From(start);
+            var cursor7 = m_Segments7.From(start);
+            var cursor8 = m_Segments8.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -3265,16 +3616,21 @@ public static class ChunkLayoutForeachAsyncReadOnly
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
-                var component3 = m_Segments3[index];
-                var component4 = m_Segments4[index];
-                var component5 = m_Segments5[index];
-                var component6 = m_Segments6[index];
-                var component7 = m_Segments7[index];
-                var component8 = m_Segments8[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext() || !cursor3.MoveNext() || !cursor4.MoveNext() || !cursor5.MoveNext() || !cursor6.MoveNext() || !cursor7.MoveNext() || !cursor8.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var component3 = cursor3.Current;
+                var component4 = cursor4.Current;
+                var component5 = cursor5.Current;
+                var component6 = cursor6.Current;
+                var component7 = cursor7.Current;
+                var component8 = cursor8.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], in component1[i], in component2[i], in component3[i], in component4[i], in component5[i], in component6[i], in component7[i], in component8[i]);
@@ -3381,6 +3737,17 @@ public static class ChunkLayoutForeachAsyncReadOnly
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+            var cursor3 = m_Segments3.From(start);
+            var cursor4 = m_Segments4.From(start);
+            var cursor5 = m_Segments5.From(start);
+            var cursor6 = m_Segments6.From(start);
+            var cursor7 = m_Segments7.From(start);
+            var cursor8 = m_Segments8.From(start);
+            var cursor9 = m_Segments9.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -3388,17 +3755,22 @@ public static class ChunkLayoutForeachAsyncReadOnly
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
-                var component3 = m_Segments3[index];
-                var component4 = m_Segments4[index];
-                var component5 = m_Segments5[index];
-                var component6 = m_Segments6[index];
-                var component7 = m_Segments7[index];
-                var component8 = m_Segments8[index];
-                var component9 = m_Segments9[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext() || !cursor3.MoveNext() || !cursor4.MoveNext() || !cursor5.MoveNext() || !cursor6.MoveNext() || !cursor7.MoveNext() || !cursor8.MoveNext() || !cursor9.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var component3 = cursor3.Current;
+                var component4 = cursor4.Current;
+                var component5 = cursor5.Current;
+                var component6 = cursor6.Current;
+                var component7 = cursor7.Current;
+                var component8 = cursor8.Current;
+                var component9 = cursor9.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], in component1[i], in component2[i], in component3[i], in component4[i], in component5[i], in component6[i], in component7[i], in component8[i], in component9[i]);
@@ -3509,6 +3881,18 @@ public static class ChunkLayoutForeachAsyncReadOnly
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+            var cursor3 = m_Segments3.From(start);
+            var cursor4 = m_Segments4.From(start);
+            var cursor5 = m_Segments5.From(start);
+            var cursor6 = m_Segments6.From(start);
+            var cursor7 = m_Segments7.From(start);
+            var cursor8 = m_Segments8.From(start);
+            var cursor9 = m_Segments9.From(start);
+            var cursor10 = m_Segments10.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -3516,18 +3900,23 @@ public static class ChunkLayoutForeachAsyncReadOnly
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
-                var component3 = m_Segments3[index];
-                var component4 = m_Segments4[index];
-                var component5 = m_Segments5[index];
-                var component6 = m_Segments6[index];
-                var component7 = m_Segments7[index];
-                var component8 = m_Segments8[index];
-                var component9 = m_Segments9[index];
-                var component10 = m_Segments10[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext() || !cursor3.MoveNext() || !cursor4.MoveNext() || !cursor5.MoveNext() || !cursor6.MoveNext() || !cursor7.MoveNext() || !cursor8.MoveNext() || !cursor9.MoveNext() || !cursor10.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var component3 = cursor3.Current;
+                var component4 = cursor4.Current;
+                var component5 = cursor5.Current;
+                var component6 = cursor6.Current;
+                var component7 = cursor7.Current;
+                var component8 = cursor8.Current;
+                var component9 = cursor9.Current;
+                var component10 = cursor10.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], in component1[i], in component2[i], in component3[i], in component4[i], in component5[i], in component6[i], in component7[i], in component8[i], in component9[i], in component10[i]);
@@ -3642,6 +4031,19 @@ public static class ChunkLayoutForeachAsyncReadOnly
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+            var cursor3 = m_Segments3.From(start);
+            var cursor4 = m_Segments4.From(start);
+            var cursor5 = m_Segments5.From(start);
+            var cursor6 = m_Segments6.From(start);
+            var cursor7 = m_Segments7.From(start);
+            var cursor8 = m_Segments8.From(start);
+            var cursor9 = m_Segments9.From(start);
+            var cursor10 = m_Segments10.From(start);
+            var cursor11 = m_Segments11.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -3649,19 +4051,24 @@ public static class ChunkLayoutForeachAsyncReadOnly
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
-                var component3 = m_Segments3[index];
-                var component4 = m_Segments4[index];
-                var component5 = m_Segments5[index];
-                var component6 = m_Segments6[index];
-                var component7 = m_Segments7[index];
-                var component8 = m_Segments8[index];
-                var component9 = m_Segments9[index];
-                var component10 = m_Segments10[index];
-                var component11 = m_Segments11[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext() || !cursor3.MoveNext() || !cursor4.MoveNext() || !cursor5.MoveNext() || !cursor6.MoveNext() || !cursor7.MoveNext() || !cursor8.MoveNext() || !cursor9.MoveNext() || !cursor10.MoveNext() || !cursor11.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var component3 = cursor3.Current;
+                var component4 = cursor4.Current;
+                var component5 = cursor5.Current;
+                var component6 = cursor6.Current;
+                var component7 = cursor7.Current;
+                var component8 = cursor8.Current;
+                var component9 = cursor9.Current;
+                var component10 = cursor10.Current;
+                var component11 = cursor11.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], in component1[i], in component2[i], in component3[i], in component4[i], in component5[i], in component6[i], in component7[i], in component8[i], in component9[i], in component10[i], in component11[i]);
@@ -3780,6 +4187,20 @@ public static class ChunkLayoutForeachAsyncReadOnly
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+            var cursor3 = m_Segments3.From(start);
+            var cursor4 = m_Segments4.From(start);
+            var cursor5 = m_Segments5.From(start);
+            var cursor6 = m_Segments6.From(start);
+            var cursor7 = m_Segments7.From(start);
+            var cursor8 = m_Segments8.From(start);
+            var cursor9 = m_Segments9.From(start);
+            var cursor10 = m_Segments10.From(start);
+            var cursor11 = m_Segments11.From(start);
+            var cursor12 = m_Segments12.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -3787,20 +4208,25 @@ public static class ChunkLayoutForeachAsyncReadOnly
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
-                var component3 = m_Segments3[index];
-                var component4 = m_Segments4[index];
-                var component5 = m_Segments5[index];
-                var component6 = m_Segments6[index];
-                var component7 = m_Segments7[index];
-                var component8 = m_Segments8[index];
-                var component9 = m_Segments9[index];
-                var component10 = m_Segments10[index];
-                var component11 = m_Segments11[index];
-                var component12 = m_Segments12[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext() || !cursor3.MoveNext() || !cursor4.MoveNext() || !cursor5.MoveNext() || !cursor6.MoveNext() || !cursor7.MoveNext() || !cursor8.MoveNext() || !cursor9.MoveNext() || !cursor10.MoveNext() || !cursor11.MoveNext() || !cursor12.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var component3 = cursor3.Current;
+                var component4 = cursor4.Current;
+                var component5 = cursor5.Current;
+                var component6 = cursor6.Current;
+                var component7 = cursor7.Current;
+                var component8 = cursor8.Current;
+                var component9 = cursor9.Current;
+                var component10 = cursor10.Current;
+                var component11 = cursor11.Current;
+                var component12 = cursor12.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], in component1[i], in component2[i], in component3[i], in component4[i], in component5[i], in component6[i], in component7[i], in component8[i], in component9[i], in component10[i], in component11[i], in component12[i]);
@@ -3923,6 +4349,21 @@ public static class ChunkLayoutForeachAsyncReadOnly
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+            var cursor3 = m_Segments3.From(start);
+            var cursor4 = m_Segments4.From(start);
+            var cursor5 = m_Segments5.From(start);
+            var cursor6 = m_Segments6.From(start);
+            var cursor7 = m_Segments7.From(start);
+            var cursor8 = m_Segments8.From(start);
+            var cursor9 = m_Segments9.From(start);
+            var cursor10 = m_Segments10.From(start);
+            var cursor11 = m_Segments11.From(start);
+            var cursor12 = m_Segments12.From(start);
+            var cursor13 = m_Segments13.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -3930,21 +4371,26 @@ public static class ChunkLayoutForeachAsyncReadOnly
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
-                var component3 = m_Segments3[index];
-                var component4 = m_Segments4[index];
-                var component5 = m_Segments5[index];
-                var component6 = m_Segments6[index];
-                var component7 = m_Segments7[index];
-                var component8 = m_Segments8[index];
-                var component9 = m_Segments9[index];
-                var component10 = m_Segments10[index];
-                var component11 = m_Segments11[index];
-                var component12 = m_Segments12[index];
-                var component13 = m_Segments13[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext() || !cursor3.MoveNext() || !cursor4.MoveNext() || !cursor5.MoveNext() || !cursor6.MoveNext() || !cursor7.MoveNext() || !cursor8.MoveNext() || !cursor9.MoveNext() || !cursor10.MoveNext() || !cursor11.MoveNext() || !cursor12.MoveNext() || !cursor13.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var component3 = cursor3.Current;
+                var component4 = cursor4.Current;
+                var component5 = cursor5.Current;
+                var component6 = cursor6.Current;
+                var component7 = cursor7.Current;
+                var component8 = cursor8.Current;
+                var component9 = cursor9.Current;
+                var component10 = cursor10.Current;
+                var component11 = cursor11.Current;
+                var component12 = cursor12.Current;
+                var component13 = cursor13.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], in component1[i], in component2[i], in component3[i], in component4[i], in component5[i], in component6[i], in component7[i], in component8[i], in component9[i], in component10[i], in component11[i], in component12[i], in component13[i]);
@@ -4071,6 +4517,22 @@ public static class ChunkLayoutForeachAsyncReadOnly
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+            var cursor3 = m_Segments3.From(start);
+            var cursor4 = m_Segments4.From(start);
+            var cursor5 = m_Segments5.From(start);
+            var cursor6 = m_Segments6.From(start);
+            var cursor7 = m_Segments7.From(start);
+            var cursor8 = m_Segments8.From(start);
+            var cursor9 = m_Segments9.From(start);
+            var cursor10 = m_Segments10.From(start);
+            var cursor11 = m_Segments11.From(start);
+            var cursor12 = m_Segments12.From(start);
+            var cursor13 = m_Segments13.From(start);
+            var cursor14 = m_Segments14.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -4078,22 +4540,27 @@ public static class ChunkLayoutForeachAsyncReadOnly
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
-                var component3 = m_Segments3[index];
-                var component4 = m_Segments4[index];
-                var component5 = m_Segments5[index];
-                var component6 = m_Segments6[index];
-                var component7 = m_Segments7[index];
-                var component8 = m_Segments8[index];
-                var component9 = m_Segments9[index];
-                var component10 = m_Segments10[index];
-                var component11 = m_Segments11[index];
-                var component12 = m_Segments12[index];
-                var component13 = m_Segments13[index];
-                var component14 = m_Segments14[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext() || !cursor3.MoveNext() || !cursor4.MoveNext() || !cursor5.MoveNext() || !cursor6.MoveNext() || !cursor7.MoveNext() || !cursor8.MoveNext() || !cursor9.MoveNext() || !cursor10.MoveNext() || !cursor11.MoveNext() || !cursor12.MoveNext() || !cursor13.MoveNext() || !cursor14.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var component3 = cursor3.Current;
+                var component4 = cursor4.Current;
+                var component5 = cursor5.Current;
+                var component6 = cursor6.Current;
+                var component7 = cursor7.Current;
+                var component8 = cursor8.Current;
+                var component9 = cursor9.Current;
+                var component10 = cursor10.Current;
+                var component11 = cursor11.Current;
+                var component12 = cursor12.Current;
+                var component13 = cursor13.Current;
+                var component14 = cursor14.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], in component1[i], in component2[i], in component3[i], in component4[i], in component5[i], in component6[i], in component7[i], in component8[i], in component9[i], in component10[i], in component11[i], in component12[i], in component13[i], in component14[i]);
@@ -4224,6 +4691,23 @@ public static class ChunkLayoutForeachAsyncReadOnly
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+            var cursor3 = m_Segments3.From(start);
+            var cursor4 = m_Segments4.From(start);
+            var cursor5 = m_Segments5.From(start);
+            var cursor6 = m_Segments6.From(start);
+            var cursor7 = m_Segments7.From(start);
+            var cursor8 = m_Segments8.From(start);
+            var cursor9 = m_Segments9.From(start);
+            var cursor10 = m_Segments10.From(start);
+            var cursor11 = m_Segments11.From(start);
+            var cursor12 = m_Segments12.From(start);
+            var cursor13 = m_Segments13.From(start);
+            var cursor14 = m_Segments14.From(start);
+            var cursor15 = m_Segments15.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -4231,23 +4715,28 @@ public static class ChunkLayoutForeachAsyncReadOnly
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
-                var component3 = m_Segments3[index];
-                var component4 = m_Segments4[index];
-                var component5 = m_Segments5[index];
-                var component6 = m_Segments6[index];
-                var component7 = m_Segments7[index];
-                var component8 = m_Segments8[index];
-                var component9 = m_Segments9[index];
-                var component10 = m_Segments10[index];
-                var component11 = m_Segments11[index];
-                var component12 = m_Segments12[index];
-                var component13 = m_Segments13[index];
-                var component14 = m_Segments14[index];
-                var component15 = m_Segments15[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext() || !cursor3.MoveNext() || !cursor4.MoveNext() || !cursor5.MoveNext() || !cursor6.MoveNext() || !cursor7.MoveNext() || !cursor8.MoveNext() || !cursor9.MoveNext() || !cursor10.MoveNext() || !cursor11.MoveNext() || !cursor12.MoveNext() || !cursor13.MoveNext() || !cursor14.MoveNext() || !cursor15.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var component3 = cursor3.Current;
+                var component4 = cursor4.Current;
+                var component5 = cursor5.Current;
+                var component6 = cursor6.Current;
+                var component7 = cursor7.Current;
+                var component8 = cursor8.Current;
+                var component9 = cursor9.Current;
+                var component10 = cursor10.Current;
+                var component11 = cursor11.Current;
+                var component12 = cursor12.Current;
+                var component13 = cursor13.Current;
+                var component14 = cursor14.Current;
+                var component15 = cursor15.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], in component1[i], in component2[i], in component3[i], in component4[i], in component5[i], in component6[i], in component7[i], in component8[i], in component9[i], in component10[i], in component11[i], in component12[i], in component13[i], in component14[i], in component15[i]);
@@ -4382,6 +4871,24 @@ public static class ChunkLayoutForeachAsyncReadOnly
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+            var cursor1 = m_Segments1.From(start);
+            var cursor2 = m_Segments2.From(start);
+            var cursor3 = m_Segments3.From(start);
+            var cursor4 = m_Segments4.From(start);
+            var cursor5 = m_Segments5.From(start);
+            var cursor6 = m_Segments6.From(start);
+            var cursor7 = m_Segments7.From(start);
+            var cursor8 = m_Segments8.From(start);
+            var cursor9 = m_Segments9.From(start);
+            var cursor10 = m_Segments10.From(start);
+            var cursor11 = m_Segments11.From(start);
+            var cursor12 = m_Segments12.From(start);
+            var cursor13 = m_Segments13.From(start);
+            var cursor14 = m_Segments14.From(start);
+            var cursor15 = m_Segments15.From(start);
+            var cursor16 = m_Segments16.From(start);
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -4389,24 +4896,29 @@ public static class ChunkLayoutForeachAsyncReadOnly
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
-                var component1 = m_Segments1[index];
-                var component2 = m_Segments2[index];
-                var component3 = m_Segments3[index];
-                var component4 = m_Segments4[index];
-                var component5 = m_Segments5[index];
-                var component6 = m_Segments6[index];
-                var component7 = m_Segments7[index];
-                var component8 = m_Segments8[index];
-                var component9 = m_Segments9[index];
-                var component10 = m_Segments10[index];
-                var component11 = m_Segments11[index];
-                var component12 = m_Segments12[index];
-                var component13 = m_Segments13[index];
-                var component14 = m_Segments14[index];
-                var component15 = m_Segments15[index];
-                var component16 = m_Segments16[index];
+                if (!cursor0.MoveNext() || !cursor1.MoveNext() || !cursor2.MoveNext() || !cursor3.MoveNext() || !cursor4.MoveNext() || !cursor5.MoveNext() || !cursor6.MoveNext() || !cursor7.MoveNext() || !cursor8.MoveNext() || !cursor9.MoveNext() || !cursor10.MoveNext() || !cursor11.MoveNext() || !cursor12.MoveNext() || !cursor13.MoveNext() || !cursor14.MoveNext() || !cursor15.MoveNext() || !cursor16.MoveNext())
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
+                var component1 = cursor1.Current;
+                var component2 = cursor2.Current;
+                var component3 = cursor3.Current;
+                var component4 = cursor4.Current;
+                var component5 = cursor5.Current;
+                var component6 = cursor6.Current;
+                var component7 = cursor7.Current;
+                var component8 = cursor8.Current;
+                var component9 = cursor9.Current;
+                var component10 = cursor10.Current;
+                var component11 = cursor11.Current;
+                var component12 = cursor12.Current;
+                var component13 = cursor13.Current;
+                var component14 = cursor14.Current;
+                var component15 = cursor15.Current;
+                var component16 = cursor16.Current;
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(in entities[i], in component1[i], in component2[i], in component3[i], in component4[i], in component5[i], in component6[i], in component7[i], in component8[i], in component9[i], in component10[i], in component11[i], in component12[i], in component13[i], in component14[i], in component15[i], in component16[i]);

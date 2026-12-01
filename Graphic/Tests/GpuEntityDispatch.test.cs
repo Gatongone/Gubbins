@@ -119,7 +119,7 @@ public sealed unsafe class GpuEntityDispatchTests
 
             var chunks = repository.Command(new ComponentFilter().Include<ProbePosition>());
             var column = chunks.Segments<ProbePosition>();
-            var span = column[0];
+            var span = column.First();
 
             Assert.That(span[0].Value, Is.EqualTo(START + VELOCITY), "the device wrote the column where the ECS reads it");
             Assert.That(span[ENTITY_COUNT - 1].Value, Is.EqualTo(START + VELOCITY));
@@ -172,8 +172,8 @@ public sealed unsafe class GpuEntityDispatchTests
 
                 for (var segment = 0; segment < Math.Min(velocities.Count, positions.Count); segment++)
                 {
-                    columns[0] = EntityColumn.From(velocities[segment]);
-                    columns[1] = EntityColumn.From(positions[segment]);
+                    columns[0] = EntityColumn.From(velocities.At(segment));
+                    columns[1] = EntityColumn.From(positions.At(segment));
 
                     runner.Run(columns);
                 }
@@ -225,8 +225,8 @@ public sealed unsafe class GpuEntityDispatchTests
             var chunks = repository.Command(new ComponentFilter().Include<ProbeVelocity, ProbePosition>());
             var velocityColumn = chunks.Segments<ProbeVelocity>();
             var positionColumn = chunks.Segments<ProbePosition>();
-            var velocity = velocityColumn[0];
-            var position = positionColumn[0];
+            var velocity = velocityColumn.First();
+            var position = positionColumn.First();
 
             fixed (ProbeVelocity* velocities = velocity)
             fixed (ProbePosition* positions = position)
@@ -297,7 +297,7 @@ public sealed unsafe class GpuEntityDispatchTests
 
             for (var segment = 0; segment < positions.Count; segment++)
             {
-                var values = positions[segment];
+                var values = positions.At(segment);
 
                 for (var element = 0; element < values.Length; element++)
                 {
@@ -317,7 +317,7 @@ public sealed unsafe class GpuEntityDispatchTests
     private static int Read(EntityRepository repository)
     {
         var positions = repository.Command(new ComponentFilter().Include<ProbePosition>()).Segments<ProbePosition>();
-        var last = positions[positions.Count - 1];
+        var last = positions.At(positions.Count - 1);
 
         return last[last.Length - 1].Value;
     }

@@ -194,9 +194,8 @@ public partial class SpanOperationTests
         var components = chunks.Segments<SpeedBox>();
         var segments = components;
         var sum = 0f;
-        for (var i = 0; i < segments.Count; i++)
+        foreach (var span in segments)
         {
-            var span = segments[i];
             for (var j = 0; j < span.Length; j++) sum += span[j].Value;
         }
 
@@ -298,9 +297,8 @@ public partial class SpanOperationTests
 
         var segments = components;
         var offset = 0;
-        for (var s = 0; s < segments.Count; s++)
+        foreach (var span in segments)
         {
-            var span = segments[s];
             for (var j = 0; j < span.Length; j++)
             {
                 var index = offset + j;

@@ -55,8 +55,11 @@ public static class ChunkLayoutForeachAsync
         var disposeFields = string.Empty;
         var clearFields = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
             Enumerable.Range(1, arity).Select(i => $"            m_Segments{i} = default;"));
+        var cursors = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
+            Enumerable.Range(1, arity).Select(i => $"            var cursor{i} = m_Segments{i}.From(start);"));
+        var cursorMoves = arity == 0 ? string.Empty : string.Concat(Enumerable.Range(1, arity).Select(i => $" || !cursor{i}.MoveNext()"));
         var segmentSpans = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
-            Enumerable.Range(1, arity).Select(i => $"                var component{i} = m_Segments{i}[index];"));
+            Enumerable.Range(1, arity).Select(i => $"                var component{i} = cursor{i}.Current;"));
         var invocationArguments = "in entities[i]" + (arity == 0 ? string.Empty : ", " + string.Join(", ", Enumerable.Range(1, arity).Select(i => $"ref component{i}[i]")));
 #>
     internal sealed class ForEachAsyncOperation<#= typeArguments #> : PooledValueTaskSource<#= constraints #>
@@ -109,6 +112,9 @@ public static class ChunkLayoutForeachAsync
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+<#= cursors #>
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -116,9 +122,14 @@ public static class ChunkLayoutForeachAsync
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
+                if (!cursor0.MoveNext()<#= cursorMoves #>)
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
 <#= segmentSpans #>
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(<#= invocationArguments #>);
@@ -194,8 +205,11 @@ public static class ChunkLayoutForeachAsyncReadOnly
         var disposeFields = string.Empty;
         var clearFields = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
             Enumerable.Range(1, arity).Select(i => $"            m_Segments{i} = default;"));
+        var cursors = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
+            Enumerable.Range(1, arity).Select(i => $"            var cursor{i} = m_Segments{i}.From(start);"));
+        var cursorMoves = arity == 0 ? string.Empty : string.Concat(Enumerable.Range(1, arity).Select(i => $" || !cursor{i}.MoveNext()"));
         var segmentSpans = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
-            Enumerable.Range(1, arity).Select(i => $"                var component{i} = m_Segments{i}[index];"));
+            Enumerable.Range(1, arity).Select(i => $"                var component{i} = cursor{i}.Current;"));
         var invocationArguments = "in entities[i]" + (arity == 0 ? string.Empty : ", " + string.Join(", ", Enumerable.Range(1, arity).Select(i => $"in component{i}[i]")));
 #>
     internal sealed class <#= operationType #> : PooledValueTaskSource<#= constraints #>
@@ -248,6 +262,9 @@ public static class ChunkLayoutForeachAsyncReadOnly
 
         protected override void ExecuteRange(int start, int end)
         {
+            var cursor0 = m_Segments0.From(start);
+<#= cursors #>
+
             for (var index = start; index < end; index++)
             {
                 if (IsCancellationRequested)
@@ -255,9 +272,14 @@ public static class ChunkLayoutForeachAsyncReadOnly
                     return;
                 }
 
-                var count = m_Segments0[index].Length;
-                var entities = m_Segments0[index];
+                if (!cursor0.MoveNext()<#= cursorMoves #>)
+                {
+                    return;
+                }
+
+                var entities = cursor0.Current;
 <#= segmentSpans #>
+                var count = entities.Length;
                 for (var i = 0; i < count; i++)
                 {
                     m_Action(<#= invocationArguments #>);

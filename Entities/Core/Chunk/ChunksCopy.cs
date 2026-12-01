@@ -38,9 +38,8 @@ public static class ChunkSegmentsCopyExtensions
         }
 
         var offset = 0;
-        for (var i = 0; i < segments.Count; i++)
+        foreach (var segment in segments)
         {
-            var segment = segments[i];
             segment.CopyTo(destination.Slice(offset, segment.Length));
             offset += segment.Length;
         }
@@ -63,9 +62,8 @@ public static class ChunkSegmentsCopyExtensions
         }
 
         var offset = 0;
-        for (var i = 0; i < segments.Count; i++)
+        foreach (var segment in segments)
         {
-            var segment = segments[i];
             source.Slice(offset, segment.Length).CopyTo(segment);
             offset += segment.Length;
         }
@@ -142,16 +140,20 @@ public static class ChunkSegmentsCopyExtensions
         public void Run(int start, int length)
         {
             // Each worker starts by summing the lengths it skips; that is O(segments) per worker in total, and it
-            // avoids allocating a prefix-sum array on every copy.
+            // avoids allocating a prefix-sum array on every copy. The cursor then starts on the segment it owns.
             var offset = 0;
-            for (var i = 0; i < start; i++)
+            var head = segments.GetEnumerator();
+
+            for (var i = 0; i < start && head.MoveNext(); i++)
             {
-                offset += segments[i].Length;
+                offset += head.Current.Length;
             }
 
-            for (var i = start; i < start + length; i++)
+            var cursor = segments.From(start);
+
+            for (var i = 0; i < length && cursor.MoveNext(); i++)
             {
-                var segment = segments[i];
+                var segment = cursor.Current;
 
                 if (toBuffer)
                 {
