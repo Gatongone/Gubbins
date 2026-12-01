@@ -19,13 +19,13 @@ namespace Gubbins.Entities;
 /// <typeparam name="T">The component type.</typeparam>
 public readonly struct ChunkSegments<T> where T : unmanaged
 {
-    private readonly Chunks m_Chunks;
-    private readonly int m_Count;
+    private readonly ChunkLayout m_Chunks;
+    private readonly int         m_Count;
 
-    internal ChunkSegments(Chunks chunks)
+    internal ChunkSegments(ChunkLayout chunks)
     {
         m_Chunks = chunks;
-        m_Count = chunks.SegmentCount;
+        m_Count  = chunks.SegmentCount;
     }
 
     /// <summary>
@@ -65,7 +65,7 @@ public readonly struct ChunkSegments<T> where T : unmanaged
     /// </summary>
     /// <returns>An enumerator over the segments.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public Chunks.SegmentEnumerator<T> GetEnumerator() => new(m_Chunks);
+    public ChunkLayout.SegmentEnumerator<T> GetEnumerator() => new(m_Chunks);
 
     /// <summary>
     /// Walks the segments from one of them on, which is how a worker takes the part of the range it owns.
@@ -73,7 +73,7 @@ public readonly struct ChunkSegments<T> where T : unmanaged
     /// <param name="start">The first segment to walk.</param>
     /// <returns>An enumerator positioned on <paramref name="start"/>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public Chunks.SegmentEnumerator<T> From(int start) => new(m_Chunks, start);
+    public ChunkLayout.SegmentEnumerator<T> From(int start) => new(m_Chunks, start);
 
     /// <summary>
     /// Gets the components as one sequence over every segment, which is a convenience for tooling and tests.
@@ -82,7 +82,7 @@ public readonly struct ChunkSegments<T> where T : unmanaged
     /// This is a walk, not an index: reaching element <c>i</c> visits the segments before it. A loop over every element
     /// should enumerate the segments instead.
     /// </remarks>
-    public Chunks.SegmentElements<T> Elements
+    public ChunkLayout.SegmentElements<T> Elements
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get => new(m_Chunks);
@@ -95,13 +95,13 @@ public readonly struct ChunkSegments<T> where T : unmanaged
 /// <typeparam name="T">The component type.</typeparam>
 public readonly struct ReadOnlyChunkSegments<T> where T : unmanaged
 {
-    private readonly Chunks m_Chunks;
-    private readonly int m_Count;
+    private readonly ChunkLayout m_Chunks;
+    private readonly int         m_Count;
 
-    internal ReadOnlyChunkSegments(Chunks chunks)
+    internal ReadOnlyChunkSegments(ChunkLayout chunks)
     {
         m_Chunks = chunks;
-        m_Count = chunks.SegmentCount;
+        m_Count  = chunks.SegmentCount;
     }
 
     /// <summary>
@@ -130,7 +130,7 @@ public readonly struct ReadOnlyChunkSegments<T> where T : unmanaged
     /// </summary>
     /// <returns>An enumerator over the segments.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public Chunks.SegmentEnumerator<T> GetEnumerator() => new(m_Chunks);
+    public ChunkLayout.SegmentEnumerator<T> GetEnumerator() => new(m_Chunks);
 
     /// <summary>
     /// Walks the segments from one of them on, which is how a worker takes the part of the range it owns.
@@ -138,12 +138,12 @@ public readonly struct ReadOnlyChunkSegments<T> where T : unmanaged
     /// <param name="start">The first segment to walk.</param>
     /// <returns>An enumerator positioned on <paramref name="start"/>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public Chunks.SegmentEnumerator<T> From(int start) => new(m_Chunks, start);
+    public ChunkLayout.SegmentEnumerator<T> From(int start) => new(m_Chunks, start);
 
     /// <summary>
     /// Gets the components as one sequence over every segment, which is a convenience for tooling and tests.
     /// </summary>
-    public Chunks.SegmentElements<T> Elements
+    public ChunkLayout.SegmentElements<T> Elements
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get => new(m_Chunks);
@@ -151,9 +151,9 @@ public readonly struct ReadOnlyChunkSegments<T> where T : unmanaged
 }
 
 /// <summary>
-/// The segment view a write query hands out, which is the half of <see cref="Chunks"/> that adds one.
+/// The segment view a write query hands out, which is the half of <see cref="ChunkLayout"/> that adds one.
 /// </summary>
-readonly partial struct Chunks
+readonly partial struct ChunkLayout
 {
     /// <summary>
     /// Gets the segments of <typeparamref name="T"/> without building a layout.
@@ -175,7 +175,6 @@ readonly partial struct Chunks
 
         return new ChunkSegments<T>(this);
     }
-
 
     /// <summary>
     /// Counts the elements of <typeparamref name="T"/> across the segments the query matched and the filter kept.
@@ -294,9 +293,9 @@ readonly partial struct Chunks
     /// <typeparam name="T">The component type.</typeparam>
     public readonly struct SegmentElements<T> where T : unmanaged
     {
-        private readonly Chunks m_Chunks;
+        private readonly ChunkLayout m_Chunks;
 
-        internal SegmentElements(Chunks chunks) => m_Chunks = chunks;
+        internal SegmentElements(ChunkLayout chunks) => m_Chunks = chunks;
 
         /// <summary>
         /// Gets the number of elements across every segment.
@@ -342,14 +341,14 @@ readonly partial struct Chunks
         public ref struct Enumerator
         {
             private SegmentEnumerator<T> m_Segments;
-            private Span<T> m_Current;
-            private int m_Index;
+            private Span<T>              m_Current;
+            private int                  m_Index;
 
-            internal Enumerator(Chunks chunks)
+            internal Enumerator(ChunkLayout chunks)
             {
                 m_Segments = new SegmentEnumerator<T>(chunks);
-                m_Current = default;
-                m_Index = 0;
+                m_Current  = default;
+                m_Index    = 0;
             }
 
             /// <summary>
@@ -371,7 +370,7 @@ readonly partial struct Chunks
                     }
 
                     m_Current = m_Segments.Current;
-                    m_Index = 0;
+                    m_Index   = 0;
                 }
 
                 m_Index++;
@@ -386,19 +385,19 @@ readonly partial struct Chunks
     /// <typeparam name="T">The component type.</typeparam>
     public ref struct SegmentEnumerator<T> where T : unmanaged
     {
-        private readonly Chunks m_Chunks;
-        private int m_Archetype;
-        private int m_Chunk;
-        private int m_Column;
-        private Span<T> m_Current;
+        private readonly ChunkLayout m_Chunks;
+        private          int         m_Archetype;
+        private          int         m_Chunk;
+        private          int         m_Column;
+        private          Span<T>     m_Current;
 
-        internal SegmentEnumerator(Chunks chunks)
+        internal SegmentEnumerator(ChunkLayout chunks)
         {
-            m_Chunks = chunks;
+            m_Chunks    = chunks;
             m_Archetype = 0;
-            m_Chunk = -1;
-            m_Column = -1;
-            m_Current = default;
+            m_Chunk     = -1;
+            m_Column    = -1;
+            m_Current   = default;
         }
 
         /// <summary>
@@ -407,7 +406,7 @@ readonly partial struct Chunks
         /// </summary>
         /// <param name="chunks">The chunks the segments come from.</param>
         /// <param name="start">The first segment to walk.</param>
-        internal SegmentEnumerator(Chunks chunks, int start)
+        internal SegmentEnumerator(ChunkLayout chunks, int start)
         {
             this = new SegmentEnumerator<T>(chunks);
 
@@ -442,7 +441,7 @@ readonly partial struct Chunks
                 if (m_Chunk < 0)
                 {
                     m_Column = archetype.ResolveColumn<T>();
-                    m_Chunk = 0;
+                    m_Chunk  = 0;
                 }
 
                 var chunks = archetype.ChunkList;
@@ -460,7 +459,7 @@ readonly partial struct Chunks
                 }
 
                 m_Archetype++;
-                m_Chunk = -1;
+                m_Chunk  = -1;
                 m_Column = -1;
             }
 
@@ -470,9 +469,9 @@ readonly partial struct Chunks
 }
 
 /// <summary>
-/// The segment view a read query hands out, which is the half of <see cref="ReadOnlyChunks"/> that adds one.
+/// The segment view a read query hands out, which is the half of <see cref="ReadOnlyChunkLayout"/> that adds one.
 /// </summary>
-readonly partial struct ReadOnlyChunks
+readonly partial struct ReadOnlyChunkLayout
 {
     /// <summary>
     /// Gets the segments of <typeparamref name="T"/> without building a layout and without taking write access.

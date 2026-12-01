@@ -565,7 +565,7 @@ public sealed class KernelGenerator : ISourceGenerator
         }
 
         state = new ChunkState(
-            "__" + kernel.Method.Name + "_" + StableSuffix(kernel.Method) + "Chunks",
+            "__" + kernel.Method.Name + "_" + StableSuffix(kernel.Method) + "ChunkLayout",
             parameters,
             arguments,
             fields);

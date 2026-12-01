@@ -2,7 +2,7 @@
 <#@ import namespace="System" #>
 <#@ import namespace="System.Linq" #>
 <#
-    // Regenerate with: t4 ChunksForeachAsync.tt -o ChunksForeachAsync.cs
+    // Regenerate with: t4 ChunkLayoutForeachAsync.tt -o ChunkLayoutForeachAsync.cs
     // (dotnet-t4: `dotnet tool install --global dotnet-t4`). Visual Studio's custom tool renders the same members but
     // keeps blank lines differently, so prefer the command when you want a clean diff; never edit the .cs by hand.
 #>
@@ -11,9 +11,9 @@ using Gubbins.Async;
 
 namespace Gubbins.Entities;
 
-public static class ChunksForeachAsync
+public static class ChunkLayoutForeachAsync
 {
-    extension(Chunks chunks)
+    extension(ChunkLayout chunks)
     {
 <#
     for (var arity = 0; arity <= MaxArity; arity++)
@@ -44,26 +44,17 @@ public static class ChunksForeachAsync
         var constraints = arity == 0 ? string.Empty : " " + string.Join(" ", Enumerable.Range(1, arity).Select(i => $"where T{i} : unmanaged"));
         var actionType = "ElementForeach" + typeArguments;
 
-        var componentFields = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
-            Enumerable.Range(1, arity).Select(i => $"        private ChunkSegments<T{i}> m_Components{i};"));
         var segmentFields = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
             Enumerable.Range(1, arity).Select(i => $"        private ChunkSegments<T{i}> m_Segments{i};"));
-        var componentUsings = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
-            Enumerable.Range(1, arity).Select(i => string.Empty));
+        var componentUsings = string.Empty;
         var segmentLocals = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
             Enumerable.Range(1, arity).Select(i => $"            var segments{i} = chunks.Segments<T{i}>();"));
         var assignments = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
-            Enumerable.Range(1, arity).Select(i => $"            operation.m_Components{i} = components{i};{Environment.NewLine}            operation.m_Segments{i} = segments{i};"));
-        // Dispose in reverse allocation order: arena-backed allocators can only reclaim the most recent
-        // allocation, so the first component must be released last.
-        var disposeLocals = string.Join(Environment.NewLine,
-            Enumerable.Range(1, arity).Reverse().Select(i => $"                components{i}.Dispose();")
-                .Append("                components0.Dispose();"));
-        var disposeFields = string.Join(Environment.NewLine,
-            Enumerable.Range(1, arity).Reverse().Select(i => $"            m_Components{i}.Dispose();")
-                .Append("            m_Components0.Dispose();"));
+            Enumerable.Range(1, arity).Select(i => $"            operation.m_Segments{i} = segments{i};"));
+        var disposeLocals = string.Empty;
+        var disposeFields = string.Empty;
         var clearFields = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
-            Enumerable.Range(1, arity).Select(i => $"            m_Components{i} = default;{Environment.NewLine}            m_Segments{i} = default;"));
+            Enumerable.Range(1, arity).Select(i => $"            m_Segments{i} = default;"));
         var segmentSpans = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
             Enumerable.Range(1, arity).Select(i => $"                var component{i} = m_Segments{i}[index];"));
         var invocationArguments = "in entities[i]" + (arity == 0 ? string.Empty : ", " + string.Join(", ", Enumerable.Range(1, arity).Select(i => $"ref component{i}[i]")));
@@ -71,12 +62,10 @@ public static class ChunksForeachAsync
     internal sealed class ForEachAsyncOperation<#= typeArguments #> : PooledValueTaskSource<#= constraints #>
     {
         private <#= actionType #> m_Action = null!;
-        private ChunkSegments<Entity> m_Components0;
         private ChunkSegments<Entity> m_Segments0;
-<#= componentFields #>
 <#= segmentFields #>
 
-        public static Asynchronous Start(Chunks chunks, <#= actionType #> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ChunkLayout chunks, <#= actionType #> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
@@ -160,9 +149,9 @@ public static class ChunksForeachAsync
 #>
 }
 
-public static class ChunksForeachAsyncReadOnly
+public static class ChunkLayoutForeachAsyncReadOnly
 {
-    extension(ReadOnlyChunks chunks)
+    extension(ReadOnlyChunkLayout chunks)
     {
 <#
     for (var arity = 0; arity <= MaxArity; arity++)
@@ -194,26 +183,17 @@ public static class ChunksForeachAsyncReadOnly
         var actionType = "ReadOnlyElementForeach" + typeArguments;
         var operationType = "ReadOnlyForEachAsyncOperation" + typeArguments;
 
-        var componentFields = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
-            Enumerable.Range(1, arity).Select(i => $"        private ReadOnlyChunkSegments<T{i}> m_Components{i};"));
         var segmentFields = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
             Enumerable.Range(1, arity).Select(i => $"        private ReadOnlyChunkSegments<T{i}> m_Segments{i};"));
-        var componentUsings = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
-            Enumerable.Range(1, arity).Select(i => string.Empty));
+        var componentUsings = string.Empty;
         var segmentLocals = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
             Enumerable.Range(1, arity).Select(i => $"            var segments{i} = chunks.Segments<T{i}>();"));
         var assignments = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
-            Enumerable.Range(1, arity).Select(i => $"            operation.m_Components{i} = components{i};{Environment.NewLine}            operation.m_Segments{i} = segments{i};"));
-        // Dispose in reverse allocation order: arena-backed allocators can only reclaim the most recent
-        // allocation, so the first component must be released last.
-        var disposeLocals = string.Join(Environment.NewLine,
-            Enumerable.Range(1, arity).Reverse().Select(i => $"                components{i}.Dispose();")
-                .Append("                components0.Dispose();"));
-        var disposeFields = string.Join(Environment.NewLine,
-            Enumerable.Range(1, arity).Reverse().Select(i => $"            m_Components{i}.Dispose();")
-                .Append("            m_Components0.Dispose();"));
+            Enumerable.Range(1, arity).Select(i => $"            operation.m_Segments{i} = segments{i};"));
+        var disposeLocals = string.Empty;
+        var disposeFields = string.Empty;
         var clearFields = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
-            Enumerable.Range(1, arity).Select(i => $"            m_Components{i} = default;{Environment.NewLine}            m_Segments{i} = default;"));
+            Enumerable.Range(1, arity).Select(i => $"            m_Segments{i} = default;"));
         var segmentSpans = arity == 0 ? string.Empty : string.Join(Environment.NewLine,
             Enumerable.Range(1, arity).Select(i => $"                var component{i} = m_Segments{i}[index];"));
         var invocationArguments = "in entities[i]" + (arity == 0 ? string.Empty : ", " + string.Join(", ", Enumerable.Range(1, arity).Select(i => $"in component{i}[i]")));
@@ -221,12 +201,10 @@ public static class ChunksForeachAsyncReadOnly
     internal sealed class <#= operationType #> : PooledValueTaskSource<#= constraints #>
     {
         private <#= actionType #> m_Action = null!;
-        private ReadOnlyChunkSegments<Entity> m_Components0;
         private ReadOnlyChunkSegments<Entity> m_Segments0;
-<#= componentFields #>
 <#= segmentFields #>
 
-        public static Asynchronous Start(ReadOnlyChunks chunks, <#= actionType #> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ReadOnlyChunkLayout chunks, <#= actionType #> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {

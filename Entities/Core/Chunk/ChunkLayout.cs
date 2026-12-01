@@ -16,7 +16,7 @@ namespace Gubbins.Entities;
 /// repository and lives as long as the repository does.
 /// </para>
 /// </remarks>
-public readonly partial struct Chunks
+public readonly partial struct ChunkLayout
 {
     /// <summary>
     /// The <see cref="ChangedSince"/> value that carries no change filter.
@@ -48,7 +48,7 @@ public readonly partial struct Chunks
     /// <param name="clock">The repository write clock, advanced by write-access iteration.</param>
     /// <param name="changedSince">The change version a chunk must be newer than, or <see cref="NO_CHANGE_FILTER"/>.</param>
     /// <param name="deferred">Whether taking the segments leaves the chunks unstamped.</param>
-    internal Chunks(QueryCache query, ChangeClock clock, long changedSince, bool deferred)
+    internal ChunkLayout(QueryCache query, ChangeClock clock, long changedSince, bool deferred)
     {
         m_Query = query;
         m_Clock = clock;
@@ -70,7 +70,7 @@ public readonly partial struct Chunks
     /// Gets the number of chunks in this collection.
     /// </summary>
     /// <remarks>
-    /// Chunks skipped by the query's filters are not counted. Without a change filter the count is the one the query
+    /// ChunkLayout skipped by the query's filters are not counted. Without a change filter the count is the one the query
     /// cached, so reading it in a loop is free; with one, it is a walk over the matched chunks.
     /// </remarks>
     public int Count
@@ -120,7 +120,7 @@ public readonly partial struct Chunks
     /// not counted. Every write takes a fresh version from the repository's clock, so a value captured before a write
     /// always selects it, and one captured after the write never does twice.
     /// </remarks>
-    public readonly Chunks ChangedSince(long version) => new(m_Query, m_Clock, version, m_Deferred);
+    public readonly ChunkLayout ChangedSince(long version) => new(m_Query, m_Clock, version, m_Deferred);
 
     /// <summary>
     /// Returns a read-only view of this query.
@@ -131,7 +131,7 @@ public readonly partial struct Chunks
     /// never marks a chunk as changed. Its iteration methods share their names with the write-side ones, so
     /// <c>ForEach</c> and <c>ForEachAsync</c> exist on both sides and the receiver selects the access.
     /// </remarks>
-    public readonly ReadOnlyChunks AsReadOnly() => new(this);
+    public readonly ReadOnlyChunkLayout AsReadOnly() => new(this);
 
     /// <summary>
     /// Returns a query that also iterates disabled entities.
@@ -141,7 +141,7 @@ public readonly partial struct Chunks
     /// disappears from every query without moving out of the repository. Use this to see them anyway, for example to
     /// list, enable or delete them.
     /// </remarks>
-    public readonly Chunks IncludeDisabled()
+    public readonly ChunkLayout IncludeDisabled()
         => m_Query.Repository.View(m_Query.Filter, m_Query.Matching, true, m_ChangedSince, m_Deferred);
 
     /// <summary>
@@ -154,7 +154,7 @@ public readonly partial struct Chunks
     /// write is finished.
     /// </remarks>
     /// <returns>The query.</returns>
-    public readonly Chunks Deferred() => new(m_Query, m_Clock, m_ChangedSince, true);
+    public readonly ChunkLayout Deferred() => new(m_Query, m_Clock, m_ChangedSince, true);
 
     /// <summary>
     /// Stamps every chunk this query matches as written now.

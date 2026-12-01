@@ -5,9 +5,9 @@ namespace Gubbins.Entities;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Every <see cref="Query"/> on this interface yields a <see cref="ReadOnlyChunks"/> view, so a system that depends on
+/// Every <see cref="Query"/> on this interface yields a <see cref="ReadOnlyChunkLayout"/> view, so a system that depends on
 /// <see cref="IEntityQuery"/> cannot write component data, cannot mark a chunk as changed, and cannot reach a
-/// <see cref="Chunks"/> at all. The counter design lives in <see cref="IEntityCommand"/>, whose <c>Query</c> overloads
+/// <see cref="ChunkLayout"/> at all. The counter design lives in <see cref="IEntityCommand"/>, whose <c>Query</c> overloads
 /// yield that writable view; the two interfaces are complementary roles of one repository, not two implementations.
 /// </para>
 /// <para>
@@ -55,7 +55,7 @@ public interface IEntityQuery
     /// </summary>
     /// <param name="componentFilter">A filter that specifies the component criteria for matching entities.</param>
     /// <returns>A read-only view of the chunks that contain entities matching the specified component criteria.</returns>
-    ReadOnlyChunks Query(ComponentFilter componentFilter);
+    ReadOnlyChunkLayout Query(ComponentFilter componentFilter);
 
     /// <summary>
     /// Filters the entities in the repository based on the specified component criteria and returns a read-only view of
@@ -63,7 +63,7 @@ public interface IEntityQuery
     /// </summary>
     /// <param name="filter">A filter that specifies the component criteria for matching entities.</param>
     /// <returns>A read-only view of the chunks that contain entities matching the specified component criteria.</returns>
-    ReadOnlyChunks Query(ComponentTypesMatching filter);
+    ReadOnlyChunkLayout Query(ComponentTypesMatching filter);
 
     /// <summary>
     /// Filters the entities in the repository and returns a read-only view of the chunks that also changed after
@@ -72,7 +72,7 @@ public interface IEntityQuery
     /// <param name="componentFilter">A filter that specifies the component criteria for matching entities.</param>
     /// <param name="changedSince">The version the caller captured at the end of its previous run.</param>
     /// <returns>A read-only view of the matching chunks that were written after <paramref name="changedSince"/>.</returns>
-    ReadOnlyChunks Query(ComponentFilter componentFilter, long changedSince);
+    ReadOnlyChunkLayout Query(ComponentFilter componentFilter, long changedSince);
 
     /// <summary>
     /// Filters the entities in the repository and returns a read-only view of the chunks that also changed after
@@ -81,7 +81,7 @@ public interface IEntityQuery
     /// <param name="filter">A filter that specifies the component criteria for matching entities.</param>
     /// <param name="changedSince">The version the caller captured at the end of its previous run.</param>
     /// <returns>A read-only view of the matching chunks that were written after <paramref name="changedSince"/>.</returns>
-    ReadOnlyChunks Query(ComponentTypesMatching filter, long changedSince);
+    ReadOnlyChunkLayout Query(ComponentTypesMatching filter, long changedSince);
 }
 
 public delegate bool ComponentTypesMatching(ReadOnlySpan<Type> componentTypes);

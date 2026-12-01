@@ -35,7 +35,7 @@ internal sealed class EntityKernelPass : IPublishedWork
     private const int GATHER_SEGMENTS = 32;
 
     private readonly EntityKernelRunner m_Runner;
-    private Chunks m_Chunks;
+    private ChunkLayout m_Chunks;
     private GpuBuffer? m_Parameters;
     private GpuBlock[] m_Blocks = Array.Empty<GpuBlock>();
     private EntityColumn[] m_Targets = Array.Empty<EntityColumn>();
@@ -49,7 +49,7 @@ internal sealed class EntityKernelPass : IPublishedWork
     private int m_TargetColumn;
     private bool m_Completed;
 
-    internal EntityKernelPass(EntityKernelRunner runner, Chunks chunks, GpuBuffer? parameters)
+    internal EntityKernelPass(EntityKernelRunner runner, ChunkLayout chunks, GpuBuffer? parameters)
     {
         m_Runner = runner;
         m_Chunks = chunks;
@@ -63,7 +63,7 @@ internal sealed class EntityKernelPass : IPublishedWork
     /// <param name="chunks">The chunks the pass writes.</param>
     /// <param name="parameters">The block of the structure the kernel takes.</param>
     /// <returns>The pass.</returns>
-    internal static EntityKernelPass Start(EntityKernelRunner runner, Chunks chunks, int segments, GpuBuffer? parameters)
+    internal static EntityKernelPass Start(EntityKernelRunner runner, ChunkLayout chunks, int segments, GpuBuffer? parameters)
         => new(runner, chunks, parameters) { m_Segments = segments };
 
     /// <summary>
@@ -72,7 +72,7 @@ internal sealed class EntityKernelPass : IPublishedWork
     /// <param name="chunks">The chunks the pass writes.</param>
     /// <param name="parameters">The block of the structure the kernel takes.</param>
     /// <returns>The pass.</returns>
-    internal EntityKernelPass Restart(Chunks chunks, int segments, GpuBuffer? parameters)
+    internal EntityKernelPass Restart(ChunkLayout chunks, int segments, GpuBuffer? parameters)
     {
         m_Chunks = chunks;
         m_Parameters = parameters;

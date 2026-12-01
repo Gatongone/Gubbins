@@ -3,9 +3,9 @@ using Gubbins.Async;
 
 namespace Gubbins.Entities;
 
-public static class ChunksForeachAsync
+public static class ChunkLayoutForeachAsync
 {
-    extension(Chunks chunks)
+    extension(ChunkLayout chunks)
     {
         /// <summary>
         /// Iterates in parallel over each element in chunks in the collection and applies the specified action to it.
@@ -182,17 +182,16 @@ public static class ChunksForeachAsync
     internal sealed class ForEachAsyncOperation : PooledValueTaskSource
     {
         private ElementForeach m_Action = null!;
-        private ChunkSegments<Entity> m_Components0;
         private ChunkSegments<Entity> m_Segments0;
 
 
-
-        public static Asynchronous Start(Chunks chunks, ElementForeach action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ChunkLayout chunks, ElementForeach action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
 
@@ -200,6 +199,7 @@ public static class ChunksForeachAsync
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -218,6 +218,7 @@ public static class ChunksForeachAsync
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation>.Return(operation);
                 throw;
@@ -247,6 +248,7 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -265,17 +267,16 @@ public static class ChunksForeachAsync
     internal sealed class ForEachAsyncOperation<T1> : PooledValueTaskSource where T1 : unmanaged
     {
         private ElementForeach<T1> m_Action = null!;
-        private ChunkSegments<Entity> m_Components0;
         private ChunkSegments<Entity> m_Segments0;
-        private ChunkSegments<T1> m_Components1;
         private ChunkSegments<T1> m_Segments1;
 
-        public static Asynchronous Start(Chunks chunks, ElementForeach<T1> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ChunkLayout chunks, ElementForeach<T1> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -283,6 +284,7 @@ public static class ChunksForeachAsync
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -301,6 +303,7 @@ public static class ChunksForeachAsync
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1>>.Return(operation);
                 throw;
@@ -330,6 +333,7 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -348,19 +352,17 @@ public static class ChunksForeachAsync
     internal sealed class ForEachAsyncOperation<T1, T2> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged
     {
         private ElementForeach<T1, T2> m_Action = null!;
-        private ChunkSegments<Entity> m_Components0;
         private ChunkSegments<Entity> m_Segments0;
-        private ChunkSegments<T1> m_Components1;
-        private ChunkSegments<T2> m_Components2;
         private ChunkSegments<T1> m_Segments1;
         private ChunkSegments<T2> m_Segments2;
 
-        public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ChunkLayout chunks, ElementForeach<T1, T2> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -369,6 +371,7 @@ public static class ChunksForeachAsync
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -388,6 +391,7 @@ public static class ChunksForeachAsync
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2>>.Return(operation);
                 throw;
@@ -418,6 +422,7 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -437,21 +442,18 @@ public static class ChunksForeachAsync
     internal sealed class ForEachAsyncOperation<T1, T2, T3> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged
     {
         private ElementForeach<T1, T2, T3> m_Action = null!;
-        private ChunkSegments<Entity> m_Components0;
         private ChunkSegments<Entity> m_Segments0;
-        private ChunkSegments<T1> m_Components1;
-        private ChunkSegments<T2> m_Components2;
-        private ChunkSegments<T3> m_Components3;
         private ChunkSegments<T1> m_Segments1;
         private ChunkSegments<T2> m_Segments2;
         private ChunkSegments<T3> m_Segments3;
 
-        public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2, T3> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ChunkLayout chunks, ElementForeach<T1, T2, T3> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -461,6 +463,7 @@ public static class ChunksForeachAsync
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -481,6 +484,7 @@ public static class ChunksForeachAsync
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2, T3>>.Return(operation);
                 throw;
@@ -512,6 +516,7 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -532,23 +537,19 @@ public static class ChunksForeachAsync
     internal sealed class ForEachAsyncOperation<T1, T2, T3, T4> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged
     {
         private ElementForeach<T1, T2, T3, T4> m_Action = null!;
-        private ChunkSegments<Entity> m_Components0;
         private ChunkSegments<Entity> m_Segments0;
-        private ChunkSegments<T1> m_Components1;
-        private ChunkSegments<T2> m_Components2;
-        private ChunkSegments<T3> m_Components3;
-        private ChunkSegments<T4> m_Components4;
         private ChunkSegments<T1> m_Segments1;
         private ChunkSegments<T2> m_Segments2;
         private ChunkSegments<T3> m_Segments3;
         private ChunkSegments<T4> m_Segments4;
 
-        public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2, T3, T4> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ChunkLayout chunks, ElementForeach<T1, T2, T3, T4> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -559,6 +560,7 @@ public static class ChunksForeachAsync
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -580,6 +582,7 @@ public static class ChunksForeachAsync
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2, T3, T4>>.Return(operation);
                 throw;
@@ -612,6 +615,7 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -633,25 +637,20 @@ public static class ChunksForeachAsync
     internal sealed class ForEachAsyncOperation<T1, T2, T3, T4, T5> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged
     {
         private ElementForeach<T1, T2, T3, T4, T5> m_Action = null!;
-        private ChunkSegments<Entity> m_Components0;
         private ChunkSegments<Entity> m_Segments0;
-        private ChunkSegments<T1> m_Components1;
-        private ChunkSegments<T2> m_Components2;
-        private ChunkSegments<T3> m_Components3;
-        private ChunkSegments<T4> m_Components4;
-        private ChunkSegments<T5> m_Components5;
         private ChunkSegments<T1> m_Segments1;
         private ChunkSegments<T2> m_Segments2;
         private ChunkSegments<T3> m_Segments3;
         private ChunkSegments<T4> m_Segments4;
         private ChunkSegments<T5> m_Segments5;
 
-        public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2, T3, T4, T5> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ChunkLayout chunks, ElementForeach<T1, T2, T3, T4, T5> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -663,6 +662,7 @@ public static class ChunksForeachAsync
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -685,6 +685,7 @@ public static class ChunksForeachAsync
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5>>.Return(operation);
                 throw;
@@ -718,6 +719,7 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -740,14 +742,7 @@ public static class ChunksForeachAsync
     internal sealed class ForEachAsyncOperation<T1, T2, T3, T4, T5, T6> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged
     {
         private ElementForeach<T1, T2, T3, T4, T5, T6> m_Action = null!;
-        private ChunkSegments<Entity> m_Components0;
         private ChunkSegments<Entity> m_Segments0;
-        private ChunkSegments<T1> m_Components1;
-        private ChunkSegments<T2> m_Components2;
-        private ChunkSegments<T3> m_Components3;
-        private ChunkSegments<T4> m_Components4;
-        private ChunkSegments<T5> m_Components5;
-        private ChunkSegments<T6> m_Components6;
         private ChunkSegments<T1> m_Segments1;
         private ChunkSegments<T2> m_Segments2;
         private ChunkSegments<T3> m_Segments3;
@@ -755,12 +750,13 @@ public static class ChunksForeachAsync
         private ChunkSegments<T5> m_Segments5;
         private ChunkSegments<T6> m_Segments6;
 
-        public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2, T3, T4, T5, T6> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ChunkLayout chunks, ElementForeach<T1, T2, T3, T4, T5, T6> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -773,6 +769,7 @@ public static class ChunksForeachAsync
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -796,6 +793,7 @@ public static class ChunksForeachAsync
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6>>.Return(operation);
                 throw;
@@ -830,6 +828,7 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -853,15 +852,7 @@ public static class ChunksForeachAsync
     internal sealed class ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged
     {
         private ElementForeach<T1, T2, T3, T4, T5, T6, T7> m_Action = null!;
-        private ChunkSegments<Entity> m_Components0;
         private ChunkSegments<Entity> m_Segments0;
-        private ChunkSegments<T1> m_Components1;
-        private ChunkSegments<T2> m_Components2;
-        private ChunkSegments<T3> m_Components3;
-        private ChunkSegments<T4> m_Components4;
-        private ChunkSegments<T5> m_Components5;
-        private ChunkSegments<T6> m_Components6;
-        private ChunkSegments<T7> m_Components7;
         private ChunkSegments<T1> m_Segments1;
         private ChunkSegments<T2> m_Segments2;
         private ChunkSegments<T3> m_Segments3;
@@ -870,12 +861,13 @@ public static class ChunksForeachAsync
         private ChunkSegments<T6> m_Segments6;
         private ChunkSegments<T7> m_Segments7;
 
-        public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ChunkLayout chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -889,6 +881,7 @@ public static class ChunksForeachAsync
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -913,6 +906,7 @@ public static class ChunksForeachAsync
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7>>.Return(operation);
                 throw;
@@ -948,6 +942,7 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -972,16 +967,7 @@ public static class ChunksForeachAsync
     internal sealed class ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged
     {
         private ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8> m_Action = null!;
-        private ChunkSegments<Entity> m_Components0;
         private ChunkSegments<Entity> m_Segments0;
-        private ChunkSegments<T1> m_Components1;
-        private ChunkSegments<T2> m_Components2;
-        private ChunkSegments<T3> m_Components3;
-        private ChunkSegments<T4> m_Components4;
-        private ChunkSegments<T5> m_Components5;
-        private ChunkSegments<T6> m_Components6;
-        private ChunkSegments<T7> m_Components7;
-        private ChunkSegments<T8> m_Components8;
         private ChunkSegments<T1> m_Segments1;
         private ChunkSegments<T2> m_Segments2;
         private ChunkSegments<T3> m_Segments3;
@@ -991,12 +977,13 @@ public static class ChunksForeachAsync
         private ChunkSegments<T7> m_Segments7;
         private ChunkSegments<T8> m_Segments8;
 
-        public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ChunkLayout chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -1011,6 +998,7 @@ public static class ChunksForeachAsync
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -1036,6 +1024,7 @@ public static class ChunksForeachAsync
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8>>.Return(operation);
                 throw;
@@ -1072,6 +1061,7 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -1097,17 +1087,7 @@ public static class ChunksForeachAsync
     internal sealed class ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged
     {
         private ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> m_Action = null!;
-        private ChunkSegments<Entity> m_Components0;
         private ChunkSegments<Entity> m_Segments0;
-        private ChunkSegments<T1> m_Components1;
-        private ChunkSegments<T2> m_Components2;
-        private ChunkSegments<T3> m_Components3;
-        private ChunkSegments<T4> m_Components4;
-        private ChunkSegments<T5> m_Components5;
-        private ChunkSegments<T6> m_Components6;
-        private ChunkSegments<T7> m_Components7;
-        private ChunkSegments<T8> m_Components8;
-        private ChunkSegments<T9> m_Components9;
         private ChunkSegments<T1> m_Segments1;
         private ChunkSegments<T2> m_Segments2;
         private ChunkSegments<T3> m_Segments3;
@@ -1118,12 +1098,13 @@ public static class ChunksForeachAsync
         private ChunkSegments<T8> m_Segments8;
         private ChunkSegments<T9> m_Segments9;
 
-        public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ChunkLayout chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -1139,6 +1120,7 @@ public static class ChunksForeachAsync
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -1165,6 +1147,7 @@ public static class ChunksForeachAsync
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9>>.Return(operation);
                 throw;
@@ -1202,6 +1185,7 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -1228,18 +1212,7 @@ public static class ChunksForeachAsync
     internal sealed class ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged
     {
         private ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> m_Action = null!;
-        private ChunkSegments<Entity> m_Components0;
         private ChunkSegments<Entity> m_Segments0;
-        private ChunkSegments<T1> m_Components1;
-        private ChunkSegments<T2> m_Components2;
-        private ChunkSegments<T3> m_Components3;
-        private ChunkSegments<T4> m_Components4;
-        private ChunkSegments<T5> m_Components5;
-        private ChunkSegments<T6> m_Components6;
-        private ChunkSegments<T7> m_Components7;
-        private ChunkSegments<T8> m_Components8;
-        private ChunkSegments<T9> m_Components9;
-        private ChunkSegments<T10> m_Components10;
         private ChunkSegments<T1> m_Segments1;
         private ChunkSegments<T2> m_Segments2;
         private ChunkSegments<T3> m_Segments3;
@@ -1251,12 +1224,13 @@ public static class ChunksForeachAsync
         private ChunkSegments<T9> m_Segments9;
         private ChunkSegments<T10> m_Segments10;
 
-        public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ChunkLayout chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -1273,6 +1247,7 @@ public static class ChunksForeachAsync
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -1300,6 +1275,7 @@ public static class ChunksForeachAsync
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>>.Return(operation);
                 throw;
@@ -1338,6 +1314,7 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -1365,19 +1342,7 @@ public static class ChunksForeachAsync
     internal sealed class ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged
     {
         private ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> m_Action = null!;
-        private ChunkSegments<Entity> m_Components0;
         private ChunkSegments<Entity> m_Segments0;
-        private ChunkSegments<T1> m_Components1;
-        private ChunkSegments<T2> m_Components2;
-        private ChunkSegments<T3> m_Components3;
-        private ChunkSegments<T4> m_Components4;
-        private ChunkSegments<T5> m_Components5;
-        private ChunkSegments<T6> m_Components6;
-        private ChunkSegments<T7> m_Components7;
-        private ChunkSegments<T8> m_Components8;
-        private ChunkSegments<T9> m_Components9;
-        private ChunkSegments<T10> m_Components10;
-        private ChunkSegments<T11> m_Components11;
         private ChunkSegments<T1> m_Segments1;
         private ChunkSegments<T2> m_Segments2;
         private ChunkSegments<T3> m_Segments3;
@@ -1390,12 +1355,13 @@ public static class ChunksForeachAsync
         private ChunkSegments<T10> m_Segments10;
         private ChunkSegments<T11> m_Segments11;
 
-        public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ChunkLayout chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -1413,6 +1379,7 @@ public static class ChunksForeachAsync
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -1441,6 +1408,7 @@ public static class ChunksForeachAsync
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>>.Return(operation);
                 throw;
@@ -1480,6 +1448,7 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -1508,20 +1477,7 @@ public static class ChunksForeachAsync
     internal sealed class ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged
     {
         private ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> m_Action = null!;
-        private ChunkSegments<Entity> m_Components0;
         private ChunkSegments<Entity> m_Segments0;
-        private ChunkSegments<T1> m_Components1;
-        private ChunkSegments<T2> m_Components2;
-        private ChunkSegments<T3> m_Components3;
-        private ChunkSegments<T4> m_Components4;
-        private ChunkSegments<T5> m_Components5;
-        private ChunkSegments<T6> m_Components6;
-        private ChunkSegments<T7> m_Components7;
-        private ChunkSegments<T8> m_Components8;
-        private ChunkSegments<T9> m_Components9;
-        private ChunkSegments<T10> m_Components10;
-        private ChunkSegments<T11> m_Components11;
-        private ChunkSegments<T12> m_Components12;
         private ChunkSegments<T1> m_Segments1;
         private ChunkSegments<T2> m_Segments2;
         private ChunkSegments<T3> m_Segments3;
@@ -1535,12 +1491,13 @@ public static class ChunksForeachAsync
         private ChunkSegments<T11> m_Segments11;
         private ChunkSegments<T12> m_Segments12;
 
-        public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ChunkLayout chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -1559,6 +1516,7 @@ public static class ChunksForeachAsync
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -1588,6 +1546,7 @@ public static class ChunksForeachAsync
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>>.Return(operation);
                 throw;
@@ -1628,6 +1587,7 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -1657,21 +1617,7 @@ public static class ChunksForeachAsync
     internal sealed class ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged
     {
         private ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> m_Action = null!;
-        private ChunkSegments<Entity> m_Components0;
         private ChunkSegments<Entity> m_Segments0;
-        private ChunkSegments<T1> m_Components1;
-        private ChunkSegments<T2> m_Components2;
-        private ChunkSegments<T3> m_Components3;
-        private ChunkSegments<T4> m_Components4;
-        private ChunkSegments<T5> m_Components5;
-        private ChunkSegments<T6> m_Components6;
-        private ChunkSegments<T7> m_Components7;
-        private ChunkSegments<T8> m_Components8;
-        private ChunkSegments<T9> m_Components9;
-        private ChunkSegments<T10> m_Components10;
-        private ChunkSegments<T11> m_Components11;
-        private ChunkSegments<T12> m_Components12;
-        private ChunkSegments<T13> m_Components13;
         private ChunkSegments<T1> m_Segments1;
         private ChunkSegments<T2> m_Segments2;
         private ChunkSegments<T3> m_Segments3;
@@ -1686,12 +1632,13 @@ public static class ChunksForeachAsync
         private ChunkSegments<T12> m_Segments12;
         private ChunkSegments<T13> m_Segments13;
 
-        public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ChunkLayout chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -1711,6 +1658,7 @@ public static class ChunksForeachAsync
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -1741,6 +1689,7 @@ public static class ChunksForeachAsync
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>>.Return(operation);
                 throw;
@@ -1782,6 +1731,7 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -1812,22 +1762,7 @@ public static class ChunksForeachAsync
     internal sealed class ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged
     {
         private ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> m_Action = null!;
-        private ChunkSegments<Entity> m_Components0;
         private ChunkSegments<Entity> m_Segments0;
-        private ChunkSegments<T1> m_Components1;
-        private ChunkSegments<T2> m_Components2;
-        private ChunkSegments<T3> m_Components3;
-        private ChunkSegments<T4> m_Components4;
-        private ChunkSegments<T5> m_Components5;
-        private ChunkSegments<T6> m_Components6;
-        private ChunkSegments<T7> m_Components7;
-        private ChunkSegments<T8> m_Components8;
-        private ChunkSegments<T9> m_Components9;
-        private ChunkSegments<T10> m_Components10;
-        private ChunkSegments<T11> m_Components11;
-        private ChunkSegments<T12> m_Components12;
-        private ChunkSegments<T13> m_Components13;
-        private ChunkSegments<T14> m_Components14;
         private ChunkSegments<T1> m_Segments1;
         private ChunkSegments<T2> m_Segments2;
         private ChunkSegments<T3> m_Segments3;
@@ -1843,12 +1778,13 @@ public static class ChunksForeachAsync
         private ChunkSegments<T13> m_Segments13;
         private ChunkSegments<T14> m_Segments14;
 
-        public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ChunkLayout chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -1869,6 +1805,7 @@ public static class ChunksForeachAsync
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -1900,6 +1837,7 @@ public static class ChunksForeachAsync
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>>.Return(operation);
                 throw;
@@ -1942,6 +1880,7 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -1973,23 +1912,7 @@ public static class ChunksForeachAsync
     internal sealed class ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged
     {
         private ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> m_Action = null!;
-        private ChunkSegments<Entity> m_Components0;
         private ChunkSegments<Entity> m_Segments0;
-        private ChunkSegments<T1> m_Components1;
-        private ChunkSegments<T2> m_Components2;
-        private ChunkSegments<T3> m_Components3;
-        private ChunkSegments<T4> m_Components4;
-        private ChunkSegments<T5> m_Components5;
-        private ChunkSegments<T6> m_Components6;
-        private ChunkSegments<T7> m_Components7;
-        private ChunkSegments<T8> m_Components8;
-        private ChunkSegments<T9> m_Components9;
-        private ChunkSegments<T10> m_Components10;
-        private ChunkSegments<T11> m_Components11;
-        private ChunkSegments<T12> m_Components12;
-        private ChunkSegments<T13> m_Components13;
-        private ChunkSegments<T14> m_Components14;
-        private ChunkSegments<T15> m_Components15;
         private ChunkSegments<T1> m_Segments1;
         private ChunkSegments<T2> m_Segments2;
         private ChunkSegments<T3> m_Segments3;
@@ -2006,12 +1929,13 @@ public static class ChunksForeachAsync
         private ChunkSegments<T14> m_Segments14;
         private ChunkSegments<T15> m_Segments15;
 
-        public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ChunkLayout chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -2033,6 +1957,7 @@ public static class ChunksForeachAsync
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -2065,6 +1990,7 @@ public static class ChunksForeachAsync
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>>.Return(operation);
                 throw;
@@ -2108,6 +2034,7 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -2140,24 +2067,7 @@ public static class ChunksForeachAsync
     internal sealed class ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged where T16 : unmanaged
     {
         private ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> m_Action = null!;
-        private ChunkSegments<Entity> m_Components0;
         private ChunkSegments<Entity> m_Segments0;
-        private ChunkSegments<T1> m_Components1;
-        private ChunkSegments<T2> m_Components2;
-        private ChunkSegments<T3> m_Components3;
-        private ChunkSegments<T4> m_Components4;
-        private ChunkSegments<T5> m_Components5;
-        private ChunkSegments<T6> m_Components6;
-        private ChunkSegments<T7> m_Components7;
-        private ChunkSegments<T8> m_Components8;
-        private ChunkSegments<T9> m_Components9;
-        private ChunkSegments<T10> m_Components10;
-        private ChunkSegments<T11> m_Components11;
-        private ChunkSegments<T12> m_Components12;
-        private ChunkSegments<T13> m_Components13;
-        private ChunkSegments<T14> m_Components14;
-        private ChunkSegments<T15> m_Components15;
-        private ChunkSegments<T16> m_Components16;
         private ChunkSegments<T1> m_Segments1;
         private ChunkSegments<T2> m_Segments2;
         private ChunkSegments<T3> m_Segments3;
@@ -2175,12 +2085,13 @@ public static class ChunksForeachAsync
         private ChunkSegments<T15> m_Segments15;
         private ChunkSegments<T16> m_Segments16;
 
-        public static Asynchronous Start(Chunks chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ChunkLayout chunks, ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -2203,6 +2114,7 @@ public static class ChunksForeachAsync
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -2236,6 +2148,7 @@ public static class ChunksForeachAsync
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>>.Return(operation);
                 throw;
@@ -2280,6 +2193,7 @@ public static class ChunksForeachAsync
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -2312,9 +2226,9 @@ public static class ChunksForeachAsync
     }
 }
 
-public static class ChunksForeachAsyncReadOnly
+public static class ChunkLayoutForeachAsyncReadOnly
 {
-    extension(ReadOnlyChunks chunks)
+    extension(ReadOnlyChunkLayout chunks)
     {
         /// <summary>
         /// Iterates in parallel over each element in chunks in the collection and passes it to the specified action as read-only.
@@ -2491,17 +2405,16 @@ public static class ChunksForeachAsyncReadOnly
     internal sealed class ReadOnlyForEachAsyncOperation : PooledValueTaskSource
     {
         private ReadOnlyElementForeach m_Action = null!;
-        private ReadOnlyChunkSegments<Entity> m_Components0;
         private ReadOnlyChunkSegments<Entity> m_Segments0;
 
 
-
-        public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ReadOnlyChunkLayout chunks, ReadOnlyElementForeach action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
 
@@ -2509,6 +2422,7 @@ public static class ChunksForeachAsyncReadOnly
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -2527,6 +2441,7 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation>.Return(operation);
                 throw;
@@ -2556,6 +2471,7 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -2574,17 +2490,16 @@ public static class ChunksForeachAsyncReadOnly
     internal sealed class ReadOnlyForEachAsyncOperation<T1> : PooledValueTaskSource where T1 : unmanaged
     {
         private ReadOnlyElementForeach<T1> m_Action = null!;
-        private ReadOnlyChunkSegments<Entity> m_Components0;
         private ReadOnlyChunkSegments<Entity> m_Segments0;
-        private ReadOnlyChunkSegments<T1> m_Components1;
         private ReadOnlyChunkSegments<T1> m_Segments1;
 
-        public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ReadOnlyChunkLayout chunks, ReadOnlyElementForeach<T1> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -2592,6 +2507,7 @@ public static class ChunksForeachAsyncReadOnly
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -2610,6 +2526,7 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1>>.Return(operation);
                 throw;
@@ -2639,6 +2556,7 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -2657,19 +2575,17 @@ public static class ChunksForeachAsyncReadOnly
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2> m_Action = null!;
-        private ReadOnlyChunkSegments<Entity> m_Components0;
         private ReadOnlyChunkSegments<Entity> m_Segments0;
-        private ReadOnlyChunkSegments<T1> m_Components1;
-        private ReadOnlyChunkSegments<T2> m_Components2;
         private ReadOnlyChunkSegments<T1> m_Segments1;
         private ReadOnlyChunkSegments<T2> m_Segments2;
 
-        public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ReadOnlyChunkLayout chunks, ReadOnlyElementForeach<T1, T2> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -2678,6 +2594,7 @@ public static class ChunksForeachAsyncReadOnly
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -2697,6 +2614,7 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2>>.Return(operation);
                 throw;
@@ -2727,6 +2645,7 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -2746,21 +2665,18 @@ public static class ChunksForeachAsyncReadOnly
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2, T3> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2, T3> m_Action = null!;
-        private ReadOnlyChunkSegments<Entity> m_Components0;
         private ReadOnlyChunkSegments<Entity> m_Segments0;
-        private ReadOnlyChunkSegments<T1> m_Components1;
-        private ReadOnlyChunkSegments<T2> m_Components2;
-        private ReadOnlyChunkSegments<T3> m_Components3;
         private ReadOnlyChunkSegments<T1> m_Segments1;
         private ReadOnlyChunkSegments<T2> m_Segments2;
         private ReadOnlyChunkSegments<T3> m_Segments3;
 
-        public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2, T3> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ReadOnlyChunkLayout chunks, ReadOnlyElementForeach<T1, T2, T3> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -2770,6 +2686,7 @@ public static class ChunksForeachAsyncReadOnly
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -2790,6 +2707,7 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3>>.Return(operation);
                 throw;
@@ -2821,6 +2739,7 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -2841,23 +2760,19 @@ public static class ChunksForeachAsyncReadOnly
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2, T3, T4> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2, T3, T4> m_Action = null!;
-        private ReadOnlyChunkSegments<Entity> m_Components0;
         private ReadOnlyChunkSegments<Entity> m_Segments0;
-        private ReadOnlyChunkSegments<T1> m_Components1;
-        private ReadOnlyChunkSegments<T2> m_Components2;
-        private ReadOnlyChunkSegments<T3> m_Components3;
-        private ReadOnlyChunkSegments<T4> m_Components4;
         private ReadOnlyChunkSegments<T1> m_Segments1;
         private ReadOnlyChunkSegments<T2> m_Segments2;
         private ReadOnlyChunkSegments<T3> m_Segments3;
         private ReadOnlyChunkSegments<T4> m_Segments4;
 
-        public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2, T3, T4> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ReadOnlyChunkLayout chunks, ReadOnlyElementForeach<T1, T2, T3, T4> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -2868,6 +2783,7 @@ public static class ChunksForeachAsyncReadOnly
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -2889,6 +2805,7 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4>>.Return(operation);
                 throw;
@@ -2921,6 +2838,7 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -2942,25 +2860,20 @@ public static class ChunksForeachAsyncReadOnly
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2, T3, T4, T5> m_Action = null!;
-        private ReadOnlyChunkSegments<Entity> m_Components0;
         private ReadOnlyChunkSegments<Entity> m_Segments0;
-        private ReadOnlyChunkSegments<T1> m_Components1;
-        private ReadOnlyChunkSegments<T2> m_Components2;
-        private ReadOnlyChunkSegments<T3> m_Components3;
-        private ReadOnlyChunkSegments<T4> m_Components4;
-        private ReadOnlyChunkSegments<T5> m_Components5;
         private ReadOnlyChunkSegments<T1> m_Segments1;
         private ReadOnlyChunkSegments<T2> m_Segments2;
         private ReadOnlyChunkSegments<T3> m_Segments3;
         private ReadOnlyChunkSegments<T4> m_Segments4;
         private ReadOnlyChunkSegments<T5> m_Segments5;
 
-        public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ReadOnlyChunkLayout chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -2972,6 +2885,7 @@ public static class ChunksForeachAsyncReadOnly
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -2994,6 +2908,7 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5>>.Return(operation);
                 throw;
@@ -3027,6 +2942,7 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -3049,14 +2965,7 @@ public static class ChunksForeachAsyncReadOnly
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6> m_Action = null!;
-        private ReadOnlyChunkSegments<Entity> m_Components0;
         private ReadOnlyChunkSegments<Entity> m_Segments0;
-        private ReadOnlyChunkSegments<T1> m_Components1;
-        private ReadOnlyChunkSegments<T2> m_Components2;
-        private ReadOnlyChunkSegments<T3> m_Components3;
-        private ReadOnlyChunkSegments<T4> m_Components4;
-        private ReadOnlyChunkSegments<T5> m_Components5;
-        private ReadOnlyChunkSegments<T6> m_Components6;
         private ReadOnlyChunkSegments<T1> m_Segments1;
         private ReadOnlyChunkSegments<T2> m_Segments2;
         private ReadOnlyChunkSegments<T3> m_Segments3;
@@ -3064,12 +2973,13 @@ public static class ChunksForeachAsyncReadOnly
         private ReadOnlyChunkSegments<T5> m_Segments5;
         private ReadOnlyChunkSegments<T6> m_Segments6;
 
-        public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ReadOnlyChunkLayout chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -3082,6 +2992,7 @@ public static class ChunksForeachAsyncReadOnly
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -3105,6 +3016,7 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6>>.Return(operation);
                 throw;
@@ -3139,6 +3051,7 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -3162,15 +3075,7 @@ public static class ChunksForeachAsyncReadOnly
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7> m_Action = null!;
-        private ReadOnlyChunkSegments<Entity> m_Components0;
         private ReadOnlyChunkSegments<Entity> m_Segments0;
-        private ReadOnlyChunkSegments<T1> m_Components1;
-        private ReadOnlyChunkSegments<T2> m_Components2;
-        private ReadOnlyChunkSegments<T3> m_Components3;
-        private ReadOnlyChunkSegments<T4> m_Components4;
-        private ReadOnlyChunkSegments<T5> m_Components5;
-        private ReadOnlyChunkSegments<T6> m_Components6;
-        private ReadOnlyChunkSegments<T7> m_Components7;
         private ReadOnlyChunkSegments<T1> m_Segments1;
         private ReadOnlyChunkSegments<T2> m_Segments2;
         private ReadOnlyChunkSegments<T3> m_Segments3;
@@ -3179,12 +3084,13 @@ public static class ChunksForeachAsyncReadOnly
         private ReadOnlyChunkSegments<T6> m_Segments6;
         private ReadOnlyChunkSegments<T7> m_Segments7;
 
-        public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ReadOnlyChunkLayout chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -3198,6 +3104,7 @@ public static class ChunksForeachAsyncReadOnly
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -3222,6 +3129,7 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7>>.Return(operation);
                 throw;
@@ -3257,6 +3165,7 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -3281,16 +3190,7 @@ public static class ChunksForeachAsyncReadOnly
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8> m_Action = null!;
-        private ReadOnlyChunkSegments<Entity> m_Components0;
         private ReadOnlyChunkSegments<Entity> m_Segments0;
-        private ReadOnlyChunkSegments<T1> m_Components1;
-        private ReadOnlyChunkSegments<T2> m_Components2;
-        private ReadOnlyChunkSegments<T3> m_Components3;
-        private ReadOnlyChunkSegments<T4> m_Components4;
-        private ReadOnlyChunkSegments<T5> m_Components5;
-        private ReadOnlyChunkSegments<T6> m_Components6;
-        private ReadOnlyChunkSegments<T7> m_Components7;
-        private ReadOnlyChunkSegments<T8> m_Components8;
         private ReadOnlyChunkSegments<T1> m_Segments1;
         private ReadOnlyChunkSegments<T2> m_Segments2;
         private ReadOnlyChunkSegments<T3> m_Segments3;
@@ -3300,12 +3200,13 @@ public static class ChunksForeachAsyncReadOnly
         private ReadOnlyChunkSegments<T7> m_Segments7;
         private ReadOnlyChunkSegments<T8> m_Segments8;
 
-        public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ReadOnlyChunkLayout chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -3320,6 +3221,7 @@ public static class ChunksForeachAsyncReadOnly
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -3345,6 +3247,7 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8>>.Return(operation);
                 throw;
@@ -3381,6 +3284,7 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -3406,17 +3310,7 @@ public static class ChunksForeachAsyncReadOnly
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> m_Action = null!;
-        private ReadOnlyChunkSegments<Entity> m_Components0;
         private ReadOnlyChunkSegments<Entity> m_Segments0;
-        private ReadOnlyChunkSegments<T1> m_Components1;
-        private ReadOnlyChunkSegments<T2> m_Components2;
-        private ReadOnlyChunkSegments<T3> m_Components3;
-        private ReadOnlyChunkSegments<T4> m_Components4;
-        private ReadOnlyChunkSegments<T5> m_Components5;
-        private ReadOnlyChunkSegments<T6> m_Components6;
-        private ReadOnlyChunkSegments<T7> m_Components7;
-        private ReadOnlyChunkSegments<T8> m_Components8;
-        private ReadOnlyChunkSegments<T9> m_Components9;
         private ReadOnlyChunkSegments<T1> m_Segments1;
         private ReadOnlyChunkSegments<T2> m_Segments2;
         private ReadOnlyChunkSegments<T3> m_Segments3;
@@ -3427,12 +3321,13 @@ public static class ChunksForeachAsyncReadOnly
         private ReadOnlyChunkSegments<T8> m_Segments8;
         private ReadOnlyChunkSegments<T9> m_Segments9;
 
-        public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ReadOnlyChunkLayout chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -3448,6 +3343,7 @@ public static class ChunksForeachAsyncReadOnly
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -3474,6 +3370,7 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9>>.Return(operation);
                 throw;
@@ -3511,6 +3408,7 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -3537,18 +3435,7 @@ public static class ChunksForeachAsyncReadOnly
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> m_Action = null!;
-        private ReadOnlyChunkSegments<Entity> m_Components0;
         private ReadOnlyChunkSegments<Entity> m_Segments0;
-        private ReadOnlyChunkSegments<T1> m_Components1;
-        private ReadOnlyChunkSegments<T2> m_Components2;
-        private ReadOnlyChunkSegments<T3> m_Components3;
-        private ReadOnlyChunkSegments<T4> m_Components4;
-        private ReadOnlyChunkSegments<T5> m_Components5;
-        private ReadOnlyChunkSegments<T6> m_Components6;
-        private ReadOnlyChunkSegments<T7> m_Components7;
-        private ReadOnlyChunkSegments<T8> m_Components8;
-        private ReadOnlyChunkSegments<T9> m_Components9;
-        private ReadOnlyChunkSegments<T10> m_Components10;
         private ReadOnlyChunkSegments<T1> m_Segments1;
         private ReadOnlyChunkSegments<T2> m_Segments2;
         private ReadOnlyChunkSegments<T3> m_Segments3;
@@ -3560,12 +3447,13 @@ public static class ChunksForeachAsyncReadOnly
         private ReadOnlyChunkSegments<T9> m_Segments9;
         private ReadOnlyChunkSegments<T10> m_Segments10;
 
-        public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ReadOnlyChunkLayout chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -3582,6 +3470,7 @@ public static class ChunksForeachAsyncReadOnly
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -3609,6 +3498,7 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>>.Return(operation);
                 throw;
@@ -3647,6 +3537,7 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -3674,19 +3565,7 @@ public static class ChunksForeachAsyncReadOnly
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> m_Action = null!;
-        private ReadOnlyChunkSegments<Entity> m_Components0;
         private ReadOnlyChunkSegments<Entity> m_Segments0;
-        private ReadOnlyChunkSegments<T1> m_Components1;
-        private ReadOnlyChunkSegments<T2> m_Components2;
-        private ReadOnlyChunkSegments<T3> m_Components3;
-        private ReadOnlyChunkSegments<T4> m_Components4;
-        private ReadOnlyChunkSegments<T5> m_Components5;
-        private ReadOnlyChunkSegments<T6> m_Components6;
-        private ReadOnlyChunkSegments<T7> m_Components7;
-        private ReadOnlyChunkSegments<T8> m_Components8;
-        private ReadOnlyChunkSegments<T9> m_Components9;
-        private ReadOnlyChunkSegments<T10> m_Components10;
-        private ReadOnlyChunkSegments<T11> m_Components11;
         private ReadOnlyChunkSegments<T1> m_Segments1;
         private ReadOnlyChunkSegments<T2> m_Segments2;
         private ReadOnlyChunkSegments<T3> m_Segments3;
@@ -3699,12 +3578,13 @@ public static class ChunksForeachAsyncReadOnly
         private ReadOnlyChunkSegments<T10> m_Segments10;
         private ReadOnlyChunkSegments<T11> m_Segments11;
 
-        public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ReadOnlyChunkLayout chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -3722,6 +3602,7 @@ public static class ChunksForeachAsyncReadOnly
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -3750,6 +3631,7 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>>.Return(operation);
                 throw;
@@ -3789,6 +3671,7 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -3817,20 +3700,7 @@ public static class ChunksForeachAsyncReadOnly
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> m_Action = null!;
-        private ReadOnlyChunkSegments<Entity> m_Components0;
         private ReadOnlyChunkSegments<Entity> m_Segments0;
-        private ReadOnlyChunkSegments<T1> m_Components1;
-        private ReadOnlyChunkSegments<T2> m_Components2;
-        private ReadOnlyChunkSegments<T3> m_Components3;
-        private ReadOnlyChunkSegments<T4> m_Components4;
-        private ReadOnlyChunkSegments<T5> m_Components5;
-        private ReadOnlyChunkSegments<T6> m_Components6;
-        private ReadOnlyChunkSegments<T7> m_Components7;
-        private ReadOnlyChunkSegments<T8> m_Components8;
-        private ReadOnlyChunkSegments<T9> m_Components9;
-        private ReadOnlyChunkSegments<T10> m_Components10;
-        private ReadOnlyChunkSegments<T11> m_Components11;
-        private ReadOnlyChunkSegments<T12> m_Components12;
         private ReadOnlyChunkSegments<T1> m_Segments1;
         private ReadOnlyChunkSegments<T2> m_Segments2;
         private ReadOnlyChunkSegments<T3> m_Segments3;
@@ -3844,12 +3714,13 @@ public static class ChunksForeachAsyncReadOnly
         private ReadOnlyChunkSegments<T11> m_Segments11;
         private ReadOnlyChunkSegments<T12> m_Segments12;
 
-        public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ReadOnlyChunkLayout chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -3868,6 +3739,7 @@ public static class ChunksForeachAsyncReadOnly
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -3897,6 +3769,7 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>>.Return(operation);
                 throw;
@@ -3937,6 +3810,7 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -3966,21 +3840,7 @@ public static class ChunksForeachAsyncReadOnly
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> m_Action = null!;
-        private ReadOnlyChunkSegments<Entity> m_Components0;
         private ReadOnlyChunkSegments<Entity> m_Segments0;
-        private ReadOnlyChunkSegments<T1> m_Components1;
-        private ReadOnlyChunkSegments<T2> m_Components2;
-        private ReadOnlyChunkSegments<T3> m_Components3;
-        private ReadOnlyChunkSegments<T4> m_Components4;
-        private ReadOnlyChunkSegments<T5> m_Components5;
-        private ReadOnlyChunkSegments<T6> m_Components6;
-        private ReadOnlyChunkSegments<T7> m_Components7;
-        private ReadOnlyChunkSegments<T8> m_Components8;
-        private ReadOnlyChunkSegments<T9> m_Components9;
-        private ReadOnlyChunkSegments<T10> m_Components10;
-        private ReadOnlyChunkSegments<T11> m_Components11;
-        private ReadOnlyChunkSegments<T12> m_Components12;
-        private ReadOnlyChunkSegments<T13> m_Components13;
         private ReadOnlyChunkSegments<T1> m_Segments1;
         private ReadOnlyChunkSegments<T2> m_Segments2;
         private ReadOnlyChunkSegments<T3> m_Segments3;
@@ -3995,12 +3855,13 @@ public static class ChunksForeachAsyncReadOnly
         private ReadOnlyChunkSegments<T12> m_Segments12;
         private ReadOnlyChunkSegments<T13> m_Segments13;
 
-        public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ReadOnlyChunkLayout chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -4020,6 +3881,7 @@ public static class ChunksForeachAsyncReadOnly
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -4050,6 +3912,7 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>>.Return(operation);
                 throw;
@@ -4091,6 +3954,7 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -4121,22 +3985,7 @@ public static class ChunksForeachAsyncReadOnly
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> m_Action = null!;
-        private ReadOnlyChunkSegments<Entity> m_Components0;
         private ReadOnlyChunkSegments<Entity> m_Segments0;
-        private ReadOnlyChunkSegments<T1> m_Components1;
-        private ReadOnlyChunkSegments<T2> m_Components2;
-        private ReadOnlyChunkSegments<T3> m_Components3;
-        private ReadOnlyChunkSegments<T4> m_Components4;
-        private ReadOnlyChunkSegments<T5> m_Components5;
-        private ReadOnlyChunkSegments<T6> m_Components6;
-        private ReadOnlyChunkSegments<T7> m_Components7;
-        private ReadOnlyChunkSegments<T8> m_Components8;
-        private ReadOnlyChunkSegments<T9> m_Components9;
-        private ReadOnlyChunkSegments<T10> m_Components10;
-        private ReadOnlyChunkSegments<T11> m_Components11;
-        private ReadOnlyChunkSegments<T12> m_Components12;
-        private ReadOnlyChunkSegments<T13> m_Components13;
-        private ReadOnlyChunkSegments<T14> m_Components14;
         private ReadOnlyChunkSegments<T1> m_Segments1;
         private ReadOnlyChunkSegments<T2> m_Segments2;
         private ReadOnlyChunkSegments<T3> m_Segments3;
@@ -4152,12 +4001,13 @@ public static class ChunksForeachAsyncReadOnly
         private ReadOnlyChunkSegments<T13> m_Segments13;
         private ReadOnlyChunkSegments<T14> m_Segments14;
 
-        public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ReadOnlyChunkLayout chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -4178,6 +4028,7 @@ public static class ChunksForeachAsyncReadOnly
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -4209,6 +4060,7 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>>.Return(operation);
                 throw;
@@ -4251,6 +4103,7 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -4282,23 +4135,7 @@ public static class ChunksForeachAsyncReadOnly
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> m_Action = null!;
-        private ReadOnlyChunkSegments<Entity> m_Components0;
         private ReadOnlyChunkSegments<Entity> m_Segments0;
-        private ReadOnlyChunkSegments<T1> m_Components1;
-        private ReadOnlyChunkSegments<T2> m_Components2;
-        private ReadOnlyChunkSegments<T3> m_Components3;
-        private ReadOnlyChunkSegments<T4> m_Components4;
-        private ReadOnlyChunkSegments<T5> m_Components5;
-        private ReadOnlyChunkSegments<T6> m_Components6;
-        private ReadOnlyChunkSegments<T7> m_Components7;
-        private ReadOnlyChunkSegments<T8> m_Components8;
-        private ReadOnlyChunkSegments<T9> m_Components9;
-        private ReadOnlyChunkSegments<T10> m_Components10;
-        private ReadOnlyChunkSegments<T11> m_Components11;
-        private ReadOnlyChunkSegments<T12> m_Components12;
-        private ReadOnlyChunkSegments<T13> m_Components13;
-        private ReadOnlyChunkSegments<T14> m_Components14;
-        private ReadOnlyChunkSegments<T15> m_Components15;
         private ReadOnlyChunkSegments<T1> m_Segments1;
         private ReadOnlyChunkSegments<T2> m_Segments2;
         private ReadOnlyChunkSegments<T3> m_Segments3;
@@ -4315,12 +4152,13 @@ public static class ChunksForeachAsyncReadOnly
         private ReadOnlyChunkSegments<T14> m_Segments14;
         private ReadOnlyChunkSegments<T15> m_Segments15;
 
-        public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ReadOnlyChunkLayout chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -4342,6 +4180,7 @@ public static class ChunksForeachAsyncReadOnly
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -4374,6 +4213,7 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>>.Return(operation);
                 throw;
@@ -4417,6 +4257,7 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()
@@ -4449,24 +4290,7 @@ public static class ChunksForeachAsyncReadOnly
     internal sealed class ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> : PooledValueTaskSource where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged where T16 : unmanaged
     {
         private ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> m_Action = null!;
-        private ReadOnlyChunkSegments<Entity> m_Components0;
         private ReadOnlyChunkSegments<Entity> m_Segments0;
-        private ReadOnlyChunkSegments<T1> m_Components1;
-        private ReadOnlyChunkSegments<T2> m_Components2;
-        private ReadOnlyChunkSegments<T3> m_Components3;
-        private ReadOnlyChunkSegments<T4> m_Components4;
-        private ReadOnlyChunkSegments<T5> m_Components5;
-        private ReadOnlyChunkSegments<T6> m_Components6;
-        private ReadOnlyChunkSegments<T7> m_Components7;
-        private ReadOnlyChunkSegments<T8> m_Components8;
-        private ReadOnlyChunkSegments<T9> m_Components9;
-        private ReadOnlyChunkSegments<T10> m_Components10;
-        private ReadOnlyChunkSegments<T11> m_Components11;
-        private ReadOnlyChunkSegments<T12> m_Components12;
-        private ReadOnlyChunkSegments<T13> m_Components13;
-        private ReadOnlyChunkSegments<T14> m_Components14;
-        private ReadOnlyChunkSegments<T15> m_Components15;
-        private ReadOnlyChunkSegments<T16> m_Components16;
         private ReadOnlyChunkSegments<T1> m_Segments1;
         private ReadOnlyChunkSegments<T2> m_Segments2;
         private ReadOnlyChunkSegments<T3> m_Segments3;
@@ -4484,12 +4308,13 @@ public static class ChunksForeachAsyncReadOnly
         private ReadOnlyChunkSegments<T15> m_Segments15;
         private ReadOnlyChunkSegments<T16> m_Segments16;
 
-        public static Asynchronous Start(ReadOnlyChunks chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> action, CancellationToken cancellationToken)
+        public static Asynchronous Start(ReadOnlyChunkLayout chunks, ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> action, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return default;
             }
+
 
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
@@ -4512,6 +4337,7 @@ public static class ChunksForeachAsyncReadOnly
             var blockCount = segments0.Count;
             if (blockCount == 0)
             {
+
                 return default;
             }
 
@@ -4545,6 +4371,7 @@ public static class ChunksForeachAsyncReadOnly
             }
             catch
             {
+
                 operation.Clear();
                 OperationPool<ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>>.Return(operation);
                 throw;
@@ -4589,6 +4416,7 @@ public static class ChunksForeachAsyncReadOnly
 
         protected override void DisposeResources()
         {
+
         }
 
         protected override void ReturnToPool()

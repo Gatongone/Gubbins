@@ -20,7 +20,7 @@ internal class Archetype(ReadOnlySpan<Type> componentTypes, Allocator allocator,
     /// </summary>
     private int m_PartiallyFilled;
     private readonly ComponentsInfo m_ComponentsInfo = new([.. componentTypes]);
-    public IReadOnlyList<Chunk> Chunks => m_Chunks;
+    public IReadOnlyList<Chunk> ChunkLayout => m_Chunks;
 
     /// <summary>
     /// The number of bytes one entity's components occupy in this archetype, excluding the entity handle.
@@ -202,7 +202,7 @@ internal class Archetype(ReadOnlySpan<Type> componentTypes, Allocator allocator,
     /// <returns>The column index shared by all of this archetype's chunks.</returns>
     /// <exception cref="ArgumentException">Thrown when the archetype does not contain the type.</exception>
     /// <remarks>
-    /// Chunks are always constructed from the same component type list, so the column index is identical for all
+    /// ChunkLayout are always constructed from the same component type list, so the column index is identical for all
     /// of them. Resolving it once here keeps the per-chunk cost of a query down to a pointer addition instead of a
     /// type-list scan.
     /// </remarks>

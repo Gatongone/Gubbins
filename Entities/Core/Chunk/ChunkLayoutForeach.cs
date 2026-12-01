@@ -43,7 +43,7 @@ public delegate void SegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11
 /// them.
 /// </summary>
 /// <remarks>
-/// The overloads that use them live on <see cref="ReadOnlyChunks"/>, not on <see cref="Chunks"/>, and share their names
+/// The overloads that use them live on <see cref="ReadOnlyChunkLayout"/>, not on <see cref="ChunkLayout"/>, and share their names
 /// with the write-side ones. Overloading the same receiver on the delegate type would not work: an action declared with
 /// <c>in</c> parameters also converts to the <c>ref</c> delegate, so every call would be ambiguous. The receiver type is
 /// what selects the access, and it is also what keeps a read from being marked as a change.
@@ -85,9 +85,9 @@ public delegate void ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, 
 public delegate void ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(ReadOnlySpan<Entity> entity, ReadOnlySpan<T1> arg1, ReadOnlySpan<T2> arg2, ReadOnlySpan<T3> arg3, ReadOnlySpan<T4> arg4, ReadOnlySpan<T5> arg5, ReadOnlySpan<T6> arg6, ReadOnlySpan<T7> arg7, ReadOnlySpan<T8> arg8, ReadOnlySpan<T9> arg9, ReadOnlySpan<T10> arg10, ReadOnlySpan<T11> arg11, ReadOnlySpan<T12> arg12, ReadOnlySpan<T13> arg13, ReadOnlySpan<T14> arg14, ReadOnlySpan<T15> arg15, ReadOnlySpan<T16> arg16);
 
 
-public static class ChunksForeachExtensions
+public static class ChunkLayoutForeachExtensions
 {
-    extension(Chunks chunks)
+    extension(ChunkLayout chunks)
     {
         /// <summary>
         /// Iterates over each element in chunks in the collection and applies the specified action to it.
@@ -130,6 +130,7 @@ public static class ChunksForeachExtensions
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2>(ElementForeach<T1, T2> action) where T1 : unmanaged where T2 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -150,6 +151,7 @@ var span2 = segments2[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3>(ElementForeach<T1, T2, T3> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -172,6 +174,7 @@ var span3 = segments3[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4>(ElementForeach<T1, T2, T3, T4> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -196,6 +199,7 @@ var span4 = segments4[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5>(ElementForeach<T1, T2, T3, T4, T5> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -222,6 +226,7 @@ var span5 = segments5[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6>(ElementForeach<T1, T2, T3, T4, T5, T6> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -250,6 +255,7 @@ var span6 = segments6[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7>(ElementForeach<T1, T2, T3, T4, T5, T6, T7> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -280,6 +286,7 @@ var span7 = segments7[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -312,6 +319,7 @@ var span8 = segments8[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -346,6 +354,7 @@ var span9 = segments9[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -382,6 +391,7 @@ var span10 = segments10[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -420,6 +430,7 @@ var span11 = segments11[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -460,6 +471,7 @@ var span12 = segments12[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -502,6 +514,7 @@ var span13 = segments13[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -546,6 +559,7 @@ var span14 = segments14[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -592,6 +606,7 @@ var span15 = segments15[i];
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged where T16 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -666,6 +681,7 @@ var span16 = segments16[i];
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2>(SegmentForeach<T1, T2> action) where T1 : unmanaged where T2 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -680,6 +696,7 @@ var segment2 = chunks.Segments<T2>();
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3>(SegmentForeach<T1, T2, T3> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -695,6 +712,7 @@ var segment3 = chunks.Segments<T3>();
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4>(SegmentForeach<T1, T2, T3, T4> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -711,6 +729,7 @@ var segment4 = chunks.Segments<T4>();
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5>(SegmentForeach<T1, T2, T3, T4, T5> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -728,6 +747,7 @@ var segment5 = chunks.Segments<T5>();
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6>(SegmentForeach<T1, T2, T3, T4, T5, T6> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -746,6 +766,7 @@ var segment6 = chunks.Segments<T6>();
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -765,6 +786,7 @@ var segment7 = chunks.Segments<T7>();
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -785,6 +807,7 @@ var segment8 = chunks.Segments<T8>();
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -806,6 +829,7 @@ var segment9 = chunks.Segments<T9>();
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -828,6 +852,7 @@ var segment10 = chunks.Segments<T10>();
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -851,6 +876,7 @@ var segment11 = chunks.Segments<T11>();
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -875,6 +901,7 @@ var segment12 = chunks.Segments<T12>();
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -900,6 +927,7 @@ var segment13 = chunks.Segments<T13>();
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -926,6 +954,7 @@ var segment14 = chunks.Segments<T14>();
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -953,6 +982,7 @@ var segment15 = chunks.Segments<T15>();
         /// <param name="action">The action to perform on each chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(SegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged where T16 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -978,9 +1008,9 @@ var segment16 = chunks.Segments<T16>();
     }
 }
 
-public static class ChunksForeachReadOnlyExtensions
+public static class ChunkLayoutForeachReadOnlyExtensions
 {
-    extension(ReadOnlyChunks chunks)
+    extension(ReadOnlyChunkLayout chunks)
     {
         /// <summary>
         /// Iterates over each element in chunks in the collection and passes it to the specified action as read-only.
@@ -1026,6 +1056,7 @@ public static class ChunksForeachReadOnlyExtensions
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2>(ReadOnlyElementForeach<T1, T2> action) where T1 : unmanaged where T2 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -1047,6 +1078,7 @@ var span2 = segments2[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3>(ReadOnlyElementForeach<T1, T2, T3> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -1070,6 +1102,7 @@ var span3 = segments3[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4>(ReadOnlyElementForeach<T1, T2, T3, T4> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -1095,6 +1128,7 @@ var span4 = segments4[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5>(ReadOnlyElementForeach<T1, T2, T3, T4, T5> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -1122,6 +1156,7 @@ var span5 = segments5[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -1151,6 +1186,7 @@ var span6 = segments6[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -1182,6 +1218,7 @@ var span7 = segments7[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -1215,6 +1252,7 @@ var span8 = segments8[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -1250,6 +1288,7 @@ var span9 = segments9[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -1287,6 +1326,7 @@ var span10 = segments10[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -1326,6 +1366,7 @@ var span11 = segments11[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -1367,6 +1408,7 @@ var span12 = segments12[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -1410,6 +1452,7 @@ var span13 = segments13[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -1455,6 +1498,7 @@ var span14 = segments14[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -1502,6 +1546,7 @@ var span15 = segments15[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged where T16 : unmanaged
         {
+            
             var segments0 = chunks.Segments<Entity>();
             var segments1 = chunks.Segments<T1>();
 var segments2 = chunks.Segments<T2>();
@@ -1579,6 +1624,7 @@ var span16 = segments16[i];
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2>(ReadOnlySegmentForeach<T1, T2> action) where T1 : unmanaged where T2 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -1594,6 +1640,7 @@ var segment2 = chunks.Segments<T2>();
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3>(ReadOnlySegmentForeach<T1, T2, T3> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -1610,6 +1657,7 @@ var segment3 = chunks.Segments<T3>();
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4>(ReadOnlySegmentForeach<T1, T2, T3, T4> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -1627,6 +1675,7 @@ var segment4 = chunks.Segments<T4>();
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -1645,6 +1694,7 @@ var segment5 = chunks.Segments<T5>();
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -1664,6 +1714,7 @@ var segment6 = chunks.Segments<T6>();
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -1684,6 +1735,7 @@ var segment7 = chunks.Segments<T7>();
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -1705,6 +1757,7 @@ var segment8 = chunks.Segments<T8>();
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -1727,6 +1780,7 @@ var segment9 = chunks.Segments<T9>();
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -1750,6 +1804,7 @@ var segment10 = chunks.Segments<T10>();
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -1774,6 +1829,7 @@ var segment11 = chunks.Segments<T11>();
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -1799,6 +1855,7 @@ var segment12 = chunks.Segments<T12>();
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -1825,6 +1882,7 @@ var segment13 = chunks.Segments<T13>();
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -1852,6 +1910,7 @@ var segment14 = chunks.Segments<T14>();
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();
@@ -1880,6 +1939,7 @@ var segment15 = chunks.Segments<T15>();
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged where T16 : unmanaged
         {
+            
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
 var segment2 = chunks.Segments<T2>();

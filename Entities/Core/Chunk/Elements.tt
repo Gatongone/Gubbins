@@ -6,12 +6,12 @@ using Gubbins.Enhance;
 
 namespace Gubbins.Entities;
 
-partial struct Chunks
+readonly partial struct ChunkLayout
 {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ChunkElements<T> Elements<T>() where T : unmanaged => new(this);
 
-    public readonly struct ChunkElements<T>(Chunks chunks) : IEnumerable<T> where T : unmanaged
+    public readonly struct ChunkElements<T>(ChunkLayout chunks) : IEnumerable<T> where T : unmanaged
     {
         public EntitiesEnumerator GetEnumerator() => new(chunks);
 
@@ -19,11 +19,11 @@ partial struct Chunks
 
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-        public struct EntitiesEnumerator(Chunks chunks) : IEnumerator<T>
+        public struct EntitiesEnumerator(ChunkLayout chunks) : IEnumerator<T>
         {
             private          int    m_SegmentIndex;
             private          int    m_EntityIndex;
-            private readonly Chunks m_Chunks = chunks;
+            private readonly ChunkLayout m_Chunks = chunks;
 
             public ref T Current
             {
@@ -70,20 +70,21 @@ partial struct Chunks
     {
         var genericTypes = string.Join(", ", from index in Enumerable.Range(1, i) select $"T{index}");
         var constraints = string.Join(" ", from index in Enumerable.Range(1, i) select $"where T{index} : unmanaged");
+        var valueSegments = string.Join(", ", from index in Enumerable.Range(1, i) select $"m_Chunks.Segment<T{index}>(m_SegmentIndex)[m_EntityIndex]");
         var refSegments = string.Join(", ", from index in Enumerable.Range(1, i) select $"ref m_Chunks.Segment<T{index}>(m_SegmentIndex)[m_EntityIndex]");
 #>
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ChunkElements<<#= genericTypes #>> Elements<<#= genericTypes #>>() <#= constraints #> => new(this);
-    public readonly struct ChunkElements<<#= genericTypes #>>(Chunks chunks) <#= constraints #>
+    public readonly struct ChunkElements<<#= genericTypes #>>(ChunkLayout chunks) <#= constraints #>
     {
         public EntitiesEnumerator GetEnumerator() => new(chunks);
 
-        public struct EntitiesEnumerator(Chunks chunks)
+        public struct EntitiesEnumerator(ChunkLayout chunks)
         {
             private          int    m_SegmentIndex;
             private          int    m_EntityIndex;
-            private readonly Chunks m_Chunks = chunks;
+            private readonly ChunkLayout m_Chunks = chunks;
 
             public RefTuple<<#= genericTypes #>> Current
             {
@@ -127,12 +128,12 @@ partial struct Chunks
 #>
 }
 
-partial struct ReadOnlyChunks
+readonly partial struct ReadOnlyChunkLayout
 {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ChunkElements<T> Elements<T>() where T : unmanaged => new(this);
 
-    public readonly struct ChunkElements<T>(ReadOnlyChunks chunks) : IEnumerable<T> where T : unmanaged
+    public readonly struct ChunkElements<T>(ReadOnlyChunkLayout chunks) : IEnumerable<T> where T : unmanaged
     {
         public EntitiesEnumerator GetEnumerator() => new(chunks);
 
@@ -140,11 +141,11 @@ partial struct ReadOnlyChunks
 
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-        public struct EntitiesEnumerator(ReadOnlyChunks chunks) : IEnumerator<T>
+        public struct EntitiesEnumerator(ReadOnlyChunkLayout chunks) : IEnumerator<T>
         {
             private          int    m_SegmentIndex;
             private          int    m_EntityIndex;
-            private readonly ReadOnlyChunks m_Chunks = chunks;
+            private readonly ReadOnlyChunkLayout m_Chunks = chunks;
 
             public T Current
             {
@@ -191,25 +192,25 @@ partial struct ReadOnlyChunks
     {
         var genericTypes = string.Join(", ", from index in Enumerable.Range(1, i) select $"T{index}");
         var constraints = string.Join(" ", from index in Enumerable.Range(1, i) select $"where T{index} : unmanaged");
-        var refSegments = string.Join(", ", from index in Enumerable.Range(1, i) select $"ref m_Chunks.Segment<T{index}>(m_SegmentIndex)[m_EntityIndex]");
+        var valueSegments = string.Join(", ", from index in Enumerable.Range(1, i) select $"m_Chunks.Segment<T{index}>(m_SegmentIndex)[m_EntityIndex]");
 #>
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ChunkElements<<#= genericTypes #>> Elements<<#= genericTypes #>>() <#= constraints #> => new(this);
-    public readonly struct ChunkElements<<#= genericTypes #>>(ReadOnlyChunks chunks) <#= constraints #>
+    public readonly struct ChunkElements<<#= genericTypes #>>(ReadOnlyChunkLayout chunks) <#= constraints #>
     {
         public EntitiesEnumerator GetEnumerator() => new(chunks);
 
-        public struct EntitiesEnumerator(ReadOnlyChunks chunks)
+        public struct EntitiesEnumerator(ReadOnlyChunkLayout chunks)
         {
             private          int    m_SegmentIndex;
             private          int    m_EntityIndex;
-            private readonly Chunks m_Chunks = chunks;
+            private readonly ReadOnlyChunkLayout m_Chunks = chunks;
 
-            public RefTuple<<#= genericTypes #>> Current
+            public (<#= genericTypes #>) Current
             {
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
-                get => new(<#= refSegments #>);
+                get => (<#= valueSegments #>);
             }
 
             public bool MoveNext()

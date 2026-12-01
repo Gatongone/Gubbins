@@ -82,10 +82,10 @@ public sealed class EntityKernelRunner
     /// <summary>
     /// Starts a pass over a query, which <see cref="Complete"/> finishes.
     /// </summary>
-    /// <param name="chunks">The chunks the pass writes, taken from a <see cref="Chunks.Deferred"/> query.</param>
+    /// <param name="chunks">The chunks the pass writes, taken from a <see cref="ChunkLayout.Deferred"/> query.</param>
     /// <param name="segments">The number of segments the pass walks.</param>
     /// <param name="parameters">The block of the structure the kernel takes, which the pass owns until it completes.</param>
-    public void Begin(Chunks chunks, int segments, GpuBuffer? parameters = null)
+    public void Begin(ChunkLayout chunks, int segments, GpuBuffer? parameters = null)
     {
         // A pass is the unit a caller records, so the one of the last completion is taken again rather than built: it
         // keeps the blocks of the chunks it rented, which is what makes a pass over a query cost nothing on the heap.

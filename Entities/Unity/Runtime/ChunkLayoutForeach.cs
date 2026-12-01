@@ -37,13 +37,13 @@ namespace Gubbins.Entities
 
     public delegate void NativeForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(NativeArray<Entity> entity, NativeArray<T1> arg1, NativeArray<T2> arg2, NativeArray<T3> arg3, NativeArray<T4> arg4, NativeArray<T5> arg5, NativeArray<T6> arg6, NativeArray<T7> arg7, NativeArray<T8> arg8, NativeArray<T9> arg9, NativeArray<T10> arg10, NativeArray<T11> arg11, NativeArray<T12> arg12, NativeArray<T13> arg13, NativeArray<T14> arg14, NativeArray<T15> arg15, NativeArray<T16> arg16) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged where T16 : unmanaged;
 
-    public static class ChunksForeachExtensions
+    public static class ChunkLayoutForeachExtensions
     {
         /// <summary>
         /// Iterates over each chunk in the collection and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        public static void ForEach(this Chunks chunks, NativeForeach action)
+        public static void ForEach(this ChunkLayout chunks, NativeForeach action)
         {
             var segments = chunks.Segments<Entity>();
             for (var i = 0; i < segments.Count; i++)
@@ -56,7 +56,7 @@ namespace Gubbins.Entities
         /// Iterates over each chunk in the collection and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        public static void ForEach<T>(this Chunks chunks, NativeForeach<T> action) where T : unmanaged
+        public static void ForEach<T>(this ChunkLayout chunks, NativeForeach<T> action) where T : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T>();
@@ -70,7 +70,7 @@ namespace Gubbins.Entities
         /// Iterates over each chunk in the collection and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        public static void ForEach<T1, T2>(this Chunks chunks, NativeForeach<T1, T2> action) where T1 : unmanaged where T2 : unmanaged
+        public static void ForEach<T1, T2>(this ChunkLayout chunks, NativeForeach<T1, T2> action) where T1 : unmanaged where T2 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
@@ -85,7 +85,7 @@ namespace Gubbins.Entities
         /// Iterates over each chunk in the collection and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        public static void ForEach<T1, T2, T3>(this Chunks chunks, NativeForeach<T1, T2, T3> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged
+        public static void ForEach<T1, T2, T3>(this ChunkLayout chunks, NativeForeach<T1, T2, T3> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
@@ -101,7 +101,7 @@ namespace Gubbins.Entities
         /// Iterates over each chunk in the collection and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        public static void ForEach<T1, T2, T3, T4>(this Chunks chunks, NativeForeach<T1, T2, T3, T4> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged
+        public static void ForEach<T1, T2, T3, T4>(this ChunkLayout chunks, NativeForeach<T1, T2, T3, T4> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
@@ -118,7 +118,7 @@ namespace Gubbins.Entities
         /// Iterates over each chunk in the collection and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        public static void ForEach<T1, T2, T3, T4, T5>(this Chunks chunks, NativeForeach<T1, T2, T3, T4, T5> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged
+        public static void ForEach<T1, T2, T3, T4, T5>(this ChunkLayout chunks, NativeForeach<T1, T2, T3, T4, T5> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
@@ -136,7 +136,7 @@ namespace Gubbins.Entities
         /// Iterates over each chunk in the collection and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        public static void ForEach<T1, T2, T3, T4, T5, T6>(this Chunks chunks, NativeForeach<T1, T2, T3, T4, T5, T6> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged
+        public static void ForEach<T1, T2, T3, T4, T5, T6>(this ChunkLayout chunks, NativeForeach<T1, T2, T3, T4, T5, T6> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
@@ -155,7 +155,7 @@ namespace Gubbins.Entities
         /// Iterates over each chunk in the collection and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        public static void ForEach<T1, T2, T3, T4, T5, T6, T7>(this Chunks chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged
+        public static void ForEach<T1, T2, T3, T4, T5, T6, T7>(this ChunkLayout chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
@@ -175,7 +175,7 @@ namespace Gubbins.Entities
         /// Iterates over each chunk in the collection and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        public static void ForEach<T1, T2, T3, T4, T5, T6, T7, T8>(this Chunks chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7, T8> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged
+        public static void ForEach<T1, T2, T3, T4, T5, T6, T7, T8>(this ChunkLayout chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7, T8> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
@@ -196,7 +196,7 @@ namespace Gubbins.Entities
         /// Iterates over each chunk in the collection and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        public static void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9>(this Chunks chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged
+        public static void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9>(this ChunkLayout chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
@@ -218,7 +218,7 @@ namespace Gubbins.Entities
         /// Iterates over each chunk in the collection and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        public static void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(this Chunks chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged
+        public static void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(this ChunkLayout chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
@@ -241,7 +241,7 @@ namespace Gubbins.Entities
         /// Iterates over each chunk in the collection and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        public static void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(this Chunks chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged
+        public static void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(this ChunkLayout chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
@@ -265,7 +265,7 @@ namespace Gubbins.Entities
         /// Iterates over each chunk in the collection and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        public static void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(this Chunks chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged
+        public static void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(this ChunkLayout chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
@@ -290,7 +290,7 @@ namespace Gubbins.Entities
         /// Iterates over each chunk in the collection and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        public static void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(this Chunks chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged
+        public static void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(this ChunkLayout chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
@@ -316,7 +316,7 @@ namespace Gubbins.Entities
         /// Iterates over each chunk in the collection and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        public static void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(this Chunks chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged
+        public static void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(this ChunkLayout chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
@@ -343,7 +343,7 @@ namespace Gubbins.Entities
         /// Iterates over each chunk in the collection and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        public static void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(this Chunks chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged
+        public static void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(this ChunkLayout chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();
@@ -371,7 +371,7 @@ namespace Gubbins.Entities
         /// Iterates over each chunk in the collection and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        public static void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(this Chunks chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged where T16 : unmanaged
+        public static void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(this ChunkLayout chunks, NativeForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged where T16 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
             var segment1 = chunks.Segments<T1>();

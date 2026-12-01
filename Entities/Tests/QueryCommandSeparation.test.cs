@@ -14,14 +14,14 @@ public class QueryCommandSeparationTests
         repository.Insert(new CompA(1));
         var filter = new ComponentFilter().Include<CompA>();
 
-        // The declared type is the contract: the query role cannot reach a writable Chunks at all.
+        // The declared type is the contract: the query role cannot reach a writable ChunkLayout at all.
         IEntityQuery query = repository;
 
         // Capture the version the insert stamped, then move the clock so a view that declares write access becomes
         // distinguishable from one that does not.
         var before = repository.Version;
 
-        ReadOnlyChunks chunks = query.Query(filter);
+        ReadOnlyChunkLayout chunks = query.Query(filter);
         var values = chunks.Segments<CompA>();
 
         Assert.Multiple(() =>
@@ -46,7 +46,7 @@ public class QueryCommandSeparationTests
 
         var before = repository.Version;
 
-        Chunks chunks = command.Command(filter);
+        ChunkLayout chunks = command.Command(filter);
         var values = chunks.Segments<CompA>();
         {
             values.Elements[0].Value++;

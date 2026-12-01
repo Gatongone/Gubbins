@@ -1,7 +1,7 @@
 <#@ template language="C#" #>
 <#@ import namespace="System.Linq" #>
 <#
-    // Regenerate with: t4 ChunksForeach.tt -o ChunksForeach.cs
+    // Regenerate with: t4 ChunkLayoutForeach.tt -o ChunkLayoutForeach.cs
     // (dotnet-t4: `dotnet tool install --global dotnet-t4`). Visual Studio's custom tool renders the same members but
     // keeps blank lines differently, so prefer the command when you want a clean diff; never edit the .cs by hand.
 #>
@@ -38,7 +38,7 @@ public delegate void SegmentForeach<#= $"<{genericTypes}>" #>(ReadOnlySpan<Entit
 /// them.
 /// </summary>
 /// <remarks>
-/// The overloads that use them live on <see cref="ReadOnlyChunks"/>, not on <see cref="Chunks"/>, and share their names
+/// The overloads that use them live on <see cref="ReadOnlyChunkLayout"/>, not on <see cref="ChunkLayout"/>, and share their names
 /// with the write-side ones. Overloading the same receiver on the delegate type would not work: an action declared with
 /// <c>in</c> parameters also converts to the <c>ref</c> delegate, so every call would be ambiguous. The receiver type is
 /// what selects the access, and it is also what keeps a read from being marked as a change.
@@ -68,9 +68,9 @@ public delegate void ReadOnlySegmentForeach<#= $"<{genericTypes}>" #>(ReadOnlySp
 #>
 
 
-public static class ChunksForeachExtensions
+public static class ChunkLayoutForeachExtensions
 {
-    extension(Chunks chunks)
+    extension(ChunkLayout chunks)
     {
         /// <summary>
         /// Iterates over each element in chunks in the collection and applies the specified action to it.
@@ -113,7 +113,7 @@ public static class ChunksForeachExtensions
         var genericTypes = string.Join(", ", from index in Enumerable.Range(1, i) select $"T{index}");
         var genericConstraints = string.Join(" ", from index in Enumerable.Range(1, i) select $"where T{index} : unmanaged");
         var componentStatements = string.Empty;
-        var componentSegments = string.Join(Environment.NewLine, from index in Enumerable.Range(1, i) select $"var segments{index} = components{index}.Segments;");
+        var componentSegments = string.Join(Environment.NewLine, from index in Enumerable.Range(1, i) select $"var segments{index} = chunks.Segments<T{index}>();");
         var segmentSpans = string.Join(Environment.NewLine, from index in Enumerable.Range(1, i) select $"var span{index} = segments{index}[i];");
 #>
         /// <summary>
@@ -170,7 +170,7 @@ public static class ChunksForeachExtensions
         var genericTypes = string.Join(", ", from index in Enumerable.Range(1, i) select $"T{index}");
         var genericConstraints = string.Join(" ", from index in Enumerable.Range(1, i) select $"where T{index} : unmanaged");
         var componentStatements = string.Empty;
-        var componentSegments = string.Join(Environment.NewLine, from index in Enumerable.Range(1, i) select $"var segment{index} = components{index}.Segments;");
+        var componentSegments = string.Join(Environment.NewLine, from index in Enumerable.Range(1, i) select $"var segment{index} = chunks.Segments<T{index}>();");
 #>
         /// <summary>
         /// Iterates over each chunk in the collection and applies the specified action to it.
@@ -192,9 +192,9 @@ public static class ChunksForeachExtensions
     }
 }
 
-public static class ChunksForeachReadOnlyExtensions
+public static class ChunkLayoutForeachReadOnlyExtensions
 {
-    extension(ReadOnlyChunks chunks)
+    extension(ReadOnlyChunkLayout chunks)
     {
         /// <summary>
         /// Iterates over each element in chunks in the collection and passes it to the specified action as read-only.
@@ -239,7 +239,7 @@ public static class ChunksForeachReadOnlyExtensions
         var genericTypes = string.Join(", ", from index in Enumerable.Range(1, i) select $"T{index}");
         var genericConstraints = string.Join(" ", from index in Enumerable.Range(1, i) select $"where T{index} : unmanaged");
         var componentStatements = string.Empty;
-        var componentSegments = string.Join(Environment.NewLine, from index in Enumerable.Range(1, i) select $"var segments{index} = components{index}.Segments;");
+        var componentSegments = string.Join(Environment.NewLine, from index in Enumerable.Range(1, i) select $"var segments{index} = chunks.Segments<T{index}>();");
         var segmentSpans = string.Join(Environment.NewLine, from index in Enumerable.Range(1, i) select $"var span{index} = segments{index}[i];");
 #>
         /// <summary>
@@ -299,7 +299,7 @@ public static class ChunksForeachReadOnlyExtensions
         var genericTypes = string.Join(", ", from index in Enumerable.Range(1, i) select $"T{index}");
         var genericConstraints = string.Join(" ", from index in Enumerable.Range(1, i) select $"where T{index} : unmanaged");
         var componentStatements = string.Empty;
-        var componentSegments = string.Join(Environment.NewLine, from index in Enumerable.Range(1, i) select $"var segment{index} = components{index}.Segments;");
+        var componentSegments = string.Join(Environment.NewLine, from index in Enumerable.Range(1, i) select $"var segment{index} = chunks.Segments<T{index}>();");
 #>
         /// <summary>
         /// Iterates over each chunk in the collection and passes its read-only spans to the specified action.

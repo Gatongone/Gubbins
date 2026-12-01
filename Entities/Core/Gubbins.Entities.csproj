@@ -15,13 +15,13 @@
         <Generator>TextTemplatingFileGenerator</Generator>
         <LastGenOutput>Components.cs</LastGenOutput>
       </None>
-      <None Update="Chunk\ChunksForeach.tt">
+      <None Update="Chunk\ChunkLayoutForeach.tt">
         <Generator>TextTemplatingFileGenerator</Generator>
-        <LastGenOutput>ChunksForeach.cs</LastGenOutput>
+        <LastGenOutput>ChunkLayoutForeach.cs</LastGenOutput>
       </None>
-      <None Update="Chunk\ChunksForeachAsync.tt">
+      <None Update="Chunk\ChunkLayoutForeachAsync.tt">
         <Generator>TextTemplatingFileGenerator</Generator>
-        <LastGenOutput>ChunksForeachAsync.cs</LastGenOutput>
+        <LastGenOutput>ChunkLayoutForeachAsync.cs</LastGenOutput>
       </None>
       <None Update="Chunk\Elements.tt">
         <Generator>TextTemplatingFileGenerator</Generator>
@@ -35,20 +35,20 @@
         <DesignTime>True</DesignTime>
         <DependentUpon>EntityCommand.tt</DependentUpon>
       </Compile>
-      <Compile Update="Chunk\ChunksForeach.cs">
+      <Compile Update="Chunk\ChunkLayoutForeach.cs">
         <AutoGen>True</AutoGen>
         <DesignTime>True</DesignTime>
-        <DependentUpon>ChunksForeach.tt</DependentUpon>
+        <DependentUpon>ChunkLayoutForeach.tt</DependentUpon>
       </Compile>
-      <Compile Update="Chunk\ChunksForeach.cs">
+      <Compile Update="Chunk\ChunkLayoutForeach.cs">
         <AutoGen>True</AutoGen>
         <DesignTime>True</DesignTime>
-        <DependentUpon>ChunksForeach.tt</DependentUpon>
+        <DependentUpon>ChunkLayoutForeach.tt</DependentUpon>
       </Compile>
-      <Compile Update="Chunk\ChunksForeachAsync.cs">
+      <Compile Update="Chunk\ChunkLayoutForeachAsync.cs">
         <AutoGen>True</AutoGen>
         <DesignTime>True</DesignTime>
-        <DependentUpon>ChunksForeachAsync.tt</DependentUpon>
+        <DependentUpon>ChunkLayoutForeachAsync.tt</DependentUpon>
       </Compile>
       <Compile Update="Components.cs">
         <DependentUpon>Components.tt</DependentUpon>

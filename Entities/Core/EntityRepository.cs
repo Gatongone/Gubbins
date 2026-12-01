@@ -15,8 +15,8 @@ namespace Gubbins.Entities;
 /// </para>
 /// <para>
 /// It is both roles of the command/query split: <see cref="IEntityQuery.Query(ComponentFilter)"/> answers with the
-/// read-only <see cref="ReadOnlyChunks"/>, and <see cref="IEntityCommand.Command(ComponentFilter)"/> with the writable
-/// <see cref="Chunks"/>. A reader should depend on <see cref="IEntityQuery"/> and can then only query; a writer depends
+/// read-only <see cref="ReadOnlyChunkLayout"/>, and <see cref="IEntityCommand.Command(ComponentFilter)"/> with the writable
+/// <see cref="ChunkLayout"/>. A reader should depend on <see cref="IEntityQuery"/> and can then only query; a writer depends
 /// on <see cref="IEntityCommand"/> and can mutate structure or component data.
 /// </para>
 /// </remarks>
@@ -126,7 +126,7 @@ public class EntityRepository : IEntityQuery, IEntityCommand, IDisposable
     /// <remarks>
     /// Writes advance the clock themselves, so a caller only needs this to mark an explicit point in the write timeline
     /// — the moment a scene finished loading, for example, so that everything written afterwards can be selected with
-    /// <see cref="Chunks.ChangedSince"/>.
+    /// <see cref="ChunkLayout.ChangedSince"/>.
     /// </remarks>
     public long NextVersion() => m_Clock.Next();
 
@@ -142,10 +142,10 @@ public class EntityRepository : IEntityQuery, IEntityCommand, IDisposable
     /// so another system's change-filtered query picks that chunk up. Readers use <see cref="Query(ComponentFilter)"/>
     /// instead, directly or through <see cref="IEntityQuery"/>.
     /// </remarks>
-    public Chunks Command(ComponentFilter filter) => View(filter, null, Chunks.ContainsDisabled(filter.Includes));
+    public ChunkLayout Command(ComponentFilter filter) => View(filter, null, ChunkLayout.ContainsDisabled(filter.Includes));
 
     /// <inheritdoc cref="Command(ComponentFilter)"/>
-    public Chunks Command(ComponentTypesMatching filter) => View(new ComponentFilter(), filter, false);
+    public ChunkLayout Command(ComponentTypesMatching filter) => View(new ComponentFilter(), filter, false);
 
     /// <summary>
     /// Gets the number of times an archetype or a chunk has appeared, which is what makes a cached query stale.
@@ -163,10 +163,10 @@ public class EntityRepository : IEntityQuery, IEntityCommand, IDisposable
     /// <param name="filter">The component filter the query applies.</param>
     /// <param name="matching">The callback it selects archetypes with, when it has one.</param>
     /// <param name="includeDisabled">Whether archetypes carrying <see cref="Disabled"/> are iterated.</param>
-    /// <param name="changedSince">The version the query filters on, or <see cref="Chunks.NO_CHANGE_FILTER"/>.</param>
+    /// <param name="changedSince">The version the query filters on, or <see cref="ChunkLayout.NO_CHANGE_FILTER"/>.</param>
     /// <param name="deferred">Whether taking the segments leaves the chunks unstamped.</param>
     /// <returns>The view.</returns>
-    internal Chunks View(in ComponentFilter filter, ComponentTypesMatching? matching, bool includeDisabled, long changedSince = Chunks.NO_CHANGE_FILTER, bool deferred = false)
+    internal ChunkLayout View(in ComponentFilter filter, ComponentTypesMatching? matching, bool includeDisabled, long changedSince = ChunkLayout.NO_CHANGE_FILTER, bool deferred = false)
     {
         for (var i = 0; i < m_Queries.Count; i++)
         {
@@ -177,13 +177,13 @@ public class EntityRepository : IEntityQuery, IEntityCommand, IDisposable
                 continue;
             }
 
-            return new Chunks(cached, m_Clock, changedSince, deferred);
+            return new ChunkLayout(cached, m_Clock, changedSince, deferred);
         }
 
         var query = new QueryCache(this, filter, matching, includeDisabled);
         m_Queries.Add(query);
 
-        return new Chunks(query, m_Clock, changedSince, deferred);
+        return new ChunkLayout(query, m_Clock, changedSince, deferred);
     }
 
     /// <summary>
@@ -220,10 +220,10 @@ public class EntityRepository : IEntityQuery, IEntityCommand, IDisposable
     }
 
     /// <inheritdoc cref="Command(ComponentFilter)"/>
-    public Chunks Command(ComponentFilter filter, long changedSince) => Command(filter).ChangedSince(changedSince);
+    public ChunkLayout Command(ComponentFilter filter, long changedSince) => Command(filter).ChangedSince(changedSince);
 
     /// <inheritdoc cref="Command(ComponentFilter)"/>
-    public Chunks Command(ComponentTypesMatching filter, long changedSince) => Command(filter).ChangedSince(changedSince);
+    public ChunkLayout Command(ComponentTypesMatching filter, long changedSince) => Command(filter).ChangedSince(changedSince);
 
     /// <summary>
     /// Gets the read-only view of the chunks that match <paramref name="filter"/>, which is the query side of the
@@ -235,16 +235,16 @@ public class EntityRepository : IEntityQuery, IEntityCommand, IDisposable
     /// This implements <see cref="IEntityQuery.Query(ComponentFilter)"/>. The view hands out
     /// <see cref="ReadOnlySpan{T}"/> segments and <c>ref readonly</c> elements, and it never marks a chunk as changed.
     /// </remarks>
-    public ReadOnlyChunks Query(ComponentFilter filter) => Command(filter).AsReadOnly();
+    public ReadOnlyChunkLayout Query(ComponentFilter filter) => Command(filter).AsReadOnly();
 
     /// <inheritdoc cref="Query(ComponentFilter)"/>
-    public ReadOnlyChunks Query(ComponentTypesMatching filter) => Command(filter).AsReadOnly();
+    public ReadOnlyChunkLayout Query(ComponentTypesMatching filter) => Command(filter).AsReadOnly();
 
     /// <inheritdoc cref="Query(ComponentFilter)"/>
-    public ReadOnlyChunks Query(ComponentFilter filter, long changedSince) => Command(filter, changedSince).AsReadOnly();
+    public ReadOnlyChunkLayout Query(ComponentFilter filter, long changedSince) => Command(filter, changedSince).AsReadOnly();
 
     /// <inheritdoc cref="Query(ComponentFilter)"/>
-    public ReadOnlyChunks Query(ComponentTypesMatching filter, long changedSince) => Command(filter, changedSince).AsReadOnly();
+    public ReadOnlyChunkLayout Query(ComponentTypesMatching filter, long changedSince) => Command(filter, changedSince).AsReadOnly();
 
     /// <inheritdoc/>
     public void Update<T>(int index, T component) where T : unmanaged

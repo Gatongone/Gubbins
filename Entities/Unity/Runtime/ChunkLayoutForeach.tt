@@ -20,13 +20,13 @@ namespace Gubbins.Entities
 #>
 
 
-    public static class ChunksForeachExtensions
+    public static class ChunkLayoutForeachExtensions
     {
         /// <summary>
         /// Iterates over each chunk in the collection and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        public static void ForEach(this Chunks chunks, NativeForeach action)
+        public static void ForEach(this ChunkLayout chunks, NativeForeach action)
         {
             using var entities = chunks.GetLayout<Entity>();
             var segments = entities.Segments;
@@ -40,7 +40,7 @@ namespace Gubbins.Entities
         /// Iterates over each chunk in the collection and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        public static void ForEach<T>(this Chunks chunks, NativeForeach<T> action) where T : unmanaged
+        public static void ForEach<T>(this ChunkLayout chunks, NativeForeach<T> action) where T : unmanaged
         {
             using var entities = chunks.GetLayout<Entity>();
             using var components = chunks.GetLayout<T>();
@@ -63,7 +63,7 @@ namespace Gubbins.Entities
         /// Iterates over each chunk in the collection and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        public static void ForEach<#= $"<{genericTypes}>" #>(this Chunks chunks, NativeForeach<#= $"<{genericTypes}>" #> action) <#= genericConstraints #>
+        public static void ForEach<#= $"<{genericTypes}>" #>(this ChunkLayout chunks, NativeForeach<#= $"<{genericTypes}>" #> action) <#= genericConstraints #>
         {
             using var entities = chunks.GetLayout<Entity>();
             <#= componentStatements #>

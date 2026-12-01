@@ -105,7 +105,7 @@ public interface IEntityCommand
     /// stamps every chunk it visits as changed, so a change-filtered query of another system picks that chunk up. The
     /// read-only counterpart of this view is what <see cref="IEntityQuery.Query(ComponentFilter)"/> returns.
     /// </remarks>
-    Chunks Command(ComponentFilter componentFilter);
+    ChunkLayout Command(ComponentFilter componentFilter);
 
     /// <summary>
     /// Filters the entities in the repository based on the specified component criteria and returns the writable view of
@@ -117,7 +117,7 @@ public interface IEntityCommand
     /// Iterating this view is a write access: it hands out <see cref="Span{T}"/> segments and <c>ref</c> elements, and it
     /// stamps every chunk it visits as changed, so a change-filtered query of another system picks that chunk up.
     /// </remarks>
-    Chunks Command(ComponentTypesMatching filter);
+    ChunkLayout Command(ComponentTypesMatching filter);
 
     /// <summary>
     /// Filters the entities in the repository and returns the writable view of the chunks that also changed after
@@ -126,7 +126,7 @@ public interface IEntityCommand
     /// <param name="componentFilter">A filter that specifies the component criteria for matching entities.</param>
     /// <param name="changedSince">The version the caller captured at the end of its previous run.</param>
     /// <returns>The matching chunks that were written after <paramref name="changedSince"/>.</returns>
-    Chunks Command(ComponentFilter componentFilter, long changedSince);
+    ChunkLayout Command(ComponentFilter componentFilter, long changedSince);
 
     /// <summary>
     /// Filters the entities in the repository and returns the writable view of the chunks that also changed after
@@ -135,5 +135,5 @@ public interface IEntityCommand
     /// <param name="filter">A filter that specifies the component criteria for matching entities.</param>
     /// <param name="changedSince">The version the caller captured at the end of its previous run.</param>
     /// <returns>The matching chunks that were written after <paramref name="changedSince"/>.</returns>
-    Chunks Command(ComponentTypesMatching filter, long changedSince);
+    ChunkLayout Command(ComponentTypesMatching filter, long changedSince);
 }
