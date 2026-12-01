@@ -55,8 +55,8 @@ public class EnableDisableTests
         {
             Assert.That(repository.IsEnabled(target), Is.True);
             Assert.That(entities.Count, Is.EqualTo(1), "only the matching chunk is visited");
-            Assert.That(valuesA.Elements[0].Value, Is.EqualTo(7));
-            Assert.That(valuesB.Elements[0].Value, Is.EqualTo(8));
+            Assert.That(valuesA.Elements.At(0).Value, Is.EqualTo(7));
+            Assert.That(valuesB.Elements.At(0).Value, Is.EqualTo(8));
         });
     }
 
@@ -90,7 +90,7 @@ public class EnableDisableTests
         var chunks = repository.Query(new ComponentFilter().Include<CompA>());
         var values = chunks.Segments<CompA>();
 
-        Assert.That(values.Elements[0].Value, Is.EqualTo(42));
+        Assert.That(values.Elements.At(0).Value, Is.EqualTo(42));
     }
 
     [Test]
@@ -231,8 +231,8 @@ public class EnableDisableTests
         Assert.Multiple(() =>
         {
             Assert.That(chunks.Segments<Entity>().Count, Is.EqualTo(1), "only the enabled chunk is matched");
-            Assert.That(valuesA.Elements[0].Value, Is.EqualTo(1));
-            Assert.That(valuesB.Elements[0].Value, Is.EqualTo(2));
+            Assert.That(valuesA.Elements.At(0).Value, Is.EqualTo(1));
+            Assert.That(valuesB.Elements.At(0).Value, Is.EqualTo(2));
             Assert.That(repository.AddComponent(target, new CompB(3)), Is.False, "The entity already holds CompB.");
         });
     }
@@ -251,7 +251,7 @@ public class EnableDisableTests
         Assert.Multiple(() =>
         {
             Assert.That(onlyA.Segments<Entity>().Count, Is.EqualTo(1), "only the enabled chunk is matched");
-            Assert.That(valuesA.Elements[0].Value, Is.EqualTo(1));
+            Assert.That(valuesA.Elements.At(0).Value, Is.EqualTo(1));
             Assert.That(repository.RemoveComponent<CompB>(target), Is.False, "The entity does not hold CompB anymore.");
         });
     }
@@ -270,15 +270,15 @@ public class EnableDisableTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(valuesA.Elements[0].Value, Is.EqualTo(1));
-            Assert.That(valuesHuge.Elements[0].Marker, Is.EqualTo(7));
+            Assert.That(valuesA.Elements.At(0).Value, Is.EqualTo(1));
+            Assert.That(valuesHuge.Elements.At(0).Marker, Is.EqualTo(7));
         });
 
         Assert.That(repository.RemoveComponent<HugeComp>(target), Is.True);
 
         var onlyA = repository.Query(new ComponentFilter().Include<CompA>().Exclude<HugeComp>());
         var remaining = onlyA.Segments<CompA>();
-        Assert.That(remaining.Elements[0].Value, Is.EqualTo(1));
+        Assert.That(remaining.Elements.At(0).Value, Is.EqualTo(1));
     }
 
     [Test]
@@ -311,9 +311,9 @@ public class EnableDisableTests
         var chunks = repository.Query(filter);
         var values = chunks.Segments<CompA>();
         var result = new List<int>(values.Elements.Count);
-        for (var i = 0; i < values.Elements.Count; i++)
+        foreach (var value in values.Elements)
         {
-            result.Add(values.Elements[i].Value);
+            result.Add(value.Value);
         }
 
         return result;

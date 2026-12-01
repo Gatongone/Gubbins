@@ -116,9 +116,10 @@ public sealed class KernelEntityProjectionTests
         var elements = positions.Elements;
 
         Assert.That(elements.Count, Is.EqualTo(ENTITY_COUNT));
-        for (var i = 0; i < elements.Count; i++)
+
+        foreach (var element in elements)
         {
-            Assert.That(elements[i].Value, Is.EqualTo(16f));
+            Assert.That(element.Value, Is.EqualTo(16f));
         }
     }
 
@@ -150,13 +151,13 @@ public sealed class KernelEntityProjectionTests
 
         var advanced = 0;
         var untouched = 0;
-        for (var i = 0; i < elements.Count; i++)
+        foreach (var element in elements)
         {
-            if (elements[i].Value == 12f)
+            if (element.Value == 12f)
             {
                 advanced++;
             }
-            else if (elements[i].Value == 10f)
+            else if (element.Value == 10f)
             {
                 untouched++;
             }
@@ -203,9 +204,10 @@ public sealed class KernelEntityProjectionTests
         var elements = values.Elements;
 
         Assert.That(elements.Count, Is.EqualTo(COUNT));
-        for (var i = 0; i < elements.Count; i++)
+
+        foreach (var element in elements)
         {
-            Assert.That(elements[i], Is.EqualTo(5f));
+            Assert.That(element, Is.EqualTo(5f));
         }
     }
 
@@ -234,9 +236,9 @@ public sealed class KernelEntityProjectionTests
 
         var expected = 0;
         var untouched = 0;
-        for (var i = 0; i < elements.Count; i++)
+        foreach (var element in elements)
         {
-            if (elements[i].Value == 16f)
+            if (element.Value == 16f)
             {
                 expected++;
             }

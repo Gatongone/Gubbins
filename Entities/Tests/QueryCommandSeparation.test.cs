@@ -49,7 +49,11 @@ public class QueryCommandSeparationTests
         ChunkLayout chunks = command.Command(filter);
         var values = chunks.Segments<CompA>();
         {
-            values.Elements[0].Value++;
+            foreach (ref var value in values.Elements)
+            {
+                value.Value++;
+                break;
+            }
         }
 
         var check = repository.Query(filter);
@@ -61,7 +65,7 @@ public class QueryCommandSeparationTests
                 repository.Query(filter, before).Count,
                 Is.EqualTo(1),
                 "The command role's view marks the chunk as written.");
-            Assert.That(checkedValues.Elements[0].Value, Is.EqualTo(2));
+            Assert.That(checkedValues.Elements.At(0).Value, Is.EqualTo(2));
         });
     }
 
@@ -94,7 +98,7 @@ public class QueryCommandSeparationTests
             Assert.That(query.Contains(entity), Is.True);
             Assert.That(query.Count, Is.EqualTo(1));
             Assert.That(values.Count, Is.EqualTo(1));
-            Assert.That(values.Elements[0].Value, Is.EqualTo(2));
+            Assert.That(values.Elements.At(0).Value, Is.EqualTo(2));
         });
     }
 }

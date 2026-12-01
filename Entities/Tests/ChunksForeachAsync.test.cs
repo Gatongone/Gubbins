@@ -26,9 +26,10 @@ public sealed class ChunksForeachAsyncTests
         var elements = components.Elements;
 
         Assert.That(elements.Count, Is.EqualTo(ENTITY_COUNT));
-        for (var i = 0; i < elements.Count; i++)
+
+        foreach (var element in elements)
         {
-            Assert.That(elements[i], Is.EqualTo(expected));
+            Assert.That(element, Is.EqualTo(expected));
         }
     }
 
@@ -154,9 +155,10 @@ public sealed class ChunksForeachAsyncTests
         {
             var elements = components.Elements;
             Assert.That(elements.Count, Is.EqualTo(100));
-            for (var i = 0; i < elements.Count; i++)
+
+            foreach (var element in elements)
             {
-                Assert.That(elements[i], Is.EqualTo(6));
+                Assert.That(element, Is.EqualTo(6));
             }
         }
     }
@@ -183,9 +185,10 @@ public sealed class ChunksForeachAsyncTests
         {
             var elements = components.Elements;
             Assert.That(elements.Count, Is.EqualTo(100));
-            for (var i = 0; i < elements.Count; i++)
+
+            foreach (var element in elements)
             {
-                Assert.That(elements[i], Is.EqualTo(2));
+                Assert.That(element, Is.EqualTo(2));
             }
         }
     }

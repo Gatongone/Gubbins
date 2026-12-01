@@ -139,7 +139,7 @@ public class ChangeTrackingTests
             Assert.That(all.Count, Is.EqualTo(2));
             Assert.That(hot.Count, Is.EqualTo(1));
             Assert.That(values.Elements.Count, Is.EqualTo(10));
-            Assert.That(values.Elements[5].Value, Is.EqualTo(150));
+            Assert.That(values.Elements.At(5).Value, Is.EqualTo(150));
         });
     }
 
@@ -234,9 +234,9 @@ public class ChangeTrackingTests
 
         var values = repository.Command(filter).Segments<CompA>();
         {
-            for (var i = 0; i < values.Elements.Count; i++)
+            foreach (ref var value in values.Elements)
             {
-                values.Elements[i].Value += 1;
+                value.Value += 1;
             }
         }
 

@@ -123,10 +123,9 @@ public class ReadOnlyForeachTests
         firstSegment.MoveNext();
         var firstSegmentLength = firstSegment.Current.Length;
 
-        ref readonly var first = ref values.Elements[0];
-        var firstValue = first.Value;
+        var firstValue = values.Elements.At(0).Value;
         var total = 0;
-        foreach (ref readonly var value in values.Elements)
+        foreach (var value in values.Elements)
         {
             total += value.Value;
         }

@@ -39,9 +39,10 @@ public sealed class ComponentsParallelTests
         var elements = components.Elements;
 
         Assert.That(elements.Count, Is.EqualTo(ENTITY_COUNT));
-        for (var i = 0; i < elements.Count; i++)
+
+        foreach (var element in elements)
         {
-            Assert.That(elements[i], Is.EqualTo(expected));
+            Assert.That(element, Is.EqualTo(expected));
         }
     }
 
@@ -140,10 +141,9 @@ public sealed class ComponentsParallelTests
         {
             components.ApplyReal(0, static (operation, span, _) => operation.Sqrt(span, span));
 
-            var elements = components.Elements;
-            for (var i = 0; i < elements.Count; i++)
+            foreach (var element in components.Elements)
             {
-                Assert.That(elements[i], Is.EqualTo(2f).Within(1e-6f));
+                Assert.That(element, Is.EqualTo(2f).Within(1e-6f));
             }
         }
     }
@@ -160,10 +160,9 @@ public sealed class ComponentsParallelTests
                 (Min: 1f, Max: 2f),
                 static (operation, span, range) => operation.Clamp(span, range.Min, range.Max, span));
 
-            var elements = components.Elements;
-            for (var i = 0; i < elements.Count; i++)
+            foreach (var element in components.Elements)
             {
-                Assert.That(elements[i], Is.EqualTo(2f));
+                Assert.That(element, Is.EqualTo(2f));
             }
         }
     }
@@ -180,11 +179,10 @@ public sealed class ComponentsParallelTests
                 Vector2.Zero,
                 static (operation, span, _) => operation.Normalize(span, span));
 
-            var elements = components.Elements;
-            for (var i = 0; i < elements.Count; i++)
+            foreach (var element in components.Elements)
             {
-                Assert.That(elements[i].X, Is.EqualTo(0.6f).Within(1e-6f));
-                Assert.That(elements[i].Y, Is.EqualTo(0.8f).Within(1e-6f));
+                Assert.That(element.X, Is.EqualTo(0.6f).Within(1e-6f));
+                Assert.That(element.Y, Is.EqualTo(0.8f).Within(1e-6f));
             }
         }
     }

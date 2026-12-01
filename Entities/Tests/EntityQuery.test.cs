@@ -76,7 +76,7 @@ public class EntityQueryTests
             Assert.That(entities.Elements.Count, Is.EqualTo(1));
             Assert.That(valuesA.Elements.Count, Is.EqualTo(1));
             Assert.That(entities.Count, Is.EqualTo(1), "only the matching chunk is visited");
-            Assert.That(valuesA.Elements[0].Value, Is.EqualTo(1));
+            Assert.That(valuesA.Elements.At(0).Value, Is.EqualTo(1));
         });
     }
 
