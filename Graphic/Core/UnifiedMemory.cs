@@ -340,8 +340,8 @@ public readonly unsafe struct UnifiedProvider(void* context, UnifiedProvider.VTa
     public readonly struct VTable
     {
         /// <summary>
-        /// Acquires a segment of <paramref name="size"/> bytes aligned to <paramref name="alignment"/> for
-        /// <paramref name="usage"/>, and reports the device handle, the device address and the sharing kind of that
+        /// Acquires a segment of <c>size</c> bytes aligned to <c>alignment</c> for
+        /// <c>usage</c>, and reports the device handle, the device address and the sharing kind of that
         /// segment. Returns the CPU address of the segment, or <see langword="null"/> when the segment is device only or
         /// the backend cannot serve the request.
         /// </summary>
@@ -358,7 +358,7 @@ public readonly unsafe struct UnifiedProvider(void* context, UnifiedProvider.VTa
 
         /// <summary>
         /// Releases a segment previously returned by <see cref="Alloc"/>. A device-only segment has no CPU address, so
-        /// the segment is identified by <paramref name="deviceHandle"/> in that case.
+        /// the segment is identified by <c>deviceHandle</c> in that case.
         /// </summary>
         public readonly delegate* managed<void*, void*, void*, nuint, void> Free;
 
@@ -373,13 +373,13 @@ public readonly unsafe struct UnifiedProvider(void* context, UnifiedProvider.VTa
         public readonly delegate* managed<void*, void*, nuint, void> Invalidate;
 
         /// <summary>
-        /// Copies <paramref name="size"/> bytes between two blocks, from <paramref name="sourceOffset"/> inside the
-        /// source to <paramref name="destinationOffset"/> inside the destination. Returns <see langword="false"/> when the
+        /// Copies <c>size</c> bytes between two blocks, from <c>sourceOffset</c> inside the
+        /// source to <c>destinationOffset</c> inside the destination. Returns <see langword="false"/> when the
         /// backend cannot express that copy.
         /// </summary>
         /// <remarks>
         /// This is the only way to fill or read a <see cref="UnifiedMemoryKind.Device"/> block, and the fast path between
-        /// two mapped heaps that the CPU should not bounce through. When <paramref name="defer"/> is false the backend
+        /// two mapped heaps that the CPU should not bounce through. When <c>defer</c> is false the backend
         /// submits the copy and waits for it, so the copy has completed when the method returns. When it is true the
         /// backend only records the copy, and <see cref="Submit"/> and <see cref="Wait"/> drive it: that is how a frame's
         /// worth of uploads is recorded on the CPU thread and then submitted once.
@@ -428,8 +428,8 @@ public readonly unsafe struct UnifiedProvider(void* context, UnifiedProvider.VTa
         /// cannot express that state.
         /// </summary>
         /// <remarks>
-        /// The segment is identified by <paramref name="segmentHost"/> when it is mapped and by
-        /// <paramref name="deviceHandle"/> when it is not, so a backend may use either one to look it up.
+        /// The segment is identified by <c>segmentHost</c> when it is mapped and by
+        /// <c>deviceHandle</c> when it is not, so a backend may use either one to look it up.
         /// </remarks>
         public readonly delegate* managed<void*, void*, void*, UnifiedMemoryResidency, bool> SetResidency;
 
@@ -747,7 +747,7 @@ public unsafe interface IUnifiedProvider
     bool Copy(in UnifiedMemoryBlock destination, nuint destinationOffset, in UnifiedMemoryBlock source, nuint sourceOffset, nuint size, bool defer);
 
     /// <summary>
-    /// Submits the copies recorded with <see cref="Copy"/> and <paramref name="defer"/> set.
+    /// Submits the copies recorded with <see cref="Copy"/> and its <c>defer</c> flag set.
     /// </summary>
     /// <returns><see langword="true"/> if the backend submitted work; otherwise, <see langword="false"/>.</returns>
     /// <remarks>

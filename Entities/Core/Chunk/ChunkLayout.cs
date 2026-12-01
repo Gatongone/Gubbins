@@ -9,7 +9,7 @@ namespace Gubbins.Entities;
 /// <para>
 /// A layout is counted when it is made: the filter runs, the matched chunks are counted with the change filter applied,
 /// and that number is what <see cref="Count"/> reads for the rest of the layout's life. The segments it hands out come
-/// from the same match, so the count a loop reads and the last segment it indexes belong to one moment.
+/// from the same match, so the count a loop reads and the last segment it walks belong to one moment.
 /// </para>
 /// <para>
 /// Counting once is what makes it a value rather than a view that asks the repository again on every access. Adding
@@ -144,17 +144,15 @@ public readonly partial struct ChunkLayout
     /// disappears from every query without moving out of the repository. Use this to see them anyway, for example to
     /// list, enable or delete them.
     /// </remarks>
-    public readonly ChunkLayout IncludeDisabled()
-        => m_Query.Repository.View(m_Query.Filter, m_Query.Matching, true, m_ChangedSince, m_Deferred);
+    public readonly ChunkLayout IncludeDisabled() => m_Query.Repository.View(m_Query.Filter, m_Query.Matching, true, m_ChangedSince, m_Deferred);
 
     /// <summary>
-    /// Returns the same query with taking the segments leaving the chunks unstamped.
+    /// Returns the same query, but taking its segments leaves the chunks unstamped.
     /// </summary>
     /// <remarks>
     /// A CPU iteration stamps a chunk as it takes its segments, which is the right moment for a write that already
     /// happened. A writer whose write happens outside the iteration, such as one that records a device dispatch and
-    /// runs it later, takes its segments from this query and reports the write with <see cref="MarkWritten"/> once the
-    /// write is finished.
+    /// runs it later, takes its segments from this query and reports the write with <see cref="MarkWritten"/> once the write is finished.
     /// </remarks>
     /// <returns>The query.</returns>
     public readonly ChunkLayout Deferred() => new(m_Query, m_Clock, m_ChangedSince, true);

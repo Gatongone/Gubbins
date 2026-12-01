@@ -37,7 +37,7 @@ public sealed class GpuDevice : IDisposable
 
     /// <param name="owner">The object that owns the device, released after the allocator.</param>
     /// <param name="provider">The provider the allocator allocates through.</param>
-    /// <param name="segmentSize">The segment size the allocator grows by.</param>
+    /// <param name="maxSegmentSize">The largest segment the allocator hands out.</param>
     /// <param name="unifiedMemory">Whether the memory shared with the CPU is the machine's own DRAM.</param>
     /// <param name="budget">The working set the device reported, or <see langword="0"/> when it reported none.</param>
     /// <param name="description">What the device is, for a log line rather than for a decision.</param>
@@ -52,6 +52,11 @@ public sealed class GpuDevice : IDisposable
     }
 
     /// <summary>
+    /// Gets the object that owns the device, released after the allocator.
+    /// </summary>
+    internal object Backend => m_Owner;
+
+    /// <summary>
     /// Creates the layer that hands out blocks whose contents are stable between synchronization points.
     /// </summary>
     /// <param name="segmentSize">The size a segment grows by, or <see langword="0"/> for the default.</param>
@@ -60,8 +65,6 @@ public sealed class GpuDevice : IDisposable
     /// This is the surface a caller normally uses: it allocates blocks, marks them when a processor wrote them, and
     /// synchronizes once per frame, without naming a heap or an API.
     /// </remarks>
-    internal object Backend => m_Owner;
-
     public GpuMemory CreateMemory(nuint segmentSize = 0)
     {
         if (m_Disposed)

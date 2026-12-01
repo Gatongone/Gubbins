@@ -73,9 +73,9 @@ public static class ChunkLayoutForeachExtensions
     extension(ChunkLayout chunks)
     {
         /// <summary>
-        /// Iterates over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
-        /// <param name="action">The action to perform on each element in chunks.</param>
+        /// <param name="action">The action to perform on each element.</param>
         public void ForEach(ElementForeach action)
         {
             var segments = chunks.Segments<Entity>().GetEnumerator();
@@ -92,7 +92,7 @@ public static class ChunkLayoutForeachExtensions
         }
 
         /// <summary>
-        /// Iterates over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T>(ElementForeach<T> action) where T : unmanaged
@@ -122,7 +122,7 @@ public static class ChunkLayoutForeachExtensions
         var segmentSpans = string.Join(Environment.NewLine, new[] { "                var span0 = reader0.Current;" }.Concat(Enumerable.Range(1, i).Select(index => $"                var span{index} = reader{index}.Current;")));
 #>
         /// <summary>
-        /// Iterates over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<#= $"<{genericTypes}>" #>(ElementForeach<#= $"<{genericTypes}>" #> action) <#= genericConstraints #>
@@ -211,9 +211,9 @@ public static class ChunkLayoutForeachReadOnlyExtensions
     extension(ReadOnlyChunkLayout chunks)
     {
         /// <summary>
-        /// Iterates over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
-        /// <param name="action">The action to perform on each element in chunks.</param>
+        /// <param name="action">The action to perform on each element.</param>
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach(ReadOnlyElementForeach action)
         {
@@ -231,7 +231,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         }
 
         /// <summary>
-        /// Iterates over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
@@ -262,7 +262,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         var segmentSpans = string.Join(Environment.NewLine, new[] { "                var span0 = reader0.Current;" }.Concat(Enumerable.Range(1, i).Select(index => $"                var span{index} = reader{index}.Current;")));
 #>
         /// <summary>
-        /// Iterates over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>

@@ -1,7 +1,7 @@
 namespace Gubbins.Entities;
 
 /// <summary>
-/// The archetypes one filter matched at one value of the repository's structure counter, with the chunk count before
+/// The archetypes a filter matched at one value of the repository's structure counter, with the chunk count before
 /// each of them.
 /// </summary>
 /// <remarks>

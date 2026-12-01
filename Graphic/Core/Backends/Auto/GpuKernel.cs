@@ -49,8 +49,12 @@ public sealed class GpuKernel : IDisposable
     private const int StackedBuffers = 16;
 
     /// <param name="device">The device the kernel was loaded on.</param>
+    /// <param name="shape">The bindings the kernel declares.</param>
     /// <param name="d3d12">The D3D12 pipeline, when that is the backend in use.</param>
     /// <param name="vulkan">The Vulkan pipeline, when that is the backend in use.</param>
+    /// <param name="metal">The Metal pipeline, when that is the backend in use.</param>
+    /// <param name="openGL">The OpenGL pipeline, when that is the backend in use.</param>
+    /// <param name="cuda">The CUDA pipeline, when that is the backend in use.</param>
     private GpuKernel(GpuDevice device, KernelShape shape, D3D12Compute? d3d12, VulkanCompute? vulkan, MetalCompute? metal, GlCompute? openGL, CudaCompute? cuda)
     {
         m_Device = device;
@@ -67,6 +71,7 @@ public sealed class GpuKernel : IDisposable
     /// </summary>
     /// <param name="device">The device to load it on.</param>
     /// <param name="bytecode">The compiled shader for that device's backend: SPIR-V on Vulkan.</param>
+    /// <param name="shape">The bindings the kernel declares.</param>
     /// <returns>The kernel, or <see langword="null"/> when the backend has no compute path yet or refused the pipeline.</returns>
     public static GpuKernel? Load(GpuDevice device, ReadOnlySpan<byte> bytecode, KernelShape shape = default)
     {
@@ -111,12 +116,14 @@ public sealed class GpuKernel : IDisposable
     /// <param name="directory">The directory that holds the artifacts.</param>
     /// <param name="name">The kernel name, which is the file name without its extension.</param>
     /// <param name="entryPoint">The function to run, for the backends that resolve one by name.</param>
+    /// <param name="shape">The bindings the kernel declares.</param>
     /// <returns>The kernel, or <see langword="null"/> when the artifact for this backend is missing or refused.</returns>
     /// <remarks>
     /// The artifact that is loaded is chosen from the backend the device selected: <c>hlsl</c> for D3D12, which the
     /// system's own compiler turns into bytecode here, <c>spv</c> for Vulkan, <c>comp</c> for OpenGL, <c>metallib</c> or
     /// the <c>metal</c> source it was built from for Metal, and <c>ptx</c> for CUDA. A caller that ships them all has one
     /// kernel to maintain and no branch of its own.
+    /// </remarks>
     public static GpuKernel? LoadFromDirectory(GpuDevice device, string directory, string name, string entryPoint = KernelEntryPoint, KernelShape shape = default)
     {
         if (device is null)
@@ -157,6 +164,7 @@ public sealed class GpuKernel : IDisposable
     /// <param name="device">The device to load it on.</param>
     /// <param name="path">The shader on disk: a metallib or the source Metal compiles, HLSL for D3D12, and SPIR-V for Vulkan.</param>
     /// <param name="function">The kernel function to run; Metal resolves it by name.</param>
+    /// <param name="shape">The bindings the kernel declares.</param>
     /// <returns>The kernel, or <see langword="null"/> when the backend refused it.</returns>
     public static GpuKernel? LoadFromFile(GpuDevice device, string path, string function, KernelShape shape = default)
     {

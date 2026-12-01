@@ -68,6 +68,7 @@ public sealed class Kernel
     /// <param name="name">The kernel name, which is the file name of its artifact.</param>
     /// <param name="program">The pipeline that was loaded for this device.</param>
     /// <param name="threadsPerGroup">The threads in a group the kernel was written for.</param>
+    /// <param name="shape">The bindings the kernel declares.</param>
     internal Kernel(Gpu gpu, string name, GpuKernel program, int threadsPerGroup, KernelShape shape = default)
     {
         if (threadsPerGroup < 1)

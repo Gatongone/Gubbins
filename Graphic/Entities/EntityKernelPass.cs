@@ -61,6 +61,7 @@ internal sealed class EntityKernelPass : IPublishedWork
     /// </summary>
     /// <param name="runner">The runner that records the dispatches.</param>
     /// <param name="chunks">The chunks the pass writes.</param>
+    /// <param name="segments">The number of segments the pass walks.</param>
     /// <param name="parameters">The block of the structure the kernel takes.</param>
     /// <returns>The pass.</returns>
     internal static EntityKernelPass Start(EntityKernelRunner runner, ChunkLayout chunks, int segments, GpuBuffer? parameters)
@@ -70,6 +71,7 @@ internal sealed class EntityKernelPass : IPublishedWork
     /// Starts this pass over another query, which is what the next frame of a projection does instead of taking a new one.
     /// </summary>
     /// <param name="chunks">The chunks the pass writes.</param>
+    /// <param name="segments">The number of segments the pass walks.</param>
     /// <param name="parameters">The block of the structure the kernel takes.</param>
     /// <returns>The pass.</returns>
     internal EntityKernelPass Restart(ChunkLayout chunks, int segments, GpuBuffer? parameters)

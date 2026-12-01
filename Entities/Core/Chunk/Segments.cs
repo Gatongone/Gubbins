@@ -11,9 +11,9 @@ namespace Gubbins.Entities;
 /// loop that runs every frame can hold a view without a <c>using</c> and cannot leak it.
 /// </para>
 /// <para>
-/// Enumerating resolves the column once per archetype and visits each chunk once. Indexing resolves a segment by
-/// walking the matched archetypes, so a sequential loop should enumerate, and only a caller that has to split the
-/// segments across workers should index.
+/// The view is walked, not indexed: enumerating resolves the column once per archetype and visits each chunk once, and a
+/// caller that has to split the segments across workers starts its own cursor at the segment it owns with
+/// <see cref="From"/>.
 /// </para>
 /// </remarks>
 /// <typeparam name="T">The component type.</typeparam>
@@ -33,7 +33,7 @@ public readonly struct ChunkSegments<T> where T : unmanaged
     /// </summary>
     /// <remarks>
     /// The count is taken once, when the view is made, so reading it in the condition of a loop costs nothing. It is the
-    /// count of the chunks the query matched when the view was made, which is what a loop over the segments indexes into.
+    /// number of chunks the query matched when the view was made, which is the number of segments the view walks.
     /// </remarks>
     public int Count
     {
@@ -70,8 +70,7 @@ public readonly struct ChunkSegments<T> where T : unmanaged
     /// Gets the components as one sequence over every segment, which is a convenience for tooling and tests.
     /// </summary>
     /// <remarks>
-    /// This is a walk, not an index: reaching element <c>i</c> visits the segments before it. A loop over every element
-    /// should enumerate the segments instead.
+    /// It is walked, not indexed: a loop enumerates it, and reaching an element by position is a walk of its own.
     /// </remarks>
     public ChunkLayout.SegmentElements<T> Elements
     {
@@ -162,7 +161,7 @@ readonly partial struct ChunkLayout
     /// Gets the number of entities in the segments the query matched and the filter kept.
     /// </summary>
     /// <remarks>
-    /// Every column of a chunk holds one element per entity, so the count is the entities of the matched chunks and does
+    /// Every column of a chunk holds one element per entity, so the count is the number of entities in the matched chunks and
     /// not depend on a component type. Counting it per type would resolve a column to read a length that is the same for
     /// all of them. Reading it walks the matched chunks, because a chunk grows as entities are added to it.
     /// </remarks>
@@ -192,7 +191,7 @@ readonly partial struct ChunkLayout
     }
 
     /// <summary>
-    /// The components of one type as one sequence over every segment, addressed by element rather than by segment.
+    /// The components of one type as one sequence over every segment, walked by element rather than by segment.
     /// </summary>
     /// <typeparam name="T">The component type.</typeparam>
     public readonly struct SegmentElements<T> where T : unmanaged
@@ -280,7 +279,7 @@ readonly partial struct ChunkLayout
 
         /// <summary>
         /// Starts the cursor on a segment rather than before the first one, so a worker can take a part of the range
-        /// without being handed a list to index.
+        /// without being handed a list to walk.
         /// </summary>
         /// <param name="chunks">The chunks the segments come from.</param>
         /// <param name="start">The first segment to walk.</param>
@@ -370,7 +369,7 @@ readonly partial struct ReadOnlyChunkLayout
     internal readonly int ElementCount => m_Chunks.ElementCount;
 
     /// <summary>
-    /// The components of one type as one read-only sequence over every segment, addressed by element rather than by
+    /// The components of one type as one read-only sequence over every segment, walked by element rather than by
     /// segment.
     /// </summary>
     /// <typeparam name="T">The component type.</typeparam>

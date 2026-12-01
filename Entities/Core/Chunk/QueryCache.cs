@@ -1,7 +1,7 @@
 namespace Gubbins.Entities;
 
 /// <summary>
-/// The filter one query applies, and the snapshot it matched the last time it was asked.
+/// The filter a query applies, and the snapshot it matched the last time it was asked.
 /// </summary>
 /// <remarks>
 /// <para>

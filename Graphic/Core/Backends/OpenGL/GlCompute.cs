@@ -33,6 +33,7 @@ internal sealed unsafe class GlCompute : IDisposable
     /// Compiles and links a compute program.
     /// </summary>
     /// <param name="source">The GLSL source.</param>
+    /// <param name="shape">The bindings the kernel declares.</param>
     /// <returns><see langword="true"/> if the program linked.</returns>
     internal bool SetPipeline(string source, KernelShape shape)
     {

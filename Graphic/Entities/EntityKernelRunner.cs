@@ -49,6 +49,7 @@ public sealed class EntityKernelRunner
     /// </summary>
     /// <param name="gpu">The layer the kernel runs on.</param>
     /// <param name="kernelName">The name the kernel's artifact was built under.</param>
+    /// <param name="shape">The bindings the kernel declares.</param>
     /// <returns>The runner.</returns>
     /// <exception cref="GpuExecutionException">
     /// Thrown when the artifact for this device is missing, which is what a kernel the device cannot run looks like.
@@ -200,16 +201,16 @@ public sealed class EntityKernelRunner
     /// <returns>The blocks the gathered columns live in.</returns>
     internal ReadOnlySpan<GpuBlock> Gathered(int count) => m_Gathered.AsSpan(0, count);
     /// <summary>
-    /// Takes a block for a column of a chunk, pointing one the last pass gave back at it when there is one.
-    /// </summary>
-    /// <param name="column">The column.</param>
-    /// <returns>The block, which the pass gives back when it completes.</returns>
-    /// <summary>
     /// Hands a completed pass to the layer, which enters it where it publishes the device's writes.
     /// </summary>
     /// <param name="pass">The pass that recorded the dispatches.</param>
     internal void Publish(EntityKernelPass pass) => m_Gpu.Publish(pass);
 
+    /// <summary>
+    /// Takes a block for a column of a chunk, pointing one the last pass gave back at it when there is one.
+    /// </summary>
+    /// <param name="column">The column.</param>
+    /// <returns>The block, which the pass gives back when it completes.</returns>
     internal unsafe GpuBlock Rent(EntityColumn column)
     {
         var index = m_Spare.Count - 1;

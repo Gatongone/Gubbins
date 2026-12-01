@@ -14,7 +14,7 @@ public class QueryCacheTests
 
     /// <summary>
     /// A layout is counted when it is made, so it holds the chunks that existed then and a later one holds the new
-    /// chunks: the count a loop reads and the segments it indexes belong to the same moment.
+    /// chunks: the count a loop reads and the segments it walks belong to the same moment.
     /// </summary>
     [Test]
     public void ALayout_CountsTheChunksItWasMadeFrom()

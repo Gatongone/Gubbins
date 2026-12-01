@@ -65,9 +65,9 @@ internal static class MetalStoragePolicy
 /// <summary>
 /// What <see cref="MetalStoragePolicy"/> decided for one usage.
 /// </summary>
-/// <param name="StorageMode">The <c>MTLStorageMode</c> to create the buffer with.</param>
-/// <param name="CpuCacheMode">The <c>MTLCPUCacheMode</c> to create the buffer with.</param>
-/// <param name="Kind">How the memory is shared between the CPU and the device.</param>
+/// <param name="storageMode">The <c>MTLStorageMode</c> to create the buffer with.</param>
+/// <param name="cpuCacheMode">The <c>MTLCPUCacheMode</c> to create the buffer with.</param>
+/// <param name="kind">How the memory is shared between the CPU and the device.</param>
 internal readonly struct MetalStorageChoice(int storageMode, int cpuCacheMode, UnifiedMemoryKind kind)
 {
     /// <summary>

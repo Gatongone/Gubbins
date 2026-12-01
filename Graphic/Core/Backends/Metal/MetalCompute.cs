@@ -42,6 +42,7 @@ internal sealed unsafe class MetalCompute : IDisposable
     /// </summary>
     /// <param name="path">The file the library is loaded from.</param>
     /// <param name="function">The kernel function to run.</param>
+    /// <param name="shape">The bindings the kernel declares.</param>
     /// <returns><see langword="true"/> if the pipeline state was created.</returns>
     internal bool SetPipeline(string path, string function, KernelShape shape)
     {
@@ -141,15 +142,13 @@ internal sealed unsafe class MetalCompute : IDisposable
             parametersBuffer, parametersOffset, lengthsBuffer, lengthsOffset, groups, threadsPerGroup);
 
     /// <summary>
-    /// Runs the loaded pipeline over two buffers.
+    /// Runs the loaded pipeline over the buffers the kernel declares.
     /// </summary>
-    /// <param name="sourceBuffer">The <c>MTLBuffer</c> the shader reads.</param>
-    /// <param name="sourceOffset">The offset of the input inside it.</param>
-    /// <param name="destinationBuffer">The <c>MTLBuffer</c> the shader writes.</param>
-    /// <param name="destinationOffset">The offset of the output inside it.</param>
+    /// <param name="buffers">The <c>MTLBuffer</c> of every block, in binding order.</param>
+    /// <param name="offsets">The offset of every block inside its buffer.</param>
     /// <param name="parametersBuffer">The <c>MTLBuffer</c> that carries the structure the kernel takes, or zero when it takes none.</param>
     /// <param name="parametersOffset">The offset of that structure inside it.</param>
-    /// <param name="lengthsBuffer">The <c>MTLBuffer</c> the lengths are read from, or zero to bind the input again.</param>
+    /// <param name="lengthsBuffer">The <c>MTLBuffer</c> the lengths are read from, or zero when the kernel takes none.</param>
     /// <param name="lengthsOffset">The offset of the lengths inside it.</param>
     /// <param name="groups">The number of thread groups on the x axis.</param>
     /// <param name="threadsPerGroup">The threads in a group.</param>

@@ -23,7 +23,7 @@ public static class ChunkLayoutForeachAsync
         var actionType = "ElementForeach" + typeArguments;
 #>
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates in parallel over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -172,7 +172,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         var actionType = "ReadOnlyElementForeach" + typeArguments;
 #>
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates in parallel over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>

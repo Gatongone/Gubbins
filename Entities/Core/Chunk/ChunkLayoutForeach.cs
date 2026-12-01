@@ -90,9 +90,9 @@ public static class ChunkLayoutForeachExtensions
     extension(ChunkLayout chunks)
     {
         /// <summary>
-        /// Iterates over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
-        /// <param name="action">The action to perform on each element in chunks.</param>
+        /// <param name="action">The action to perform on each element.</param>
         public void ForEach(ElementForeach action)
         {
             var segments = chunks.Segments<Entity>().GetEnumerator();
@@ -109,7 +109,7 @@ public static class ChunkLayoutForeachExtensions
         }
 
         /// <summary>
-        /// Iterates over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T>(ElementForeach<T> action) where T : unmanaged
@@ -129,7 +129,7 @@ public static class ChunkLayoutForeachExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2>(ElementForeach<T1, T2> action) where T1 : unmanaged where T2 : unmanaged
@@ -155,7 +155,7 @@ public static class ChunkLayoutForeachExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3>(ElementForeach<T1, T2, T3> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged
@@ -184,7 +184,7 @@ public static class ChunkLayoutForeachExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4>(ElementForeach<T1, T2, T3, T4> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged
@@ -216,7 +216,7 @@ public static class ChunkLayoutForeachExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5>(ElementForeach<T1, T2, T3, T4, T5> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged
@@ -251,7 +251,7 @@ public static class ChunkLayoutForeachExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6>(ElementForeach<T1, T2, T3, T4, T5, T6> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged
@@ -289,7 +289,7 @@ public static class ChunkLayoutForeachExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7>(ElementForeach<T1, T2, T3, T4, T5, T6, T7> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged
@@ -330,7 +330,7 @@ public static class ChunkLayoutForeachExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged
@@ -374,7 +374,7 @@ public static class ChunkLayoutForeachExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged
@@ -421,7 +421,7 @@ public static class ChunkLayoutForeachExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged
@@ -471,7 +471,7 @@ public static class ChunkLayoutForeachExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged
@@ -524,7 +524,7 @@ public static class ChunkLayoutForeachExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged
@@ -580,7 +580,7 @@ public static class ChunkLayoutForeachExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged
@@ -639,7 +639,7 @@ public static class ChunkLayoutForeachExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged
@@ -701,7 +701,7 @@ public static class ChunkLayoutForeachExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged
@@ -766,7 +766,7 @@ public static class ChunkLayoutForeachExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged where T16 : unmanaged
@@ -1364,9 +1364,9 @@ public static class ChunkLayoutForeachReadOnlyExtensions
     extension(ReadOnlyChunkLayout chunks)
     {
         /// <summary>
-        /// Iterates over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
-        /// <param name="action">The action to perform on each element in chunks.</param>
+        /// <param name="action">The action to perform on each element.</param>
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
         public void ForEach(ReadOnlyElementForeach action)
         {
@@ -1384,7 +1384,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         }
 
         /// <summary>
-        /// Iterates over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
@@ -1405,7 +1405,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
@@ -1432,7 +1432,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
@@ -1462,7 +1462,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
@@ -1495,7 +1495,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
@@ -1531,7 +1531,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
@@ -1570,7 +1570,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
@@ -1612,7 +1612,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
@@ -1657,7 +1657,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
@@ -1705,7 +1705,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
@@ -1756,7 +1756,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
@@ -1810,7 +1810,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
@@ -1867,7 +1867,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
@@ -1927,7 +1927,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
@@ -1990,7 +1990,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
@@ -2056,7 +2056,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
             }
         }
         /// <summary>
-        /// Iterates over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>

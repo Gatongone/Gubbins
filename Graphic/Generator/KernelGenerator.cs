@@ -343,11 +343,14 @@ public sealed class KernelGenerator : IIncrementalGenerator
     /// <param name="source">The source being built.</param>
     /// <param name="sourceParameter">The parameter the kernel reads.</param>
     /// <param name="targetParameter">The parameter the kernel writes.</param>
-    /// <param name="element">The type of one element of the buffers.</param>
+    /// <param name="sourceElement">The type of one element the kernel reads.</param>
+    /// <param name="targetElement">The type of one element the kernel writes.</param>
+    /// <param name="sameElement">Whether the two element types are the same.</param>
     /// <param name="literal">The kernel name, as a literal.</param>
     /// <param name="threads">The threads in a group.</param>
     /// <param name="padding">The indentation of the type the entry point is written into.</param>
     /// <param name="entry">The name of the kernel, which the entry point is named after.</param>
+    /// <param name="hasValue">Whether the kernel takes a structure as one value.</param>
     private static void WritePlainEntryPoints(StringBuilder source, IParameterSymbol sourceParameter, IParameterSymbol targetParameter, string sourceElement, string targetElement, bool sameElement, string literal, int threads, string padding, string entry, bool hasValue)
     {
         source.AppendLine();
@@ -397,7 +400,9 @@ public sealed class KernelGenerator : IIncrementalGenerator
     /// <param name="value">The structure it takes.</param>
     /// <param name="sourceParameter">The parameter the kernel reads.</param>
     /// <param name="targetParameter">The parameter the kernel writes.</param>
-    /// <param name="element">The type of one element of the buffers.</param>
+    /// <param name="sourceElement">The type of one element the kernel reads.</param>
+    /// <param name="targetElement">The type of one element the kernel writes.</param>
+    /// <param name="sameElement">Whether the two element types are the same.</param>
     /// <param name="literal">The kernel name, as a literal.</param>
     /// <param name="threads">The threads in a group.</param>
     /// <param name="padding">The indentation of the type the entry point is written into.</param>
@@ -594,11 +599,6 @@ public sealed class KernelGenerator : IIncrementalGenerator
     }
 
     /// <summary>
-    /// Reads the name the artifact of a kernel is built under.
-    /// </summary>
-    /// <param name="kernel">The kernel.</param>
-    /// <returns>The fully qualified type name and the method name, separated by dots.</returns>
-    /// <summary>
     /// Writes the shape a kernel binds, so the backend builds the layout the shader reads.
     /// </summary>
     /// <param name="hasParameters">Whether the kernel takes a structure as one value.</param>
@@ -606,6 +606,11 @@ public sealed class KernelGenerator : IIncrementalGenerator
     private static string Shape(bool hasParameters)
         => "global::Gubbins.Graphic.KernelShape." + (hasParameters ? "WithBuffersAndValue(2)" : "WithBuffers(2)");
 
+    /// <summary>
+    /// Reads the name the artifact of a kernel is built under.
+    /// </summary>
+    /// <param name="kernel">The kernel.</param>
+    /// <returns>The fully qualified type name and the method name, separated by dots.</returns>
     private static string NameOf(IMethodSymbol kernel)
         => kernel.ContainingType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat).Replace("global::", string.Empty) + "." + kernel.Name;
 

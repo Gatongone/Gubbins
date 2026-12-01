@@ -67,6 +67,7 @@ internal sealed unsafe class D3D12Compute : IDisposable
     /// Loads a pipeline state from bytecode, replacing the one that is already loaded.
     /// </summary>
     /// <param name="bytecode">The compiled shader.</param>
+    /// <param name="shape">The bindings the kernel declares.</param>
     /// <returns><see langword="true"/> if the pipeline state was created.</returns>
     internal bool SetPipeline(scoped ReadOnlySpan<byte> bytecode, KernelShape shape)
     {
@@ -122,6 +123,7 @@ internal sealed unsafe class D3D12Compute : IDisposable
     /// </summary>
     /// <param name="source">The HLSL of the kernel.</param>
     /// <param name="function">The function to compile.</param>
+    /// <param name="shape">The bindings the kernel declares.</param>
     /// <returns><see langword="true"/> if the pipeline state was created.</returns>
     /// <exception cref="D3D12Exception">Thrown when the system has no compiler or it refuses the program.</exception>
     internal bool SetPipelineFromSource(string source, string function, KernelShape shape)

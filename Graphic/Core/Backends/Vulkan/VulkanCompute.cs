@@ -90,6 +90,7 @@ internal sealed unsafe class VulkanCompute : IDisposable
     /// Loads a pipeline from SPIR-V.
     /// </summary>
     /// <param name="bytecode">The compiled shader.</param>
+    /// <param name="shape">The bindings the kernel declares.</param>
     /// <returns><see langword="true"/> if the pipeline was created.</returns>
     internal bool SetPipeline(scoped ReadOnlySpan<byte> bytecode, KernelShape shape)
     {
@@ -439,6 +440,7 @@ internal sealed unsafe class VulkanCompute : IDisposable
     /// <summary>
     /// Points the storage buffer bindings at the blocks of a dispatch.
     /// </summary>
+    /// <param name="set">The descriptor set to write.</param>
     /// <param name="buffers">The buffer of every data block, in binding order.</param>
     /// <param name="offsets">The offset of every data block inside its buffer.</param>
     /// <param name="sizes">The size of every data block.</param>

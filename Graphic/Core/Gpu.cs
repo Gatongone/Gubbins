@@ -158,6 +158,7 @@ public sealed class Gpu : IDisposable
     /// <param name="threadsPerGroup">
     /// The threads in a group the kernel was written for, which is the size the generated entry point knows.
     /// </param>
+    /// <param name="shape">The bindings the kernel declares.</param>
     /// <returns>The kernel, which this layer owns and releases with itself.</returns>
     /// <exception cref="GpuExecutionException">Thrown when the artifact for this device is missing or was refused.</exception>
     public Kernel LoadKernel(string name, int threadsPerGroup = GpuIntrinsics.DefaultThreadsPerGroup, KernelShape shape = default)
@@ -184,6 +185,7 @@ public sealed class Gpu : IDisposable
     /// <param name="name">The kernel name, which is the file name of its artifact without the extension.</param>
     /// <param name="kernel">When the method returns, the kernel, or <see langword="null"/> when it is not there.</param>
     /// <param name="threadsPerGroup">The threads in a group the kernel was written for.</param>
+    /// <param name="shape">The bindings the kernel declares.</param>
     /// <returns><see langword="true"/> when the kernel is loaded; otherwise, <see langword="false"/>.</returns>
     public bool TryLoadKernel(string name, out Kernel? kernel, int threadsPerGroup = GpuIntrinsics.DefaultThreadsPerGroup, KernelShape shape = default)
     {

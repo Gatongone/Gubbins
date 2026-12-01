@@ -10,6 +10,7 @@ namespace Gubbins.Entities;
 /// <param name="componentTypes">An array of component types that define this archetype.</param>
 /// <param name="allocator">The allocator used to create chunk buffers.</param>
 /// <param name="chunkSizeBytes">The size, in bytes, of each chunk buffer.</param>
+/// <param name="structure">The counter the repository and its archetypes share, advanced when a chunk appears.</param>
 internal class Archetype(ReadOnlySpan<Type> componentTypes, Allocator allocator, int chunkSizeBytes, StructureVersion structure) : IDisposable
 {
     private readonly Type[] m_ComponentTypes = [..componentTypes];

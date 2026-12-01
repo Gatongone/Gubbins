@@ -1615,7 +1615,6 @@ internal sealed class SpirVWriter
     /// Declares a variable of the function being written.
     /// </summary>
     /// <param name="type">The type it holds.</param>
-    /// <param name="address">Whether the body takes its address, which every local does.</param>
     /// <returns>The id of the variable.</returns>
     private int Variable(KernelType type)
     {
@@ -1658,7 +1657,7 @@ internal sealed class SpirVWriter
     /// <summary>
     /// Ends the block being written by branching to another one.
     /// </summary>
-    /// <param name="block">The block to branch to.</param>
+    /// <param name="target">The id of the block to branch to.</param>
     private void Jump(int target)
     {
         if (m_Block is null || m_Block.Ended)

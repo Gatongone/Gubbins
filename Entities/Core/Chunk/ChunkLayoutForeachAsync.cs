@@ -8,7 +8,7 @@ public static class ChunkLayoutForeachAsync
     extension(ChunkLayout chunks)
     {
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates in parallel over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -18,7 +18,7 @@ public static class ChunkLayoutForeachAsync
         public Asynchronous ForEachAsync(ElementForeach action, CancellationToken cancellationToken = default)
             => ForEachAsyncOperation.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates in parallel over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -28,7 +28,7 @@ public static class ChunkLayoutForeachAsync
         public Asynchronous ForEachAsync<T1>(ElementForeach<T1> action, CancellationToken cancellationToken = default) where T1 : unmanaged
             => ForEachAsyncOperation<T1>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates in parallel over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -38,7 +38,7 @@ public static class ChunkLayoutForeachAsync
         public Asynchronous ForEachAsync<T1, T2>(ElementForeach<T1, T2> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged
             => ForEachAsyncOperation<T1, T2>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates in parallel over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -48,7 +48,7 @@ public static class ChunkLayoutForeachAsync
         public Asynchronous ForEachAsync<T1, T2, T3>(ElementForeach<T1, T2, T3> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged
             => ForEachAsyncOperation<T1, T2, T3>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates in parallel over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -58,7 +58,7 @@ public static class ChunkLayoutForeachAsync
         public Asynchronous ForEachAsync<T1, T2, T3, T4>(ElementForeach<T1, T2, T3, T4> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged
             => ForEachAsyncOperation<T1, T2, T3, T4>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates in parallel over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -68,7 +68,7 @@ public static class ChunkLayoutForeachAsync
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5>(ElementForeach<T1, T2, T3, T4, T5> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged
             => ForEachAsyncOperation<T1, T2, T3, T4, T5>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates in parallel over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -78,7 +78,7 @@ public static class ChunkLayoutForeachAsync
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6>(ElementForeach<T1, T2, T3, T4, T5, T6> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged
             => ForEachAsyncOperation<T1, T2, T3, T4, T5, T6>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates in parallel over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -88,7 +88,7 @@ public static class ChunkLayoutForeachAsync
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6, T7>(ElementForeach<T1, T2, T3, T4, T5, T6, T7> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged
             => ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates in parallel over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -98,7 +98,7 @@ public static class ChunkLayoutForeachAsync
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6, T7, T8>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged
             => ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates in parallel over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -108,7 +108,7 @@ public static class ChunkLayoutForeachAsync
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6, T7, T8, T9>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged
             => ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates in parallel over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -118,7 +118,7 @@ public static class ChunkLayoutForeachAsync
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged
             => ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates in parallel over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -128,7 +128,7 @@ public static class ChunkLayoutForeachAsync
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged
             => ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates in parallel over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -138,7 +138,7 @@ public static class ChunkLayoutForeachAsync
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged
             => ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates in parallel over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -148,7 +148,7 @@ public static class ChunkLayoutForeachAsync
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged
             => ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates in parallel over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -158,7 +158,7 @@ public static class ChunkLayoutForeachAsync
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged
             => ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates in parallel over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -168,7 +168,7 @@ public static class ChunkLayoutForeachAsync
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(ElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged
             => ForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and applies the specified action to it.
+        /// Iterates in parallel over every element of the entities the query matched and applies the specified action to it.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -2487,7 +2487,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
     extension(ReadOnlyChunkLayout chunks)
     {
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates in parallel over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -2497,7 +2497,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         public Asynchronous ForEachAsync(ReadOnlyElementForeach action, CancellationToken cancellationToken = default)
             => ReadOnlyForEachAsyncOperation.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates in parallel over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -2507,7 +2507,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         public Asynchronous ForEachAsync<T1>(ReadOnlyElementForeach<T1> action, CancellationToken cancellationToken = default) where T1 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates in parallel over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -2517,7 +2517,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         public Asynchronous ForEachAsync<T1, T2>(ReadOnlyElementForeach<T1, T2> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates in parallel over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -2527,7 +2527,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         public Asynchronous ForEachAsync<T1, T2, T3>(ReadOnlyElementForeach<T1, T2, T3> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2, T3>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates in parallel over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -2537,7 +2537,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         public Asynchronous ForEachAsync<T1, T2, T3, T4>(ReadOnlyElementForeach<T1, T2, T3, T4> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2, T3, T4>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates in parallel over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -2547,7 +2547,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5>(ReadOnlyElementForeach<T1, T2, T3, T4, T5> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates in parallel over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -2557,7 +2557,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates in parallel over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -2567,7 +2567,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6, T7>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates in parallel over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -2577,7 +2577,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6, T7, T8>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates in parallel over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -2587,7 +2587,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6, T7, T8, T9>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates in parallel over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -2597,7 +2597,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates in parallel over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -2607,7 +2607,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates in parallel over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -2617,7 +2617,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates in parallel over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -2627,7 +2627,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates in parallel over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -2637,7 +2637,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates in parallel over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -2647,7 +2647,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>.Start(chunks, action, cancellationToken);
         /// <summary>
-        /// Iterates in parallel over each element in chunks in the collection and passes it to the specified action as read-only.
+        /// Iterates in parallel over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>

@@ -32,6 +32,7 @@ public interface IEntityCommand
     /// Inserts multiple entities into the repository with the same component configuration.
     /// </summary>
     /// <param name="count">The number of entities to insert.</param>
+    /// <param name="components">The component values every inserted entity carries.</param>
     void InsertAll(int count, Components components);
 
     /// <summary>

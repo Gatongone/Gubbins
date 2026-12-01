@@ -1364,7 +1364,6 @@ internal sealed class PtxWriter
     /// </summary>
     /// <param name="Address">The register that holds its address.</param>
     /// <param name="Type">The type it holds.</param>
-    /// <param name="Direct">Whether the register holds the value rather than its address.</param>
     private sealed record PtxSlot(string Address, KernelType Type);
 
     /// <summary>

@@ -93,7 +93,7 @@ public static class ComponentsParallelExtensions
         => ApplyNumberStrategy(components, operation, operand, workerCount);
 
     /// <summary>
-    /// Resolves any span operation interface for <paramref name="mask"/> and applies <paramref name="action"/> to
+    /// Resolves the span operation interface <typeparamref name="TOperation"/> and applies <paramref name="action"/> to
     /// every contiguous segment slice using a single parallel dispatch across all segments.
     /// </summary>
     /// <typeparam name="T">The component type.</typeparam>
@@ -212,7 +212,7 @@ public static class ComponentsParallelExtensions
 
     /// <summary>
     /// Subtracts <paramref name="operand"/> from every numeric element of <paramref name="components"/> using the
-    /// strategy selected by <paramref name="mask"/>.
+    /// operation the type resolves.
     /// </summary>
     /// <typeparam name="T">The numeric component type.</typeparam>
     /// <param name="components">The component spans to update.</param>
@@ -226,7 +226,7 @@ public static class ComponentsParallelExtensions
 
     /// <summary>
     /// Multiplies every numeric element of <paramref name="components"/> by <paramref name="operand"/> using the
-    /// strategy selected by <paramref name="mask"/>.
+    /// operation the type resolves.
     /// </summary>
     /// <typeparam name="T">The numeric component type.</typeparam>
     /// <param name="components">The component spans to update.</param>
@@ -240,7 +240,7 @@ public static class ComponentsParallelExtensions
 
     /// <summary>
     /// Divides every numeric element of <paramref name="components"/> by <paramref name="operand"/> using the
-    /// strategy selected by <paramref name="mask"/>.
+    /// operation the type resolves.
     /// </summary>
     /// <typeparam name="T">The numeric component type.</typeparam>
     /// <param name="components">The component spans to update.</param>
@@ -254,7 +254,7 @@ public static class ComponentsParallelExtensions
 
     /// <summary>
     /// Replaces every numeric element of <paramref name="components"/> with its remainder modulo
-    /// <paramref name="operand"/> using the strategy selected by <paramref name="mask"/>.
+    /// <paramref name="operand"/> using the operation the type resolves.
     /// </summary>
     /// <typeparam name="T">The numeric component type.</typeparam>
     /// <param name="components">The component spans to update.</param>

@@ -330,19 +330,7 @@ internal sealed unsafe class CudaCompute : IDisposable
         return true;
     }
 
-    /// <summary>
-    /// Runs the kernel over three blocks of device memory.
-    /// </summary>
-    /// <param name="source">The device pointer the kernel reads.</param>
-    /// <param name="sourceSize">The size of that block, in bytes.</param>
-    /// <param name="destination">The device pointer the kernel writes.</param>
-    /// <param name="destinationSize">The size of that block, in bytes.</param>
-    /// <param name="parameters">The device pointer the structure the kernel takes is read from, or zero when it takes none.</param>
-    /// <param name="lengths">The device pointer the lengths are read from the block that carries them.</param>
-    /// <param name="lengthsSize">The size of that block, in bytes.</param>
-    /// <param name="groups">The number of thread blocks on the x axis.</param>
-    /// <param name="threadsPerGroup">The threads in a block.</param>
-    /// <returns><see langword="true"/> if the launch completed.</returns>
+
     /// <summary>
     /// Runs the loaded kernel over two buffers, which is the shape a caller with one input and one output has.
     /// </summary>
