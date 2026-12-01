@@ -226,12 +226,11 @@ public sealed unsafe class GpuEntityDispatchTests
     /// A frame records several passes and waits once: both writes land, and both are on the repository's timeline.
     /// </summary>
     /// <remarks>
-    /// This is the shape a frame pays for. A pass completed on its own waits for its dispatches, so a frame of several
-    /// kernels would pay one round trip each; the passes were recorded in order into one submission, so one wait covers
-    /// all of them and only then do the writes reach the repositories.
+    /// Each pass waits for the dispatches it recorded and only then reports its write, so two passes completed in order
+    /// put both writes on the repositories' timelines.
     /// </remarks>
     [Test]
-    public void EntityProjection_CompletesSeveralPassesWithOneWait()
+    public void EntityProjection_CompletesEveryRecordedPass()
     {
         if (!Gpu.TryCreate(out var gpu) || gpu is null)
         {
@@ -265,7 +264,10 @@ public sealed unsafe class GpuEntityDispatchTests
                 Assert.That(second.Version, Is.EqualTo(secondBefore));
             });
 
-            EntityKernelPass.CompleteAll(gpu, passes);
+            foreach (var pass in passes)
+            {
+                pass.Complete();
+            }
 
             Assert.Multiple(() =>
             {

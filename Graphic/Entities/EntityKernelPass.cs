@@ -162,8 +162,7 @@ public sealed class EntityKernelPass
     /// </summary>
     /// <remarks>
     /// The dispatches of the pass were recorded as they were made, so this is the one wait they cost, and the write is
-    /// only reported to the repository once it has landed. A frame that records several passes should wait once for all
-    /// of them with <see cref="CompleteAll"/> instead: the wait is the round trip to the device, not the dispatches.
+    /// only reported to the repository once it has landed.
     /// </remarks>
     public void Complete()
     {
@@ -172,110 +171,30 @@ public sealed class EntityKernelPass
             return;
         }
 
+        m_Completed = true;
+
         try
         {
             m_Runner.Synchronize();
         }
         finally
         {
-            Finish();
-        }
-    }
+            m_Chunks.MarkWritten();
 
-    /// <summary>
-    /// Completes several passes with one wait, which is what a frame that records more than one kernel costs.
-    /// </summary>
-    /// <param name="gpu">The layer the passes were recorded on.</param>
-    /// <param name="passes">The passes to finish, in the order they were recorded.</param>
-    /// <exception cref="ArgumentException">A pass was recorded on another layer.</exception>
-    /// <remarks>
-    /// <para>
-    /// A dispatch is recorded rather than executed when it is made, so nothing is in flight until something waits. Every
-    /// pass of a frame records into the same submission, in the order the calls were made, so one wait for the last of
-    /// them covers all of them. Measured here, recording a dispatch costs one to three microseconds, while the round
-    /// trip a pass pays to wait for it costs twelve to ninety-five on a desktop machine and a hundred and fifty-seven on
-    /// a unified memory one, so a frame of four kernels pays four round trips it does not need.
-    /// </para>
-    /// <para>
-    /// What each pass still does on its own is report its write to the repository and give its blocks back, and both
-    /// happen after the wait, because only then have the bytes landed.
-    /// </para>
-    /// </remarks>
-    public static void CompleteAll(Gpu gpu, ReadOnlySpan<EntityKernelPass> passes)
-    {
-        if (gpu is null)
-        {
-            throw new ArgumentNullException(nameof(gpu));
-        }
-
-        var pending = 0;
-
-        foreach (var pass in passes)
-        {
-            if (pass.m_Completed)
+            // The dispatches have finished, so the blocks are pointed at the next chunk's memory by the next pass rather
+            // than allocated again, and the pass itself goes back to the runner it came from.
+            for (var index = 0; index < m_Rented; index++)
             {
-                continue;
+                m_Runner.Return(m_Blocks[index]);
+                m_Blocks[index] = null!;
             }
 
-            if (!pass.m_Runner.BelongsTo(gpu))
-            {
-                throw new ArgumentException("Every pass is completed on the layer it was recorded on.", nameof(passes));
-            }
+            m_Rented = 0;
+            m_Chunk = 0;
+            m_Parameters?.Dispose();
+            m_Parameters = null;
 
-            pending++;
+            m_Runner.Recycle(this);
         }
-
-        if (pending == 0)
-        {
-            return;
-        }
-
-        try
-        {
-            gpu.Synchronize();
-        }
-        finally
-        {
-            // The wait covers every dispatch recorded before it, so the passes are finished whatever it reported: leaving
-            // them uncompleted would keep their columns unreadable and their writes off the timeline.
-            foreach (var pass in passes)
-            {
-                pass.Finish();
-            }
-        }
-    }
-
-    /// <summary>
-    /// Reports the write of a pass whose dispatches have landed, and gives back what it holds.
-    /// </summary>
-    /// <remarks>
-    /// This is the half of <see cref="Complete"/> that runs after the wait. It is what a pass does whether it waited for
-    /// its own dispatches or was one of several a single wait covered.
-    /// </remarks>
-    private void Finish()
-    {
-        if (m_Completed)
-        {
-            return;
-        }
-
-        m_Completed = true;
-
-        m_Chunks.MarkWritten();
-
-        // The dispatches have finished, so the blocks are pointed at the next chunk's memory by the next pass rather
-        // than allocated again, and the pass itself goes back to the runner it came from.
-        for (var index = 0; index < m_Rented; index++)
-        {
-            m_Runner.Return(m_Blocks[index]);
-            m_Blocks[index] = null!;
-        }
-
-        m_Rented = 0;
-        m_Chunk = 0;
-        m_Parameters?.Dispose();
-        m_Parameters = null;
-
-        m_Runner.Recycle(this);
     }
 }
