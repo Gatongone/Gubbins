@@ -48,7 +48,7 @@ public readonly struct ChunkSegments<T> where T : unmanaged
     public int ElementCount
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        get => m_Chunks.ElementCount<T>();
+        get => m_Chunks.ElementCount();
     }
 
     /// <summary>
@@ -105,7 +105,7 @@ public readonly struct ReadOnlyChunkSegments<T> where T : unmanaged
     /// <summary>
     /// Gets the number of elements across every segment, which costs one walk over the chunks.
     /// </summary>
-    public int ElementCount => m_Chunks.ElementCount<T>();
+    public int ElementCount => m_Chunks.ElementCount();
 
     /// <summary>
     /// Walks the segments in the order the query returns the chunks.
@@ -159,32 +159,28 @@ readonly partial struct ChunkLayout
     }
 
     /// <summary>
-    /// Counts the elements of <typeparamref name="T"/> across the segments the query matched and the filter kept.
+    /// Counts the entities in the segments the query matched and the filter kept.
     /// </summary>
-    /// <typeparam name="T">The component type.</typeparam>
-    internal int ElementCount<T>() where T : unmanaged
+    /// <remarks>
+    /// Every column of a chunk holds one element per entity, so the count is the entities of the matched chunks and does
+    /// not depend on a component type. Counting it per type would resolve a column to read a length that is the same for
+    /// all of them.
+    /// </remarks>
+    internal int ElementCount()
     {
         var archetypes = m_Snapshot.Archetypes;
         var count = 0;
 
         for (var i = 0; i < archetypes.Count; i++)
         {
-            var archetype = archetypes[i];
-            var chunks = archetype.ChunkList;
-
-            if (chunks.Count == 0)
-            {
-                continue;
-            }
-
-            var column = archetype.ResolveColumn<T>();
+            var chunks = archetypes[i].ChunkList;
             var limit = m_Snapshot.Counts[i];
 
             for (var j = 0; j < limit; j++)
             {
                 if (IsChanged(chunks[j]))
                 {
-                    count += chunks[j].GetAllAt<T>(column).Length;
+                    count += chunks[j].Count;
                 }
             }
         }
@@ -283,7 +279,7 @@ readonly partial struct ChunkLayout
         /// <summary>
         /// Gets the number of elements across every segment.
         /// </summary>
-        public int Count => m_Chunks.ElementCount<T>();
+        public int Count => m_Chunks.ElementCount();
 
 
         /// <summary>
@@ -446,8 +442,7 @@ readonly partial struct ReadOnlyChunkLayout
     /// <summary>
     /// Gets the number of elements across every segment, which costs one walk over the chunks.
     /// </summary>
-    /// <typeparam name="T">The component type.</typeparam>
-    internal readonly int ElementCount<T>() where T : unmanaged => m_Chunks.ElementCount<T>();
+    internal readonly int ElementCount() => m_Chunks.ElementCount();
 
     /// <summary>
     /// Resolves one segment of <typeparamref name="T"/> by its index, read-only.
@@ -470,7 +465,7 @@ readonly partial struct ReadOnlyChunkLayout
         /// <summary>
         /// Gets the number of elements across every segment.
         /// </summary>
-        public int Count => m_Chunks.ElementCount<T>();
+        public int Count => m_Chunks.ElementCount();
 
         /// <summary>
         /// Walks every element, segment by segment.
