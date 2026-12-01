@@ -717,9 +717,6 @@ public sealed class KernelEntityGenerator : ISourceGenerator
             builder.AppendLine(body + "var segments" + column + " = chunks.Segments<" + kernel.Columns[column].Element.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat) + ">();");
         }
 
-        builder.AppendLine();
-        builder.AppendLine(body + "runner.Begin(chunks);");
-
         var segmentCount = "segments0.Count";
 
         for (var column = 1; column < kernel.Columns.Count; column++)
@@ -727,20 +724,37 @@ public sealed class KernelEntityGenerator : ISourceGenerator
             segmentCount = "global::System.Math.Min(" + segmentCount + ", segments" + column + ".Count)";
         }
 
+        builder.AppendLine();
+        builder.AppendLine(body + "runner.Begin(chunks, " + segmentCount + ");");
+
         // The block of columns is one allocation for the whole pass, so the per chunk cost of a dispatch is adopting the
-        // columns and nothing else.
+        // columns and nothing else. The segments are walked with a cursor rather than indexed, because indexing resolves
+        // the column of a chunk again on every call, which a walk of a thousand chunks notices.
+        for (var column = 0; column < kernel.Columns.Count; column++)
+        {
+            builder.AppendLine(body + "var cursor" + column + " = segments" + column + ".GetEnumerator();");
+        }
+
+        builder.AppendLine();
         builder.AppendLine(body + "global::System.Span<global::Gubbins.Graphic.Entities.EntityColumn> columnBlocks = stackalloc global::Gubbins.Graphic.Entities.EntityColumn[" + kernel.Columns.Count + "];");
 
-        builder.AppendLine(body + "for (var segment = 0; segment < " + segmentCount + "; segment++)");
+        var move = new List<string>();
+
+        for (var column = 0; column < kernel.Columns.Count; column++)
+        {
+            move.Add("cursor" + column + ".MoveNext()");
+        }
+
+        builder.AppendLine(body + "while (" + string.Join(" && ", move) + ")");
         builder.AppendLine(body + "{");
 
         var columnType = "global::Gubbins.Graphic.Entities.EntityColumn";
 
-        builder.AppendLine(body + "    columnBlocks[0] = " + columnType + ".From(segments0[segment]);");
+        builder.AppendLine(body + "    columnBlocks[0] = " + columnType + ".From(cursor0.Current);");
 
         for (var column = 1; column < kernel.Columns.Count; column++)
         {
-            builder.AppendLine(body + "    columnBlocks[" + column + "] = " + columnType + ".From(segments" + column + "[segment]);");
+            builder.AppendLine(body + "    columnBlocks[" + column + "] = " + columnType + ".From(cursor" + column + ".Current);");
         }
 
         builder.AppendLine(body + "    runner.Run(columnBlocks" + (value is not null ? ", in " + value.Name : string.Empty) + ");");

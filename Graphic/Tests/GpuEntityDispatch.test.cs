@@ -153,10 +153,10 @@ public sealed unsafe class GpuEntityDispatchTests
 
             try
             {
-                runner.Begin(chunks);
-
                 var velocities = chunks.Segments<ProbeVelocity>();
                 var positions = chunks.Segments<ProbePosition>();
+
+                runner.Begin(chunks, Math.Min(velocities.Count, positions.Count));
                 Span<EntityColumn> columns = stackalloc EntityColumn[2];
 
                 for (var segment = 0; segment < Math.Min(velocities.Count, positions.Count); segment++)
@@ -240,6 +240,64 @@ public sealed unsafe class GpuEntityDispatchTests
         }
     }
 
+    /// <summary>
+    /// A query of many chunks is gathered into one buffer and dispatched once, and every entity still gets its write.
+    /// </summary>
+    /// <remarks>
+    /// Above the threshold the pass moves the columns into one buffer each instead of recording a dispatch per chunk,
+    /// because a dispatch costs microseconds and moving the bytes does not. This is the correctness half of that: every
+    /// element of every chunk has to hold what the kernel computed.
+    /// </remarks>
+    [Test]
+    public void EntityProjection_GathersAQueryOfManyChunks()
+    {
+        const int COUNT = 2_000;
+
+        if (!Gpu.TryCreate(out var gpu) || gpu is null)
+        {
+            Assert.Ignore("This machine has no device the layer can use.");
+            return;
+        }
+
+        using (gpu)
+        {
+            using var repository = new EntityRepository(gpu.Memory.Allocator.GetAllocator(), chunkSizeBytes: 256);
+
+            for (var index = 0; index < COUNT; index++)
+            {
+                repository.Insert(new ProbeVelocity(VELOCITY), new ProbePosition(START));
+            }
+
+            try
+            {
+                EntityProbeKernels.Advance(gpu, repository);
+            }
+            catch (GpuExecutionException)
+            {
+                Assert.Ignore("The kernel artifact was not built beside this test.");
+                return;
+            }
+
+            var positions = repository.Command(new ComponentFilter().Include<ProbePosition>()).Segments<ProbePosition>();
+
+            Assert.That(positions.Count, Is.GreaterThan(32), "the query matches enough chunks to be gathered");
+
+            var written = 0;
+
+            for (var segment = 0; segment < positions.Count; segment++)
+            {
+                var values = positions[segment];
+
+                for (var element = 0; element < values.Length; element++)
+                {
+                    Assert.That(values[element].Value, Is.EqualTo(START + VELOCITY), $"element {element} of segment {segment}");
+                    written++;
+                }
+            }
+
+            Assert.That(written, Is.EqualTo(COUNT), "every entity was written exactly once");
+        }
+    }
     /// <summary>
     /// Reads the last position a repository holds, which is what the device wrote.
     /// </summary>

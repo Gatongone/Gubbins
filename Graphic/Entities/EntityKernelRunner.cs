@@ -27,6 +27,7 @@ public sealed class EntityKernelRunner
     private readonly Gpu m_Gpu;
     private readonly Kernel m_Kernel;
     private readonly List<GpuBlock> m_Spare = new();
+    private GpuBlock[] m_Gathered = Array.Empty<GpuBlock>();
     private EntityKernelPass? m_Idle;
     private EntityKernelPass? m_Current;
 
@@ -82,8 +83,9 @@ public sealed class EntityKernelRunner
     /// Starts a pass over a query, which <see cref="Complete"/> finishes.
     /// </summary>
     /// <param name="chunks">The chunks the pass writes, taken from a <see cref="Chunks.Deferred"/> query.</param>
+    /// <param name="segments">The number of segments the pass walks.</param>
     /// <param name="parameters">The block of the structure the kernel takes, which the pass owns until it completes.</param>
-    public void Begin(Chunks chunks, GpuBuffer? parameters = null)
+    public void Begin(Chunks chunks, int segments, GpuBuffer? parameters = null)
     {
         // A pass is the unit a caller records, so the one of the last completion is taken again rather than built: it
         // keeps the blocks of the chunks it rented, which is what makes a pass over a query cost nothing on the heap.
@@ -91,12 +93,12 @@ public sealed class EntityKernelRunner
 
         if (pass is null)
         {
-            pass = EntityKernelPass.Start(this, chunks, parameters);
+            pass = EntityKernelPass.Start(this, chunks, segments, parameters);
         }
         else
         {
             m_Idle = null;
-            pass = pass.Restart(chunks, parameters);
+            pass = pass.Restart(chunks, segments, parameters);
         }
 
         m_Current = pass;
@@ -139,6 +141,64 @@ public sealed class EntityKernelRunner
     private EntityKernelPass Current => m_Current ?? throw new InvalidOperationException(
         "A pass is begun on the runner before its chunks are dispatched, and completed after them.");
 
+    /// <summary>
+    /// Copies one chunk of a column into the buffer the pass gathers the column into.
+    /// </summary>
+    /// <param name="column">The column of the kernel.</param>
+    /// <param name="source">The chunk of that column.</param>
+    /// <param name="length">The number of elements the chunk holds.</param>
+    /// <param name="elements">The number of elements the gathered buffer holds.</param>
+    /// <param name="offset">The element offset this chunk starts at in the gathered buffer.</param>
+    internal unsafe void CopyInto(int column, EntityColumn source, int length, int elements, int offset)
+    {
+        var elementSize = source.Bytes / (nuint)source.Length;
+        var needed = (nuint)((long)elements * (long)elementSize);
+
+        if (m_Gathered.Length <= column)
+        {
+            var grown = new GpuBlock[Math.Max(column + 1, m_Gathered.Length * 2)];
+            Array.Copy(m_Gathered, grown, m_Gathered.Length);
+            m_Gathered = grown;
+        }
+
+        var block = m_Gathered[column];
+
+        if (block is null || block.Length < needed)
+        {
+            if (block is not null)
+            {
+                m_Gpu.Memory.Release(block);
+            }
+
+            block = m_Gpu.Memory.Allocate(needed, GpuAccess.Shared);
+            m_Gathered[column] = block;
+        }
+
+        m_Gpu.Memory.Upload(block, (nuint)((long)offset * (long)elementSize), new ReadOnlySpan<byte>((void*)source.Address, (int)((long)length * (long)elementSize)));
+    }
+
+    /// <summary>
+    /// Copies one chunk of a column back out of the buffer the pass gathered it into.
+    /// </summary>
+    /// <param name="column">The column of the kernel.</param>
+    /// <param name="target">The chunk of that column.</param>
+    /// <param name="offset">The element offset this chunk starts at in the gathered buffer.</param>
+    internal unsafe void CopyOut(int column, EntityColumn target, int offset)
+    {
+        var elementSize = target.Bytes / (nuint)target.Length;
+        var bytes = (int)((long)target.Length * (long)elementSize);
+        var block = m_Gathered[column];
+
+        new ReadOnlySpan<byte>((void*)((byte*)block.CpuView().GetPinnableReference() + 0), 0);
+        block.CpuView().Slice((int)((long)offset * (long)elementSize), bytes).CopyTo(new Span<byte>((void*)target.Address, bytes));
+    }
+
+    /// <summary>
+    /// Gets the gathered buffers of a pass, in the order the kernel declares its columns.
+    /// </summary>
+    /// <param name="count">The number of columns.</param>
+    /// <returns>The blocks the gathered columns live in.</returns>
+    internal ReadOnlySpan<GpuBlock> Gathered(int count) => m_Gathered.AsSpan(0, count);
     /// <summary>
     /// Takes a block for a column of a chunk, pointing one the last pass gave back at it when there is one.
     /// </summary>
