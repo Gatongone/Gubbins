@@ -10,6 +10,10 @@ namespace Gubbins.Graphic;
 /// so the runtime binds the same slots the shader reads.
 /// </para>
 /// <para>
+/// A shape is written by naming what the kernel is, not by filling a pair of values in the order the fields happen to
+/// have: <c>KernelShape.WithBuffers(3)</c> reads as what it is, where <c>KernelShape.WithBuffers(3)</c> does not.
+/// </para>
+/// <para>
 /// A kernel with no data buffer is not a kernel: it would have nothing to read or write.
 /// </para>
 /// </remarks>
@@ -23,7 +27,7 @@ public readonly struct KernelShape
     /// <param name="buffers">The number of data buffers, which is at least one.</param>
     /// <param name="hasParameters">Whether the kernel also takes a structure as one value.</param>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when no buffer is declared.</exception>
-    public KernelShape(int buffers, bool hasParameters)
+    private KernelShape(int buffers, bool hasParameters)
     {
         if (buffers < 1)
         {
@@ -33,6 +37,22 @@ public readonly struct KernelShape
         m_Buffers = buffers;
         HasParameters = hasParameters;
     }
+
+    /// <summary>
+    /// Gets the shape of a kernel that binds <paramref name="buffers"/> buffers and no structure.
+    /// </summary>
+    /// <param name="buffers">The number of data buffers, which is at least one.</param>
+    /// <returns>The shape.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when no buffer is declared.</exception>
+    public static KernelShape WithBuffers(int buffers) => new(buffers, false);
+
+    /// <summary>
+    /// Gets the shape of a kernel that binds <paramref name="buffers"/> buffers and a structure as one value.
+    /// </summary>
+    /// <param name="buffers">The number of data buffers, which is at least one.</param>
+    /// <returns>The shape.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when no buffer is declared.</exception>
+    public static KernelShape WithBuffersAndValue(int buffers) => new(buffers, true);
 
     /// <summary>
     /// Gets the number of data buffers the kernel takes.
@@ -60,7 +80,7 @@ public readonly struct KernelShape
     public int LengthsBinding => HasParameters ? Buffers + 1 : Buffers;
 
     /// <summary>
-    /// The shape every kernel had before a kernel could declare more than one buffer.
+    /// The shape a kernel that reads one buffer and writes another, and takes no structure, declares.
     /// </summary>
-    public static readonly KernelShape OneReadOneWrite = new(2, false);
+    public static readonly KernelShape OneReadOneWrite = WithBuffers(2);
 }

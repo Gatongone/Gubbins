@@ -68,7 +68,7 @@ public sealed class ManyBuffersTests
 
         using (gpu)
         {
-            if (!gpu.TryLoadKernel("Gubbins.Graphic.Tests.ManyProbeKernels.Sum", out var kernel, 64, new KernelShape(3, false)))
+            if (!gpu.TryLoadKernel(ManyProbeKernels.SumArtifact, out var kernel, 64, KernelShape.WithBuffers(3)))
             {
                 Assert.Ignore("The kernel artifact was not built for this backend.");
                 return;
@@ -118,7 +118,7 @@ public sealed class ManyBuffersTests
 
             try
             {
-                ManyProbeKernels.RunSum(gpu, left, right, result);
+                ManyProbeKernels.Sum(gpu, left, right, result);
             }
             catch (GpuExecutionException)
             {
@@ -156,7 +156,7 @@ public sealed class ManyBuffersTests
 
             try
             {
-                ManyProbeKernels.RunWeighted(gpu, left, right, result, new Weight { Value = 3 });
+                ManyProbeKernels.Weighted(gpu, left, right, result, new Weight { Value = 3 });
             }
             catch (GpuExecutionException)
             {

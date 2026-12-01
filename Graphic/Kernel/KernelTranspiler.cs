@@ -241,7 +241,7 @@ public static partial class KernelTranspiler
 
             if (name != THREADS_ATTRIBUTE)
             {
-                throw new KernelTranslationException($"The attribute '{attribute}' means nothing to the device. A pass declares at most [{PASS_ATTRIBUTE}] and [{THREADS_ATTRIBUTE}(count)].");
+                throw new KernelTranslationException($"The attribute '{attribute}' means nothing to the device. A kernel declares at most [{PASS_ATTRIBUTE}] and [{THREADS_ATTRIBUTE}(count)].");
             }
 
             if (attribute.ArgumentList?.Arguments.Count != 1 || !int.TryParse(attribute.ArgumentList.Arguments[0].Expression.ToString(), out var count) || count <= 0)

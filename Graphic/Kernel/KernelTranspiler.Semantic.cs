@@ -207,7 +207,7 @@ public static partial class KernelTranspiler
                     continue;
                 }
 
-                throw new KernelTranslationException($"The attribute '{attribute.AttributeClass?.Name}' means nothing to the device. A pass declares at most [Pass], [Pass] and [{THREADS_ATTRIBUTE}(count)].");
+                throw new KernelTranslationException($"The attribute '{attribute.AttributeClass?.Name}' means nothing to the device. A pass declares at most [Pass] and [{THREADS_ATTRIBUTE}(count)].");
             }
 
             var reference = kernel.DeclaringSyntaxReferences.FirstOrDefault()

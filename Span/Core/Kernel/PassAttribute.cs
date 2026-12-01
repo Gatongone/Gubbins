@@ -5,9 +5,9 @@ namespace Gubbins.Span;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A pass is ordinary C# that the compiler checks and the central processor runs as written. The attribute adds
-/// one thing: the method states the shape of the work, so every execution surface can be projected onto it from
-/// that one declaration instead of being written a second time.
+/// A pass is ordinary C# that the compiler checks and the central processor runs as written. The attribute adds one
+/// thing: the method states the shape of the work, so every execution surface is projected onto it from that one
+/// declaration instead of being written a second time.
 /// </para>
 /// <para>
 /// The shape is the contract:
@@ -15,18 +15,22 @@ namespace Gubbins.Span;
 /// <list type="bullet">
 /// <item><description>the method is <see langword="static"/>, returns <see langword="void"/>, and is not generic;</description></item>
 /// <item><description>the first parameter is the element index, an <see cref="int"/> named whatever reads best;</description></item>
-/// <item><description>each <see cref="ReadOnlySpan{T}"/> after it is a column the kernel reads, and each
-/// <see cref="Span{T}"/> is a column it writes;</description></item>
+/// <item><description>each <see cref="ReadOnlySpan{T}"/> after it is a column the pass reads, and the <see cref="Span{T}"/>
+/// last is the column it writes;</description></item>
 /// <item><description>any remaining parameter is a value the caller supplies once, such as a step.</description></item>
 /// </list>
 /// <para>
-/// The generator emits one projection beside the kernel today: an overload that takes the spans themselves and runs
-/// the body over the whole range. It is the same name, so the kernel reads the same whether it is driven one element
-/// at a time or over a whole array.
+/// The projections are overloads of the pass, so the call reads the same whichever surface it runs on:
 /// </para>
+/// <list type="bullet">
+/// <item><description><c>Integrate(velocity, position, delta)</c> runs the body over the ranges themselves;</description></item>
+/// <item><description><c>Integrate(repository, delta)</c> runs it once per entity the columns of its signature are stored
+/// on, which is the projection the entities package emits;</description></item>
+/// <item><description><c>Integrate(gpu, source, target)</c> dispatches it on the device, which is the projection the
+/// graphic package emits when the body fits the subset.</description></item>
+/// </list>
 /// <para>
-/// The containing type has to be declared <see langword="partial"/>, because that projection is emitted as a member
-/// of it.
+/// The containing type has to be declared <see langword="partial"/>, because a projection is emitted as a member of it.
 /// </para>
 /// </remarks>
 /// <example>
@@ -40,7 +44,7 @@ namespace Gubbins.Span;
 ///     }
 /// }
 ///
-/// // Runs the whole range; the kernel is called once per element with the same index.
+/// // Runs the whole range; the pass is called once per element with the same index.
 /// Motion.Integrate(velocity, position, delta);
 /// </code>
 /// </example>

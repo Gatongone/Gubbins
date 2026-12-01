@@ -114,10 +114,10 @@ public sealed partial class KernelAuthoringTests
     public void Kernel_GeneratesATypedEntryPointBesideTheMethod()
     {
         var methods = typeof(Motion).GetMethods(BindingFlags.Public | BindingFlags.Static)
-            .Where(method => method.Name == "RunIntegrate")
+            .Where(method => method.Name == "Integrate" && method.GetParameters()[0].ParameterType == typeof(Gpu))
             .ToList();
 
-        Assert.That(methods, Is.Not.Empty, "the generator adds RunIntegrate to the type that declares the kernel, named after it");
+        Assert.That(methods, Is.Not.Empty, "the generator adds an Integrate overload to the type that declares the kernel, named after it");
         Assert.That(
             methods.Any(method => method.GetParameters()[1].ParameterType.IsGenericType &&
                                   method.GetParameters()[1].ParameterType.GetGenericTypeDefinition() == typeof(GpuBuffer<>)),
@@ -164,7 +164,7 @@ public sealed partial class KernelAuthoringTests
 
             try
             {
-                Motion.RunIntegrate(gpu, source, target);
+                Motion.Integrate(gpu, source, target);
             }
             catch (GpuExecutionException)
             {
@@ -193,12 +193,12 @@ public sealed partial class KernelAuthoringTests
 
             try
             {
-                Motion.RunShift(gpu, source, target, new Gain(2f, 1f));
+                Motion.Shift(gpu, source, target, new Gain(2f, 1f));
 
                 Assert.That(target[0].X, Is.EqualTo(3f).Within(0.001f), "the generated entry point dispatched the kernel with the structure it was given");
                 Assert.That(target[1].Z, Is.EqualTo(13f).Within(0.001f), "every component of every element went through it");
 
-                Motion.RunShift(gpu, source, target, new Gain(10f, -1f));
+                Motion.Shift(gpu, source, target, new Gain(10f, -1f));
 
                 Assert.That(target[0].Y, Is.EqualTo(19f).Within(0.001f), "the second dispatch used the second structure, without translating anything again");
             }
@@ -229,7 +229,7 @@ public sealed partial class KernelAuthoringTests
     [Test]
     public void Kernel_DeclaresTheGroupSizeTheDeviceIsDispatchedWith()
     {
-        var method = typeof(Motion).GetMethods().Single(candidate => candidate.Name == nameof(Motion.Integrate) && candidate.GetParameters().Length == 3);
+        var method = typeof(Motion).GetMethods().Single(candidate => candidate.Name == nameof(Motion.Integrate) && candidate.GetParameters()[0].ParameterType == typeof(int));
         var threads = method.GetCustomAttribute<GpuThreadsAttribute>();
 
         Assert.That(threads, Is.Not.Null, "the declaration carries the group size");

@@ -23,9 +23,9 @@ namespace Gubbins.Graphic.Generator;
 /// shading language compiler.
 /// </para>
 /// <para>
-/// A kernel is declared in a partial type, because the entry point is a member of that type: <c>Motion.RunIntegrate(gpu,
+/// A kernel is declared in a partial type, because the entry point is a member of that type: <c>Motion.Integrate(gpu,
 /// source, target)</c> sits beside <c>Motion.Integrate</c>, which is the method it dispatches. Each kernel gets its own
-/// entry point, named after it, so a type may declare several kernels over the same buffers.
+/// entry point, named after it, so a type may declare several kernels over the same buffers and the overloads read
 /// </para>
 /// </remarks>
 [Generator(LanguageNames.CSharp)]
@@ -310,9 +310,14 @@ public sealed class KernelGenerator : IIncrementalGenerator
 
         // A kernel that takes a structure can only be dispatched with one, so the entry points that would leave it out are
         // not written for it: the shader reads the structure as one value and has no other way to be given it.
+        source.AppendLine();
+        source.AppendLine($"{padding}/// <summary>");
+        source.AppendLine($"{padding}/// The name the artifact of {entry} is built under, which is what the layer loads.");
+        source.AppendLine($"{padding}/// </summary>");
+        source.AppendLine($"{padding}public const string {entry}Artifact = {literal};");
         if (value is null)
         {
-            WritePlainEntryPoints(source, sourceParameter, targetParameter, sourceElement, targetElement, sameElement, literal, threads, padding, entry);
+            WritePlainEntryPoints(source, sourceParameter, targetParameter, sourceElement, targetElement, sameElement, literal, threads, padding, entry, hasValue);
         }
         else
         {
@@ -343,7 +348,7 @@ public sealed class KernelGenerator : IIncrementalGenerator
     /// <param name="threads">The threads in a group.</param>
     /// <param name="padding">The indentation of the type the entry point is written into.</param>
     /// <param name="entry">The name of the kernel, which the entry point is named after.</param>
-    private static void WritePlainEntryPoints(StringBuilder source, IParameterSymbol sourceParameter, IParameterSymbol targetParameter, string sourceElement, string targetElement, bool sameElement, string literal, int threads, string padding, string entry)
+    private static void WritePlainEntryPoints(StringBuilder source, IParameterSymbol sourceParameter, IParameterSymbol targetParameter, string sourceElement, string targetElement, bool sameElement, string literal, int threads, string padding, string entry, bool hasValue)
     {
         source.AppendLine();
         source.AppendLine($"{padding}/// <summary>");
@@ -352,14 +357,14 @@ public sealed class KernelGenerator : IIncrementalGenerator
         source.AppendLine($"{padding}/// <param name=\"gpu\">The layer the kernel runs on.</param>");
         source.AppendLine($"{padding}/// <param name=\"{sourceParameter.Name}\">The buffer the kernel reads.</param>");
         source.AppendLine($"{padding}/// <param name=\"{targetParameter.Name}\">The buffer the kernel writes.</param>");
-        source.AppendLine($"{padding}public static void Run{entry}(global::Gubbins.Graphic.Gpu gpu, global::Gubbins.Graphic.GpuBuffer<{sourceElement}> {sourceParameter.Name}, global::Gubbins.Graphic.GpuBuffer<{targetElement}> {targetParameter.Name})");
+        source.AppendLine($"{padding}public static void {entry}(global::Gubbins.Graphic.Gpu gpu, global::Gubbins.Graphic.GpuBuffer<{sourceElement}> {sourceParameter.Name}, global::Gubbins.Graphic.GpuBuffer<{targetElement}> {targetParameter.Name})");
         source.AppendLine($"{padding}{{");
         source.AppendLine($"{padding}    if (gpu is null)");
         source.AppendLine($"{padding}    {{");
         source.AppendLine($"{padding}        throw new global::System.ArgumentNullException(nameof(gpu));");
         source.AppendLine($"{padding}    }}");
         source.AppendLine();
-        source.AppendLine($"{padding}    gpu.LoadKernel({literal}, {threads}, {Shape(false)}).Run({sourceParameter.Name}, {targetParameter.Name});");
+        source.AppendLine($"{padding}    gpu.LoadKernel({entry}Artifact, {threads}, {Shape(hasValue)}).Run({sourceParameter.Name}, {targetParameter.Name});");
         source.AppendLine($"{padding}}}");
         if (!sameElement)
         {
@@ -373,14 +378,14 @@ public sealed class KernelGenerator : IIncrementalGenerator
         source.AppendLine($"{padding}/// <param name=\"gpu\">The layer the kernel runs on.</param>");
         source.AppendLine($"{padding}/// <param name=\"{sourceParameter.Name}\">The values the kernel reads.</param>");
         source.AppendLine($"{padding}/// <param name=\"{targetParameter.Name}\">The span the kernel writes.</param>");
-        source.AppendLine($"{padding}public static void Run{entry}(global::Gubbins.Graphic.Gpu gpu, global::System.ReadOnlySpan<{sourceElement}> {sourceParameter.Name}, global::System.Span<{targetElement}> {targetParameter.Name})");
+        source.AppendLine($"{padding}public static void {entry}(global::Gubbins.Graphic.Gpu gpu, global::System.ReadOnlySpan<{sourceElement}> {sourceParameter.Name}, global::System.Span<{targetElement}> {targetParameter.Name})");
         source.AppendLine($"{padding}{{");
         source.AppendLine($"{padding}    if (gpu is null)");
         source.AppendLine($"{padding}    {{");
         source.AppendLine($"{padding}        throw new global::System.ArgumentNullException(nameof(gpu));");
         source.AppendLine($"{padding}    }}");
         source.AppendLine();
-        source.AppendLine($"{padding}    gpu.LoadKernel({literal}, {threads}, {Shape(false)}).Run<{sourceElement}>({sourceParameter.Name}, {targetParameter.Name});");
+        source.AppendLine($"{padding}    gpu.LoadKernel({entry}Artifact, {threads}, {Shape(hasValue)}).Run<{sourceElement}>({sourceParameter.Name}, {targetParameter.Name});");
         source.AppendLine($"{padding}}}");
     }
 
@@ -410,14 +415,14 @@ public sealed class KernelGenerator : IIncrementalGenerator
         source.AppendLine($"{padding}/// <param name=\"{sourceParameter.Name}\">The buffer the kernel reads.</param>");
         source.AppendLine($"{padding}/// <param name=\"{targetParameter.Name}\">The buffer the kernel writes.</param>");
         source.AppendLine($"{padding}/// <param name=\"{name}\">The structure the kernel takes as one value.</param>");
-        source.AppendLine($"{padding}public static void Run{entry}(global::Gubbins.Graphic.Gpu gpu, global::Gubbins.Graphic.GpuBuffer<{sourceElement}> {sourceParameter.Name}, global::Gubbins.Graphic.GpuBuffer<{targetElement}> {targetParameter.Name}, in {type} {name})");
+        source.AppendLine($"{padding}public static void {entry}(global::Gubbins.Graphic.Gpu gpu, global::Gubbins.Graphic.GpuBuffer<{sourceElement}> {sourceParameter.Name}, global::Gubbins.Graphic.GpuBuffer<{targetElement}> {targetParameter.Name}, in {type} {name})");
         source.AppendLine($"{padding}{{");
         source.AppendLine($"{padding}    if (gpu is null)");
         source.AppendLine($"{padding}    {{");
         source.AppendLine($"{padding}        throw new global::System.ArgumentNullException(nameof(gpu));");
         source.AppendLine($"{padding}    }}");
         source.AppendLine();
-        source.AppendLine($"{padding}    gpu.LoadKernel({literal}, {threads}, {Shape(true)}).Run({sourceParameter.Name}, {targetParameter.Name}, in {name});");
+        source.AppendLine($"{padding}    gpu.LoadKernel({entry}Artifact, {threads}, {Shape(true)}).Run({sourceParameter.Name}, {targetParameter.Name}, in {name});");
         source.AppendLine($"{padding}}}");
         source.AppendLine();
         if (!sameElement)
@@ -432,14 +437,14 @@ public sealed class KernelGenerator : IIncrementalGenerator
         source.AppendLine($"{padding}/// <param name=\"{sourceParameter.Name}\">The values the kernel reads.</param>");
         source.AppendLine($"{padding}/// <param name=\"{targetParameter.Name}\">The span the kernel writes.</param>");
         source.AppendLine($"{padding}/// <param name=\"{name}\">The structure the kernel takes as one value.</param>");
-        source.AppendLine($"{padding}public static void Run{entry}(global::Gubbins.Graphic.Gpu gpu, global::System.ReadOnlySpan<{sourceElement}> {sourceParameter.Name}, global::System.Span<{targetElement}> {targetParameter.Name}, in {type} {name})");
+        source.AppendLine($"{padding}public static void {entry}(global::Gubbins.Graphic.Gpu gpu, global::System.ReadOnlySpan<{sourceElement}> {sourceParameter.Name}, global::System.Span<{targetElement}> {targetParameter.Name}, in {type} {name})");
         source.AppendLine($"{padding}{{");
         source.AppendLine($"{padding}    if (gpu is null)");
         source.AppendLine($"{padding}    {{");
         source.AppendLine($"{padding}        throw new global::System.ArgumentNullException(nameof(gpu));");
         source.AppendLine($"{padding}    }}");
         source.AppendLine();
-        source.AppendLine($"{padding}    var kernel = gpu.LoadKernel({literal}, {threads}, {Shape(true)});");
+        source.AppendLine($"{padding}    var kernel = gpu.LoadKernel({entry}Artifact, {threads}, {Shape(true)});");
         source.AppendLine($"{padding}    kernel.Run<{sourceElement}, {type}>({sourceParameter.Name}, {targetParameter.Name}, in {name});");
         source.AppendLine($"{padding}}}");
     }
@@ -490,9 +495,14 @@ public sealed class KernelGenerator : IIncrementalGenerator
         var entry = kernel.Name;
         var literal = SymbolDisplay.FormatLiteral(name, true);
         var value = kernel.Parameters.FirstOrDefault(parameter => !IsBuffer(parameter) && parameter.Type.SpecialType != SpecialType.System_Int32);
-        var shape = "new global::Gubbins.Graphic.KernelShape(" + buffers.Count + ", " + (value is null ? "false" : "true") + ")";
+        var shape = "global::Gubbins.Graphic.KernelShape." + (value is null ? "WithBuffers(" : "WithBuffersAndValue(") + buffers.Count + ")";
 
         var signature = new StringBuilder("global::Gubbins.Graphic.Gpu gpu");
+        source.AppendLine();
+        source.AppendLine($"{padding}/// <summary>");
+        source.AppendLine($"{padding}/// The name the artifact of {entry} is built under, which is what the layer loads.");
+        source.AppendLine($"{padding}/// </summary>");
+        source.AppendLine($"{padding}public const string {entry}Artifact = {literal};");
 
         foreach (var buffer in buffers)
         {
@@ -521,7 +531,7 @@ public sealed class KernelGenerator : IIncrementalGenerator
             source.AppendLine($"{padding}/// <param name=\"{value.Name}\">The value every element is computed with.</param>");
         }
 
-        source.AppendLine($"{padding}public static void Run{entry}({signature})");
+        source.AppendLine($"{padding}public static void {entry}({signature})");
         source.AppendLine($"{padding}{{");
         source.AppendLine($"{padding}    if (gpu is null)");
         source.AppendLine($"{padding}    {{");
@@ -543,7 +553,7 @@ public sealed class KernelGenerator : IIncrementalGenerator
             ? $"Run<{value.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)}>({array}, in {value.Name})"
             : $"Run({array})";
 
-        source.AppendLine($"{padding}    gpu.LoadKernel({literal}, {threads}, {shape}).{call};");
+        source.AppendLine($"{padding}    gpu.LoadKernel({entry}Artifact, {threads}, {shape}).{call};");
         source.AppendLine($"{padding}}}");
         source.AppendLine();
         source.AppendLine($"{padding}private static readonly global::Gubbins.Graphic.GpuBuffer[] {array} = new global::Gubbins.Graphic.GpuBuffer[{buffers.Count}];");
@@ -594,7 +604,7 @@ public sealed class KernelGenerator : IIncrementalGenerator
     /// <param name="hasParameters">Whether the kernel takes a structure as one value.</param>
     /// <returns>The expression the entry point passes.</returns>
     private static string Shape(bool hasParameters)
-        => "new global::Gubbins.Graphic.KernelShape(2, " + (hasParameters ? "true" : "false") + ")";
+        => "global::Gubbins.Graphic.KernelShape." + (hasParameters ? "WithBuffersAndValue(2)" : "WithBuffers(2)");
 
     private static string NameOf(IMethodSymbol kernel)
         => kernel.ContainingType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat).Replace("global::", string.Empty) + "." + kernel.Name;

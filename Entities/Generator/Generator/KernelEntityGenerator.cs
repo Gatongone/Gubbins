@@ -726,7 +726,7 @@ public sealed class KernelEntityGenerator : ISourceGenerator
 
         builder.AppendLine(indent + AccessibilityKeyword(method) + "static " + passType + " Begin" + method.Name + "(" + arguments + ")");
         builder.AppendLine(indent + "{");
-        builder.AppendLine(body + "var runner = global::Gubbins.Graphic.Entities.EntityKernelRunner.Create(gpu, \"" + name + "\", new global::Gubbins.Graphic.KernelShape(" + kernel.Columns.Count + ", " + (value is not null ? "true" : "false") + "));");
+        builder.AppendLine(body + "var runner = global::Gubbins.Graphic.Entities.EntityKernelRunner.Create(gpu, \"" + name + "\", global::Gubbins.Graphic.KernelShape." + (value is not null ? "WithBuffersAndValue(" : "WithBuffers(") + kernel.Columns.Count + "));");
 
         builder.AppendLine(body + "var chunks = " + query + ";");
         for (var column = 0; column < kernel.Columns.Count; column++)

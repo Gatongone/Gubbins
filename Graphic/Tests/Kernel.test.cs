@@ -561,7 +561,7 @@ public static partial class Motion
         {
             using (device)
             using (var memory = device.CreateMemory())
-            using (var kernel = GpuKernel.LoadFromDirectory(device, directory, "Scaled", GpuKernel.KernelEntryPoint, new KernelShape(2, true)))
+            using (var kernel = GpuKernel.LoadFromDirectory(device, directory, "Scaled", GpuKernel.KernelEntryPoint, KernelShape.WithBuffersAndValue(2)))
             {
                 Assert.That(kernel, Is.Not.Null, "the artifact the backend needs was loaded");
 
@@ -1263,7 +1263,7 @@ public static class Bounds
             // The kernel is compiled beside the program, the way the build writes the kernels it reads back.
             KernelCompiler.Compile(Bounding, Gpu.KernelDirectory, "Bounding");
 
-            var kernel = gpu.LoadKernel("Bounding", 64, new KernelShape(2, false));
+            var kernel = gpu.LoadKernel("Bounding", 64, KernelShape.WithBuffers(2));
             var counts = new[] { 64, 128, 192, 256, 320, 384, 448, 512 };
             var sources = new GpuBuffer<uint>[counts.Length];
             var targets = new GpuBuffer<uint>[counts.Length];
@@ -1346,7 +1346,7 @@ public static class Sums
             using (device)
             using (var memory = device.CreateMemory())
             using (var kernel = GpuKernel.LoadFromDirectory(device, directory, "Scale"))
-            using (var many = GpuKernel.LoadFromDirectory(device, directory, "Sums", GpuKernel.KernelEntryPoint, new KernelShape(3, false)))
+            using (var many = GpuKernel.LoadFromDirectory(device, directory, "Sums", GpuKernel.KernelEntryPoint, KernelShape.WithBuffers(3)))
             {
                 var left = memory.Allocate((nuint)(1024 * sizeof(uint)), GpuAccess.Shared);
                 var right = memory.Allocate((nuint)(1024 * sizeof(uint)), GpuAccess.Shared);
@@ -2122,7 +2122,7 @@ public static unsafe class Square
         const int count = 256;
 
         using var memory = device.CreateMemory();
-        using var kernel = GpuKernel.LoadFromDirectory(device, directory, "Scaled", GpuKernel.KernelEntryPoint, new KernelShape(2, true));
+        using var kernel = GpuKernel.LoadFromDirectory(device, directory, "Scaled", GpuKernel.KernelEntryPoint, KernelShape.WithBuffersAndValue(2));
 
         Assert.That(kernel, Is.Not.Null, $"{name}: the structure kernel was loaded");
 
@@ -2169,7 +2169,7 @@ public static unsafe class Square
     private static void VerifyPair(GpuDevice device, string directory, string name, int count)
     {
         using var memory = device.CreateMemory();
-        using var kernel = GpuKernel.LoadFromDirectory(device, directory, "Pair", GpuKernel.KernelEntryPoint, new KernelShape(3, false));
+        using var kernel = GpuKernel.LoadFromDirectory(device, directory, "Pair", GpuKernel.KernelEntryPoint, KernelShape.WithBuffers(3));
 
         Assert.That(kernel, Is.Not.Null, $"{name}: the artifact of a kernel that binds three buffers was loaded");
 
@@ -2215,7 +2215,7 @@ public static unsafe class Square
     private static void VerifyTriple(GpuDevice device, string directory, string name, int count)
     {
         using var memory = device.CreateMemory();
-        using var kernel = GpuKernel.LoadFromDirectory(device, directory, "Triple", GpuKernel.KernelEntryPoint, new KernelShape(4, false));
+        using var kernel = GpuKernel.LoadFromDirectory(device, directory, "Triple", GpuKernel.KernelEntryPoint, KernelShape.WithBuffers(4));
 
         Assert.That(kernel, Is.Not.Null, $"{name}: the artifact of a kernel that binds four buffers was loaded");
 
@@ -2269,7 +2269,7 @@ public static unsafe class Square
         const int counts = 5;
 
         using var memory = device.CreateMemory();
-        using var kernel = GpuKernel.LoadFromDirectory(device, directory, "Five", GpuKernel.KernelEntryPoint, new KernelShape(counts, false));
+        using var kernel = GpuKernel.LoadFromDirectory(device, directory, "Five", GpuKernel.KernelEntryPoint, KernelShape.WithBuffers(counts));
 
         Assert.That(kernel, Is.Not.Null, $"{name}: the artifact of a kernel that binds five buffers was loaded");
 
