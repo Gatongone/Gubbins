@@ -696,7 +696,6 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         }
 
         var arguments = string.Join(", ", declarations);
-        var passType = "global::Gubbins.Graphic.Entities.EntityKernelPass";
 
         builder.AppendLine(indent + "/// <summary>");
         builder.AppendLine(indent + "/// Runs <c>" + method.Name + "</c> over every entity that has the columns it declares, on the device, and waits.");
@@ -709,22 +708,6 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         }
 
         builder.AppendLine(indent + AccessibilityKeyword(method) + "static void " + method.Name + "(" + arguments + ")");
-        builder.AppendLine(indent + "    => Begin" + method.Name + "(" + string.Join(", ", declarations.Select(Argument)) + ").Complete();");
-        builder.AppendLine();
-
-        builder.AppendLine(indent + "/// <summary>");
-        builder.AppendLine(indent + "/// Records <c>" + method.Name + "</c> over every entity that has the columns it declares, so a frame can run several");
-        builder.AppendLine(indent + "/// kernels and wait once. The write only reaches the repository when the pass is completed.");
-        builder.AppendLine(indent + "/// </summary>");
-        builder.AppendLine(indent + "/// <param name=\"gpu\">The layer the kernel runs on.</param>");
-        builder.AppendLine(indent + "/// <param name=\"repository\">The repository the entities are read from and written to.</param>");
-        if (value is not null)
-        {
-            builder.AppendLine(indent + "/// <param name=\"" + value.Name + "\">The value every element is computed with.</param>");
-        }
-        builder.AppendLine(indent + "/// <returns>The pass that finishes the work.</returns>");
-
-        builder.AppendLine(indent + AccessibilityKeyword(method) + "static " + passType + " Begin" + method.Name + "(" + arguments + ")");
         builder.AppendLine(indent + "{");
         builder.AppendLine(body + "var runner = global::Gubbins.Graphic.Entities.EntityKernelRunner.Create(gpu, \"" + name + "\", global::Gubbins.Graphic.KernelShape." + (value is not null ? "WithBuffersAndValue(" : "WithBuffers(") + kernel.Columns.Count + "));");
 
@@ -735,7 +718,7 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         }
 
         builder.AppendLine();
-        builder.AppendLine(body + "var pass = runner.Begin(chunks);");
+        builder.AppendLine(body + "runner.Begin(chunks);");
 
         var segmentCount = "segments0.Count";
 
@@ -760,10 +743,10 @@ public sealed class KernelEntityGenerator : ISourceGenerator
             builder.AppendLine(body + "    columnBlocks[" + column + "] = " + columnType + ".From(segments" + column + "[segment]);");
         }
 
-        builder.AppendLine(body + "    pass.Run(columnBlocks" + (value is not null ? ", in " + value.Name : string.Empty) + ");");
+        builder.AppendLine(body + "    runner.Run(columnBlocks" + (value is not null ? ", in " + value.Name : string.Empty) + ");");
         builder.AppendLine(body + "}");
         builder.AppendLine();
-        builder.AppendLine(body + "return pass;");
+        builder.AppendLine(body + "runner.Complete();");
         builder.AppendLine(indent + "}");
         builder.AppendLine();
     }

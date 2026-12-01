@@ -148,10 +148,24 @@ public sealed unsafe class GpuEntityDispatchTests
             using var repository = CreateRepository(gpu.Memory);
             var before = repository.Version;
 
-            EntityKernelPass pass;
+            var runner = EntityKernelRunner.Create(gpu, KERNEL, KernelShape.WithBuffers(2));
+            var chunks = repository.Command(new ComponentFilter().Include<ProbeVelocity, ProbePosition>()).Deferred();
+
             try
             {
-                pass = EntityProbeKernels.BeginAdvance(gpu, repository);
+                runner.Begin(chunks);
+
+                var velocities = chunks.Segments<ProbeVelocity>();
+                var positions = chunks.Segments<ProbePosition>();
+                Span<EntityColumn> columns = stackalloc EntityColumn[2];
+
+                for (var segment = 0; segment < Math.Min(velocities.Count, positions.Count); segment++)
+                {
+                    columns[0] = EntityColumn.From(velocities[segment]);
+                    columns[1] = EntityColumn.From(positions[segment]);
+
+                    runner.Run(columns);
+                }
             }
             catch (GpuExecutionException)
             {
@@ -161,7 +175,7 @@ public sealed unsafe class GpuEntityDispatchTests
 
             Assert.That(repository.Version, Is.EqualTo(before), "recording the work does not say it happened");
 
-            pass.Complete();
+            runner.Complete();
 
             Assert.That(repository.Version, Is.GreaterThan(before), "completing puts the write on the repository's timeline");
 
@@ -219,66 +233,6 @@ public sealed unsafe class GpuEntityDispatchTests
             // The repository still owns the memory: a further insert must work after the borrowed views are gone.
             repository.Insert(new ProbeVelocity(VELOCITY), new ProbePosition(START));
             Assert.That(positionColumn.Count, Is.GreaterThan(0), "the column is still readable after the dispatch");
-        }
-    }
-
-    /// <summary>
-    /// A frame records several passes and waits once: both writes land, and both are on the repository's timeline.
-    /// </summary>
-    /// <remarks>
-    /// Each pass waits for the dispatches it recorded and only then reports its write, so two passes completed in order
-    /// put both writes on the repositories' timelines.
-    /// </remarks>
-    [Test]
-    public void EntityProjection_CompletesEveryRecordedPass()
-    {
-        if (!Gpu.TryCreate(out var gpu) || gpu is null)
-        {
-            Assert.Ignore("This machine has no device the layer can use.");
-            return;
-        }
-
-        using (gpu)
-        {
-            using var first = CreateRepository(gpu.Memory);
-            using var second = CreateRepository(gpu.Memory);
-            var firstBefore = first.Version;
-            var secondBefore = second.Version;
-
-            var passes = new EntityKernelPass[2];
-
-            try
-            {
-                passes[0] = EntityProbeKernels.BeginAdvance(gpu, first);
-                passes[1] = EntityProbeKernels.BeginAdvance(gpu, second);
-            }
-            catch (GpuExecutionException)
-            {
-                Assert.Ignore("The kernel artifact was not built beside this test.");
-                return;
-            }
-
-            Assert.Multiple(() =>
-            {
-                Assert.That(first.Version, Is.EqualTo(firstBefore), "recording both passes stamped neither");
-                Assert.That(second.Version, Is.EqualTo(secondBefore));
-            });
-
-            foreach (var pass in passes)
-            {
-                pass.Complete();
-            }
-
-            Assert.Multiple(() =>
-            {
-                Assert.That(first.Version, Is.GreaterThan(firstBefore), "the one wait put the first write on the timeline");
-                Assert.That(second.Version, Is.GreaterThan(secondBefore), "and the second with it");
-                Assert.That(first.Command(new ComponentFilter().Include<ProbePosition>(), firstBefore).Count, Is.GreaterThan(0));
-                Assert.That(second.Command(new ComponentFilter().Include<ProbePosition>(), secondBefore).Count, Is.GreaterThan(0));
-            });
-
-            Assert.That(Read(first), Is.EqualTo(START + VELOCITY), "the first column holds what the device wrote");
-            Assert.That(Read(second), Is.EqualTo(START + VELOCITY), "and so does the second");
         }
     }
 

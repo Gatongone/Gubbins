@@ -20,7 +20,7 @@ namespace Gubbins.Graphic.Entities;
 /// It is an error to leave a pass uncompleted: the columns stay unreadable and the write never joins the timeline.
 /// </para>
 /// </remarks>
-public sealed class EntityKernelPass
+internal sealed class EntityKernelPass
 {
     private readonly EntityKernelRunner m_Runner;
     private Chunks m_Chunks;
@@ -74,13 +74,13 @@ public sealed class EntityKernelPass
     /// The dispatch runs over as many elements as every column holds, so a pass over a chunk of several columns stops at
     /// the shortest of them. It is recorded rather than waited for, so a pass over every chunk of a query costs one wait.
     /// </remarks>
-    public void Run(ReadOnlySpan<EntityColumn> columns, GpuBuffer? parameters = null)
+    internal void Run(ReadOnlySpan<EntityColumn> columns, GpuBuffer? parameters = null)
     {
         var length = Bind(columns, out var blocks);
 
         if (length > 0)
         {
-            m_Runner.Run(blocks, m_Counts.AsSpan(0, blocks.Length), length, parameters?.Block);
+            m_Runner.Dispatch(blocks, m_Counts.AsSpan(0, blocks.Length), length, parameters?.Block);
         }
     }
 
@@ -94,13 +94,13 @@ public sealed class EntityKernelPass
     /// The value is copied into the slot of the dispatch it belongs to, so a pass over a query neither allocates a buffer
     /// for it nor holds a block of its own.
     /// </remarks>
-    public void Run<T>(ReadOnlySpan<EntityColumn> columns, in T value) where T : unmanaged
+    internal void Run<T>(ReadOnlySpan<EntityColumn> columns, in T value) where T : unmanaged
     {
         var length = Bind(columns, out var blocks);
 
         if (length > 0)
         {
-            m_Runner.Run(blocks, m_Counts.AsSpan(0, blocks.Length), length, in value);
+            m_Runner.Dispatch(blocks, m_Counts.AsSpan(0, blocks.Length), length, in value);
         }
     }
 
@@ -164,7 +164,7 @@ public sealed class EntityKernelPass
     /// The dispatches of the pass were recorded as they were made, so this is the one wait they cost, and the write is
     /// only reported to the repository once it has landed.
     /// </remarks>
-    public void Complete()
+    internal void Complete()
     {
         if (m_Completed)
         {

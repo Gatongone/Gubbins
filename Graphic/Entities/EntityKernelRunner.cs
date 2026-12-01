@@ -28,17 +28,13 @@ public sealed class EntityKernelRunner
     private readonly Kernel m_Kernel;
     private readonly List<GpuBlock> m_Spare = new();
     private EntityKernelPass? m_Idle;
+    private EntityKernelPass? m_Current;
 
     private EntityKernelRunner(Gpu gpu, Kernel kernel)
     {
         m_Gpu = gpu;
         m_Kernel = kernel;
     }
-
-    /// <summary>
-    /// Gets the number of threads in a group of the kernel.
-    /// </summary>
-    public int ThreadsPerGroup => m_Kernel.ThreadsPerGroup;
 
     /// <summary>
     /// Whether the kernel of this runner was loaded on <paramref name="gpu"/>.
@@ -83,26 +79,65 @@ public sealed class EntityKernelRunner
     }
 
     /// <summary>
-    /// Starts a pass over a query, whose dispatches finish when the pass is completed.
+    /// Starts a pass over a query, which <see cref="Complete"/> finishes.
     /// </summary>
     /// <param name="chunks">The chunks the pass writes, taken from a <see cref="Chunks.Deferred"/> query.</param>
-    /// <returns>The pass.</returns>
-    /// <param name="chunks">The chunks the pass writes.</param>
     /// <param name="parameters">The block of the structure the kernel takes, which the pass owns until it completes.</param>
-    public EntityKernelPass Begin(Chunks chunks, GpuBuffer? parameters = null)
+    public void Begin(Chunks chunks, GpuBuffer? parameters = null)
     {
-        // A pass is the unit a frame records, so the one of the last frame is taken again rather than built: it keeps the
-        // blocks of the chunks it rented, which is what makes a pass over a query cost nothing on the heap.
+        // A pass is the unit a caller records, so the one of the last completion is taken again rather than built: it
+        // keeps the blocks of the chunks it rented, which is what makes a pass over a query cost nothing on the heap.
         var pass = m_Idle;
 
         if (pass is null)
         {
-            return EntityKernelPass.Start(this, chunks, parameters);
+            pass = EntityKernelPass.Start(this, chunks, parameters);
+        }
+        else
+        {
+            m_Idle = null;
+            pass = pass.Restart(chunks, parameters);
         }
 
-        m_Idle = null;
-        return pass.Restart(chunks, parameters);
+        m_Current = pass;
     }
+
+    /// <summary>
+    /// Dispatches the kernel over the columns of one chunk of the pass that was begun last, in the order the kernel
+    /// declares them.
+    /// </summary>
+    /// <param name="columns">The columns, the writable one last.</param>
+    /// <param name="parameters">The block of the structure the kernel takes, or <see langword="null"/> when it takes none.</param>
+    /// <remarks>
+    /// The dispatch runs over as many elements as every column holds, so a chunk of several columns stops at the shortest
+    /// of them. It is recorded rather than waited for, so a pass over every chunk of a query costs one wait.
+    /// </remarks>
+    public void Run(ReadOnlySpan<EntityColumn> columns, GpuBuffer? parameters = null) => Current.Run(columns, parameters);
+
+    /// <summary>
+    /// Dispatches the kernel over the columns of one chunk, with the structure it takes as one value.
+    /// </summary>
+    /// <typeparam name="T">The type of the structure, which is the one the kernel declares.</typeparam>
+    /// <param name="columns">The columns, the writable one last.</param>
+    /// <param name="value">The structure every dispatch of the pass is given.</param>
+    /// <remarks>
+    /// The value is copied into the slot of the dispatch it belongs to, so a pass over a query neither allocates a buffer
+    /// for it nor holds a block of its own.
+    /// </remarks>
+    public void Run<T>(ReadOnlySpan<EntityColumn> columns, in T value) where T : unmanaged => Current.Run(columns, in value);
+
+    /// <summary>
+    /// Completes the pass that was begun last, which waits for the dispatches it recorded and reports its write.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">No pass was begun for this runner.</exception>
+    public void Complete() => Current.Complete();
+
+    /// <summary>
+    /// Gets the pass the dispatches of this runner belong to, which is the one that was begun last.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">No pass was begun for this runner.</exception>
+    private EntityKernelPass Current => m_Current ?? throw new InvalidOperationException(
+        "A pass is begun on the runner before its chunks are dispatched, and completed after them.");
 
     /// <summary>
     /// Takes a block for a column of a chunk, pointing one the last pass gave back at it when there is one.
@@ -136,7 +171,15 @@ public sealed class EntityKernelRunner
     /// Keeps a completed pass for the next frame, when there is not one waiting already.
     /// </summary>
     /// <param name="pass">The pass.</param>
-    internal void Recycle(EntityKernelPass pass) => m_Idle ??= pass;
+    internal void Recycle(EntityKernelPass pass)
+    {
+        if (ReferenceEquals(m_Current, pass))
+        {
+            m_Current = null;
+        }
+
+        m_Idle ??= pass;
+    }
 
     /// <summary>
     /// Records a dispatch over the blocks a pass adopted.
@@ -149,7 +192,7 @@ public sealed class EntityKernelRunner
     /// The block the counts are written into belongs to the kernel, which rotates it so that the dispatches of a pass that
     /// are in flight together each read their own.
     /// </remarks>
-    internal void Run(ReadOnlySpan<GpuBlock> blocks, ReadOnlySpan<int> counts, int length, GpuBlock? parameters)
+    internal void Dispatch(ReadOnlySpan<GpuBlock> blocks, ReadOnlySpan<int> counts, int length, GpuBlock? parameters)
     {
         var groups = (uint)((length + m_Kernel.ThreadsPerGroup - 1) / m_Kernel.ThreadsPerGroup);
 
@@ -168,7 +211,7 @@ public sealed class EntityKernelRunner
     /// The value goes into the slot the kernel keeps for the dispatch, so a pass over a query does not upload a block for
     /// it and the frame that runs the pass allocates nothing.
     /// </remarks>
-    internal void Run<T>(ReadOnlySpan<GpuBlock> blocks, ReadOnlySpan<int> counts, int length, in T value) where T : unmanaged
+    internal void Dispatch<T>(ReadOnlySpan<GpuBlock> blocks, ReadOnlySpan<int> counts, int length, in T value) where T : unmanaged
     {
         var groups = (uint)((length + m_Kernel.ThreadsPerGroup - 1) / m_Kernel.ThreadsPerGroup);
 
