@@ -1,6 +1,5 @@
 <#@ template language="C#" #>
 <#@ import namespace="System.Linq" #>
-using System.Collections;
 using System.Runtime.CompilerServices;
 using Gubbins.Enhance;
 
@@ -8,121 +7,158 @@ namespace Gubbins.Entities;
 
 readonly partial struct ChunkLayout
 {
+    /// <summary>
+    /// Gets the components of <typeparamref name="T"/> as one sequence over every segment.
+    /// </summary>
+    /// <typeparam name="T">The component type.</typeparam>
+    /// <returns>The sequence.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ChunkElements<T> Elements<T>() where T : unmanaged => new(this);
 
-    public readonly struct ChunkElements<T>(ChunkLayout chunks) : IEnumerable<T> where T : unmanaged
+    /// <summary>
+    /// The components of <typeparamref name="T"/> as one sequence over every segment, walked by holding the segment the
+    /// cursor is on rather than by resolving it again for each element.
+    /// </summary>
+    /// <typeparam name="T">The component type.</typeparam>
+    public readonly struct ChunkElements<T> where T : unmanaged
     {
-        public EntitiesEnumerator GetEnumerator() => new(chunks);
+        private readonly ChunkLayout m_Chunks;
 
-        IEnumerator<T> IEnumerable<T>.GetEnumerator() => GetEnumerator();
+        internal ChunkElements(ChunkLayout chunks) => m_Chunks = chunks;
 
-        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+        /// <summary>
+        /// Walks every element, segment by segment.
+        /// </summary>
+        /// <returns>An enumerator over the elements.</returns>
+        public Enumerator GetEnumerator() => new(m_Chunks);
 
-        public struct EntitiesEnumerator(ChunkLayout chunks) : IEnumerator<T>
+        /// <summary>
+        /// Walks every element of the sequence, holding the segment it is in.
+        /// </summary>
+        public ref struct Enumerator
         {
-            private          int    m_SegmentIndex;
-            private          int    m_EntityIndex;
-            private readonly ChunkLayout m_Chunks = chunks;
+            private ChunkLayout.SegmentEnumerator<T> m_Segments;
+            private Span<T> m_Span;
+            private int m_Index;
 
-            public ref T Current
+            internal Enumerator(ChunkLayout chunks)
             {
-                [MethodImpl(MethodImplOptions.AggressiveInlining)]
-                get => ref m_Chunks.Segment<T>(m_SegmentIndex)[m_EntityIndex];
+                m_Segments = chunks.Segments<T>().GetEnumerator();
+                m_Span = default;
+                m_Index = -1;
             }
 
+            /// <summary>
+            /// Gets the element the cursor is on.
+            /// </summary>
+            public ref T Current => ref m_Span[m_Index];
+
+            /// <summary>
+            /// Advances the cursor to the next element.
+            /// </summary>
+            /// <returns><see langword="true"/> while there is an element left.</returns>
             public bool MoveNext()
             {
-                if (m_SegmentIndex >= m_Chunks.Segments<T>().Count)
+                if (++m_Index < m_Span.Length)
+                {
+                    return true;
+                }
+
+                if (!m_Segments.MoveNext())
                 {
                     return false;
                 }
 
-                m_EntityIndex++;
-                if (m_EntityIndex >= m_Chunks.Segment<T>(m_SegmentIndex).Length)
-                {
-                    m_SegmentIndex++;
-                    m_EntityIndex = 0;
-                    if (m_SegmentIndex >= m_Chunks.Segments<T>().Count)
-                    {
-                        return false;
-                    }
-                }
+                m_Span = m_Segments.Current;
+                m_Index = 0;
 
                 return true;
             }
-
-            public void Reset()
-            {
-                m_SegmentIndex = 0;
-                m_EntityIndex  = -1;
-            }
-
-            T IEnumerator<T>.Current => Current;
-
-            object IEnumerator.Current => Current;
-
-            public void Dispose() { }
         }
     }
 <#
     for (var i = 2; i <= 16; i++)
     {
-        var genericTypes = string.Join(", ", from index in Enumerable.Range(1, i) select $"T{index}");
-        var constraints = string.Join(" ", from index in Enumerable.Range(1, i) select $"where T{index} : unmanaged");
-        var valueSegments = string.Join(", ", from index in Enumerable.Range(1, i) select $"m_Chunks.Segment<T{index}>(m_SegmentIndex)[m_EntityIndex]");
-        var refSegments = string.Join(", ", from index in Enumerable.Range(1, i) select $"ref m_Chunks.Segment<T{index}>(m_SegmentIndex)[m_EntityIndex]");
+        var types = string.Join(", ", Enumerable.Range(1, i).Select(index => $"T{index}"));
+        var constraints = string.Join(" ", Enumerable.Range(1, i).Select(index => $"where T{index} : unmanaged"));
+        var fields = string.Join("\n", Enumerable.Range(1, i).Select(index => $"            private ChunkLayout.SegmentEnumerator<T{index}> m_Segments{index};"));
+        var spans = string.Join("\n", Enumerable.Range(1, i).Select(index => $"            private Span<T{index}> m_Span{index};"));
+        var starts = string.Join("\n", Enumerable.Range(1, i).Select(index => $"                m_Segments{index} = chunks.Segments<T{index}>().GetEnumerator();"));
+        var clears = string.Join("\n", Enumerable.Range(1, i).Select(index => $"                m_Span{index} = default;"));
+        var advances = string.Join("\n", Enumerable.Range(1, i).Select(index => $"                if (!m_Segments{index}.MoveNext())\n                {{\n                    return false;\n                }}"));
+        var assigns = string.Join("\n", Enumerable.Range(1, i).Select(index => $"                m_Span{index} = m_Segments{index}.Current;"));
+        var references = string.Join(", ", Enumerable.Range(1, i).Select(index => $"ref m_Span{index}[m_Index]"));
 #>
-
+    /// <summary>
+    /// Gets the components of several types as one sequence over every segment.
+    /// </summary>
+<# for (var index = 1; index <= i; index++) { #>
+    /// <typeparam name="T<#= index #>">A component type.</typeparam>
+<# } #>
+    /// <returns>The sequence.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public ChunkElements<<#= genericTypes #>> Elements<<#= genericTypes #>>() <#= constraints #> => new(this);
-    public readonly struct ChunkElements<<#= genericTypes #>>(ChunkLayout chunks) <#= constraints #>
+    public ChunkElements<<#= types #>> Elements<<#= types #>>() <#= constraints #> => new(this);
+
+    /// <summary>
+    /// The components of several types as one sequence over every segment, walked by holding the segments the cursor is
+    /// on rather than by resolving them again for each element.
+    /// </summary>
+<# for (var index = 1; index <= i; index++) { #>
+    /// <typeparam name="T<#= index #>">A component type.</typeparam>
+<# } #>
+    public readonly struct ChunkElements<<#= types #>> <#= constraints #>
     {
-        public EntitiesEnumerator GetEnumerator() => new(chunks);
+        private readonly ChunkLayout m_Chunks;
 
-        public struct EntitiesEnumerator(ChunkLayout chunks)
+        internal ChunkElements(ChunkLayout chunks) => m_Chunks = chunks;
+
+        /// <summary>
+        /// Walks every element, segment by segment.
+        /// </summary>
+        /// <returns>An enumerator over the elements.</returns>
+        public Enumerator GetEnumerator() => new(m_Chunks);
+
+        /// <summary>
+        /// Walks every element of the sequence, holding the segments it is in.
+        /// </summary>
+        public ref struct Enumerator
         {
-            private          int    m_SegmentIndex;
-            private          int    m_EntityIndex;
-            private readonly ChunkLayout m_Chunks = chunks;
+<#= fields #>
+<#= spans #>
+            private int m_Index;
 
-            public RefTuple<<#= genericTypes #>> Current
+            internal Enumerator(ChunkLayout chunks)
             {
-                [MethodImpl(MethodImplOptions.AggressiveInlining)]
-                get => new(<#= refSegments #>);
+<#= starts #>
+<#= clears #>
+                m_Index = -1;
             }
 
+            /// <summary>
+            /// Gets the elements the cursor is on.
+            /// </summary>
+            public RefTuple<<#= types #>> Current => new(<#= references #>);
+
+            /// <summary>
+            /// Advances the cursor to the next element.
+            /// </summary>
+            /// <returns><see langword="true"/> while there is an element left.</returns>
             public bool MoveNext()
             {
-                if (m_SegmentIndex >= m_Chunks.Segments<T1>().Count)
+                if (++m_Index < m_Span1.Length)
                 {
-                    return false;
+                    return true;
                 }
 
-                m_EntityIndex++;
-                if (m_EntityIndex >= m_Chunks.Segment<T1>(m_SegmentIndex).Length)
-                {
-                    m_SegmentIndex++;
-                    m_EntityIndex = 0;
-                    if (m_SegmentIndex >= m_Chunks.Segments<T1>().Count)
-                    {
-                        return false;
-                    }
-                }
+<#= advances #>
+
+<#= assigns #>
+                m_Index = 0;
 
                 return true;
             }
-
-            public void Reset()
-            {
-                m_SegmentIndex = 0;
-                m_EntityIndex  = -1;
-            }
-
-            public void Dispose() { }
         }
     }
-
 <#
     }
 #>
@@ -130,120 +166,158 @@ readonly partial struct ChunkLayout
 
 readonly partial struct ReadOnlyChunkLayout
 {
+    /// <summary>
+    /// Gets the components of <typeparamref name="T"/> as one read-only sequence over every segment.
+    /// </summary>
+    /// <typeparam name="T">The component type.</typeparam>
+    /// <returns>The sequence.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ChunkElements<T> Elements<T>() where T : unmanaged => new(this);
 
-    public readonly struct ChunkElements<T>(ReadOnlyChunkLayout chunks) : IEnumerable<T> where T : unmanaged
+    /// <summary>
+    /// The components of <typeparamref name="T"/> as one read-only sequence over every segment, walked by holding the
+    /// segment the cursor is on rather than by resolving it again for each element.
+    /// </summary>
+    /// <typeparam name="T">The component type.</typeparam>
+    public readonly struct ChunkElements<T> where T : unmanaged
     {
-        public EntitiesEnumerator GetEnumerator() => new(chunks);
+        private readonly ReadOnlyChunkLayout m_Chunks;
 
-        IEnumerator<T> IEnumerable<T>.GetEnumerator() => GetEnumerator();
+        internal ChunkElements(ReadOnlyChunkLayout chunks) => m_Chunks = chunks;
 
-        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+        /// <summary>
+        /// Walks every element, segment by segment.
+        /// </summary>
+        /// <returns>An enumerator over the elements.</returns>
+        public Enumerator GetEnumerator() => new(m_Chunks);
 
-        public struct EntitiesEnumerator(ReadOnlyChunkLayout chunks) : IEnumerator<T>
+        /// <summary>
+        /// Walks every element of the sequence, holding the segment it is in.
+        /// </summary>
+        public ref struct Enumerator
         {
-            private          int    m_SegmentIndex;
-            private          int    m_EntityIndex;
-            private readonly ReadOnlyChunkLayout m_Chunks = chunks;
+            private ChunkLayout.SegmentEnumerator<T> m_Segments;
+            private ReadOnlySpan<T> m_Span;
+            private int m_Index;
 
-            public T Current
+            internal Enumerator(ReadOnlyChunkLayout chunks)
             {
-                [MethodImpl(MethodImplOptions.AggressiveInlining)]
-                get =>  m_Chunks.Segment<T>(m_SegmentIndex)[m_EntityIndex];
+                m_Segments = chunks.Segments<T>().GetEnumerator();
+                m_Span = default;
+                m_Index = -1;
             }
 
+            /// <summary>
+            /// Gets the element the cursor is on.
+            /// </summary>
+            public T Current => m_Span[m_Index];
+
+            /// <summary>
+            /// Advances the cursor to the next element.
+            /// </summary>
+            /// <returns><see langword="true"/> while there is an element left.</returns>
             public bool MoveNext()
             {
-                if (m_SegmentIndex >= m_Chunks.Segments<T>().Count)
+                if (++m_Index < m_Span.Length)
+                {
+                    return true;
+                }
+
+                if (!m_Segments.MoveNext())
                 {
                     return false;
                 }
 
-                m_EntityIndex++;
-                if (m_EntityIndex >= m_Chunks.Segment<T>(m_SegmentIndex).Length)
-                {
-                    m_SegmentIndex++;
-                    m_EntityIndex = 0;
-                    if (m_SegmentIndex >= m_Chunks.Segments<T>().Count)
-                    {
-                        return false;
-                    }
-                }
+                m_Span = m_Segments.Current;
+                m_Index = 0;
 
                 return true;
             }
-
-            public void Reset()
-            {
-                m_SegmentIndex = 0;
-                m_EntityIndex  = -1;
-            }
-
-            T IEnumerator<T>.Current => Current;
-
-            object IEnumerator.Current => Current;
-
-            public void Dispose() { }
         }
     }
 <#
     for (var i = 2; i <= 16; i++)
     {
-        var genericTypes = string.Join(", ", from index in Enumerable.Range(1, i) select $"T{index}");
-        var constraints = string.Join(" ", from index in Enumerable.Range(1, i) select $"where T{index} : unmanaged");
-        var valueSegments = string.Join(", ", from index in Enumerable.Range(1, i) select $"m_Chunks.Segment<T{index}>(m_SegmentIndex)[m_EntityIndex]");
+        var types = string.Join(", ", Enumerable.Range(1, i).Select(index => $"T{index}"));
+        var constraints = string.Join(" ", Enumerable.Range(1, i).Select(index => $"where T{index} : unmanaged"));
+        var fields = string.Join("\n", Enumerable.Range(1, i).Select(index => $"            private ChunkLayout.SegmentEnumerator<T{index}> m_Segments{index};"));
+        var spans = string.Join("\n", Enumerable.Range(1, i).Select(index => $"            private ReadOnlySpan<T{index}> m_Span{index};"));
+        var starts = string.Join("\n", Enumerable.Range(1, i).Select(index => $"                m_Segments{index} = chunks.Segments<T{index}>().GetEnumerator();"));
+        var clears = string.Join("\n", Enumerable.Range(1, i).Select(index => $"                m_Span{index} = default;"));
+        var advances = string.Join("\n", Enumerable.Range(1, i).Select(index => $"                if (!m_Segments{index}.MoveNext())\n                {{\n                    return false;\n                }}"));
+        var assigns = string.Join("\n", Enumerable.Range(1, i).Select(index => $"                m_Span{index} = m_Segments{index}.Current;"));
+        var values = string.Join(", ", Enumerable.Range(1, i).Select(index => $"m_Span{index}[m_Index]"));
 #>
-
+    /// <summary>
+    /// Gets the components of several types as one read-only sequence over every segment.
+    /// </summary>
+<# for (var index = 1; index <= i; index++) { #>
+    /// <typeparam name="T<#= index #>">A component type.</typeparam>
+<# } #>
+    /// <returns>The sequence.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public ChunkElements<<#= genericTypes #>> Elements<<#= genericTypes #>>() <#= constraints #> => new(this);
-    public readonly struct ChunkElements<<#= genericTypes #>>(ReadOnlyChunkLayout chunks) <#= constraints #>
+    public ChunkElements<<#= types #>> Elements<<#= types #>>() <#= constraints #> => new(this);
+
+    /// <summary>
+    /// The components of several types as one read-only sequence over every segment, walked by holding the segments the
+    /// cursor is on rather than by resolving them again for each element.
+    /// </summary>
+<# for (var index = 1; index <= i; index++) { #>
+    /// <typeparam name="T<#= index #>">A component type.</typeparam>
+<# } #>
+    public readonly struct ChunkElements<<#= types #>> <#= constraints #>
     {
-        public EntitiesEnumerator GetEnumerator() => new(chunks);
+        private readonly ReadOnlyChunkLayout m_Chunks;
 
-        public struct EntitiesEnumerator(ReadOnlyChunkLayout chunks)
+        internal ChunkElements(ReadOnlyChunkLayout chunks) => m_Chunks = chunks;
+
+        /// <summary>
+        /// Walks every element, segment by segment.
+        /// </summary>
+        /// <returns>An enumerator over the elements.</returns>
+        public Enumerator GetEnumerator() => new(m_Chunks);
+
+        /// <summary>
+        /// Walks every element of the sequence, holding the segments it is in.
+        /// </summary>
+        public ref struct Enumerator
         {
-            private          int    m_SegmentIndex;
-            private          int    m_EntityIndex;
-            private readonly ReadOnlyChunkLayout m_Chunks = chunks;
+<#= fields #>
+<#= spans #>
+            private int m_Index;
 
-            public (<#= genericTypes #>) Current
+            internal Enumerator(ReadOnlyChunkLayout chunks)
             {
-                [MethodImpl(MethodImplOptions.AggressiveInlining)]
-                get => (<#= valueSegments #>);
+<#= starts #>
+<#= clears #>
+                m_Index = -1;
             }
 
+            /// <summary>
+            /// Gets the elements the cursor is on.
+            /// </summary>
+            public (<#= types #>) Current => (<#= values #>);
+
+            /// <summary>
+            /// Advances the cursor to the next element.
+            /// </summary>
+            /// <returns><see langword="true"/> while there is an element left.</returns>
             public bool MoveNext()
             {
-                if (m_SegmentIndex >= m_Chunks.Segments<T1>().Count)
+                if (++m_Index < m_Span1.Length)
                 {
-                    return false;
+                    return true;
                 }
 
-                m_EntityIndex++;
-                if (m_EntityIndex >= m_Chunks.Segment<T1>(m_SegmentIndex).Length)
-                {
-                    m_SegmentIndex++;
-                    m_EntityIndex = 0;
-                    if (m_SegmentIndex >= m_Chunks.Segments<T1>().Count)
-                    {
-                        return false;
-                    }
-                }
+<#= advances #>
+
+<#= assigns #>
+                m_Index = 0;
 
                 return true;
             }
-
-            public void Reset()
-            {
-                m_SegmentIndex = 0;
-                m_EntityIndex  = -1;
-            }
-
-            public void Dispose() { }
         }
     }
-
 <#
     }
 #>
