@@ -65,20 +65,23 @@ public static class ParallelRange
     /// The number of workers worth waking to run over <paramref name="bytes"/> of working set.
     /// </summary>
     /// <param name="bytes">The bytes one pass over the columns reads and writes.</param>
-    /// <returns>At least one worker, and never more than the pool has.</returns>
+    /// <returns>At least one worker, and never more than the pool has or the machine runs well.</returns>
     /// <remarks>
     /// <para>
     /// The count follows the bytes, because a pass has to have something to hand each worker: an eighth of a megabyte
-    /// of working set per worker is what the wake-up is worth, and a million entities of two floats therefore earn
-    /// every worker there is.
+    /// of working set per worker is what the wake-up is worth. It is then capped at
+    /// <see cref="WORKERS_PER_THREE_PROCESSORS"/> of every three processors: the calling thread is one of the threads
+    /// running, something else always runs beside it, and a batch that asks for every hardware thread waits for the
+    /// slowest one of them to be scheduled.
     /// </para>
     /// <para>
-    /// Measured on this six core machine, a million entity <c>distance += velocity * delta</c> with the pool sized to
-    /// ten workers plus the caller: one worker ran a pass in 0.23 ms, two in 0.16, three in 0.10, six in 0.09, eight in
-    /// 0.08 and eleven in 0.06, and a pass over half again as much data followed the same shape (0.27 down to 0.07).
-    /// The gain stays close to linear well past the physical cores, which a cache resident pass should do. Both runs
-    /// were taken with tiered compilation off, because the IL2CPP build this is measured against is compiled ahead of
-    /// time: leaving it on reads as a property of the code when it is only a property of the measurement.
+    /// Measured over two thousand back to back passes of a million entity <c>distance += velocity * delta</c> on this
+    /// six core machine, as the mean and the ninetieth percentile of one pass: two workers 0.149 / 0.174 ms, four
+    /// 0.110 / 0.127, six 0.095 / 0.096, eight 0.083 / 0.082, and eleven 0.264 / 0.364. Eleven is the pool's whole
+    /// width and it is worse than half of it: the passes that find every core free are fast and the others wait, so the
+    /// cap is what keeps a pass from asking for a lottery. Both runs were taken with tiered compilation off, since the
+    /// build this is compared against is compiled ahead of time and a tiered first run reads as a property of the code
+    /// when it is only a property of the measurement.
     /// </para>
     /// <para>
     /// A generated projection asks for this, because a projection knows the element types of its columns and therefore
@@ -86,20 +89,22 @@ public static class ParallelRange
     /// </para>
     /// </remarks>
     public static int WorkersForBytes(long bytes)
-        => (int)Math.Clamp(bytes / BYTES_PER_WORKER, 1, ParallelWorkerPool.ThreadCount);
+    {
+        var cap = Math.Max(1, Environment.ProcessorCount * WORKERS_PER_THREE_PROCESSORS / 3);
+        cap = Math.Min(cap, ParallelWorkerPool.ThreadCount);
+
+        return (int)Math.Clamp(bytes / BYTES_PER_WORKER, 1, cap);
+    }
 
     /// <summary>
-    /// <summary>
-    /// The working set a pass can run over and still be served by the shared cache, which is what decides whether the
-    /// second thread on a core is worth anything.
+    /// The number of workers one pass puts to work per three processors of the machine.
     /// </summary>
     /// <remarks>
-    /// A pass that fits here is served by the cache and scales with the threads that issue the loads. A pass that
-    /// streams memory scales with the bandwidth of the machine instead, and the threads past the physical cores only
-    /// contend for it: measured here, a pass over eight megabytes ran faster with eleven threads than with six, and
-    /// the same pass over thirty-two ran faster with six. Eight megabytes is a desktop class shared cache.
+    /// Two thirds leaves the machine a core's worth of slack at every size, which is what the measurements above show
+    /// paying for itself: the caller spins while the batch runs, so a batch that takes every hardware thread has no room
+    /// to be scheduled in and the last slice decides when the pass ends.
     /// </remarks>
-    public const int CACHE_RESIDENT_BYTES = 8 * 1024 * 1024;
+    private const int WORKERS_PER_THREE_PROCESSORS = 2;
 
     /// <summary>
     /// Runs <paramref name="body"/> over contiguous ranges of <c>[0, length)</c> across the worker pool.
