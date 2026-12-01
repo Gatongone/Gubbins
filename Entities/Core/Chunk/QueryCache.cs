@@ -1,24 +1,23 @@
 namespace Gubbins.Entities;
 
 /// <summary>
-/// The archetypes one filter matched, walked once per structural change instead of once per access.
+/// The filter one query applies, and the snapshot it matched the last time it was asked.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A query used to test the filter against every archetype of the repository on each of its accesses, so a loop that
-/// read <c>Count</c> per element tested the whole repository per element. This cache is the fix: the filter runs when the
-/// structure changes, and the accesses read the list it produced.
+/// The repository keeps one of these per filter it is asked for, so a filter runs when the structure changes rather than
+/// on every access. The snapshot it matched is what a layout is made from, and it is replaced rather than mutated, so a
+/// layout that is still in a loop keeps reading the archetypes it was counted from.
 /// </para>
 /// <para>
-/// The list is the matched archetypes rather than the matched chunks, because a segment is addressed through its
-/// archetype: the column of a component type is resolved once per archetype, not once per chunk. The chunk counts of the
-/// list are kept beside it as a prefix sum, which is what makes the n-th segment a binary search instead of a walk.
+/// A snapshot is only rebuilt when an archetype or a chunk appeared. Adding entities to a chunk the query already matched
+/// changes nothing it holds, so a frame of inserts into one chunk costs no rebuild.
 /// </para>
 /// </remarks>
 internal sealed class QueryCache
 {
     private readonly EntityRepository m_Repository;
-    private int m_Version = -1;
+    private QuerySnapshot? m_Current;
 
     /// <param name="repository">The repository the query walks.</param>
     /// <param name="filter">The component filter it applies.</param>
@@ -53,74 +52,18 @@ internal sealed class QueryCache
     internal EntityRepository Repository => m_Repository;
 
     /// <summary>
-    /// Gets the archetypes the filter matched, rebuilt when the structure changed since they were walked.
+    /// Gets the snapshot the filter matched, matching it again when the structure changed since it was taken.
     /// </summary>
-    internal List<Archetype> Archetypes { get; } = [];
-
-    /// <summary>
-    /// Gets the number of chunks before each matched archetype, with the total at the end.
-    /// </summary>
-    /// <remarks>
-    /// <c>Prefix[i]</c> is the number of chunks in the archetypes before index <c>i</c>, so the segment at an index is
-    /// found by looking for the last archetype whose prefix is not greater than it.
-    /// </remarks>
-    internal int[] Prefix { get; private set; } = [0];
-
-    /// <summary>
-    /// Gets the number of chunks the matched archetypes hold.
-    /// </summary>
-    internal int ChunkCount
+    /// <returns>The snapshot.</returns>
+    internal QuerySnapshot Current()
     {
-        get
+        if (m_Current is not null && m_Current.Version == m_Repository.StructureVersion)
         {
-            Fresh();
-
-            return Prefix[Prefix.Length - 1];
-        }
-    }
-
-    /// <summary>
-    /// Rebuilds the matched archetypes when the structure changed, and otherwise returns them as they are.
-    /// </summary>
-    /// <returns>The matched archetypes.</returns>
-    internal List<Archetype> Fresh()
-    {
-        if (m_Version == m_Repository.StructureVersion)
-        {
-            return Archetypes;
+            return m_Current;
         }
 
-        Archetypes.Clear();
+        m_Current = new QuerySnapshot(m_Repository, Filter, Matching, IncludeDisabled);
 
-        var archetypes = m_Repository.Archetypes;
-
-        for (var i = 0; i < archetypes.Count; i++)
-        {
-            var archetype = archetypes[i];
-
-            if (!IncludeDisabled && archetype.ContainsType(typeof(Disabled)))
-            {
-                continue;
-            }
-
-            if (Matching is not null ? !Matching(archetype.Types) : !archetype.MatchComponents(Filter))
-            {
-                continue;
-            }
-
-            Archetypes.Add(archetype);
-        }
-
-        var prefix = new int[Archetypes.Count + 1];
-
-        for (var i = 0; i < Archetypes.Count; i++)
-        {
-            prefix[i + 1] = prefix[i] + Archetypes[i].ChunkList.Count;
-        }
-
-        Prefix = prefix;
-        m_Version = m_Repository.StructureVersion;
-
-        return Archetypes;
+        return m_Current;
     }
 }

@@ -7,13 +7,18 @@ namespace Gubbins.Entities;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The filter is evaluated once per structural change of the repository rather than once per access: the repository keeps
-/// the archetypes a filter matched beside it, and the query reads that list. Adding entities to an existing chunk does not
-/// change which chunks the query matches; creating an archetype or a chunk does, and that is what makes the list stale.
+/// A layout is counted when it is made: the filter runs, the matched chunks are counted with the change filter applied,
+/// and that number is what <see cref="Count"/> reads for the rest of the layout's life. The segments it hands out come
+/// from the same match, so the count a loop reads and the last segment it indexes belong to one moment.
 /// </para>
 /// <para>
-/// A query is still a value that allocates nothing of its own and owns nothing: the list it reads belongs to the
-/// repository and lives as long as the repository does.
+/// Counting once is what makes it a value rather than a view that asks the repository again on every access. Adding
+/// entities to a chunk the layout already holds is visible through its segments, because a chunk is storage the layout
+/// points at; a chunk or an archetype that appears later is not, and a layout made afterwards is the one that holds it.
+/// </para>
+/// <para>
+/// The filter itself runs once per structural change rather than once per layout: the repository keeps the match beside
+/// it, and making a layout of the same filter while nothing has changed reads the match it already has.
 /// </para>
 /// </remarks>
 public readonly partial struct ChunkLayout
@@ -24,9 +29,20 @@ public readonly partial struct ChunkLayout
     internal const long NO_CHANGE_FILTER = long.MinValue;
 
     /// <summary>
-    /// The archetypes this query matched, kept by the repository and rebuilt when the structure changes.
+    /// The archetypes this query matched, kept by the repository and matched again when the structure changes.
     /// </summary>
     private readonly QueryCache m_Query;
+
+    /// <summary>
+    /// The match the layout was counted from. It is replaced rather than mutated when the structure changes, so the
+    /// layout keeps reading the archetypes it counted.
+    /// </summary>
+    private readonly QuerySnapshot m_Snapshot;
+
+    /// <summary>
+    /// The number of chunks the layout was made with, which the change filter has already been applied to.
+    /// </summary>
+    private readonly int m_Count;
 
     /// <summary>
     /// The repository write clock, advanced by the chunks this query iterates with write access.
@@ -51,6 +67,8 @@ public readonly partial struct ChunkLayout
     internal ChunkLayout(QueryCache query, ChangeClock clock, long changedSince, bool deferred)
     {
         m_Query = query;
+        m_Snapshot = query.Current();
+        m_Count = m_Snapshot.Count(changedSince);
         m_Clock = clock;
         m_ChangedSince = changedSince;
         m_Deferred = deferred;
@@ -62,50 +80,28 @@ public readonly partial struct ChunkLayout
     internal QueryCache Query => m_Query;
 
     /// <summary>
-    /// Gets the archetypes this query matched, rebuilt when the structure changed.
+    /// Gets the archetypes this query matched when it was made.
     /// </summary>
-    internal List<Archetype> Matched => m_Query.Fresh();
+    internal List<Archetype> Matched => m_Snapshot.Archetypes;
+
+    /// <summary>
+    /// Gets the number of chunks before each matched archetype, with the total at the end.
+    /// </summary>
+    internal int[] Prefix => m_Snapshot.Prefix;
 
     /// <summary>
     /// Gets the number of chunks in this collection.
     /// </summary>
     /// <remarks>
-    /// ChunkLayout skipped by the query's filters are not counted. Without a change filter the count is the one the query
-    /// cached, so reading it in a loop is free; with one, it is a walk over the matched chunks.
+    /// The count is taken when the layout is made, change filter and all, so reading it costs nothing and a loop over the
+    /// segments never walks the repository to decide where it ends.
     /// </remarks>
-    public int Count
-    {
-        get
-        {
-            if (m_ChangedSince == NO_CHANGE_FILTER)
-            {
-                return m_Query.ChunkCount;
-            }
-
-            var archetypes = m_Query.Fresh();
-            var count = 0;
-
-            for (var i = 0; i < archetypes.Count; i++)
-            {
-                var chunks = archetypes[i].ChunkList;
-
-                for (var j = 0; j < chunks.Count; j++)
-                {
-                    if (IsChanged(chunks[j]))
-                    {
-                        count++;
-                    }
-                }
-            }
-
-            return count;
-        }
-    }
+    public int Count => m_Count;
 
     /// <summary>
     /// Gets the number of segments, which is one per chunk the query matched and the change filter kept.
     /// </summary>
-    internal int SegmentCount => Count;
+    internal int SegmentCount => m_Count;
 
     /// <summary>
     /// Returns a query that only iterates chunks written after <paramref name="version"/>, which is the change filter
@@ -171,7 +167,7 @@ public readonly partial struct ChunkLayout
     /// </remarks>
     public void MarkWritten()
     {
-        var archetypes = m_Query.Fresh();
+        var archetypes = m_Snapshot.Archetypes;
         var version = m_Clock.Next();
 
         for (var i = 0; i < archetypes.Count; i++)

@@ -182,7 +182,7 @@ readonly partial struct ChunkLayout
     /// <typeparam name="T">The component type.</typeparam>
     internal int ElementCount<T>() where T : unmanaged
     {
-        var archetypes = m_Query.Fresh();
+        var archetypes = m_Snapshot.Archetypes;
         var count = 0;
 
         for (var i = 0; i < archetypes.Count; i++)
@@ -226,11 +226,11 @@ readonly partial struct ChunkLayout
             throw new ArgumentOutOfRangeException(nameof(index));
         }
 
-        var archetypes = m_Query.Fresh();
+        var archetypes = m_Snapshot.Archetypes;
 
         if (m_ChangedSince == NO_CHANGE_FILTER)
         {
-            var prefix = m_Query.Prefix;
+            var prefix = m_Snapshot.Prefix;
             var low = 0;
             var high = archetypes.Count - 1;
 

@@ -13,24 +13,25 @@ public class QueryCacheTests
     private static readonly ComponentFilter CACHED_FILTER = new ComponentFilter().Include<Cached>();
 
     /// <summary>
-    /// A view made before the entities existed sees the chunks the inserts created, which is the promise the lazy query
-    /// made and the cache has to keep.
+    /// A layout is counted when it is made, so it holds the chunks that existed then and a later one holds the new
+    /// chunks: the count a loop reads and the segments it indexes belong to the same moment.
     /// </summary>
     [Test]
-    public void AView_MadeBeforeAnInsert_StillSeesTheNewChunks()
+    public void ALayout_CountsTheChunksItWasMadeFrom()
     {
         using var repository = new EntityRepository(TestAllocator.Shared, 64);
 
-        var view = repository.Command(CACHED_FILTER);
+        var before = repository.Command(CACHED_FILTER);
 
-        Assert.That(view.Count, Is.Zero, "nothing has been inserted yet");
+        Assert.That(before.Count, Is.Zero, "nothing has been inserted yet");
 
         for (var i = 0; i < 40; i++)
         {
             repository.Insert(new Cached(i));
         }
 
-        Assert.That(view.Count, Is.GreaterThan(0), "the chunks the inserts created are matched by the view that was made before them");
+        Assert.That(before.Count, Is.Zero, "the layout holds the chunks it counted, so the inserts are not in it");
+        Assert.That(repository.Command(CACHED_FILTER).Count, Is.GreaterThan(0), "a layout made after the inserts holds them");
     }
 
     /// <summary>
