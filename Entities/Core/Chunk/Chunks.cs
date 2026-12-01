@@ -6,30 +6,27 @@ namespace Gubbins.Entities;
 /// Represents a collection of chunks that match a specific query, providing access to the components of those chunks in an efficient manner.
 /// </summary>
 /// <remarks>
-/// The query is evaluated lazily over the repository's archetypes: creating a <see cref="Chunks"/> value does not allocate
-/// a chunk list. Consequently it reflects archetypes and chunks added after the search was performed.
+/// <para>
+/// The filter is evaluated once per structural change of the repository rather than once per access: the repository keeps
+/// the archetypes a filter matched beside it, and the query reads that list. Adding entities to an existing chunk does not
+/// change which chunks the query matches; creating an archetype or a chunk does, and that is what makes the list stale.
+/// </para>
+/// <para>
+/// A query is still a value that allocates nothing of its own and owns nothing: the list it reads belongs to the
+/// repository and lives as long as the repository does.
+/// </para>
 /// </remarks>
-public partial struct Chunks
+public readonly partial struct Chunks
 {
     /// <summary>
     /// The <see cref="ChangedSince"/> value that carries no change filter.
     /// </summary>
-    private const long NO_CHANGE_FILTER = long.MinValue;
+    internal const long NO_CHANGE_FILTER = long.MinValue;
 
     /// <summary>
-    /// The archetypes that were searched. Kept by reference so the query does not allocate.
+    /// The archetypes this query matched, kept by the repository and rebuilt when the structure changes.
     /// </summary>
-    private readonly List<Archetype> m_Archetypes;
-
-    /// <summary>
-    /// The component filter used when the query was created from a <see cref="ComponentFilter"/>.
-    /// </summary>
-    private readonly ComponentFilter m_Filter;
-
-    /// <summary>
-    /// The matching predicate used when the query was created from a <see cref="ComponentTypesMatching"/> callback.
-    /// </summary>
-    private readonly ComponentTypesMatching? m_Matching;
+    private readonly QueryCache m_Query;
 
     /// <summary>
     /// The repository write clock, advanced by the chunks this query iterates with write access.
@@ -42,40 +39,56 @@ public partial struct Chunks
     private readonly long m_ChangedSince;
 
     /// <summary>
-    /// Whether archetypes that carry <see cref="Disabled"/> are iterated.
-    /// </summary>
-    private readonly bool m_IncludeDisabled;
-
-    /// <summary>
     /// Whether taking a layout leaves the chunks unstamped, for a writer that reports its write itself later, such as
     /// one that dispatches the work to the device.
     /// </summary>
     private readonly bool m_Deferred;
 
+    /// <param name="query">The cached match this query reads.</param>
+    /// <param name="clock">The repository write clock, advanced by write-access iteration.</param>
+    /// <param name="changedSince">The change version a chunk must be newer than, or <see cref="NO_CHANGE_FILTER"/>.</param>
+    /// <param name="deferred">Whether taking the segments leaves the chunks unstamped.</param>
+    internal Chunks(QueryCache query, ChangeClock clock, long changedSince, bool deferred)
+    {
+        m_Query = query;
+        m_Clock = clock;
+        m_ChangedSince = changedSince;
+        m_Deferred = deferred;
+    }
+
+    /// <summary>
+    /// Gets the query the repository keeps for the filter this view was made from.
+    /// </summary>
+    internal QueryCache Query => m_Query;
+
+    /// <summary>
+    /// Gets the archetypes this query matched, rebuilt when the structure changed.
+    /// </summary>
+    internal List<Archetype> Matched => m_Query.Fresh();
+
     /// <summary>
     /// Gets the number of chunks in this collection.
     /// </summary>
     /// <remarks>
-    /// Chunks skipped by the query's filters are not counted.
+    /// Chunks skipped by the query's filters are not counted. Without a change filter the count is the one the query
+    /// cached, so reading it in a loop is free; with one, it is a walk over the matched chunks.
     /// </remarks>
     public int Count
     {
         get
         {
-            if (m_Archetypes == null)
+            if (m_ChangedSince == NO_CHANGE_FILTER)
             {
-                return 0;
+                return m_Query.ChunkCount;
             }
 
+            var archetypes = m_Query.Fresh();
             var count = 0;
-            for (var i = 0; i < m_Archetypes.Count; i++)
-            {
-                if (!Matches(m_Archetypes[i]))
-                {
-                    continue;
-                }
 
-                var chunks = m_Archetypes[i].ChunkList;
+            for (var i = 0; i < archetypes.Count; i++)
+            {
+                var chunks = archetypes[i].ChunkList;
+
                 for (var j = 0; j < chunks.Count; j++)
                 {
                     if (IsChanged(chunks[j]))
@@ -89,43 +102,10 @@ public partial struct Chunks
         }
     }
 
-    /// <param name="archetypes">The repository's archetypes to query.</param>
-    /// <param name="filter">The component filter to apply.</param>
-    /// <param name="clock">The repository write clock, advanced by write-access iteration.</param>
-    internal Chunks(List<Archetype> archetypes, ComponentFilter filter, ChangeClock clock)
-        : this(archetypes, filter, null, clock, ContainsDisabled(filter.Includes)) { }
-
-    /// <param name="archetypes">The repository's archetypes to query.</param>
-    /// <param name="matching">The callback used to select archetypes.</param>
-    /// <param name="clock">The repository write clock, advanced by write-access iteration.</param>
-    internal Chunks(List<Archetype> archetypes, ComponentTypesMatching matching, ChangeClock clock)
-        : this(archetypes, default, matching, clock, false) { }
-
-    /// <param name="archetypes">The repository's archetypes to query.</param>
-    /// <param name="filter">The component filter to apply.</param>
-    /// <param name="matching">The callback used to select archetypes, when the query has one.</param>
-    /// <param name="clock">The repository write clock, advanced by write-access iteration.</param>
-    /// <param name="includeDisabled">Whether archetypes carrying <see cref="Disabled"/> are iterated.</param>
-    private Chunks(List<Archetype> archetypes, ComponentFilter filter, ComponentTypesMatching? matching, ChangeClock clock, bool includeDisabled)
-        : this(archetypes, filter, matching, clock, NO_CHANGE_FILTER, includeDisabled) { }
-
-    /// <param name="archetypes">The repository's archetypes to query.</param>
-    /// <param name="filter">The component filter to apply.</param>
-    /// <param name="matching">The callback used to select archetypes, when the query has one.</param>
-    /// <param name="clock">The repository write clock, advanced by write-access iteration.</param>
-    /// <param name="changedSince">The change version a chunk must be newer than, or <see cref="NO_CHANGE_FILTER"/>.</param>
-    /// <param name="includeDisabled">Whether archetypes carrying <see cref="Disabled"/> are iterated.</param>
-    /// <param name="deferred">Whether taking the segments leaves the chunks unstamped.</param>
-    private Chunks(List<Archetype> archetypes, ComponentFilter filter, ComponentTypesMatching? matching, ChangeClock clock, long changedSince, bool includeDisabled, bool deferred = false)
-    {
-        m_Archetypes = archetypes;
-        m_Filter = filter;
-        m_Matching = matching;
-        m_Clock = clock;
-        m_ChangedSince = changedSince;
-        m_IncludeDisabled = includeDisabled;
-        m_Deferred = deferred;
-    }
+    /// <summary>
+    /// Gets the number of segments, which is one per chunk the query matched and the change filter kept.
+    /// </summary>
+    internal int SegmentCount => Count;
 
     /// <summary>
     /// Returns a query that only iterates chunks written after <paramref name="version"/>, which is the change filter
@@ -140,8 +120,7 @@ public partial struct Chunks
     /// not counted. Every write takes a fresh version from the repository's clock, so a value captured before a write
     /// always selects it, and one captured after the write never does twice.
     /// </remarks>
-    public readonly Chunks ChangedSince(long version)
-        => new(m_Archetypes, m_Filter, m_Matching, m_Clock, version, m_IncludeDisabled, m_Deferred);
+    public readonly Chunks ChangedSince(long version) => new(m_Query, m_Clock, version, m_Deferred);
 
     /// <summary>
     /// Returns a read-only view of this query.
@@ -152,8 +131,7 @@ public partial struct Chunks
     /// never marks a chunk as changed. Its iteration methods share their names with the write-side ones, so
     /// <c>ForEach</c> and <c>ForEachAsync</c> exist on both sides and the receiver selects the access.
     /// </remarks>
-    public readonly ReadOnlyChunks AsReadOnly()
-        => new(new Chunks(m_Archetypes, m_Filter, m_Matching, m_Clock, m_ChangedSince, m_IncludeDisabled));
+    public readonly ReadOnlyChunks AsReadOnly() => new(this);
 
     /// <summary>
     /// Returns a query that also iterates disabled entities.
@@ -164,7 +142,7 @@ public partial struct Chunks
     /// list, enable or delete them.
     /// </remarks>
     public readonly Chunks IncludeDisabled()
-        => new(m_Archetypes, m_Filter, m_Matching, m_Clock, m_ChangedSince, true, m_Deferred);
+        => m_Query.Repository.View(m_Query.Filter, m_Query.Matching, true, m_ChangedSince, m_Deferred);
 
     /// <summary>
     /// Returns the same query with taking the segments leaving the chunks unstamped.
@@ -176,8 +154,7 @@ public partial struct Chunks
     /// write is finished.
     /// </remarks>
     /// <returns>The query.</returns>
-    public readonly Chunks Deferred()
-        => new(m_Archetypes, m_Filter, m_Matching, m_Clock, m_ChangedSince, m_IncludeDisabled, true);
+    public readonly Chunks Deferred() => new(m_Query, m_Clock, m_ChangedSince, true);
 
     /// <summary>
     /// Stamps every chunk this query matches as written now.
@@ -194,23 +171,12 @@ public partial struct Chunks
     /// </remarks>
     public void MarkWritten()
     {
-        if (m_Archetypes is null)
-        {
-            return;
-        }
-
+        var archetypes = m_Query.Fresh();
         var version = m_Clock.Next();
 
-        for (var i = 0; i < m_Archetypes.Count; i++)
+        for (var i = 0; i < archetypes.Count; i++)
         {
-            var archetype = m_Archetypes[i];
-
-            if (!Matches(archetype))
-            {
-                continue;
-            }
-
-            var chunks = archetype.ChunkList;
+            var chunks = archetypes[i].ChunkList;
 
             for (var j = 0; j < chunks.Count; j++)
             {
@@ -223,31 +189,17 @@ public partial struct Chunks
     }
 
     /// <summary>
-    /// Determines whether <paramref name="archetype"/> matches this query.
-    /// </summary>
-    /// <param name="archetype">The archetype to test.</param>
-    /// <returns><see langword="true"/> if the archetype matches; otherwise, <see langword="false"/>.</returns>
-    /// <remarks>
-    /// A disabled entity is stored in an archetype that carries <see cref="Disabled"/>, so skipping those archetypes is
-    /// what makes a disabled entity invisible to a query. A filter that includes <see cref="Disabled"/> keeps them.
-    /// </remarks>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private readonly bool Matches(Archetype archetype)
-        => (m_IncludeDisabled || !archetype.ContainsType(typeof(Disabled)))
-        && (m_Matching?.Invoke(archetype.Types) ?? archetype.MatchComponents(m_Filter));
-
-    /// <summary>
     /// Determines whether <paramref name="chunk"/> is new enough for this query's change filter.
     /// </summary>
     /// <param name="chunk">The chunk to test.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private readonly bool IsChanged(Chunk chunk) => m_ChangedSince == NO_CHANGE_FILTER || chunk.WrittenVersion > m_ChangedSince;
+    internal readonly bool IsChanged(Chunk chunk) => m_ChangedSince == NO_CHANGE_FILTER || chunk.WrittenVersion > m_ChangedSince;
 
     /// <summary>
     /// Determines whether the specified component list contains <see cref="Disabled"/>.
     /// </summary>
     /// <param name="types">The component types of a filter.</param>
-    private static bool ContainsDisabled(ReadOnlySpan<Type> types)
+    internal static bool ContainsDisabled(ReadOnlySpan<Type> types)
     {
         for (var i = 0; i < types.Length; i++)
         {

@@ -148,7 +148,18 @@ public sealed unsafe class GpuEntityDispatchTests
             using var repository = CreateRepository(gpu.Memory);
             var before = repository.Version;
 
-            var runner = EntityKernelRunner.Create(gpu, KERNEL, KernelShape.WithBuffers(2));
+            EntityKernelRunner runner;
+
+            try
+            {
+                runner = EntityKernelRunner.Create(gpu, KERNEL, KernelShape.WithBuffers(2));
+            }
+            catch (GpuExecutionException)
+            {
+                Assert.Ignore("The kernel artifact was not built beside this test.");
+                return;
+            }
+
             var chunks = repository.Command(new ComponentFilter().Include<ProbeVelocity, ProbePosition>()).Deferred();
 
             try

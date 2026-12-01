@@ -1,0 +1,249 @@
+<#@ template language="C#" #>
+<#@ import namespace="System.Linq" #>
+using System.Collections;
+using System.Runtime.CompilerServices;
+using Gubbins.Enhance;
+
+namespace Gubbins.Entities;
+
+partial struct Chunks
+{
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public ChunkElements<T> Elements<T>() where T : unmanaged => new(this);
+
+    public readonly struct ChunkElements<T>(Chunks chunks) : IEnumerable<T> where T : unmanaged
+    {
+        public EntitiesEnumerator GetEnumerator() => new(chunks);
+
+        IEnumerator<T> IEnumerable<T>.GetEnumerator() => GetEnumerator();
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+        public struct EntitiesEnumerator(Chunks chunks) : IEnumerator<T>
+        {
+            private          int    m_SegmentIndex;
+            private          int    m_EntityIndex;
+            private readonly Chunks m_Chunks = chunks;
+
+            public ref T Current
+            {
+                [MethodImpl(MethodImplOptions.AggressiveInlining)]
+                get => ref m_Chunks.Segment<T>(m_SegmentIndex)[m_EntityIndex];
+            }
+
+            public bool MoveNext()
+            {
+                if (m_SegmentIndex >= m_Chunks.Segments<T>().Count)
+                {
+                    return false;
+                }
+
+                m_EntityIndex++;
+                if (m_EntityIndex >= m_Chunks.Segment<T>(m_SegmentIndex).Length)
+                {
+                    m_SegmentIndex++;
+                    m_EntityIndex = 0;
+                    if (m_SegmentIndex >= m_Chunks.Segments<T>().Count)
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+
+            public void Reset()
+            {
+                m_SegmentIndex = 0;
+                m_EntityIndex  = -1;
+            }
+
+            T IEnumerator<T>.Current => Current;
+
+            object IEnumerator.Current => Current;
+
+            public void Dispose() { }
+        }
+    }
+<#
+    for (var i = 2; i <= 16; i++)
+    {
+        var genericTypes = string.Join(", ", from index in Enumerable.Range(1, i) select $"T{index}");
+        var constraints = string.Join(" ", from index in Enumerable.Range(1, i) select $"where T{index} : unmanaged");
+        var refSegments = string.Join(", ", from index in Enumerable.Range(1, i) select $"ref m_Chunks.Segment<T{index}>(m_SegmentIndex)[m_EntityIndex]");
+#>
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public ChunkElements<<#= genericTypes #>> Elements<<#= genericTypes #>>() <#= constraints #> => new(this);
+    public readonly struct ChunkElements<<#= genericTypes #>>(Chunks chunks) <#= constraints #>
+    {
+        public EntitiesEnumerator GetEnumerator() => new(chunks);
+
+        public struct EntitiesEnumerator(Chunks chunks)
+        {
+            private          int    m_SegmentIndex;
+            private          int    m_EntityIndex;
+            private readonly Chunks m_Chunks = chunks;
+
+            public RefTuple<<#= genericTypes #>> Current
+            {
+                [MethodImpl(MethodImplOptions.AggressiveInlining)]
+                get => new(<#= refSegments #>);
+            }
+
+            public bool MoveNext()
+            {
+                if (m_SegmentIndex >= m_Chunks.Segments<T1>().Count)
+                {
+                    return false;
+                }
+
+                m_EntityIndex++;
+                if (m_EntityIndex >= m_Chunks.Segment<T1>(m_SegmentIndex).Length)
+                {
+                    m_SegmentIndex++;
+                    m_EntityIndex = 0;
+                    if (m_SegmentIndex >= m_Chunks.Segments<T1>().Count)
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+
+            public void Reset()
+            {
+                m_SegmentIndex = 0;
+                m_EntityIndex  = -1;
+            }
+
+            public void Dispose() { }
+        }
+    }
+
+<#
+    }
+#>
+}
+
+partial struct ReadOnlyChunks
+{
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public ChunkElements<T> Elements<T>() where T : unmanaged => new(this);
+
+    public readonly struct ChunkElements<T>(ReadOnlyChunks chunks) : IEnumerable<T> where T : unmanaged
+    {
+        public EntitiesEnumerator GetEnumerator() => new(chunks);
+
+        IEnumerator<T> IEnumerable<T>.GetEnumerator() => GetEnumerator();
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+        public struct EntitiesEnumerator(ReadOnlyChunks chunks) : IEnumerator<T>
+        {
+            private          int    m_SegmentIndex;
+            private          int    m_EntityIndex;
+            private readonly ReadOnlyChunks m_Chunks = chunks;
+
+            public T Current
+            {
+                [MethodImpl(MethodImplOptions.AggressiveInlining)]
+                get =>  m_Chunks.Segment<T>(m_SegmentIndex)[m_EntityIndex];
+            }
+
+            public bool MoveNext()
+            {
+                if (m_SegmentIndex >= m_Chunks.Segments<T>().Count)
+                {
+                    return false;
+                }
+
+                m_EntityIndex++;
+                if (m_EntityIndex >= m_Chunks.Segment<T>(m_SegmentIndex).Length)
+                {
+                    m_SegmentIndex++;
+                    m_EntityIndex = 0;
+                    if (m_SegmentIndex >= m_Chunks.Segments<T>().Count)
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+
+            public void Reset()
+            {
+                m_SegmentIndex = 0;
+                m_EntityIndex  = -1;
+            }
+
+            T IEnumerator<T>.Current => Current;
+
+            object IEnumerator.Current => Current;
+
+            public void Dispose() { }
+        }
+    }
+<#
+    for (var i = 2; i <= 16; i++)
+    {
+        var genericTypes = string.Join(", ", from index in Enumerable.Range(1, i) select $"T{index}");
+        var constraints = string.Join(" ", from index in Enumerable.Range(1, i) select $"where T{index} : unmanaged");
+        var refSegments = string.Join(", ", from index in Enumerable.Range(1, i) select $"ref m_Chunks.Segment<T{index}>(m_SegmentIndex)[m_EntityIndex]");
+#>
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public ChunkElements<<#= genericTypes #>> Elements<<#= genericTypes #>>() <#= constraints #> => new(this);
+    public readonly struct ChunkElements<<#= genericTypes #>>(ReadOnlyChunks chunks) <#= constraints #>
+    {
+        public EntitiesEnumerator GetEnumerator() => new(chunks);
+
+        public struct EntitiesEnumerator(ReadOnlyChunks chunks)
+        {
+            private          int    m_SegmentIndex;
+            private          int    m_EntityIndex;
+            private readonly Chunks m_Chunks = chunks;
+
+            public RefTuple<<#= genericTypes #>> Current
+            {
+                [MethodImpl(MethodImplOptions.AggressiveInlining)]
+                get => new(<#= refSegments #>);
+            }
+
+            public bool MoveNext()
+            {
+                if (m_SegmentIndex >= m_Chunks.Segments<T1>().Count)
+                {
+                    return false;
+                }
+
+                m_EntityIndex++;
+                if (m_EntityIndex >= m_Chunks.Segment<T1>(m_SegmentIndex).Length)
+                {
+                    m_SegmentIndex++;
+                    m_EntityIndex = 0;
+                    if (m_SegmentIndex >= m_Chunks.Segments<T1>().Count)
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+
+            public void Reset()
+            {
+                m_SegmentIndex = 0;
+                m_EntityIndex  = -1;
+            }
+
+            public void Dispose() { }
+        }
+    }
+
+<#
+    }
+#>
+}

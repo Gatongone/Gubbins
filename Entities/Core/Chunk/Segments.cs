@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+
 namespace Gubbins.Entities;
 
 /// <summary>
@@ -18,29 +20,51 @@ namespace Gubbins.Entities;
 public readonly struct ChunkSegments<T> where T : unmanaged
 {
     private readonly Chunks m_Chunks;
+    private readonly int m_Count;
 
-    internal ChunkSegments(Chunks chunks) => m_Chunks = chunks;
+    internal ChunkSegments(Chunks chunks)
+    {
+        m_Chunks = chunks;
+        m_Count = chunks.SegmentCount;
+    }
 
     /// <summary>
     /// Gets the number of segments, which is one per chunk the query matched and the change filter kept.
     /// </summary>
-    public int Count => m_Chunks.SegmentCount;
+    /// <remarks>
+    /// The count is taken once, when the view is made, so reading it in the condition of a loop costs nothing. It is the
+    /// count of the chunks the query matched when the view was made, which is what a loop over the segments indexes into.
+    /// </remarks>
+    public int Count
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get => m_Count;
+    }
 
     /// <summary>
     /// Gets the components of one segment.
     /// </summary>
     /// <param name="index">The segment index, in the order the query returns the chunks.</param>
-    public Span<T> this[int index] => m_Chunks.Segment<T>(index);
+    public Span<T> this[int index]
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get => m_Chunks.Segment<T>(index);
+    }
 
     /// <summary>
     /// Gets the number of elements across every segment, which costs one walk over the chunks.
     /// </summary>
-    public int ElementCount => m_Chunks.ElementCount<T>();
+    public int ElementCount
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get => m_Chunks.ElementCount<T>();
+    }
 
     /// <summary>
     /// Walks the segments in the order the query returns the chunks.
     /// </summary>
     /// <returns>An enumerator over the segments.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Chunks.SegmentEnumerator<T> GetEnumerator() => new(m_Chunks);
 
     /// <summary>
@@ -48,7 +72,8 @@ public readonly struct ChunkSegments<T> where T : unmanaged
     /// </summary>
     /// <param name="start">The first segment to walk.</param>
     /// <returns>An enumerator positioned on <paramref name="start"/>.</returns>
-    public Chunks.SegmentEnumerator<T> From(int start) => new Chunks.SegmentEnumerator<T>(m_Chunks, start);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Chunks.SegmentEnumerator<T> From(int start) => new(m_Chunks, start);
 
     /// <summary>
     /// Gets the components as one sequence over every segment, which is a convenience for tooling and tests.
@@ -57,7 +82,11 @@ public readonly struct ChunkSegments<T> where T : unmanaged
     /// This is a walk, not an index: reaching element <c>i</c> visits the segments before it. A loop over every element
     /// should enumerate the segments instead.
     /// </remarks>
-    public Chunks.SegmentElements<T> Elements => new(m_Chunks);
+    public Chunks.SegmentElements<T> Elements
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get => new(m_Chunks);
+    }
 }
 
 /// <summary>
@@ -67,19 +96,29 @@ public readonly struct ChunkSegments<T> where T : unmanaged
 public readonly struct ReadOnlyChunkSegments<T> where T : unmanaged
 {
     private readonly Chunks m_Chunks;
+    private readonly int m_Count;
 
-    internal ReadOnlyChunkSegments(Chunks chunks) => m_Chunks = chunks;
+    internal ReadOnlyChunkSegments(Chunks chunks)
+    {
+        m_Chunks = chunks;
+        m_Count = chunks.SegmentCount;
+    }
 
     /// <summary>
     /// Gets the number of segments, which is one per chunk the query matched and the change filter kept.
     /// </summary>
-    public int Count => m_Chunks.SegmentCount;
+    /// <remarks>The count is taken once, when the view is made, so reading it in a loop costs nothing.</remarks>
+    public int Count => m_Count;
 
     /// <summary>
     /// Gets the components of one segment, read-only.
     /// </summary>
     /// <param name="index">The segment index, in the order the query returns the chunks.</param>
-    public ReadOnlySpan<T> this[int index] => m_Chunks.Segment<T>(index);
+    public ReadOnlySpan<T> this[int index]
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get => m_Chunks.Segment<T>(index);
+    }
 
     /// <summary>
     /// Gets the number of elements across every segment, which costs one walk over the chunks.
@@ -90,6 +129,7 @@ public readonly struct ReadOnlyChunkSegments<T> where T : unmanaged
     /// Walks the segments in the order the query returns the chunks.
     /// </summary>
     /// <returns>An enumerator over the segments.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Chunks.SegmentEnumerator<T> GetEnumerator() => new(m_Chunks);
 
     /// <summary>
@@ -97,18 +137,23 @@ public readonly struct ReadOnlyChunkSegments<T> where T : unmanaged
     /// </summary>
     /// <param name="start">The first segment to walk.</param>
     /// <returns>An enumerator positioned on <paramref name="start"/>.</returns>
-    public Chunks.SegmentEnumerator<T> From(int start) => new Chunks.SegmentEnumerator<T>(m_Chunks, start);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Chunks.SegmentEnumerator<T> From(int start) => new(m_Chunks, start);
 
     /// <summary>
     /// Gets the components as one sequence over every segment, which is a convenience for tooling and tests.
     /// </summary>
-    public Chunks.SegmentElements<T> Elements => new(m_Chunks);
+    public Chunks.SegmentElements<T> Elements
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get => new(m_Chunks);
+    }
 }
 
 /// <summary>
 /// The segment view a write query hands out, which is the half of <see cref="Chunks"/> that adds one.
 /// </summary>
-public partial struct Chunks
+readonly partial struct Chunks
 {
     /// <summary>
     /// Gets the segments of <typeparamref name="T"/> without building a layout.
@@ -120,6 +165,7 @@ public partial struct Chunks
     /// A <see cref="Deferred"/> query leaves them unstamped, because its writer reports the write itself once it lands.
     /// The view owns nothing, so a system can hold it for the length of a loop and never needs a <c>using</c>.
     /// </remarks>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ChunkSegments<T> Segments<T>() where T : unmanaged
     {
         if (!m_Deferred)
@@ -130,65 +176,21 @@ public partial struct Chunks
         return new ChunkSegments<T>(this);
     }
 
-    /// <summary>
-    /// Counts the segments the query matches and the change filter keeps.
-    /// </summary>
-    internal int SegmentCount
-    {
-        get
-        {
-            var count = 0;
-
-            if (m_Archetypes == null)
-            {
-                return count;
-            }
-
-            for (var i = 0; i < m_Archetypes.Count; i++)
-            {
-                var archetype = m_Archetypes[i];
-                if (!Matches(archetype))
-                {
-                    continue;
-                }
-
-                var chunks = archetype.ChunkList;
-                for (var j = 0; j < chunks.Count; j++)
-                {
-                    if (IsChanged(chunks[j]))
-                    {
-                        count++;
-                    }
-                }
-            }
-
-            return count;
-        }
-    }
 
     /// <summary>
-    /// Resolves one segment of <typeparamref name="T"/> by its index.
+    /// Counts the elements of <typeparamref name="T"/> across the segments the query matched and the filter kept.
     /// </summary>
     /// <typeparam name="T">The component type.</typeparam>
-    /// <param name="index">The segment index, in the order the query returns the chunks.</param>
     internal int ElementCount<T>() where T : unmanaged
     {
+        var archetypes = m_Query.Fresh();
         var count = 0;
 
-        if (m_Archetypes == null)
+        for (var i = 0; i < archetypes.Count; i++)
         {
-            return count;
-        }
-
-        for (var i = 0; i < m_Archetypes.Count; i++)
-        {
-            var archetype = m_Archetypes[i];
-            if (!Matches(archetype))
-            {
-                continue;
-            }
-
+            var archetype = archetypes[i];
             var chunks = archetype.ChunkList;
+
             if (chunks.Count == 0)
             {
                 continue;
@@ -208,37 +210,63 @@ public partial struct Chunks
         return count;
     }
 
+    /// <summary>
+    /// Resolves one segment of <typeparamref name="T"/> by its index.
+    /// </summary>
+    /// <typeparam name="T">The component type.</typeparam>
+    /// <param name="index">The segment index, in the order the query returns the chunks.</param>
+    /// <remarks>
+    /// Without a change filter the index is looked up in the prefix sum the query keeps beside its matched archetypes, so
+    /// it costs a binary search rather than a walk. With a change filter the index counts the changed chunks, which is a
+    /// walk over the chunks the query already matched.
+    /// </remarks>
     internal readonly Span<T> Segment<T>(int index) where T : unmanaged
     {
-        if (m_Archetypes == null)
+        if (index < 0)
         {
             throw new ArgumentOutOfRangeException(nameof(index));
         }
 
-        var remaining = index;
-        var unfiltered = m_ChangedSince == NO_CHANGE_FILTER;
+        var archetypes = m_Query.Fresh();
 
-        for (var i = 0; i < m_Archetypes.Count; i++)
+        if (m_ChangedSince == NO_CHANGE_FILTER)
         {
-            var archetype = m_Archetypes[i];
-            if (!Matches(archetype))
-            {
-                continue;
-            }
+            var prefix = m_Query.Prefix;
+            var low = 0;
+            var high = archetypes.Count - 1;
 
-            var chunks = archetype.ChunkList;
-
-            if (unfiltered)
+            // The first archetype whose prefix end is past the index is the one that holds it; a prefix that does not
+            // end past it means the index is past the last chunk.
+            while (low < high)
             {
-                if (remaining < chunks.Count)
+                var middle = (low + high) / 2;
+
+                if (prefix[middle + 1] > index)
                 {
-                    return chunks[remaining].GetAllAt<T>(archetype.ResolveColumn<T>()).Span;
+                    high = middle;
                 }
-
-                remaining -= chunks.Count;
-                continue;
+                else
+                {
+                    low = middle + 1;
+                }
             }
 
+            if (high < 0 || index >= prefix[low + 1])
+            {
+                throw new ArgumentOutOfRangeException(nameof(index));
+            }
+
+            var archetype = archetypes[low];
+
+            return archetype.ChunkList[index - prefix[low]].GetAllAt<T>(archetype.ResolveColumn<T>()).Span;
+        }
+
+        var remaining = index;
+
+        for (var i = 0; i < archetypes.Count; i++)
+        {
+            var archetype = archetypes[i];
+            var chunks = archetype.ChunkList;
             var column = archetype.ResolveColumn<T>();
 
             for (var j = 0; j < chunks.Count; j++)
@@ -403,25 +431,16 @@ public partial struct Chunks
         /// <returns><see langword="true"/> while there is a segment left.</returns>
         public bool MoveNext()
         {
-            if (m_Chunks.m_Archetypes == null)
-            {
-                return false;
-            }
+            var archetypes = m_Chunks.Matched;
 
-            while (m_Archetype < m_Chunks.m_Archetypes.Count)
+            while (m_Archetype < archetypes.Count)
             {
-                var archetype = m_Chunks.m_Archetypes[m_Archetype];
+                var archetype = archetypes[m_Archetype];
 
-                // The filter and the column are resolved once per archetype: m_Chunk is -1 only while the cursor has
-                // not entered one, and entering is the only thing that has to look at it.
+                // The column is resolved once per archetype: m_Chunk is -1 only while the cursor has not entered one,
+                // and entering is the only thing that has to look at it.
                 if (m_Chunk < 0)
                 {
-                    if (!m_Chunks.Matches(archetype))
-                    {
-                        m_Archetype++;
-                        continue;
-                    }
-
                     m_Column = archetype.ResolveColumn<T>();
                     m_Chunk = 0;
                 }
@@ -453,7 +472,7 @@ public partial struct Chunks
 /// <summary>
 /// The segment view a read query hands out, which is the half of <see cref="ReadOnlyChunks"/> that adds one.
 /// </summary>
-public partial struct ReadOnlyChunks
+readonly partial struct ReadOnlyChunks
 {
     /// <summary>
     /// Gets the segments of <typeparamref name="T"/> without building a layout and without taking write access.
@@ -461,4 +480,22 @@ public partial struct ReadOnlyChunks
     /// <typeparam name="T">The component type.</typeparam>
     /// <returns>A read-only view over the segments of every chunk the query matched.</returns>
     public ReadOnlyChunkSegments<T> Segments<T>() where T : unmanaged => new(m_Chunks);
+
+    /// <summary>
+    /// Gets the number of segments, which is one per chunk the query matched and the change filter kept.
+    /// </summary>
+    internal readonly int SegmentCount => m_Chunks.SegmentCount;
+
+    /// <summary>
+    /// Gets the number of elements across every segment, which costs one walk over the chunks.
+    /// </summary>
+    /// <typeparam name="T">The component type.</typeparam>
+    internal readonly int ElementCount<T>() where T : unmanaged => m_Chunks.ElementCount<T>();
+
+    /// <summary>
+    /// Resolves one segment of <typeparamref name="T"/> by its index, read-only.
+    /// </summary>
+    /// <typeparam name="T">The component type.</typeparam>
+    /// <param name="index">The segment index, in the order the query returns the chunks.</param>
+    internal readonly ReadOnlySpan<T> Segment<T>(int index) where T : unmanaged => m_Chunks.Segment<T>(index);
 }

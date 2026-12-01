@@ -37,6 +37,18 @@ public class EntityRepository : IEntityQuery, IEntityCommand, IDisposable
     private readonly Allocator                 m_Allocator;
     private readonly int                       m_ChunkSize;
     private readonly List<Archetype>           m_Archetypes     = [];
+
+    /// <summary>
+    /// The counter an archetype or a chunk advances when it appears, which is what tells a cached query that the set it
+    /// walked is out of date.
+    /// </summary>
+    private readonly StructureVersion m_Structure = new();
+
+    /// <summary>
+    /// One cached match per filter the program has asked for, so a filter is evaluated once per structural change rather
+    /// than once per access.
+    /// </summary>
+    private readonly List<QueryCache> m_Queries = [];
     private readonly ExpandArray<EntityRecord> m_Entities       = [];
     private readonly Queue<int>                m_RemovedIndexes = new();
 
@@ -130,10 +142,82 @@ public class EntityRepository : IEntityQuery, IEntityCommand, IDisposable
     /// so another system's change-filtered query picks that chunk up. Readers use <see cref="Query(ComponentFilter)"/>
     /// instead, directly or through <see cref="IEntityQuery"/>.
     /// </remarks>
-    public Chunks Command(ComponentFilter filter) => new(m_Archetypes, filter, m_Clock);
+    public Chunks Command(ComponentFilter filter) => View(filter, null, Chunks.ContainsDisabled(filter.Includes));
 
     /// <inheritdoc cref="Command(ComponentFilter)"/>
-    public Chunks Command(ComponentTypesMatching filter) => new(m_Archetypes, filter, m_Clock);
+    public Chunks Command(ComponentTypesMatching filter) => View(new ComponentFilter(), filter, false);
+
+    /// <summary>
+    /// Gets the number of times an archetype or a chunk has appeared, which is what makes a cached query stale.
+    /// </summary>
+    internal int StructureVersion => m_Structure.Value;
+
+    /// <summary>
+    /// Gets the archetypes of the repository, which a query walks when its cached match is rebuilt.
+    /// </summary>
+    internal List<Archetype> Archetypes => m_Archetypes;
+
+    /// <summary>
+    /// Gets the cached match for a filter, building it the first time the filter is asked for.
+    /// </summary>
+    /// <param name="filter">The component filter the query applies.</param>
+    /// <param name="matching">The callback it selects archetypes with, when it has one.</param>
+    /// <param name="includeDisabled">Whether archetypes carrying <see cref="Disabled"/> are iterated.</param>
+    /// <param name="changedSince">The version the query filters on, or <see cref="Chunks.NO_CHANGE_FILTER"/>.</param>
+    /// <param name="deferred">Whether taking the segments leaves the chunks unstamped.</param>
+    /// <returns>The view.</returns>
+    internal Chunks View(in ComponentFilter filter, ComponentTypesMatching? matching, bool includeDisabled, long changedSince = Chunks.NO_CHANGE_FILTER, bool deferred = false)
+    {
+        for (var i = 0; i < m_Queries.Count; i++)
+        {
+            var cached = m_Queries[i];
+
+            if (cached.IncludeDisabled != includeDisabled || !ReferenceEquals(cached.Matching, matching) || !Same(cached.Filter, filter))
+            {
+                continue;
+            }
+
+            return new Chunks(cached, m_Clock, changedSince, deferred);
+        }
+
+        var query = new QueryCache(this, filter, matching, includeDisabled);
+        m_Queries.Add(query);
+
+        return new Chunks(query, m_Clock, changedSince, deferred);
+    }
+
+    /// <summary>
+    /// Determines whether two filters select the same components, which is what makes two queries share one cached match.
+    /// </summary>
+    /// <param name="left">The first filter.</param>
+    /// <param name="right">The second filter.</param>
+    /// <returns><see langword="true"/> when both name the same includes and excludes in the same order.</returns>
+    private static bool Same(in ComponentFilter left, in ComponentFilter right)
+        => Same(left.Includes, right.Includes) && Same(left.Excludes, right.Excludes);
+
+    /// <summary>
+    /// Determines whether two type lists are the same types in the same order.
+    /// </summary>
+    /// <param name="left">The first list.</param>
+    /// <param name="right">The second list.</param>
+    /// <returns><see langword="true"/> when they are.</returns>
+    private static bool Same(ReadOnlySpan<Type> left, ReadOnlySpan<Type> right)
+    {
+        if (left.Length != right.Length)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < left.Length; i++)
+        {
+            if (left[i] != right[i])
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     /// <inheritdoc cref="Command(ComponentFilter)"/>
     public Chunks Command(ComponentFilter filter, long changedSince) => Command(filter).ChangedSince(changedSince);
@@ -672,8 +756,11 @@ public class EntityRepository : IEntityQuery, IEntityCommand, IDisposable
         if (archetype == null)
         {
             EnsureDistinctComponentTypes(componentTypes);
-            archetype = new Archetype(componentTypes, m_Allocator, m_ChunkSize);
+            archetype = new Archetype(componentTypes, m_Allocator, m_ChunkSize, m_Structure);
             m_Archetypes.Add(archetype);
+
+            // A new archetype can match a filter that had no archetype before, so the cached matches are stale now.
+            m_Structure.Advance();
         }
 
         if (cacheKey != null)

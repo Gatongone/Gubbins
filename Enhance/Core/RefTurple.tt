@@ -1,0 +1,57 @@
+<#@ template language="C#" #>
+<#@ import namespace="System.Linq" #>
+namespace Gubbins.Enhance;
+<#
+    for (var i = 2; i <= 16; i++)
+    {
+        var genericTypes = string.Join(", ", from index in Enumerable.Range(1, i) select $"T{index}");
+        var refArgs = string.Join(", ", from index in Enumerable.Range(1, i) select $"ref T{index} item{index}");
+        var refAssignments1 = string.Join("\n        ", from index in Enumerable.Range(1, i) select $"Item{index} = ref item{index};");
+        var refAssignments2 = string.Join("\n        ", from index in Enumerable.Range(1, i) select $"m_Item{index} = System.Runtime.InteropServices.MemoryMarshal.CreateSpan(ref item{index}, 1);");
+        var refField1 = string.Join("\n    ", from index in Enumerable.Range(1, i) select $"public readonly ref T{index} Item{index};");
+        var refField2 = string.Join("\n    ", from index in Enumerable.Range(1, i) select $"private readonly Span<T{index}> m_Item{index};");
+        var refProperties2 = string.Join("\n    ", from index in Enumerable.Range(1, i) select $"public ref T{index} Item{index} => ref System.Runtime.InteropServices.MemoryMarshal.GetReference(m_Item{index});");
+
+        var equalityComparisons = string.Join(" && ", from index in Enumerable.Range(1, i) select $"EqualityComparer<T{index}>.Default.Equals(Item{index}, other.Item{index})");
+        var hashCodeValues = i <= 8
+            ? "HashCode.Combine(" + string.Join(", ", from index in Enumerable.Range(1, i) select $"Item{index}!") + ")"
+            : "HashCode.Combine(" + string.Join(", ", from index in Enumerable.Range(1, 8) select $"Item{index}!") + ") ^ HashCode.Combine(" + string.Join(", ", from index in Enumerable.Range(9, i - 8) select $"Item{index}!") + ")";
+#>
+
+public readonly ref struct RefTuple<<#= genericTypes #>>
+#if NET9_0_OR_GREATER
+    : IEquatable<RefTuple<<#= genericTypes #>>>
+#endif
+{
+#if !NET7_0_OR_GREATER
+    // Ref fields require a .NET 7+ runtime (CS9064). A one-element Span<T> aliases the same storage and is available on every supported target.
+    <#= refField2 #>
+
+    <#= refProperties2 #>
+#else
+    <#= refField1 #>
+#endif
+
+    public RefTuple(<#= refArgs #>)
+    {
+#if !NET7_0_OR_GREATER
+        <#= refAssignments2 #>
+#else
+        <#= refAssignments1 #>
+#endif
+    }
+
+    public override bool Equals(object? o) => false;
+
+    public bool Equals(RefTuple<<#= genericTypes #>> other) => <#= equalityComparisons #>;
+
+    public override int GetHashCode() => <#= hashCodeValues #>;
+
+    public static bool operator ==(RefTuple<<#= genericTypes #>> left, RefTuple<<#= genericTypes #>> right) => left.Equals(right);
+
+    public static bool operator !=(RefTuple<<#= genericTypes #>> left, RefTuple<<#= genericTypes #>> right) => !left.Equals(right);
+}
+
+<#
+    }
+#>

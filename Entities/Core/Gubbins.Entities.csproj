@@ -23,6 +23,10 @@
         <Generator>TextTemplatingFileGenerator</Generator>
         <LastGenOutput>ChunksForeachAsync.cs</LastGenOutput>
       </None>
+      <None Update="Chunk\Elements.tt">
+        <Generator>TextTemplatingFileGenerator</Generator>
+        <LastGenOutput>Elements.cs</LastGenOutput>
+      </None>
     </ItemGroup>
 
     <ItemGroup>
@@ -48,6 +52,11 @@
       </Compile>
       <Compile Update="Components.cs">
         <DependentUpon>Components.tt</DependentUpon>
+      </Compile>
+      <Compile Update="Chunk\Elements.cs">
+        <AutoGen>True</AutoGen>
+        <DesignTime>True</DesignTime>
+        <DependentUpon>Elements.tt</DependentUpon>
       </Compile>
     </ItemGroup>
 

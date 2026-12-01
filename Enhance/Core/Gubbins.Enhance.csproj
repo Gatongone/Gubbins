@@ -12,4 +12,19 @@
     <ItemGroup>
     </ItemGroup>
 
+    <ItemGroup>
+      <None Update="RefTurple.tt">
+        <Generator>TextTemplatingFileGenerator</Generator>
+        <LastGenOutput>RefTurple.cs</LastGenOutput>
+      </None>
+    </ItemGroup>
+
+    <ItemGroup>
+      <Compile Update="RefTurple.cs">
+        <AutoGen>True</AutoGen>
+        <DesignTime>True</DesignTime>
+        <DependentUpon>RefTurple.tt</DependentUpon>
+      </Compile>
+    </ItemGroup>
+
 </Project>
