@@ -262,6 +262,9 @@ internal class Archetype(ReadOnlySpan<Type> componentTypes, Allocator allocator,
         m_Chunks.Add(created);
         m_PartiallyFilled = m_Chunks.Count - 1;
 
+        // A chunk a query has not seen can hold entities it matches, so the matches cached before it are stale now.
+        structure.Advance();
+
         return created;
     }
 

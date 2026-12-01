@@ -35,6 +35,32 @@ public class QueryCacheTests
     }
 
     /// <summary>
+    /// A new layout sees the entities of a chunk that appeared after the match was taken, which is the invalidation a
+    /// chunk the query had not seen has to cause.
+    /// </summary>
+    [Test]
+    public void ANewLayout_SeesAChunkThatAppearedAfterThePreviousOne()
+    {
+        using var repository = new EntityRepository(TestAllocator.Shared, 64);
+
+        repository.Insert(new Cached(0));
+
+        var before = repository.Command(CACHED_FILTER);
+
+        Assert.That(before.Count, Is.EqualTo(1), "one chunk was matched");
+
+        // Enough entities to fill the chunk and open another, without asking the query anything in between.
+        for (var index = 1; index < 200; index++)
+        {
+            repository.Insert(new Cached(index));
+        }
+
+        var after = repository.Command(CACHED_FILTER);
+
+        Assert.That(after.Count, Is.GreaterThan(1), "the chunks the inserts opened are matched by a new layout");
+        Assert.That(after.ElementCount, Is.EqualTo(200), "every entity inserted is in the layout");
+    }
+    /// <summary>
     /// Two views of the same components share one cached match, even though the filters are different values holding
     /// different arrays: the filter is compared by what it names.
     /// </summary>

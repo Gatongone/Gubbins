@@ -192,84 +192,6 @@ readonly partial struct ChunkLayout
     }
 
     /// <summary>
-    /// Resolves one segment of <typeparamref name="T"/> by its index.
-    /// </summary>
-    /// <typeparam name="T">The component type.</typeparam>
-    /// <param name="index">The segment index, in the order the query returns the chunks.</param>
-    /// <remarks>
-    /// Without a change filter the index is looked up in the prefix sum the query keeps beside its matched archetypes, so
-    /// it costs a binary search rather than a walk. With a change filter the index counts the changed chunks, which is a
-    /// walk over the chunks the query already matched.
-    /// </remarks>
-    internal readonly Span<T> Segment<T>(int index) where T : unmanaged
-    {
-        if (index < 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(index));
-        }
-
-        var archetypes = m_Snapshot.Archetypes;
-
-        if (m_ChangedSince == NO_CHANGE_FILTER)
-        {
-            var prefix = m_Snapshot.Prefix;
-            var low = 0;
-            var high = archetypes.Count - 1;
-
-            // The first archetype whose prefix end is past the index is the one that holds it; a prefix that does not
-            // end past it means the index is past the last chunk.
-            while (low < high)
-            {
-                var middle = (low + high) / 2;
-
-                if (prefix[middle + 1] > index)
-                {
-                    high = middle;
-                }
-                else
-                {
-                    low = middle + 1;
-                }
-            }
-
-            if (high < 0 || index >= prefix[low + 1])
-            {
-                throw new ArgumentOutOfRangeException(nameof(index));
-            }
-
-            var archetype = archetypes[low];
-
-            return archetype.ChunkList[index - prefix[low]].GetAllAt<T>(archetype.ResolveColumn<T>()).Span;
-        }
-
-        var remaining = index;
-
-        for (var i = 0; i < archetypes.Count; i++)
-        {
-            var archetype = archetypes[i];
-            var chunks = archetype.ChunkList;
-            var column = archetype.ResolveColumn<T>();
-
-            for (var j = 0; j < chunks.Count; j++)
-            {
-                if (!IsChanged(chunks[j]))
-                {
-                    continue;
-                }
-
-                if (remaining == 0)
-                {
-                    return chunks[j].GetAllAt<T>(column).Span;
-                }
-
-                remaining--;
-            }
-        }
-
-        throw new ArgumentOutOfRangeException(nameof(index));
-    }
-
-    /// <summary>
     /// The components of one type as one sequence over every segment, addressed by element rather than by segment.
     /// </summary>
     /// <typeparam name="T">The component type.</typeparam>
@@ -446,13 +368,6 @@ readonly partial struct ReadOnlyChunkLayout
     /// Gets the number of elements across every segment, which costs one walk over the chunks.
     /// </summary>
     internal readonly int ElementCount => m_Chunks.ElementCount;
-
-    /// <summary>
-    /// Resolves one segment of <typeparamref name="T"/> by its index, read-only.
-    /// </summary>
-    /// <typeparam name="T">The component type.</typeparam>
-    /// <param name="index">The segment index, in the order the query returns the chunks.</param>
-    internal readonly ReadOnlySpan<T> Segment<T>(int index) where T : unmanaged => m_Chunks.Segment<T>(index);
 
     /// <summary>
     /// The components of one type as one read-only sequence over every segment, addressed by element rather than by
