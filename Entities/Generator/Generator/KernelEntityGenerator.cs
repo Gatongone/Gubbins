@@ -747,6 +747,7 @@ public sealed class KernelEntityGenerator : ISourceGenerator
         builder.AppendLine(body + "}");
         builder.AppendLine();
         builder.AppendLine(body + "runner.Complete();");
+        builder.AppendLine(body + "gpu.Synchronize();");
         builder.AppendLine(indent + "}");
         builder.AppendLine();
     }

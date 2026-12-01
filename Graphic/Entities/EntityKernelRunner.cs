@@ -127,7 +127,7 @@ public sealed class EntityKernelRunner
     public void Run<T>(ReadOnlySpan<EntityColumn> columns, in T value) where T : unmanaged => Current.Run(columns, in value);
 
     /// <summary>
-    /// Completes the pass that was begun last, which waits for the dispatches it recorded and reports its write.
+    /// Completes the pass that was begun last, which the next synchronization reports.
     /// </summary>
     /// <exception cref="InvalidOperationException">No pass was begun for this runner.</exception>
     public void Complete() => Current.Complete();
@@ -144,6 +144,12 @@ public sealed class EntityKernelRunner
     /// </summary>
     /// <param name="column">The column.</param>
     /// <returns>The block, which the pass gives back when it completes.</returns>
+    /// <summary>
+    /// Hands a completed pass to the layer, which enters it where it publishes the device's writes.
+    /// </summary>
+    /// <param name="pass">The pass that recorded the dispatches.</param>
+    internal void Publish(EntityKernelPass pass) => m_Gpu.Publish(pass);
+
     internal unsafe GpuBlock Rent(EntityColumn column)
     {
         var index = m_Spare.Count - 1;
@@ -163,6 +169,13 @@ public sealed class EntityKernelRunner
     /// <param name="block">The block.</param>
     internal void Return(GpuBlock block)
     {
+        // A block given back twice would be handed to two columns of one chunk and released twice, so the list is the
+        // record of what is still in it rather than a place to append blindly.
+        if (m_Spare.Contains(block))
+        {
+            return;
+        }
+
         m_Gpu.Memory.Release(block);
         m_Spare.Add(block);
     }
@@ -218,8 +231,4 @@ public sealed class EntityKernelRunner
         m_Kernel.Dispatch(blocks, counts, groups, in value);
     }
 
-    /// <summary>
-    /// Waits for the dispatches this runner recorded to finish, which is what makes the columns readable again.
-    /// </summary>
-    internal void Synchronize() => m_Gpu.Synchronize();
 }

@@ -20,7 +20,7 @@ namespace Gubbins.Graphic.Entities;
 /// It is an error to leave a pass uncompleted: the columns stay unreadable and the write never joins the timeline.
 /// </para>
 /// </remarks>
-internal sealed class EntityKernelPass
+internal sealed class EntityKernelPass : IPublishedWork
 {
     private readonly EntityKernelRunner m_Runner;
     private Chunks m_Chunks;
@@ -158,11 +158,12 @@ internal sealed class EntityKernelPass
     }
 
     /// <summary>
-    /// Waits for the recorded dispatches, then reports the write to the repository.
+    /// Marks the pass as recorded, which is what lets the next synchronization report its write.
     /// </summary>
     /// <remarks>
-    /// The dispatches of the pass were recorded as they were made, so this is the one wait they cost, and the write is
-    /// only reported to the repository once it has landed.
+    /// A dispatch is recorded rather than executed, so this cannot report the write itself: the pass registers with the
+    /// layer and the wait that makes its bytes readable enters it. A caller with several passes completes each of them
+    /// and waits once, which is why the wait belongs there and not here.
     /// </remarks>
     internal void Complete()
     {
@@ -172,29 +173,33 @@ internal sealed class EntityKernelPass
         }
 
         m_Completed = true;
+        m_Runner.Publish(this);
+    }
 
-        try
+    /// <summary>
+    /// Reports the write of this pass, which the layer enters once the dispatches recorded before it have run.
+    /// </summary>
+    /// <remarks>
+    /// The bytes of every dispatch the pass recorded have landed here, so a reader that captured a version before the
+    /// wait cannot observe the write half done.
+    /// </remarks>
+    void IPublishedWork.Published()
+    {
+        m_Chunks.MarkWritten();
+
+        // The dispatches have finished, so the blocks are pointed at the next chunk's memory by the next pass rather
+        // than allocated again, and the pass itself goes back to the runner it came from.
+        for (var index = 0; index < m_Rented; index++)
         {
-            m_Runner.Synchronize();
+            m_Runner.Return(m_Blocks[index]);
+            m_Blocks[index] = null!;
         }
-        finally
-        {
-            m_Chunks.MarkWritten();
 
-            // The dispatches have finished, so the blocks are pointed at the next chunk's memory by the next pass rather
-            // than allocated again, and the pass itself goes back to the runner it came from.
-            for (var index = 0; index < m_Rented; index++)
-            {
-                m_Runner.Return(m_Blocks[index]);
-                m_Blocks[index] = null!;
-            }
+        m_Rented = 0;
+        m_Chunk = 0;
+        m_Parameters?.Dispose();
+        m_Parameters = null;
 
-            m_Rented = 0;
-            m_Chunk = 0;
-            m_Parameters?.Dispose();
-            m_Parameters = null;
-
-            m_Runner.Recycle(this);
-        }
+        m_Runner.Recycle(this);
     }
 }

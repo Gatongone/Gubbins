@@ -177,7 +177,11 @@ public sealed unsafe class GpuEntityDispatchTests
 
             runner.Complete();
 
-            Assert.That(repository.Version, Is.GreaterThan(before), "completing puts the write on the repository's timeline");
+            Assert.That(repository.Version, Is.EqualTo(before), "completing only records the pass: its bytes have not landed");
+
+            gpu.Synchronize();
+
+            Assert.That(repository.Version, Is.GreaterThan(before), "the synchronization puts the write on the repository's timeline");
 
             var changed = repository.Command(new ComponentFilter().Include<ProbePosition>(), before);
             Assert.That(changed.Count, Is.GreaterThan(0), "a cursor taken before the pass sees the chunks it wrote");

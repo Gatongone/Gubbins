@@ -41,6 +41,8 @@ public sealed class Gpu : IDisposable
     private readonly GpuMemory m_Memory;
     private readonly Dictionary<string, Kernel> m_Kernels = new(StringComparer.Ordinal);
     private readonly Dictionary<string, object> m_Shared = new(StringComparer.Ordinal);
+    private readonly List<IPublishedWork> m_Published = new();
+    private bool m_Synchronizing;
     private bool m_Disposed;
 
     private Gpu(GpuDevice device)
@@ -227,19 +229,56 @@ public sealed class Gpu : IDisposable
     {
         ThrowIfDisposed();
 
-        // The memory publishes the writes of the device, and what the kernels recorded is executed first, in the order the
-        // calls that recorded it were made.
-        if (!m_Memory.Synchronize())
-        {
-            throw new GpuExecutionException("A write could not be published to the other processor.");
-        }
+        var top = !m_Synchronizing;
+        m_Synchronizing = true;
 
-        // Nothing recorded is in flight any more, so every kernel may write its slots over from the first one again.
-        foreach (var kernel in m_Kernels.Values)
+        try
         {
-            kernel.ResetSlots();
+            // The memory publishes the writes of the device, and what the kernels recorded is executed first, in the order
+            // the calls that recorded it were made.
+            if (!m_Memory.Synchronize())
+            {
+                throw new GpuExecutionException("A write could not be published to the other processor.");
+            }
+
+            // Nothing recorded is in flight any more, so every kernel may write its slots over from the first one again.
+            foreach (var kernel in m_Kernels.Values)
+            {
+                kernel.ResetSlots();
+            }
+
+            // A kernel synchronizes by itself when the ring of its dispatch slots is full, which lands in the middle of a
+            // caller's recording: work is reported where the caller asked for it, not there.
+            if (top)
+            {
+                var published = m_Published.Count;
+
+                for (var index = 0; index < published; index++)
+                {
+                    m_Published[index].Published();
+                }
+
+                if (published > 0)
+                {
+                    m_Published.RemoveRange(0, published);
+                }
+            }
+        }
+        finally
+        {
+            m_Synchronizing = false;
         }
     }
+
+    /// <summary>
+    /// Registers work to run once the writes recorded before the next <see cref="Synchronize"/> are readable.
+    /// </summary>
+    /// <param name="work">The work to enter after the wait.</param>
+    /// <remarks>
+    /// A dispatch is recorded rather than executed, so the call that records one cannot report that its write landed: this
+    /// is what a recorded pass uses instead of waiting for itself, which lets several of them be published by one wait.
+    /// </remarks>
+    internal void Publish(IPublishedWork work) => m_Published.Add(work);
 
     /// <summary>
     /// Releases the kernels, the memory they work on, and the device.
