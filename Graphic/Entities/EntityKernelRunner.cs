@@ -41,6 +41,13 @@ public sealed class EntityKernelRunner
     public int ThreadsPerGroup => m_Kernel.ThreadsPerGroup;
 
     /// <summary>
+    /// Whether the kernel of this runner was loaded on <paramref name="gpu"/>.
+    /// </summary>
+    /// <param name="gpu">The layer to test.</param>
+    /// <returns><see langword="true"/> when the dispatches of this runner belong to that layer.</returns>
+    internal bool BelongsTo(Gpu gpu) => ReferenceEquals(m_Gpu, gpu);
+
+    /// <summary>
     /// Loads the kernel this runner dispatches.
     /// </summary>
     /// <param name="gpu">The layer the kernel runs on.</param>
@@ -112,7 +119,7 @@ public sealed class EntityKernelRunner
             m_Spare.RemoveAt(index);
         }
 
-        return m_Gpu.Memory.Adopt(block, (void*) column.Address, column.Bytes, GpuAccess.Shared);
+        return m_Gpu.Memory.Adopt(block, (void*)column.Address, column.Bytes, GpuAccess.Shared);
     }
 
     /// <summary>
@@ -150,7 +157,7 @@ public sealed class EntityKernelRunner
     /// </remarks>
     internal void Run(ReadOnlySpan<GpuBlock> blocks, ReadOnlySpan<int> counts, int length, GpuBlock? parameters)
     {
-        var groups = (uint) ((length + m_Kernel.ThreadsPerGroup - 1) / m_Kernel.ThreadsPerGroup);
+        var groups = (uint)((length + m_Kernel.ThreadsPerGroup - 1) / m_Kernel.ThreadsPerGroup);
 
         m_Kernel.Dispatch(blocks, counts, groups, parameters);
     }
@@ -169,7 +176,7 @@ public sealed class EntityKernelRunner
     /// </remarks>
     internal void Run<T>(ReadOnlySpan<GpuBlock> blocks, ReadOnlySpan<int> counts, int length, in T value) where T : unmanaged
     {
-        var groups = (uint) ((length + m_Kernel.ThreadsPerGroup - 1) / m_Kernel.ThreadsPerGroup);
+        var groups = (uint)((length + m_Kernel.ThreadsPerGroup - 1) / m_Kernel.ThreadsPerGroup);
 
         m_Kernel.Dispatch(blocks, counts, groups, in value);
     }

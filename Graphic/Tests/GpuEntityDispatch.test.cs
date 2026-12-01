@@ -223,6 +223,77 @@ public sealed unsafe class GpuEntityDispatchTests
     }
 
     /// <summary>
+    /// A frame records several passes and waits once: both writes land, and both are on the repository's timeline.
+    /// </summary>
+    /// <remarks>
+    /// This is the shape a frame pays for. A pass completed on its own waits for its dispatches, so a frame of several
+    /// kernels would pay one round trip each; the passes were recorded in order into one submission, so one wait covers
+    /// all of them and only then do the writes reach the repositories.
+    /// </remarks>
+    [Test]
+    public void EntityProjection_CompletesSeveralPassesWithOneWait()
+    {
+        if (!Gpu.TryCreate(out var gpu) || gpu is null)
+        {
+            Assert.Ignore("This machine has no device the layer can use.");
+            return;
+        }
+
+        using (gpu)
+        {
+            using var first = CreateRepository(gpu.Memory);
+            using var second = CreateRepository(gpu.Memory);
+            var firstBefore = first.Version;
+            var secondBefore = second.Version;
+
+            var passes = new EntityKernelPass[2];
+
+            try
+            {
+                passes[0] = EntityProbeKernels.BeginAdvance(gpu, first);
+                passes[1] = EntityProbeKernels.BeginAdvance(gpu, second);
+            }
+            catch (GpuExecutionException)
+            {
+                Assert.Ignore("The kernel artifact was not built beside this test.");
+                return;
+            }
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(first.Version, Is.EqualTo(firstBefore), "recording both passes stamped neither");
+                Assert.That(second.Version, Is.EqualTo(secondBefore));
+            });
+
+            EntityKernelPass.CompleteAll(gpu, passes);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(first.Version, Is.GreaterThan(firstBefore), "the one wait put the first write on the timeline");
+                Assert.That(second.Version, Is.GreaterThan(secondBefore), "and the second with it");
+                Assert.That(first.Command(new ComponentFilter().Include<ProbePosition>(), firstBefore).Count, Is.GreaterThan(0));
+                Assert.That(second.Command(new ComponentFilter().Include<ProbePosition>(), secondBefore).Count, Is.GreaterThan(0));
+            });
+
+            Assert.That(Read(first), Is.EqualTo(START + VELOCITY), "the first column holds what the device wrote");
+            Assert.That(Read(second), Is.EqualTo(START + VELOCITY), "and so does the second");
+        }
+    }
+
+    /// <summary>
+    /// Reads the last position a repository holds, which is what the device wrote.
+    /// </summary>
+    /// <param name="repository">The repository to read.</param>
+    /// <returns>The value of the last element of the position column.</returns>
+    private static int Read(EntityRepository repository)
+    {
+        var positions = repository.Command(new ComponentFilter().Include<ProbePosition>()).Segments<ProbePosition>();
+        var last = positions[positions.Count - 1];
+
+        return last[last.Length - 1].Value;
+    }
+
+    /// <summary>
     /// A portable kernel whose value the device has no place for gets no device projection, so a caller cannot ask for
     /// one by mistake.
     /// </summary>
