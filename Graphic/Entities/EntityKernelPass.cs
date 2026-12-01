@@ -158,50 +158,6 @@ public sealed class EntityKernelPass
     }
 
     /// <summary>
-    /// Dispatches the kernel over one chunk's two columns, reusing the block the pass holds the counts in.
-    /// </summary>
-    /// <typeparam name="TSource">The element type of the column the kernel reads.</typeparam>
-    /// <typeparam name="TTarget">The element type of the column the kernel writes.</typeparam>
-    /// <param name="source">The column the kernel reads.</param>
-    /// <param name="target">The column the kernel writes.</param>
-    /// <param name="parameters">The block of the structure the kernel takes, or <see langword="null"/> when it takes none.</param>
-    public void Run<TSource, TTarget>(Span<TSource> source, Span<TTarget> target, GpuBuffer? parameters = null)
-        where TSource : unmanaged
-        where TTarget : unmanaged
-    {
-        Span<EntityColumn> columns = stackalloc EntityColumn[2];
-
-        columns[0] = EntityColumn.From(source);
-        columns[1] = EntityColumn.From(target);
-
-        Run(columns, parameters);
-    }
-
-    /// <summary>
-    /// Dispatches the kernel over three columns, which is the shape a system needs when it reads two and writes one.
-    /// </summary>
-    /// <typeparam name="TFirst">The element type of the first column.</typeparam>
-    /// <typeparam name="TSecond">The element type of the second column.</typeparam>
-    /// <typeparam name="TTarget">The element type of the column the kernel writes.</typeparam>
-    /// <param name="first">The first column.</param>
-    /// <param name="second">The second column.</param>
-    /// <param name="target">The column the kernel writes.</param>
-    /// <param name="parameters">The block of the structure the kernel takes, or <see langword="null"/> when it takes none.</param>
-    public void Run<TFirst, TSecond, TTarget>(Span<TFirst> first, Span<TSecond> second, Span<TTarget> target, GpuBuffer? parameters = null)
-        where TFirst : unmanaged
-        where TSecond : unmanaged
-        where TTarget : unmanaged
-    {
-        Span<EntityColumn> columns = stackalloc EntityColumn[3];
-
-        columns[0] = EntityColumn.From(first);
-        columns[1] = EntityColumn.From(second);
-        columns[2] = EntityColumn.From(target);
-
-        Run(columns, parameters);
-    }
-
-    /// <summary>
     /// Waits for the recorded dispatches, then reports the write to the repository.
     /// </summary>
     /// <remarks>

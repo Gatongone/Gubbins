@@ -139,12 +139,6 @@ public sealed class EntityKernelRunner
     internal void Recycle(EntityKernelPass pass) => m_Idle ??= pass;
 
     /// <summary>
-    /// Releases a block this runner adopted.
-    /// </summary>
-    /// <param name="block">The block.</param>
-    internal void Release(GpuBlock block) => m_Gpu.Memory.Release(block);
-
-    /// <summary>
     /// Records a dispatch over the blocks a pass adopted.
     /// </summary>
     /// <param name="blocks">The blocks, in binding order.</param>
