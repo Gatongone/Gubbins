@@ -84,7 +84,7 @@ public sealed partial class KernelAuthoringTests
         /// <param name="index">The position to step.</param>
         /// <param name="source">The positions to read.</param>
         /// <param name="target">The positions to write.</param>
-        [Kernel]
+        [Pass]
         [GpuThreads(64)]
         public static void Integrate(int index, ReadOnlySpan<Position> source, Span<Position> target)
         {
@@ -99,7 +99,7 @@ public sealed partial class KernelAuthoringTests
         /// <param name="source">The positions to read.</param>
         /// <param name="target">The positions to write.</param>
         /// <param name="gain">The factor and the value added after it.</param>
-        [Kernel]
+        [Pass]
         public static void Shift(int index, ReadOnlySpan<Position> source, Span<Position> target, in Gain gain)
         {
             var position = source[index];
@@ -234,7 +234,7 @@ public sealed partial class KernelAuthoringTests
 
         Assert.That(threads, Is.Not.Null, "the declaration carries the group size");
         Assert.That(threads!.Threads, Is.EqualTo(64), "the group the kernel was written against");
-        Assert.That(method.GetCustomAttribute<KernelAttribute>(), Is.Not.Null, "the method is marked as a kernel");
+        Assert.That(method.GetCustomAttribute<PassAttribute>(), Is.Not.Null, "the method is marked as a kernel");
         Assert.That(typeof(Position).GetCustomAttribute<ComponentAttribute>(), Is.Not.Null, "the structure is one the device holds");
         Assert.That(typeof(Motion).GetMethod(nameof(Motion.Damping))!.GetCustomAttribute<GpuCompatibleAttribute>(), Is.Not.Null, "the helper may be followed by the translator");
     }

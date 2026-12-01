@@ -17,7 +17,7 @@ namespace Gubbins.Graphic;
 /// </remarks>
 /// <example>
 /// <code>
-/// [Kernel]
+/// [Pass]
 /// [GpuThreads(128)]
 /// public static void Add(int index, ReadOnlySpan&lt;uint&gt; source, Span&lt;uint&gt; target)
 /// {

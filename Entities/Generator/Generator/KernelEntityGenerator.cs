@@ -9,7 +9,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Gubbins.Generator;
 
 /// <summary>
-/// Emits the entity projection of every method marked with <c>[Kernel]</c>: an overload whose iteration space is the
+/// Emits the entity projection of every method marked with <c>[Pass]</c>: an overload whose iteration space is the
 /// entities a query matches instead of the elements of a span.
 /// </summary>
 /// <remarks>
@@ -28,8 +28,8 @@ namespace Gubbins.Generator;
 [Generator]
 public sealed class KernelEntityGenerator : ISourceGenerator
 {
-    private const string KERNEL_ATTRIBUTE_NAME = "KernelAttribute";
-    private const string KERNEL_ATTRIBUTE_NAMESPACE = "Gubbins.Span";
+    private const string PASS_ATTRIBUTE_NAME = "PassAttribute";
+    private const string PASS_ATTRIBUTE_NAMESPACE = "Gubbins.Span";
     private const string ENTITY_TYPE = "Gubbins.Entities.Entity";
     private const string FILE_SUFFIX = "KernelEntities.g.cs";
 
@@ -889,8 +889,8 @@ public sealed class KernelEntityGenerator : ISourceGenerator
             if (context.SemanticModel.GetDeclaredSymbol(declaration) is not IMethodSymbol method) return;
 
             var hasKernel = method.GetAttributes().Any(attribute =>
-                attribute.AttributeClass?.Name == KERNEL_ATTRIBUTE_NAME &&
-                attribute.AttributeClass.ContainingNamespace.ToDisplayString() == KERNEL_ATTRIBUTE_NAMESPACE);
+                attribute.AttributeClass?.Name == PASS_ATTRIBUTE_NAME &&
+                attribute.AttributeClass.ContainingNamespace.ToDisplayString() == PASS_ATTRIBUTE_NAMESPACE);
 
             if (hasKernel)
             {

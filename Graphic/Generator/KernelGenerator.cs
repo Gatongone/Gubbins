@@ -12,7 +12,7 @@ using Microsoft.CodeAnalysis.Text;
 namespace Gubbins.Graphic.Generator;
 
 /// <summary>
-/// Reads the methods marked <c>[Kernel]</c> and generates the typed entry point beside each of them, so that a kernel
+/// Reads the methods marked <c>[Pass]</c> and generates the typed entry point beside each of them, so that a kernel
 /// is called the way any other method of the code base is.
 /// </summary>
 /// <remarks>
@@ -35,7 +35,7 @@ public sealed class KernelGenerator : IIncrementalGenerator
     /// The metadata name of the attribute that marks a pass, which is one body the central processor always runs and that
     /// is projected onto the device when it fits the subset.
     /// </summary>
-    private const string KERNEL_ATTRIBUTE = "Gubbins.Span.KernelAttribute";
+    private const string PASS_ATTRIBUTE = "Gubbins.Span.PassAttribute";
 
 
 
@@ -84,7 +84,7 @@ public sealed class KernelGenerator : IIncrementalGenerator
         // outside the subset is not an error unless the pass says the device is what it is for.
         var kernels = context.SyntaxProvider
             .ForAttributeWithMetadataName(
-                KERNEL_ATTRIBUTE,
+                PASS_ATTRIBUTE,
                 static (node, _) => node is MethodDeclarationSyntax,
                 static (syntax, _) => (IMethodSymbol) syntax.TargetSymbol)
             .Collect();

@@ -17,7 +17,7 @@ namespace Gubbins.Graphic.Entities;
 /// lets a frame record several kernels and synchronize once.
 /// </para>
 /// <para>
-/// It is created for one kernel by the projection the generator emits beside a <c>[Kernel]</c> method, and it is not
+/// It is created for one kernel by the projection the generator emits beside a <c>[Pass]</c> method, and it is not
 /// meant to be used directly: the overloads that do are named after the kernel and take the repository the entities
 /// come from.
 /// </para>
@@ -25,11 +25,11 @@ namespace Gubbins.Graphic.Entities;
 public sealed class EntityKernelRunner
 {
     private readonly Gpu m_Gpu;
-    private readonly LoadedKernel m_Kernel;
+    private readonly Kernel m_Kernel;
     private readonly List<GpuBlock> m_Spare = new();
     private EntityKernelPass? m_Idle;
 
-    private EntityKernelRunner(Gpu gpu, LoadedKernel kernel)
+    private EntityKernelRunner(Gpu gpu, Kernel kernel)
     {
         m_Gpu = gpu;
         m_Kernel = kernel;

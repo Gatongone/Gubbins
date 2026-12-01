@@ -7,7 +7,7 @@ namespace Gubbins.Graphic;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The type is what the generated entry point of a <c>[Kernel]</c> method dispatches through. It knows the artifact it
+/// The type is what the generated entry point of a <c>[Pass]</c> method dispatches through. It knows the artifact it
 /// was loaded from, how many threads a group of it has, and how to turn the buffers of a call into the bindings the
 /// backend expects, including the block that carries their element counts. A kernel that reads two buffers and writes one
 /// takes the two argument overloads; a kernel that declares more takes <see cref="Run(ReadOnlySpan{GpuBuffer}, GpuBuffer?)"/>, which
@@ -25,7 +25,7 @@ namespace Gubbins.Graphic;
 /// microsecond of work: what a frame pays for a set of them is one submission and one wait.
 /// </para>
 /// </remarks>
-public sealed class LoadedKernel
+public sealed class Kernel
 {
     /// <summary>
     /// The number of element counts the block carries when the kernel declares fewer buffers than that.
@@ -68,7 +68,7 @@ public sealed class LoadedKernel
     /// <param name="name">The kernel name, which is the file name of its artifact.</param>
     /// <param name="program">The pipeline that was loaded for this device.</param>
     /// <param name="threadsPerGroup">The threads in a group the kernel was written for.</param>
-    internal LoadedKernel(Gpu gpu, string name, GpuKernel program, int threadsPerGroup, KernelShape shape = default)
+    internal Kernel(Gpu gpu, string name, GpuKernel program, int threadsPerGroup, KernelShape shape = default)
     {
         if (threadsPerGroup < 1)
         {
@@ -274,7 +274,7 @@ public sealed class LoadedKernel
     {
         if (m_Disposed)
         {
-            throw new ObjectDisposedException(nameof(LoadedKernel));
+            throw new ObjectDisposedException(nameof(Kernel));
         }
 
         if (source is null || target is null)
@@ -382,7 +382,7 @@ public sealed class LoadedKernel
     {
         if (m_Disposed)
         {
-            throw new ObjectDisposedException(nameof(LoadedKernel));
+            throw new ObjectDisposedException(nameof(Kernel));
         }
 
         if (source is null || target is null)
@@ -531,7 +531,7 @@ public sealed class LoadedKernel
     {
         if (m_Disposed)
         {
-            throw new ObjectDisposedException(nameof(LoadedKernel));
+            throw new ObjectDisposedException(nameof(Kernel));
         }
 
         if (blocks.Length == 0)
@@ -621,7 +621,7 @@ public sealed class LoadedKernel
     {
         if (m_Disposed)
         {
-            throw new ObjectDisposedException(nameof(LoadedKernel));
+            throw new ObjectDisposedException(nameof(Kernel));
         }
 
         if (blocks.Length == 0)

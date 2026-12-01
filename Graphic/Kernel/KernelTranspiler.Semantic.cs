@@ -28,7 +28,7 @@ public static partial class KernelTranspiler
     /// Translates one kernel the compiler resolved.
     /// </summary>
     /// <param name="compilation">The compilation the kernel was resolved in, which is what the helper calls are read from.</param>
-    /// <param name="kernel">The method marked <c>[Kernel]</c>.</param>
+    /// <param name="kernel">The method marked <c>[Pass]</c>.</param>
     /// <returns>The kernel, with the bindings the backends expect.</returns>
     /// <exception cref="KernelTranslationException">Thrown when the kernel, a helper or a structure is outside the subset.</exception>
     public static KernelProgram Transpile(Compilation compilation, IMethodSymbol kernel)
@@ -51,7 +51,7 @@ public static partial class KernelTranspiler
     /// <summary>
     /// Reads the group size of a kernel the compiler resolved.
     /// </summary>
-    /// <param name="kernel">The method marked <c>[Kernel]</c>.</param>
+    /// <param name="kernel">The method marked <c>[Pass]</c>.</param>
     /// <returns>The number of threads in a group, which is what a dispatch divides its element count by.</returns>
     /// <exception cref="KernelTranslationException">Thrown when the attribute does not declare a size a device can run.</exception>
     public static int ThreadsPerGroup(IMethodSymbol kernel)
@@ -155,7 +155,7 @@ public static partial class KernelTranspiler
         /// Resolves a kernel and everything it reaches.
         /// </summary>
         /// <param name="compilation">The compilation the kernel was resolved in.</param>
-        /// <param name="kernel">The method marked <c>[Kernel]</c>.</param>
+        /// <param name="kernel">The method marked <c>[Pass]</c>.</param>
         /// <returns>The resolved kernel.</returns>
         /// <exception cref="KernelTranslationException">Thrown when the kernel is outside the subset.</exception>
         internal static KernelSemantics Create(Compilation compilation, IMethodSymbol kernel)
@@ -169,7 +169,7 @@ public static partial class KernelTranspiler
 
             // A pass is one body the central processor always runs; its device projection is a bonus, so a method
             // marked with it is a kernel here too.
-            var pass = compilation.GetTypeByMetadataName("Gubbins.Span.KernelAttribute")
+            var pass = compilation.GetTypeByMetadataName("Gubbins.Span.PassAttribute")
                 ?? throw new KernelTranslationException("The kernel vocabulary was not found: the compilation does not reference Gubbins.Span.");
 
             if (kernel.MethodKind != MethodKind.Ordinary || !kernel.IsStatic)
@@ -184,7 +184,7 @@ public static partial class KernelTranspiler
 
             if (!HasAttribute(kernel, pass))
             {
-                throw new KernelTranslationException($"'{kernel.ToDisplayString()}' is not marked [Kernel], so there is no kernel to translate.");
+                throw new KernelTranslationException($"'{kernel.ToDisplayString()}' is not marked [Pass], so there is no kernel to translate.");
             }
 
             var threads = THREADS_PER_GROUP;
@@ -207,7 +207,7 @@ public static partial class KernelTranspiler
                     continue;
                 }
 
-                throw new KernelTranslationException($"The attribute '{attribute.AttributeClass?.Name}' means nothing to the device. A kernel declares at most [Kernel] and [{THREADS_ATTRIBUTE}(count)].");
+                throw new KernelTranslationException($"The attribute '{attribute.AttributeClass?.Name}' means nothing to the device. A pass declares at most [Pass] and [{THREADS_ATTRIBUTE}(count)].");
             }
 
             var reference = kernel.DeclaringSyntaxReferences.FirstOrDefault()

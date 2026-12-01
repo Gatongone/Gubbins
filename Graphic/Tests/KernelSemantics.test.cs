@@ -47,7 +47,7 @@ public sealed class KernelSemanticsTests
             [GpuCompatible]
             public static float Damping(float value) => value * Retention;
 
-            [Kernel]
+            [Pass]
             [GpuThreads(64)]
             public static void Integrate(int index, ReadOnlySpan<Position> source, Span<Position> target)
             {
@@ -105,11 +105,11 @@ public sealed class KernelSemanticsTests
     [Test]
     public void Kernel_RefusesOneThatWasNotMarked()
     {
-        var (compilation, kernel) = CompileSource(Source.Replace("[Kernel]", string.Empty));
+        var (compilation, kernel) = CompileSource(Source.Replace("[Pass]", string.Empty));
 
         var refusal = Assert.Throws<KernelTranslationException>(() => KernelTranspiler.Transpile(compilation, kernel));
 
-        Assert.That(refusal!.Message, Does.Contain("Kernel"), "the method has to say that it is one");
+        Assert.That(refusal!.Message, Does.Contain("Pass"), "the method has to say that it is one");
     }
 
     [Test]
@@ -122,7 +122,7 @@ public sealed class KernelSemanticsTests
 
             public static class Motion
             {
-                [Kernel]
+                [Pass]
                 public static void Integrate(int index, ReadOnlySpan<Position> source, Span<Position> target)
                 {
                     var position = source[index];
@@ -177,7 +177,7 @@ public sealed class KernelSemanticsTests
 
             public static class Grouped
             {
-                [Kernel]
+                [Pass]
                 public static void Touch(int index, ReadOnlySpan<uint> source, Span<uint> target)
                 {
                     var lane = index % 64;
@@ -210,7 +210,7 @@ public sealed class KernelSemanticsTests
 
             public static class Window
             {
-                [Kernel]
+                [Pass]
                 public static void Sum(int index, ReadOnlySpan<uint> source, Span<uint> target)
                 {
                     var inner = source.Slice(1);
@@ -251,7 +251,7 @@ public sealed class KernelSemanticsTests
                           .Select(path => (MetadataReference) MetadataReference.CreateFromFile(path))
                           .ToList();
 
-        references.Add(MetadataReference.CreateFromFile(typeof(KernelAttribute).Assembly.Location));
+        references.Add(MetadataReference.CreateFromFile(typeof(PassAttribute).Assembly.Location));
 
         var compilation = CSharpCompilation.Create(
             "Gubbins.Graphic.KernelSemantics.Tests",

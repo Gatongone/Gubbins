@@ -24,7 +24,7 @@ public static partial class ManyProbeKernels
     /// <param name="left">The left column.</param>
     /// <param name="right">The right column.</param>
     /// <param name="result">The column written.</param>
-    [Kernel]
+    [Pass]
     public static void Sum(int index, ReadOnlySpan<int> left, ReadOnlySpan<int> right, Span<int> result)
     {
         var l = left[index];
@@ -40,7 +40,7 @@ public static partial class ManyProbeKernels
     /// <param name="right">The right column.</param>
     /// <param name="result">The column written.</param>
     /// <param name="weight">The weight every element is scaled by.</param>
-    [Kernel]
+    [Pass]
     public static void Weighted(int index, ReadOnlySpan<int> left, ReadOnlySpan<int> right, Span<int> result, in Weight weight)
     {
         var l = left[index];

@@ -38,7 +38,7 @@ public static partial class KernelSystems
     /// <param name="velocity">The column read.</param>
     /// <param name="position">The column written.</param>
     /// <param name="delta">The scale applied to every element.</param>
-    [Kernel]
+    [Pass]
     public static void Integrate(int i, ReadOnlySpan<KernelVelocity> velocity, Span<KernelPosition> position, float delta)
     {
         position[i] = new KernelPosition { Value = position[i].Value + velocity[i].Value * delta };
@@ -49,7 +49,7 @@ public static partial class KernelSystems
     /// </summary>
     /// <param name="i">The element index.</param>
     /// <param name="velocity">The column read.</param>
-    [Kernel]
+    [Pass]
     public static void Observe(int i, ReadOnlySpan<KernelVelocity> velocity)
     {
         Observed += velocity[i].Value;
@@ -61,7 +61,7 @@ public static partial class KernelSystems
     /// <param name="i">The element index.</param>
     /// <param name="value">The column written in place.</param>
     /// <param name="factor">The scale applied to every element.</param>
-    [Kernel]
+    [Pass]
     public static void Drift(int i, Span<float> value, float factor)
     {
         value[i] *= factor;

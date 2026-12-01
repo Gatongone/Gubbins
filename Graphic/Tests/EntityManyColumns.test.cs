@@ -1,3 +1,4 @@
+using Gubbins.Span;
 using Gubbins.Entities;
 
 namespace Gubbins.Graphic.Tests;
@@ -28,7 +29,7 @@ public static partial class EntityManyKernels
     /// <param name="velocity">The first column read.</param>
     /// <param name="acceleration">The second column read.</param>
     /// <param name="position">The column written.</param>
-    [global::Gubbins.Span.Kernel]
+    [Pass]
     public static void Advance(int index, ReadOnlySpan<ProbeVelocity> velocity, ReadOnlySpan<ProbeAcceleration> acceleration, Span<ProbePosition> position)
     {
         var v = velocity[index];
@@ -79,7 +80,7 @@ public static partial class EntityManyKernels
     /// <param name="acceleration">The second column read.</param>
     /// <param name="gravity">The third column read.</param>
     /// <param name="position">The column written.</param>
-    [global::Gubbins.Span.Kernel]
+    [Pass]
     public static void AdvanceAll(int index, ReadOnlySpan<ProbeVelocity> velocity, ReadOnlySpan<ProbeAcceleration> acceleration, ReadOnlySpan<ProbeGravity> gravity, Span<ProbePosition> position)
     {
         var v = velocity[index];
@@ -96,7 +97,7 @@ public static partial class EntityManyKernels
     /// <param name="velocity">The column read.</param>
     /// <param name="position">The column written.</param>
     /// <param name="gain">The gain every element is scaled by.</param>
-    [global::Gubbins.Span.Kernel]
+    [Pass]
     public static void Gain(int index, ReadOnlySpan<ProbeVelocity> velocity, Span<ProbePosition> position, in ProbeGain gain)
     {
         var v = velocity[index];
