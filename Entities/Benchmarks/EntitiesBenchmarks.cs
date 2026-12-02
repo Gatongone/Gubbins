@@ -70,8 +70,7 @@ public class EntitiesForeachBenchmarks
     public void ForeachSegmentsSpanWithScalar()
     {
         var chunks = m_Repository.Command(s_Filter);
-        var num = chunks.Segments<int>();
-        var segments = num;
+        var segments = chunks.Segments<int>();
         for (var i = 0; i < segments.Count; i++)
         {
             var span = segments[i];

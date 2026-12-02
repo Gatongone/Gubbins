@@ -196,7 +196,7 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T> m_Segments;
+            private ReadOnlySegmentEnumerator<T> m_Segments;
             private ReadOnlySpan<T> m_Span;
             private int m_Index;
 
@@ -240,7 +240,7 @@ readonly partial struct ReadOnlyChunkLayout
     {
         var types = string.Join(", ", Enumerable.Range(1, i).Select(index => $"T{index}"));
         var constraints = string.Join(" ", Enumerable.Range(1, i).Select(index => $"where T{index} : unmanaged"));
-        var fields = string.Join("\n", Enumerable.Range(1, i).Select(index => $"            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T{index}> m_Segments{index};"));
+        var fields = string.Join("\n", Enumerable.Range(1, i).Select(index => $"            private ReadOnlySegmentEnumerator<T{index}> m_Segments{index};"));
         var spans = string.Join("\n", Enumerable.Range(1, i).Select(index => $"            private ReadOnlySpan<T{index}> m_Span{index};"));
         var starts = string.Join("\n", Enumerable.Range(1, i).Select(index => $"                m_Segments{index} = chunks.Segments<T{index}>().GetEnumerator();"));
         var clears = string.Join("\n", Enumerable.Range(1, i).Select(index => $"                m_Span{index} = default;"));

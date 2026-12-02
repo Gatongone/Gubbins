@@ -1,4 +1,4 @@
-using System.Runtime.CompilerServices;
+﻿using System.Runtime.CompilerServices;
 using Gubbins.Enhance;
 
 namespace Gubbins.Entities;
@@ -74,6 +74,7 @@ readonly partial struct ChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one sequence over every segment.
     /// </summary>
@@ -141,6 +142,7 @@ readonly partial struct ChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
@@ -154,6 +156,7 @@ readonly partial struct ChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one sequence over every segment.
     /// </summary>
@@ -227,10 +230,12 @@ readonly partial struct ChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments3.MoveNext())
                 {
                     return false;
@@ -245,6 +250,7 @@ readonly partial struct ChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one sequence over every segment.
     /// </summary>
@@ -324,14 +330,17 @@ readonly partial struct ChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments3.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments4.MoveNext())
                 {
                     return false;
@@ -347,6 +356,7 @@ readonly partial struct ChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one sequence over every segment.
     /// </summary>
@@ -432,18 +442,22 @@ readonly partial struct ChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments3.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments4.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments5.MoveNext())
                 {
                     return false;
@@ -460,6 +474,7 @@ readonly partial struct ChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one sequence over every segment.
     /// </summary>
@@ -551,22 +566,27 @@ readonly partial struct ChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments3.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments4.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments5.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments6.MoveNext())
                 {
                     return false;
@@ -584,6 +604,7 @@ readonly partial struct ChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one sequence over every segment.
     /// </summary>
@@ -681,26 +702,32 @@ readonly partial struct ChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments3.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments4.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments5.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments6.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments7.MoveNext())
                 {
                     return false;
@@ -719,6 +746,7 @@ readonly partial struct ChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one sequence over every segment.
     /// </summary>
@@ -822,30 +850,37 @@ readonly partial struct ChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments3.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments4.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments5.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments6.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments7.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments8.MoveNext())
                 {
                     return false;
@@ -865,6 +900,7 @@ readonly partial struct ChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one sequence over every segment.
     /// </summary>
@@ -974,34 +1010,42 @@ readonly partial struct ChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments3.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments4.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments5.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments6.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments7.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments8.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments9.MoveNext())
                 {
                     return false;
@@ -1022,6 +1066,7 @@ readonly partial struct ChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one sequence over every segment.
     /// </summary>
@@ -1137,38 +1182,47 @@ readonly partial struct ChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments3.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments4.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments5.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments6.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments7.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments8.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments9.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments10.MoveNext())
                 {
                     return false;
@@ -1190,6 +1244,7 @@ readonly partial struct ChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one sequence over every segment.
     /// </summary>
@@ -1311,42 +1366,52 @@ readonly partial struct ChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments3.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments4.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments5.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments6.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments7.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments8.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments9.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments10.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments11.MoveNext())
                 {
                     return false;
@@ -1369,6 +1434,7 @@ readonly partial struct ChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one sequence over every segment.
     /// </summary>
@@ -1496,46 +1562,57 @@ readonly partial struct ChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments3.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments4.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments5.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments6.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments7.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments8.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments9.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments10.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments11.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments12.MoveNext())
                 {
                     return false;
@@ -1559,6 +1636,7 @@ readonly partial struct ChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one sequence over every segment.
     /// </summary>
@@ -1692,50 +1770,62 @@ readonly partial struct ChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments3.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments4.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments5.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments6.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments7.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments8.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments9.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments10.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments11.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments12.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments13.MoveNext())
                 {
                     return false;
@@ -1760,6 +1850,7 @@ readonly partial struct ChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one sequence over every segment.
     /// </summary>
@@ -1899,54 +1990,67 @@ readonly partial struct ChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments3.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments4.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments5.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments6.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments7.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments8.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments9.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments10.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments11.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments12.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments13.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments14.MoveNext())
                 {
                     return false;
@@ -1972,6 +2076,7 @@ readonly partial struct ChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one sequence over every segment.
     /// </summary>
@@ -1992,7 +2097,8 @@ readonly partial struct ChunkLayout
     /// <typeparam name="T15">A component type.</typeparam>
     /// <returns>The sequence.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public ChunkElements<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> Elements<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>() where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged => new(this);
+    public ChunkElements<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> Elements<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>() where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged =>
+        new(this);
 
     /// <summary>
     /// The components of several types as one sequence over every segment, walked by holding the segments the cursor is
@@ -2117,58 +2223,72 @@ readonly partial struct ChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments3.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments4.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments5.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments6.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments7.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments8.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments9.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments10.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments11.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments12.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments13.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments14.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments15.MoveNext())
                 {
                     return false;
@@ -2195,6 +2315,7 @@ readonly partial struct ChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one sequence over every segment.
     /// </summary>
@@ -2216,7 +2337,8 @@ readonly partial struct ChunkLayout
     /// <typeparam name="T16">A component type.</typeparam>
     /// <returns>The sequence.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public ChunkElements<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> Elements<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>() where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged where T16 : unmanaged => new(this);
+    public ChunkElements<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> Elements<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>()
+        where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged where T16 : unmanaged => new(this);
 
     /// <summary>
     /// The components of several types as one sequence over every segment, walked by holding the segments the cursor is
@@ -2346,62 +2468,77 @@ readonly partial struct ChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments3.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments4.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments5.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments6.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments7.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments8.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments9.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments10.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments11.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments12.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments13.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments14.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments15.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments16.MoveNext())
                 {
                     return false;
@@ -2463,7 +2600,7 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T> m_Segments;
+            private ReadOnlySegmentEnumerator<T> m_Segments;
             private ReadOnlySpan<T> m_Span;
             private int m_Index;
 
@@ -2502,6 +2639,7 @@ readonly partial struct ReadOnlyChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one read-only sequence over every segment.
     /// </summary>
@@ -2534,8 +2672,8 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlySegmentEnumerator<T2> m_Segments2;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private int m_Index;
@@ -2569,6 +2707,7 @@ readonly partial struct ReadOnlyChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
@@ -2582,6 +2721,7 @@ readonly partial struct ReadOnlyChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one read-only sequence over every segment.
     /// </summary>
@@ -2616,9 +2756,9 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T3> m_Segments3;
+            private ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlySegmentEnumerator<T3> m_Segments3;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private ReadOnlySpan<T3> m_Span3;
@@ -2655,10 +2795,12 @@ readonly partial struct ReadOnlyChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments3.MoveNext())
                 {
                     return false;
@@ -2673,6 +2815,7 @@ readonly partial struct ReadOnlyChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one read-only sequence over every segment.
     /// </summary>
@@ -2709,10 +2852,10 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T3> m_Segments3;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T4> m_Segments4;
+            private ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlySegmentEnumerator<T3> m_Segments3;
+            private ReadOnlySegmentEnumerator<T4> m_Segments4;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private ReadOnlySpan<T3> m_Span3;
@@ -2752,14 +2895,17 @@ readonly partial struct ReadOnlyChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments3.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments4.MoveNext())
                 {
                     return false;
@@ -2775,6 +2921,7 @@ readonly partial struct ReadOnlyChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one read-only sequence over every segment.
     /// </summary>
@@ -2813,11 +2960,11 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T3> m_Segments3;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T4> m_Segments4;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T5> m_Segments5;
+            private ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlySegmentEnumerator<T3> m_Segments3;
+            private ReadOnlySegmentEnumerator<T4> m_Segments4;
+            private ReadOnlySegmentEnumerator<T5> m_Segments5;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private ReadOnlySpan<T3> m_Span3;
@@ -2860,18 +3007,22 @@ readonly partial struct ReadOnlyChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments3.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments4.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments5.MoveNext())
                 {
                     return false;
@@ -2888,6 +3039,7 @@ readonly partial struct ReadOnlyChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one read-only sequence over every segment.
     /// </summary>
@@ -2928,12 +3080,12 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T3> m_Segments3;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T4> m_Segments4;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T5> m_Segments5;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T6> m_Segments6;
+            private ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlySegmentEnumerator<T3> m_Segments3;
+            private ReadOnlySegmentEnumerator<T4> m_Segments4;
+            private ReadOnlySegmentEnumerator<T5> m_Segments5;
+            private ReadOnlySegmentEnumerator<T6> m_Segments6;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private ReadOnlySpan<T3> m_Span3;
@@ -2979,22 +3131,27 @@ readonly partial struct ReadOnlyChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments3.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments4.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments5.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments6.MoveNext())
                 {
                     return false;
@@ -3012,6 +3169,7 @@ readonly partial struct ReadOnlyChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one read-only sequence over every segment.
     /// </summary>
@@ -3054,13 +3212,13 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T3> m_Segments3;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T4> m_Segments4;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T5> m_Segments5;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T6> m_Segments6;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T7> m_Segments7;
+            private ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlySegmentEnumerator<T3> m_Segments3;
+            private ReadOnlySegmentEnumerator<T4> m_Segments4;
+            private ReadOnlySegmentEnumerator<T5> m_Segments5;
+            private ReadOnlySegmentEnumerator<T6> m_Segments6;
+            private ReadOnlySegmentEnumerator<T7> m_Segments7;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private ReadOnlySpan<T3> m_Span3;
@@ -3109,26 +3267,32 @@ readonly partial struct ReadOnlyChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments3.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments4.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments5.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments6.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments7.MoveNext())
                 {
                     return false;
@@ -3147,6 +3311,7 @@ readonly partial struct ReadOnlyChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one read-only sequence over every segment.
     /// </summary>
@@ -3191,14 +3356,14 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T3> m_Segments3;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T4> m_Segments4;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T5> m_Segments5;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T6> m_Segments6;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T7> m_Segments7;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T8> m_Segments8;
+            private ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlySegmentEnumerator<T3> m_Segments3;
+            private ReadOnlySegmentEnumerator<T4> m_Segments4;
+            private ReadOnlySegmentEnumerator<T5> m_Segments5;
+            private ReadOnlySegmentEnumerator<T6> m_Segments6;
+            private ReadOnlySegmentEnumerator<T7> m_Segments7;
+            private ReadOnlySegmentEnumerator<T8> m_Segments8;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private ReadOnlySpan<T3> m_Span3;
@@ -3250,30 +3415,37 @@ readonly partial struct ReadOnlyChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments3.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments4.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments5.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments6.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments7.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments8.MoveNext())
                 {
                     return false;
@@ -3293,6 +3465,7 @@ readonly partial struct ReadOnlyChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one read-only sequence over every segment.
     /// </summary>
@@ -3339,15 +3512,15 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T3> m_Segments3;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T4> m_Segments4;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T5> m_Segments5;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T6> m_Segments6;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T7> m_Segments7;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T8> m_Segments8;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T9> m_Segments9;
+            private ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlySegmentEnumerator<T3> m_Segments3;
+            private ReadOnlySegmentEnumerator<T4> m_Segments4;
+            private ReadOnlySegmentEnumerator<T5> m_Segments5;
+            private ReadOnlySegmentEnumerator<T6> m_Segments6;
+            private ReadOnlySegmentEnumerator<T7> m_Segments7;
+            private ReadOnlySegmentEnumerator<T8> m_Segments8;
+            private ReadOnlySegmentEnumerator<T9> m_Segments9;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private ReadOnlySpan<T3> m_Span3;
@@ -3402,34 +3575,42 @@ readonly partial struct ReadOnlyChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments3.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments4.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments5.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments6.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments7.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments8.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments9.MoveNext())
                 {
                     return false;
@@ -3450,6 +3631,7 @@ readonly partial struct ReadOnlyChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one read-only sequence over every segment.
     /// </summary>
@@ -3498,16 +3680,16 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T3> m_Segments3;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T4> m_Segments4;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T5> m_Segments5;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T6> m_Segments6;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T7> m_Segments7;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T8> m_Segments8;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T9> m_Segments9;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T10> m_Segments10;
+            private ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlySegmentEnumerator<T3> m_Segments3;
+            private ReadOnlySegmentEnumerator<T4> m_Segments4;
+            private ReadOnlySegmentEnumerator<T5> m_Segments5;
+            private ReadOnlySegmentEnumerator<T6> m_Segments6;
+            private ReadOnlySegmentEnumerator<T7> m_Segments7;
+            private ReadOnlySegmentEnumerator<T8> m_Segments8;
+            private ReadOnlySegmentEnumerator<T9> m_Segments9;
+            private ReadOnlySegmentEnumerator<T10> m_Segments10;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private ReadOnlySpan<T3> m_Span3;
@@ -3565,38 +3747,47 @@ readonly partial struct ReadOnlyChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments3.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments4.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments5.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments6.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments7.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments8.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments9.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments10.MoveNext())
                 {
                     return false;
@@ -3618,6 +3809,7 @@ readonly partial struct ReadOnlyChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one read-only sequence over every segment.
     /// </summary>
@@ -3668,17 +3860,17 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T3> m_Segments3;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T4> m_Segments4;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T5> m_Segments5;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T6> m_Segments6;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T7> m_Segments7;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T8> m_Segments8;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T9> m_Segments9;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T10> m_Segments10;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T11> m_Segments11;
+            private ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlySegmentEnumerator<T3> m_Segments3;
+            private ReadOnlySegmentEnumerator<T4> m_Segments4;
+            private ReadOnlySegmentEnumerator<T5> m_Segments5;
+            private ReadOnlySegmentEnumerator<T6> m_Segments6;
+            private ReadOnlySegmentEnumerator<T7> m_Segments7;
+            private ReadOnlySegmentEnumerator<T8> m_Segments8;
+            private ReadOnlySegmentEnumerator<T9> m_Segments9;
+            private ReadOnlySegmentEnumerator<T10> m_Segments10;
+            private ReadOnlySegmentEnumerator<T11> m_Segments11;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private ReadOnlySpan<T3> m_Span3;
@@ -3739,42 +3931,52 @@ readonly partial struct ReadOnlyChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments3.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments4.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments5.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments6.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments7.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments8.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments9.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments10.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments11.MoveNext())
                 {
                     return false;
@@ -3797,6 +3999,7 @@ readonly partial struct ReadOnlyChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one read-only sequence over every segment.
     /// </summary>
@@ -3849,18 +4052,18 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T3> m_Segments3;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T4> m_Segments4;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T5> m_Segments5;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T6> m_Segments6;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T7> m_Segments7;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T8> m_Segments8;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T9> m_Segments9;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T10> m_Segments10;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T11> m_Segments11;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T12> m_Segments12;
+            private ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlySegmentEnumerator<T3> m_Segments3;
+            private ReadOnlySegmentEnumerator<T4> m_Segments4;
+            private ReadOnlySegmentEnumerator<T5> m_Segments5;
+            private ReadOnlySegmentEnumerator<T6> m_Segments6;
+            private ReadOnlySegmentEnumerator<T7> m_Segments7;
+            private ReadOnlySegmentEnumerator<T8> m_Segments8;
+            private ReadOnlySegmentEnumerator<T9> m_Segments9;
+            private ReadOnlySegmentEnumerator<T10> m_Segments10;
+            private ReadOnlySegmentEnumerator<T11> m_Segments11;
+            private ReadOnlySegmentEnumerator<T12> m_Segments12;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private ReadOnlySpan<T3> m_Span3;
@@ -3924,46 +4127,57 @@ readonly partial struct ReadOnlyChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments3.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments4.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments5.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments6.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments7.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments8.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments9.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments10.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments11.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments12.MoveNext())
                 {
                     return false;
@@ -3987,6 +4201,7 @@ readonly partial struct ReadOnlyChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one read-only sequence over every segment.
     /// </summary>
@@ -4041,19 +4256,19 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T3> m_Segments3;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T4> m_Segments4;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T5> m_Segments5;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T6> m_Segments6;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T7> m_Segments7;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T8> m_Segments8;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T9> m_Segments9;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T10> m_Segments10;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T11> m_Segments11;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T12> m_Segments12;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T13> m_Segments13;
+            private ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlySegmentEnumerator<T3> m_Segments3;
+            private ReadOnlySegmentEnumerator<T4> m_Segments4;
+            private ReadOnlySegmentEnumerator<T5> m_Segments5;
+            private ReadOnlySegmentEnumerator<T6> m_Segments6;
+            private ReadOnlySegmentEnumerator<T7> m_Segments7;
+            private ReadOnlySegmentEnumerator<T8> m_Segments8;
+            private ReadOnlySegmentEnumerator<T9> m_Segments9;
+            private ReadOnlySegmentEnumerator<T10> m_Segments10;
+            private ReadOnlySegmentEnumerator<T11> m_Segments11;
+            private ReadOnlySegmentEnumerator<T12> m_Segments12;
+            private ReadOnlySegmentEnumerator<T13> m_Segments13;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private ReadOnlySpan<T3> m_Span3;
@@ -4120,50 +4335,62 @@ readonly partial struct ReadOnlyChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments3.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments4.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments5.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments6.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments7.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments8.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments9.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments10.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments11.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments12.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments13.MoveNext())
                 {
                     return false;
@@ -4188,6 +4415,7 @@ readonly partial struct ReadOnlyChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one read-only sequence over every segment.
     /// </summary>
@@ -4244,20 +4472,20 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T3> m_Segments3;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T4> m_Segments4;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T5> m_Segments5;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T6> m_Segments6;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T7> m_Segments7;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T8> m_Segments8;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T9> m_Segments9;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T10> m_Segments10;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T11> m_Segments11;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T12> m_Segments12;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T13> m_Segments13;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T14> m_Segments14;
+            private ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlySegmentEnumerator<T3> m_Segments3;
+            private ReadOnlySegmentEnumerator<T4> m_Segments4;
+            private ReadOnlySegmentEnumerator<T5> m_Segments5;
+            private ReadOnlySegmentEnumerator<T6> m_Segments6;
+            private ReadOnlySegmentEnumerator<T7> m_Segments7;
+            private ReadOnlySegmentEnumerator<T8> m_Segments8;
+            private ReadOnlySegmentEnumerator<T9> m_Segments9;
+            private ReadOnlySegmentEnumerator<T10> m_Segments10;
+            private ReadOnlySegmentEnumerator<T11> m_Segments11;
+            private ReadOnlySegmentEnumerator<T12> m_Segments12;
+            private ReadOnlySegmentEnumerator<T13> m_Segments13;
+            private ReadOnlySegmentEnumerator<T14> m_Segments14;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private ReadOnlySpan<T3> m_Span3;
@@ -4327,54 +4555,67 @@ readonly partial struct ReadOnlyChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments3.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments4.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments5.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments6.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments7.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments8.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments9.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments10.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments11.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments12.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments13.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments14.MoveNext())
                 {
                     return false;
@@ -4400,6 +4641,7 @@ readonly partial struct ReadOnlyChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one read-only sequence over every segment.
     /// </summary>
@@ -4420,7 +4662,8 @@ readonly partial struct ReadOnlyChunkLayout
     /// <typeparam name="T15">A component type.</typeparam>
     /// <returns>The sequence.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public ChunkElements<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> Elements<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>() where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged => new(this);
+    public ChunkElements<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> Elements<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>() where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged =>
+        new(this);
 
     /// <summary>
     /// The components of several types as one read-only sequence over every segment, walked by holding the segments the
@@ -4458,21 +4701,21 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T3> m_Segments3;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T4> m_Segments4;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T5> m_Segments5;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T6> m_Segments6;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T7> m_Segments7;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T8> m_Segments8;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T9> m_Segments9;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T10> m_Segments10;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T11> m_Segments11;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T12> m_Segments12;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T13> m_Segments13;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T14> m_Segments14;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T15> m_Segments15;
+            private ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlySegmentEnumerator<T3> m_Segments3;
+            private ReadOnlySegmentEnumerator<T4> m_Segments4;
+            private ReadOnlySegmentEnumerator<T5> m_Segments5;
+            private ReadOnlySegmentEnumerator<T6> m_Segments6;
+            private ReadOnlySegmentEnumerator<T7> m_Segments7;
+            private ReadOnlySegmentEnumerator<T8> m_Segments8;
+            private ReadOnlySegmentEnumerator<T9> m_Segments9;
+            private ReadOnlySegmentEnumerator<T10> m_Segments10;
+            private ReadOnlySegmentEnumerator<T11> m_Segments11;
+            private ReadOnlySegmentEnumerator<T12> m_Segments12;
+            private ReadOnlySegmentEnumerator<T13> m_Segments13;
+            private ReadOnlySegmentEnumerator<T14> m_Segments14;
+            private ReadOnlySegmentEnumerator<T15> m_Segments15;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private ReadOnlySpan<T3> m_Span3;
@@ -4545,58 +4788,72 @@ readonly partial struct ReadOnlyChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments3.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments4.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments5.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments6.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments7.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments8.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments9.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments10.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments11.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments12.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments13.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments14.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments15.MoveNext())
                 {
                     return false;
@@ -4623,6 +4880,7 @@ readonly partial struct ReadOnlyChunkLayout
             }
         }
     }
+
     /// <summary>
     /// Gets the components of several types as one read-only sequence over every segment.
     /// </summary>
@@ -4644,7 +4902,8 @@ readonly partial struct ReadOnlyChunkLayout
     /// <typeparam name="T16">A component type.</typeparam>
     /// <returns>The sequence.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public ChunkElements<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> Elements<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>() where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged where T16 : unmanaged => new(this);
+    public ChunkElements<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> Elements<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>()
+        where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged where T16 : unmanaged => new(this);
 
     /// <summary>
     /// The components of several types as one read-only sequence over every segment, walked by holding the segments the
@@ -4683,22 +4942,22 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T3> m_Segments3;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T4> m_Segments4;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T5> m_Segments5;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T6> m_Segments6;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T7> m_Segments7;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T8> m_Segments8;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T9> m_Segments9;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T10> m_Segments10;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T11> m_Segments11;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T12> m_Segments12;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T13> m_Segments13;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T14> m_Segments14;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T15> m_Segments15;
-            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T16> m_Segments16;
+            private ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlySegmentEnumerator<T3> m_Segments3;
+            private ReadOnlySegmentEnumerator<T4> m_Segments4;
+            private ReadOnlySegmentEnumerator<T5> m_Segments5;
+            private ReadOnlySegmentEnumerator<T6> m_Segments6;
+            private ReadOnlySegmentEnumerator<T7> m_Segments7;
+            private ReadOnlySegmentEnumerator<T8> m_Segments8;
+            private ReadOnlySegmentEnumerator<T9> m_Segments9;
+            private ReadOnlySegmentEnumerator<T10> m_Segments10;
+            private ReadOnlySegmentEnumerator<T11> m_Segments11;
+            private ReadOnlySegmentEnumerator<T12> m_Segments12;
+            private ReadOnlySegmentEnumerator<T13> m_Segments13;
+            private ReadOnlySegmentEnumerator<T14> m_Segments14;
+            private ReadOnlySegmentEnumerator<T15> m_Segments15;
+            private ReadOnlySegmentEnumerator<T16> m_Segments16;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private ReadOnlySpan<T3> m_Span3;
@@ -4774,62 +5033,77 @@ readonly partial struct ReadOnlyChunkLayout
                 {
                     return false;
                 }
+
                 if (!m_Segments2.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments3.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments4.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments5.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments6.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments7.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments8.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments9.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments10.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments11.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments12.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments13.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments14.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments15.MoveNext())
                 {
                     return false;
                 }
+
                 if (!m_Segments16.MoveNext())
                 {
                     return false;

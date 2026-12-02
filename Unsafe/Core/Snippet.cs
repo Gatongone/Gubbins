@@ -15,7 +15,7 @@ public readonly unsafe struct Snippet<T>
     /// <summary>
     /// The size in bytes of a single element of type <typeparamref name="T"/>.
     /// </summary>
-    private static readonly int elementSize = (int)Native.GetStackSize<T>();
+    private static readonly int s_ElementSize = (int) Reflection.Type<T>.Info.Size;
 
     /// <summary>
     /// The address of the first element.
@@ -59,7 +59,7 @@ public readonly unsafe struct Snippet<T>
     public ref T this[int index]
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        get => ref Native.AsRef<T>((byte*)m_Pointer + (nint)index * elementSize);
+        get => ref Native.AsRef<T>((byte*)m_Pointer + (nint)index * s_ElementSize);
     }
 
     /// <summary>
@@ -70,7 +70,7 @@ public readonly unsafe struct Snippet<T>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Snippet<TTo> Cast<TTo>()
     {
-        var byteLength = m_Length * elementSize;
-        return new Snippet<TTo>(m_Pointer, byteLength / Snippet<TTo>.elementSize);
+        var byteLength = m_Length * s_ElementSize;
+        return new Snippet<TTo>(m_Pointer, byteLength / Snippet<TTo>.s_ElementSize);
     }
 }
