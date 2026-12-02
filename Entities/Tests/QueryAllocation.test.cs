@@ -57,7 +57,7 @@ public class QueryAllocationTests
         Walk(repository);
         Walk(repository);
 
-        var chunks = repository.Command(FILTER).Count;
+        var chunks = repository.Command(FILTER).SegmentCount;
 
         // Fill without asking the query anything, so the next command is the one that sees the new chunk.
         for (var index = 0; index < 256; index++)
@@ -107,6 +107,6 @@ public class QueryAllocationTests
             count += element.Value;
         }
 
-        _ = count + chunks.Count + segments.ElementCount;
+        _ = count + chunks.SegmentCount + segments.ElementCount;
     }
 }

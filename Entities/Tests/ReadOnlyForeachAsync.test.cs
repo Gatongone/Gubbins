@@ -69,7 +69,7 @@ public sealed class ReadOnlyForeachAsyncTests
         }
 
         Assert.That(
-            repository.Query(filter, before).Count,
+            repository.Query(filter, before).SegmentCount,
             Is.EqualTo(0),
             "A read-only view must not make a chunk hot.");
         {
@@ -77,7 +77,7 @@ public sealed class ReadOnlyForeachAsyncTests
             await chunks.ForEachAsync(static (in Entity _, ref int value) => value += 1);
         }
 
-        Assert.That(repository.Query(filter, before).Count, Is.GreaterThan(0), "Write iteration must make its chunks hot.");
+        Assert.That(repository.Query(filter, before).SegmentCount, Is.GreaterThan(0), "Write iteration must make its chunks hot.");
     }
 
     [Test]
@@ -149,7 +149,7 @@ public sealed class ReadOnlyForeachAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(sum, Is.EqualTo(3 * ENTITY_COUNT));
-            Assert.That(repository.Query(filter, repository.Version).Count, Is.EqualTo(0));
+            Assert.That(repository.Query(filter, repository.Version).SegmentCount, Is.EqualTo(0));
         });
     }
 }

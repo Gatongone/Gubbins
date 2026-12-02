@@ -34,7 +34,12 @@ public partial struct ReadOnlyChunkLayout
     /// <remarks>
     /// ChunkLayout skipped by the view's filters are not counted.
     /// </remarks>
-    public readonly int Count => m_Chunks.Count;
+    public readonly int SegmentCount => m_Chunks.SegmentCount;
+
+    /// <summary>
+    /// Gets the number of elements across every segment, which costs one walk over the chunks.
+    /// </summary>
+    public readonly int ElementCount => m_Chunks.ElementCount;
 
     /// <summary>
     /// Returns a view that only iterates chunks written after <paramref name="version"/>.

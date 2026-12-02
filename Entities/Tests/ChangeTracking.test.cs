@@ -32,7 +32,7 @@ public class ChangeTrackingTests
 
         var chunks = repository.Query(new ComponentFilter().Include<CompA>());
 
-        Assert.That(chunks.Count, Is.EqualTo(1));
+        Assert.That(chunks.SegmentCount, Is.EqualTo(1));
     }
 
     [Test]
@@ -50,8 +50,8 @@ public class ChangeTrackingTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(written.Count, Is.EqualTo(1));
-            Assert.That(untouched.Count, Is.EqualTo(0));
+            Assert.That(written.SegmentCount, Is.EqualTo(1));
+            Assert.That(untouched.SegmentCount, Is.EqualTo(0));
         });
     }
 
@@ -65,7 +65,7 @@ public class ChangeTrackingTests
 
         var chunks = repository.Query(new ComponentFilter().Include<CompA>(), before);
 
-        Assert.That(chunks.Count, Is.EqualTo(1));
+        Assert.That(chunks.SegmentCount, Is.EqualTo(1));
     }
 
     [Test]
@@ -83,7 +83,7 @@ public class ChangeTrackingTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(chunks.Count, Is.EqualTo(1));
+            Assert.That(chunks.SegmentCount, Is.EqualTo(1));
             Assert.That(entities.Elements.Count, Is.EqualTo(1));
         });
     }
@@ -103,14 +103,14 @@ public class ChangeTrackingTests
             Assert.That(components.Elements.Count, Is.EqualTo(1));
         }
 
-        Assert.That(repository.Query(filter, before).Count, Is.EqualTo(0), "A read-only query must not make a chunk hot.");
+        Assert.That(repository.Query(filter, before).SegmentCount, Is.EqualTo(0), "A read-only query must not make a chunk hot.");
         {
             var writable = repository.Command(filter);
             var components = writable.Segments<CompA>();
             Assert.That(components.Elements.Count, Is.EqualTo(1));
         }
 
-        Assert.That(repository.Query(filter, before).Count, Is.EqualTo(1), "A write query must make its chunks hot.");
+        Assert.That(repository.Query(filter, before).SegmentCount, Is.EqualTo(1), "A write query must make its chunks hot.");
     }
 
     [Test]
@@ -136,8 +136,8 @@ public class ChangeTrackingTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(all.Count, Is.EqualTo(2));
-            Assert.That(hot.Count, Is.EqualTo(1));
+            Assert.That(all.SegmentCount, Is.EqualTo(2));
+            Assert.That(hot.SegmentCount, Is.EqualTo(1));
             Assert.That(values.Elements.Count, Is.EqualTo(10));
             Assert.That(values.Elements.At(5).Value, Is.EqualTo(150));
         });
@@ -158,13 +158,13 @@ public class ChangeTrackingTests
         var first = repository.Query(filter, since);
         since = current;
 
-        Assert.That(first.Count, Is.EqualTo(2), "The first pass sees both chunks that already exist.");
+        Assert.That(first.SegmentCount, Is.EqualTo(2), "The first pass sees both chunks that already exist.");
 
         current = repository.Version;
         var second = repository.Query(filter, since);
         since = current;
 
-        Assert.That(second.Count, Is.EqualTo(0), "Nothing was written since, so nothing is yielded.");
+        Assert.That(second.SegmentCount, Is.EqualTo(0), "Nothing was written since, so nothing is yielded.");
 
         // No mark is needed before the write: the write itself moves the clock past the captured position.
         repository.Update(entities[15], new CompA(150));
@@ -174,7 +174,7 @@ public class ChangeTrackingTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(third.Count, Is.EqualTo(1), "Only the chunk the update touched is yielded.");
+            Assert.That(third.SegmentCount, Is.EqualTo(1), "Only the chunk the update touched is yielded.");
             Assert.That(values.ElementCount, Is.EqualTo(10));
         });
     }
@@ -198,7 +198,7 @@ public class ChangeTrackingTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(chunks.Count, Is.EqualTo(1), "Only the chunk the write touched is yielded.");
+            Assert.That(chunks.SegmentCount, Is.EqualTo(1), "Only the chunk the write touched is yielded.");
             Assert.That(bodies.ElementCount, Is.GreaterThan(0), "the written chunk is matched by the change query");
         });
     }
@@ -213,11 +213,11 @@ public class ChangeTrackingTests
         var filter = new ComponentFilter().Include<CompA>();
         var since = repository.Version;
 
-        Assert.That(repository.Query(filter, since).Count, Is.EqualTo(0), "Everything was written before the position.");
+        Assert.That(repository.Query(filter, since).SegmentCount, Is.EqualTo(0), "Everything was written before the position.");
 
         since = 0;
 
-        Assert.That(repository.Query(filter, since).Count, Is.EqualTo(2), "From the beginning, every matching chunk is yielded again.");
+        Assert.That(repository.Query(filter, since).SegmentCount, Is.EqualTo(2), "From the beginning, every matching chunk is yielded again.");
     }
 
     /// <summary>
@@ -240,7 +240,7 @@ public class ChangeTrackingTests
             }
         }
 
-        Assert.That(repository.Query(filter, since).Count, Is.EqualTo(2), "Both chunks were stamped after the captured position.");
+        Assert.That(repository.Query(filter, since).SegmentCount, Is.EqualTo(2), "Both chunks were stamped after the captured position.");
     }
 
     [Test]
@@ -258,7 +258,7 @@ public class ChangeTrackingTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(chunks.Count, Is.EqualTo(1), "Only the chunk the move touched is yielded.");
+            Assert.That(chunks.SegmentCount, Is.EqualTo(1), "Only the chunk the move touched is yielded.");
             Assert.That(values.ElementCount, Is.EqualTo(9), "The disabled entity left that chunk for the disabled archetype.");
         });
     }
@@ -275,7 +275,7 @@ public class ChangeTrackingTests
         {
 
             var nothingYet = repository.Query(filter, mark);
-            Assert.That(nothingYet.Count, Is.EqualTo(0), "Nothing has been written after the mark.");
+            Assert.That(nothingYet.SegmentCount, Is.EqualTo(0), "Nothing has been written after the mark.");
         }
 
         // Writes move the clock themselves, so they land after the mark without any further call.
@@ -284,7 +284,7 @@ public class ChangeTrackingTests
         Assert.Multiple(() =>
         {
             Assert.That(repository.Version, Is.GreaterThan(mark));
-            Assert.That(repository.Query(filter, mark).Count, Is.EqualTo(1));
+            Assert.That(repository.Query(filter, mark).SegmentCount, Is.EqualTo(1));
         });
     }
 }

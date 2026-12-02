@@ -96,7 +96,7 @@ public sealed class AllocationTests
 
             var chunks = repository.Command(EveryColumn).Deferred();
 
-            Assert.That(chunks.Count, Is.GreaterThan(1), "the query matches more than one chunk");
+            Assert.That(chunks.SegmentCount, Is.GreaterThan(1), "the query matches more than one chunk");
 
             AssertZero("a pass of the entity projection", () => EntityProbeKernels.Advance(gpu, repository));
             AssertZero("a pass over columns of another shape", () => EntityManyKernels.Advance(gpu, repository));

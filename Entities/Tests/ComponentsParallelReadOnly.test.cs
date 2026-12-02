@@ -74,10 +74,10 @@ public sealed class ComponentsParallelReadOnlyTests
         Assert.Multiple(() =>
         {
             Assert.That(
-                repository.Query(filter, before).Count,
+                repository.Query(filter, before).SegmentCount,
                 Is.EqualTo(0),
                 "Read-only parallel iteration must not make a chunk hot.");
-            Assert.That(repository.Query(filter).Count, Is.GreaterThan(1), "The fixture spans several chunks.");
+            Assert.That(repository.Query(filter).SegmentCount, Is.GreaterThan(1), "The fixture spans several chunks.");
         });
     }
 

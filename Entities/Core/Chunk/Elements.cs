@@ -2463,7 +2463,7 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ChunkLayout.SegmentEnumerator<T> m_Segments;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T> m_Segments;
             private ReadOnlySpan<T> m_Span;
             private int m_Index;
 
@@ -2534,8 +2534,8 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ChunkLayout.SegmentEnumerator<T1> m_Segments1;
-            private ChunkLayout.SegmentEnumerator<T2> m_Segments2;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private int m_Index;
@@ -2616,9 +2616,9 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ChunkLayout.SegmentEnumerator<T1> m_Segments1;
-            private ChunkLayout.SegmentEnumerator<T2> m_Segments2;
-            private ChunkLayout.SegmentEnumerator<T3> m_Segments3;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T3> m_Segments3;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private ReadOnlySpan<T3> m_Span3;
@@ -2709,10 +2709,10 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ChunkLayout.SegmentEnumerator<T1> m_Segments1;
-            private ChunkLayout.SegmentEnumerator<T2> m_Segments2;
-            private ChunkLayout.SegmentEnumerator<T3> m_Segments3;
-            private ChunkLayout.SegmentEnumerator<T4> m_Segments4;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T3> m_Segments3;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T4> m_Segments4;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private ReadOnlySpan<T3> m_Span3;
@@ -2813,11 +2813,11 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ChunkLayout.SegmentEnumerator<T1> m_Segments1;
-            private ChunkLayout.SegmentEnumerator<T2> m_Segments2;
-            private ChunkLayout.SegmentEnumerator<T3> m_Segments3;
-            private ChunkLayout.SegmentEnumerator<T4> m_Segments4;
-            private ChunkLayout.SegmentEnumerator<T5> m_Segments5;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T3> m_Segments3;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T4> m_Segments4;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T5> m_Segments5;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private ReadOnlySpan<T3> m_Span3;
@@ -2928,12 +2928,12 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ChunkLayout.SegmentEnumerator<T1> m_Segments1;
-            private ChunkLayout.SegmentEnumerator<T2> m_Segments2;
-            private ChunkLayout.SegmentEnumerator<T3> m_Segments3;
-            private ChunkLayout.SegmentEnumerator<T4> m_Segments4;
-            private ChunkLayout.SegmentEnumerator<T5> m_Segments5;
-            private ChunkLayout.SegmentEnumerator<T6> m_Segments6;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T3> m_Segments3;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T4> m_Segments4;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T5> m_Segments5;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T6> m_Segments6;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private ReadOnlySpan<T3> m_Span3;
@@ -3054,13 +3054,13 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ChunkLayout.SegmentEnumerator<T1> m_Segments1;
-            private ChunkLayout.SegmentEnumerator<T2> m_Segments2;
-            private ChunkLayout.SegmentEnumerator<T3> m_Segments3;
-            private ChunkLayout.SegmentEnumerator<T4> m_Segments4;
-            private ChunkLayout.SegmentEnumerator<T5> m_Segments5;
-            private ChunkLayout.SegmentEnumerator<T6> m_Segments6;
-            private ChunkLayout.SegmentEnumerator<T7> m_Segments7;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T3> m_Segments3;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T4> m_Segments4;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T5> m_Segments5;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T6> m_Segments6;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T7> m_Segments7;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private ReadOnlySpan<T3> m_Span3;
@@ -3191,14 +3191,14 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ChunkLayout.SegmentEnumerator<T1> m_Segments1;
-            private ChunkLayout.SegmentEnumerator<T2> m_Segments2;
-            private ChunkLayout.SegmentEnumerator<T3> m_Segments3;
-            private ChunkLayout.SegmentEnumerator<T4> m_Segments4;
-            private ChunkLayout.SegmentEnumerator<T5> m_Segments5;
-            private ChunkLayout.SegmentEnumerator<T6> m_Segments6;
-            private ChunkLayout.SegmentEnumerator<T7> m_Segments7;
-            private ChunkLayout.SegmentEnumerator<T8> m_Segments8;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T3> m_Segments3;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T4> m_Segments4;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T5> m_Segments5;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T6> m_Segments6;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T7> m_Segments7;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T8> m_Segments8;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private ReadOnlySpan<T3> m_Span3;
@@ -3339,15 +3339,15 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ChunkLayout.SegmentEnumerator<T1> m_Segments1;
-            private ChunkLayout.SegmentEnumerator<T2> m_Segments2;
-            private ChunkLayout.SegmentEnumerator<T3> m_Segments3;
-            private ChunkLayout.SegmentEnumerator<T4> m_Segments4;
-            private ChunkLayout.SegmentEnumerator<T5> m_Segments5;
-            private ChunkLayout.SegmentEnumerator<T6> m_Segments6;
-            private ChunkLayout.SegmentEnumerator<T7> m_Segments7;
-            private ChunkLayout.SegmentEnumerator<T8> m_Segments8;
-            private ChunkLayout.SegmentEnumerator<T9> m_Segments9;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T3> m_Segments3;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T4> m_Segments4;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T5> m_Segments5;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T6> m_Segments6;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T7> m_Segments7;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T8> m_Segments8;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T9> m_Segments9;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private ReadOnlySpan<T3> m_Span3;
@@ -3498,16 +3498,16 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ChunkLayout.SegmentEnumerator<T1> m_Segments1;
-            private ChunkLayout.SegmentEnumerator<T2> m_Segments2;
-            private ChunkLayout.SegmentEnumerator<T3> m_Segments3;
-            private ChunkLayout.SegmentEnumerator<T4> m_Segments4;
-            private ChunkLayout.SegmentEnumerator<T5> m_Segments5;
-            private ChunkLayout.SegmentEnumerator<T6> m_Segments6;
-            private ChunkLayout.SegmentEnumerator<T7> m_Segments7;
-            private ChunkLayout.SegmentEnumerator<T8> m_Segments8;
-            private ChunkLayout.SegmentEnumerator<T9> m_Segments9;
-            private ChunkLayout.SegmentEnumerator<T10> m_Segments10;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T3> m_Segments3;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T4> m_Segments4;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T5> m_Segments5;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T6> m_Segments6;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T7> m_Segments7;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T8> m_Segments8;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T9> m_Segments9;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T10> m_Segments10;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private ReadOnlySpan<T3> m_Span3;
@@ -3668,17 +3668,17 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ChunkLayout.SegmentEnumerator<T1> m_Segments1;
-            private ChunkLayout.SegmentEnumerator<T2> m_Segments2;
-            private ChunkLayout.SegmentEnumerator<T3> m_Segments3;
-            private ChunkLayout.SegmentEnumerator<T4> m_Segments4;
-            private ChunkLayout.SegmentEnumerator<T5> m_Segments5;
-            private ChunkLayout.SegmentEnumerator<T6> m_Segments6;
-            private ChunkLayout.SegmentEnumerator<T7> m_Segments7;
-            private ChunkLayout.SegmentEnumerator<T8> m_Segments8;
-            private ChunkLayout.SegmentEnumerator<T9> m_Segments9;
-            private ChunkLayout.SegmentEnumerator<T10> m_Segments10;
-            private ChunkLayout.SegmentEnumerator<T11> m_Segments11;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T3> m_Segments3;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T4> m_Segments4;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T5> m_Segments5;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T6> m_Segments6;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T7> m_Segments7;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T8> m_Segments8;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T9> m_Segments9;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T10> m_Segments10;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T11> m_Segments11;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private ReadOnlySpan<T3> m_Span3;
@@ -3849,18 +3849,18 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ChunkLayout.SegmentEnumerator<T1> m_Segments1;
-            private ChunkLayout.SegmentEnumerator<T2> m_Segments2;
-            private ChunkLayout.SegmentEnumerator<T3> m_Segments3;
-            private ChunkLayout.SegmentEnumerator<T4> m_Segments4;
-            private ChunkLayout.SegmentEnumerator<T5> m_Segments5;
-            private ChunkLayout.SegmentEnumerator<T6> m_Segments6;
-            private ChunkLayout.SegmentEnumerator<T7> m_Segments7;
-            private ChunkLayout.SegmentEnumerator<T8> m_Segments8;
-            private ChunkLayout.SegmentEnumerator<T9> m_Segments9;
-            private ChunkLayout.SegmentEnumerator<T10> m_Segments10;
-            private ChunkLayout.SegmentEnumerator<T11> m_Segments11;
-            private ChunkLayout.SegmentEnumerator<T12> m_Segments12;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T3> m_Segments3;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T4> m_Segments4;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T5> m_Segments5;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T6> m_Segments6;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T7> m_Segments7;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T8> m_Segments8;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T9> m_Segments9;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T10> m_Segments10;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T11> m_Segments11;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T12> m_Segments12;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private ReadOnlySpan<T3> m_Span3;
@@ -4041,19 +4041,19 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ChunkLayout.SegmentEnumerator<T1> m_Segments1;
-            private ChunkLayout.SegmentEnumerator<T2> m_Segments2;
-            private ChunkLayout.SegmentEnumerator<T3> m_Segments3;
-            private ChunkLayout.SegmentEnumerator<T4> m_Segments4;
-            private ChunkLayout.SegmentEnumerator<T5> m_Segments5;
-            private ChunkLayout.SegmentEnumerator<T6> m_Segments6;
-            private ChunkLayout.SegmentEnumerator<T7> m_Segments7;
-            private ChunkLayout.SegmentEnumerator<T8> m_Segments8;
-            private ChunkLayout.SegmentEnumerator<T9> m_Segments9;
-            private ChunkLayout.SegmentEnumerator<T10> m_Segments10;
-            private ChunkLayout.SegmentEnumerator<T11> m_Segments11;
-            private ChunkLayout.SegmentEnumerator<T12> m_Segments12;
-            private ChunkLayout.SegmentEnumerator<T13> m_Segments13;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T3> m_Segments3;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T4> m_Segments4;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T5> m_Segments5;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T6> m_Segments6;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T7> m_Segments7;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T8> m_Segments8;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T9> m_Segments9;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T10> m_Segments10;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T11> m_Segments11;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T12> m_Segments12;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T13> m_Segments13;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private ReadOnlySpan<T3> m_Span3;
@@ -4244,20 +4244,20 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ChunkLayout.SegmentEnumerator<T1> m_Segments1;
-            private ChunkLayout.SegmentEnumerator<T2> m_Segments2;
-            private ChunkLayout.SegmentEnumerator<T3> m_Segments3;
-            private ChunkLayout.SegmentEnumerator<T4> m_Segments4;
-            private ChunkLayout.SegmentEnumerator<T5> m_Segments5;
-            private ChunkLayout.SegmentEnumerator<T6> m_Segments6;
-            private ChunkLayout.SegmentEnumerator<T7> m_Segments7;
-            private ChunkLayout.SegmentEnumerator<T8> m_Segments8;
-            private ChunkLayout.SegmentEnumerator<T9> m_Segments9;
-            private ChunkLayout.SegmentEnumerator<T10> m_Segments10;
-            private ChunkLayout.SegmentEnumerator<T11> m_Segments11;
-            private ChunkLayout.SegmentEnumerator<T12> m_Segments12;
-            private ChunkLayout.SegmentEnumerator<T13> m_Segments13;
-            private ChunkLayout.SegmentEnumerator<T14> m_Segments14;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T3> m_Segments3;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T4> m_Segments4;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T5> m_Segments5;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T6> m_Segments6;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T7> m_Segments7;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T8> m_Segments8;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T9> m_Segments9;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T10> m_Segments10;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T11> m_Segments11;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T12> m_Segments12;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T13> m_Segments13;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T14> m_Segments14;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private ReadOnlySpan<T3> m_Span3;
@@ -4458,21 +4458,21 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ChunkLayout.SegmentEnumerator<T1> m_Segments1;
-            private ChunkLayout.SegmentEnumerator<T2> m_Segments2;
-            private ChunkLayout.SegmentEnumerator<T3> m_Segments3;
-            private ChunkLayout.SegmentEnumerator<T4> m_Segments4;
-            private ChunkLayout.SegmentEnumerator<T5> m_Segments5;
-            private ChunkLayout.SegmentEnumerator<T6> m_Segments6;
-            private ChunkLayout.SegmentEnumerator<T7> m_Segments7;
-            private ChunkLayout.SegmentEnumerator<T8> m_Segments8;
-            private ChunkLayout.SegmentEnumerator<T9> m_Segments9;
-            private ChunkLayout.SegmentEnumerator<T10> m_Segments10;
-            private ChunkLayout.SegmentEnumerator<T11> m_Segments11;
-            private ChunkLayout.SegmentEnumerator<T12> m_Segments12;
-            private ChunkLayout.SegmentEnumerator<T13> m_Segments13;
-            private ChunkLayout.SegmentEnumerator<T14> m_Segments14;
-            private ChunkLayout.SegmentEnumerator<T15> m_Segments15;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T3> m_Segments3;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T4> m_Segments4;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T5> m_Segments5;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T6> m_Segments6;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T7> m_Segments7;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T8> m_Segments8;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T9> m_Segments9;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T10> m_Segments10;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T11> m_Segments11;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T12> m_Segments12;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T13> m_Segments13;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T14> m_Segments14;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T15> m_Segments15;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private ReadOnlySpan<T3> m_Span3;
@@ -4683,22 +4683,22 @@ readonly partial struct ReadOnlyChunkLayout
         /// </summary>
         public ref struct Enumerator
         {
-            private ChunkLayout.SegmentEnumerator<T1> m_Segments1;
-            private ChunkLayout.SegmentEnumerator<T2> m_Segments2;
-            private ChunkLayout.SegmentEnumerator<T3> m_Segments3;
-            private ChunkLayout.SegmentEnumerator<T4> m_Segments4;
-            private ChunkLayout.SegmentEnumerator<T5> m_Segments5;
-            private ChunkLayout.SegmentEnumerator<T6> m_Segments6;
-            private ChunkLayout.SegmentEnumerator<T7> m_Segments7;
-            private ChunkLayout.SegmentEnumerator<T8> m_Segments8;
-            private ChunkLayout.SegmentEnumerator<T9> m_Segments9;
-            private ChunkLayout.SegmentEnumerator<T10> m_Segments10;
-            private ChunkLayout.SegmentEnumerator<T11> m_Segments11;
-            private ChunkLayout.SegmentEnumerator<T12> m_Segments12;
-            private ChunkLayout.SegmentEnumerator<T13> m_Segments13;
-            private ChunkLayout.SegmentEnumerator<T14> m_Segments14;
-            private ChunkLayout.SegmentEnumerator<T15> m_Segments15;
-            private ChunkLayout.SegmentEnumerator<T16> m_Segments16;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T1> m_Segments1;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T2> m_Segments2;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T3> m_Segments3;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T4> m_Segments4;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T5> m_Segments5;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T6> m_Segments6;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T7> m_Segments7;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T8> m_Segments8;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T9> m_Segments9;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T10> m_Segments10;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T11> m_Segments11;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T12> m_Segments12;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T13> m_Segments13;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T14> m_Segments14;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T15> m_Segments15;
+            private ReadOnlyChunkLayout.ReadOnlySegmentEnumerator<T16> m_Segments16;
             private ReadOnlySpan<T1> m_Span1;
             private ReadOnlySpan<T2> m_Span2;
             private ReadOnlySpan<T3> m_Span3;

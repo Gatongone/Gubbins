@@ -79,14 +79,14 @@ public class ReadOnlyForeachTests
         chunks.ForEach((in Entity entity, in CompA a) => _ = a.Value);
 
         Assert.That(
-            repository.Query(filter, before).Count,
+            repository.Query(filter, before).SegmentCount,
             Is.EqualTo(0),
             "A read-only view must not make a chunk hot.");
 
         var writable = repository.Command(filter);
         writable.ForEach((in Entity entity, ref CompA a) => a.Value++);
 
-        Assert.That(repository.Query(filter, before).Count, Is.EqualTo(1), "Write iteration must make its chunks hot.");
+        Assert.That(repository.Query(filter, before).SegmentCount, Is.EqualTo(1), "Write iteration must make its chunks hot.");
     }
 
     [Test]
@@ -152,6 +152,6 @@ public class ReadOnlyForeachTests
         var values = chunks.Segments<CompA>();
 
         Assert.That(values.Count, Is.EqualTo(1));
-        Assert.That(repository.Query(filter, before).Count, Is.EqualTo(0));
+        Assert.That(repository.Query(filter, before).SegmentCount, Is.EqualTo(0));
     }
 }

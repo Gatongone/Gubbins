@@ -23,15 +23,15 @@ public class QueryCacheTests
 
         var before = repository.Command(CACHED_FILTER);
 
-        Assert.That(before.Count, Is.Zero, "nothing has been inserted yet");
+        Assert.That(before.SegmentCount, Is.Zero, "nothing has been inserted yet");
 
         for (var i = 0; i < 40; i++)
         {
             repository.Insert(new Cached(i));
         }
 
-        Assert.That(before.Count, Is.Zero, "the layout holds the chunks it counted, so the inserts are not in it");
-        Assert.That(repository.Command(CACHED_FILTER).Count, Is.GreaterThan(0), "a layout made after the inserts holds them");
+        Assert.That(before.SegmentCount, Is.Zero, "the layout holds the chunks it counted, so the inserts are not in it");
+        Assert.That(repository.Command(CACHED_FILTER).SegmentCount, Is.GreaterThan(0), "a layout made after the inserts holds them");
     }
 
     /// <summary>
@@ -47,7 +47,7 @@ public class QueryCacheTests
 
         var before = repository.Command(CACHED_FILTER);
 
-        Assert.That(before.Count, Is.EqualTo(1), "one chunk was matched");
+        Assert.That(before.SegmentCount, Is.EqualTo(1), "one chunk was matched");
 
         // Enough entities to fill the chunk and open another, without asking the query anything in between.
         for (var index = 1; index < 200; index++)
@@ -57,7 +57,7 @@ public class QueryCacheTests
 
         var after = repository.Command(CACHED_FILTER);
 
-        Assert.That(after.Count, Is.GreaterThan(1), "the chunks the inserts opened are matched by a new layout");
+        Assert.That(after.SegmentCount, Is.GreaterThan(1), "the chunks the inserts opened are matched by a new layout");
         Assert.That(after.ElementCount, Is.EqualTo(200), "every entity inserted is in the layout");
     }
     /// <summary>
@@ -125,7 +125,7 @@ public class QueryCacheTests
 
         var view = repository.Command(CACHED_FILTER);
 
-        Assert.That(view.Count, Is.GreaterThan(1), "the repository holds more than one chunk");
+        Assert.That(view.SegmentCount, Is.GreaterThan(1), "the repository holds more than one chunk");
 
         var expected = new List<int>();
 
@@ -149,5 +149,54 @@ public class QueryCacheTests
         }
 
         Assert.That(actual, Is.EqualTo(expected), "the segments are the ones they were, in the same order");
+    }
+    /// <summary>
+    /// A view counts the entities a chunk holds now rather than the ones it held when the view was made: a chunk is
+    /// storage the view points at, so filling it with more entities is visible through the same view.
+    /// </summary>
+    [Test]
+    public void AView_MadeBeforeAnInsert_CountsTheEntitiesTheChunkHoldsNow()
+    {
+        using var repository = new EntityRepository(TestAllocator.Shared, 1024);
+
+        for (var i = 0; i < 4; i++)
+        {
+            repository.Insert(new Cached(i));
+        }
+
+        var view = repository.Command(CACHED_FILTER);
+        var segments = view.Segments<Cached>();
+
+        Assert.That(segments.Count, Is.EqualTo(1), "the four entities are in one chunk");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(segments.ElementCount, Is.EqualTo(4));
+            Assert.That(view.SegmentCount, Is.EqualTo(1));
+        });
+
+        for (var i = 4; i < 8; i++)
+        {
+            repository.Insert(new Cached(i));
+        }
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(segments.Count, Is.EqualTo(1), "no new chunk was opened, so the view holds the same segment");
+            Assert.That(view.SegmentCount, Is.EqualTo(1), "the chunks the view was counted from did not change");
+            Assert.That(segments.ElementCount, Is.EqualTo(8), "the chunk grew, and the view counts what it holds now");
+        });
+
+        var seen = new List<int>();
+
+        foreach (var segment in segments)
+        {
+            for (var element = 0; element < segment.Length; element++)
+            {
+                seen.Add(segment[element].Value);
+            }
+        }
+
+        Assert.That(seen, Is.EquivalentTo(new[] { 0, 1, 2, 3, 4, 5, 6, 7 }));
     }
 }

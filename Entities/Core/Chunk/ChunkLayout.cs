@@ -8,7 +8,7 @@ namespace Gubbins.Entities;
 /// <remarks>
 /// <para>
 /// A layout is counted when it is made: the filter runs, the matched chunks are counted with the change filter applied,
-/// and that number is what <see cref="Count"/> reads for the rest of the layout's life. The segments it hands out come
+/// and that number is what <see cref="SegmentCount"/> reads for the rest of the layout's life. The segments it hands out come
 /// from the same match, so the count a loop reads and the last segment it walks belong to one moment.
 /// </para>
 /// <para>
@@ -97,18 +97,46 @@ public readonly partial struct ChunkLayout
     internal int ChunkCountOf(int archetypeIndex) => m_Snapshot.Counts[archetypeIndex];
 
     /// <summary>
-    /// Gets the number of chunks in this collection.
+    /// Gets the number of segments, which is one per chunk the query matched and the change filter kept.
     /// </summary>
     /// <remarks>
     /// The count is taken when the layout is made, change filter and all, so reading it costs nothing and a loop over the
     /// segments never walks the repository to decide where it ends.
     /// </remarks>
-    public int Count => m_Count;
+    public int SegmentCount => m_Count;
 
     /// <summary>
-    /// Gets the number of segments, which is one per chunk the query matched and the change filter kept.
+    /// Gets the number of entities in the segments the query matched and the filter kept.
     /// </summary>
-    internal int SegmentCount => m_Count;
+    /// <remarks>
+    /// Every column of a chunk holds one element per entity, so the count is the number of entities in the matched chunks and
+    /// not depend on a component type. Counting it per type would resolve a column to read a length that is the same for
+    /// all of them. Reading it walks the matched chunks, because a chunk grows as entities are added to it.
+    /// </remarks>
+    public int ElementCount
+    {
+        get
+        {
+            var archetypes = m_Snapshot.Archetypes;
+            var count = 0;
+
+            for (var i = 0; i < archetypes.Count; i++)
+            {
+                var chunks = archetypes[i].ChunkList;
+                var limit = m_Snapshot.Counts[i];
+
+                for (var j = 0; j < limit; j++)
+                {
+                    if (IsChanged(chunks[j]))
+                    {
+                        count += chunks[j].Count;
+                    }
+                }
+            }
+
+            return count;
+        }
+    }
 
     /// <summary>
     /// Returns a query that only iterates chunks written after <paramref name="version"/>, which is the change filter

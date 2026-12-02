@@ -195,7 +195,7 @@ public sealed unsafe class GpuEntityDispatchTests
             Assert.That(repository.Version, Is.GreaterThan(before), "the synchronization puts the write on the repository's timeline");
 
             var changed = repository.Command(new ComponentFilter().Include<ProbePosition>(), before);
-            Assert.That(changed.Count, Is.GreaterThan(0), "a cursor taken before the pass sees the chunks it wrote");
+            Assert.That(changed.SegmentCount, Is.GreaterThan(0), "a cursor taken before the pass sees the chunks it wrote");
         }
     }
 

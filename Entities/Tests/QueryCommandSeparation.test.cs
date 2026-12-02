@@ -28,7 +28,7 @@ public class QueryCommandSeparationTests
         {
             Assert.That(values.Count, Is.EqualTo(1));
             Assert.That(
-                repository.Query(filter, before).Count,
+                repository.Query(filter, before).SegmentCount,
                 Is.EqualTo(0),
                 "The query role must not mark the chunk as written.");
         });
@@ -62,7 +62,7 @@ public class QueryCommandSeparationTests
         Assert.Multiple(() =>
         {
             Assert.That(
-                repository.Query(filter, before).Count,
+                repository.Query(filter, before).SegmentCount,
                 Is.EqualTo(1),
                 "The command role's view marks the chunk as written.");
             Assert.That(checkedValues.Elements.At(0).Value, Is.EqualTo(2));
