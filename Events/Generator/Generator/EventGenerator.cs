@@ -418,5 +418,3 @@ public class EventGenerator : ISourceGenerator
         public Location Location;
     }
 }
-
-

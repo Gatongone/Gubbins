@@ -1,4 +1,4 @@
-﻿using Gubbins.Enhance;
+using Gubbins.Enhance;
 using Gubbins.Spawner;
 using Gubbins.Unsafe;
 using Type = System.Type;

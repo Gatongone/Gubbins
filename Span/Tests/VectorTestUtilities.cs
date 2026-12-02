@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 
 namespace Gubbins.Span.Tests;
 
@@ -127,4 +127,3 @@ internal static class SimdVectorAssertions
         return MathF.Abs(expected - actual) <= tolerance;
     }
 }
-

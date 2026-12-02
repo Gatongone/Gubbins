@@ -70,31 +70,56 @@ internal static class ParallelWorkerPool
     private static readonly ManualResetEventSlim done = new(false);
 
     private static Action<int>? s_Action;
-    private static int          s_Count;
-    private static int          s_Pending;
-    private static Exception?   s_Exception;
+    private static int s_Count;
+    private static int s_Pending;
+    private static Exception? s_Exception;
+
+    /// <summary>
+    /// Whether the thread running this is one of the pool's own workers.
+    /// </summary>
+    /// <remarks>
+    /// The pool is not reentrant, and an operation that splits its own range can now be reached from inside a worker:
+    /// a caller that wraps one in <see cref="ParallelRange.For"/> would otherwise dispatch a second batch from a
+    /// thread the first batch is waiting on and stop there. A worker that asks for a batch runs it itself instead,
+    /// which is slower and correct, and cannot happen unless the caller nested the two.
+    /// </remarks>
+    [ThreadStatic] private static bool t_Worker;
 
     static ParallelWorkerPool()
     {
         var count = Math.Max(1, Environment.ProcessorCount - RESERVED_PROCESSORS);
-        workers = new Worker[count];
+        var started = new List<Worker>(count);
 
         for (var i = 0; i < count; i++)
         {
-            workers[i] = new Worker(i);
-            var thread = new Thread(workers[i].Loop)
+            var worker = new Worker(i);
+            var thread = new Thread(worker.Loop)
             {
                 IsBackground = true,
-                Name         = "Gubbins.Span.Parallel"
+                Name = "Gubbins.Span.Parallel"
             };
-            thread.Start();
+
+            try
+            {
+                thread.Start();
+            }
+            catch (Exception)
+            {
+                // A runtime that cannot start a thread (a browser target, an engine sandbox) runs everything on the
+                // calling thread. The work is the work; only the speed-up is unavailable.
+                break;
+            }
+
+            started.Add(worker);
         }
+
+        workers = started.ToArray();
     }
 
     /// <summary>
-    /// Gets the number of worker threads in the pool.
+    /// Gets the number of items this pool can run at once, which is one per worker thread plus the calling thread.
     /// </summary>
-    public static int ThreadCount => workers.Length;
+    public static int ThreadCount => Math.Max(1, workers.Length + 1);
 
     /// <summary>
     /// Runs <paramref name="action"/> once for every index in <c>[0, count)</c> across the pool threads.
@@ -108,28 +133,53 @@ internal static class ParallelWorkerPool
             return;
         }
 
-        if (count == 1)
+        if (count > workers.Length + 1)
+        {
+            count = workers.Length + 1;
+        }
+
+        if (t_Worker || workers.Length == 0)
+        {
+            // A runtime that could not start a thread, or a worker that asked for a batch: every item runs here.
+            for (var index = 0; index < Math.Max(count, 1); index++)
+            {
+                action(index);
+            }
+
+            return;
+        }
+
+        if (count <= 1)
         {
             action(0);
             return;
         }
 
-        if (count > workers.Length)
-        {
-            count = workers.Length;
-        }
+        // The calling thread takes the last item itself. It has to wait for the others anyway, and waiting is a core
+        // doing nothing: measured over four hundred million integer operations, running eleven items on ten pool
+        // threads and the caller beat running ten on ten pool threads and the caller idling.
+        var pooled = count - 1;
 
-        s_Action    = action;
-        s_Count     = count;
+        s_Action = action;
+        s_Count = pooled;
         s_Exception = null;
-        Volatile.Write(ref s_Pending, count);
+        Volatile.Write(ref s_Pending, pooled);
 
         // Wake exactly the workers that own a range in this batch. Each gate is consumed once per signal, so a
         // worker is guaranteed to observe the batch fields written above before it runs.
         done.Reset();
-        for (var i = 0; i < count; i++)
+        for (var i = 0; i < pooled; i++)
         {
             workers[i].Signal();
+        }
+
+        try
+        {
+            action(pooled);
+        }
+        catch (Exception thrown)
+        {
+            Interlocked.CompareExchange(ref s_Exception, thrown, null);
         }
 
         // Spin briefly for the batch to finish; back-to-back dispatches complete well inside this window, so the
@@ -147,7 +197,7 @@ internal static class ParallelWorkerPool
         }
 
         s_Action = null;
-        s_Count  = 0;
+        s_Count = 0;
 
         var exception = s_Exception;
         s_Exception = null;
@@ -189,6 +239,7 @@ internal static class ParallelWorkerPool
                     var action = s_Action;
                     if (action != null && index < s_Count)
                     {
+                        t_Worker = true;
                         action(index);
                     }
                 }
@@ -199,6 +250,8 @@ internal static class ParallelWorkerPool
                 }
                 finally
                 {
+                    t_Worker = false;
+
                     if (Interlocked.Decrement(ref s_Pending) == 0)
                     {
                         done.Set();

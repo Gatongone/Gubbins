@@ -1,4 +1,4 @@
-﻿using Gubbins.Resource;
+using Gubbins.Resource;
 
 namespace Gubbins.Resources;
 

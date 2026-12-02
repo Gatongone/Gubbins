@@ -14,21 +14,21 @@ public class QueryCommandSeparationTests
         repository.Insert(new CompA(1));
         var filter = new ComponentFilter().Include<CompA>();
 
-        // The declared type is the contract: the query role cannot reach a writable Chunks at all.
+        // The declared type is the contract: the query role cannot reach a writable ChunkLayout at all.
         IEntityQuery query = repository;
 
         // Capture the version the insert stamped, then move the clock so a view that declares write access becomes
         // distinguishable from one that does not.
         var before = repository.Version;
 
-        ReadOnlyChunks chunks = query.Query(filter);
-        using var values = chunks.GetLayout<CompA>();
+        ReadOnlyChunkLayout chunks = query.Query(filter);
+        var values = chunks.Segments<CompA>();
 
         Assert.Multiple(() =>
         {
             Assert.That(values.Count, Is.EqualTo(1));
             Assert.That(
-                repository.Query(filter, before).Count,
+                repository.Query(filter, before).SegmentCount,
                 Is.EqualTo(0),
                 "The query role must not mark the chunk as written.");
         });
@@ -46,22 +46,26 @@ public class QueryCommandSeparationTests
 
         var before = repository.Version;
 
-        Chunks chunks = command.Command(filter);
-        using (var values = chunks.GetLayout<CompA>())
+        ChunkLayout chunks = command.Command(filter);
+        var values = chunks.Segments<CompA>();
         {
-            values.Batch.GetElement(0).Value++;
+            foreach (ref var value in values.Elements)
+            {
+                value.Value++;
+                break;
+            }
         }
 
         var check = repository.Query(filter);
-        using var checkedValues = check.GetLayout<CompA>();
+        var checkedValues = check.Segments<CompA>();
 
         Assert.Multiple(() =>
         {
             Assert.That(
-                repository.Query(filter, before).Count,
+                repository.Query(filter, before).SegmentCount,
                 Is.EqualTo(1),
                 "The command role's view marks the chunk as written.");
-            Assert.That(checkedValues.Elements[0].Value, Is.EqualTo(2));
+            Assert.That(checkedValues.Elements.At(0).Value, Is.EqualTo(2));
         });
     }
 
@@ -78,23 +82,23 @@ public class QueryCommandSeparationTests
         command.SetEnabled(entity, false);
 
         var hidden = query.Query(filter);
-        using (var hiddenValues = hidden.GetLayout<CompA>())
+        var hiddenValues = hidden.Segments<CompA>();
         {
-            Assert.That(hiddenValues.Count, Is.Zero, "A disabled entity is invisible to the query role.");
+            Assert.That(hiddenValues.ElementCount, Is.Zero, "A disabled entity is invisible to the query role.");
         }
 
         command.SetEnabled(entity, true);
         command.AddComponent(entity, new CompB(3));
 
         var chunks = query.Query(new ComponentFilter().Include<CompA>().Include<CompB>());
-        using var values = chunks.GetLayout<CompA>();
+        var values = chunks.Segments<CompA>();
 
         Assert.Multiple(() =>
         {
             Assert.That(query.Contains(entity), Is.True);
             Assert.That(query.Count, Is.EqualTo(1));
             Assert.That(values.Count, Is.EqualTo(1));
-            Assert.That(values.Elements[0].Value, Is.EqualTo(2));
+            Assert.That(values.Elements.At(0).Value, Is.EqualTo(2));
         });
     }
 }

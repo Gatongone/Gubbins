@@ -51,4 +51,3 @@ internal static unsafe partial class D3D12Api
         return makeResident(device, count, objects);
     }
 }
-

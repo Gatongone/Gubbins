@@ -19,8 +19,10 @@ namespace Gubbins.Graphic.Kernels;
 /// </para>
 /// <para>
 /// The text is written for the subset a card can run without the calls over the lanes of a wave, which CUDA has as a
-/// reduction no instruction of the text performs, and for a kernel that takes exactly its two buffers: a program that makes
-/// a wave call or takes a structure as one value is not written, and the artifact a CUDA device would load is not produced.
+/// reduction no instruction of the text performs. The entry point takes the blocks a dispatch binds in the order the
+/// translation numbers them: one pointer per buffer, the structure when the kernel takes one, and the block that carries
+/// the element counts last. A program that makes a call over the lanes of a wave is not written, and the artifact a CUDA
+/// device would load is not produced for one.
 /// </para>
 /// </remarks>
 public sealed class KernelPtx
@@ -37,7 +39,9 @@ public sealed class KernelPtx
             throw new ArgumentNullException(nameof(program));
         }
 
-        if (program.Buffers.Count != 2 || program.Parameters is not null || Wave(program))
+        // A call over the lanes of a wave is a reduction no instruction of the text performs, so a program that makes one
+        // is not written.
+        if (program.Buffers.Count < 1 || Wave(program))
         {
             return string.Empty;
         }
@@ -103,6 +107,18 @@ internal sealed class PtxWriter
     private const string DESTINATION = "__gubbinsDestination";
     private const string LENGTHS = "__gubbinsLengths";
 
+    /// <summary>
+    /// Names the parameter a buffer is passed through, which keeps the first two names the earlier text used.
+    /// </summary>
+    /// <param name="index">The position of the buffer in the order the kernel declares them.</param>
+    /// <returns>The name.</returns>
+    private static string BufferName(int index) => index switch
+    {
+        0 => SOURCE,
+        1 => DESTINATION,
+        _ => "__gubbinsBuffer" + index.ToString(CultureInfo.InvariantCulture)
+    };
+
     private readonly KernelProgram m_Program;
     private readonly StringBuilder m_Body = new();
     private readonly StringBuilder m_Locals = new();
@@ -127,9 +143,18 @@ internal sealed class PtxWriter
     {
         m_Scopes.Add(new Dictionary<string, PtxSlot>(StringComparer.Ordinal));
 
-        // The runtime passes the two buffers and the block their counts live in, in that order.
-        m_Globals[SOURCE] = Pointer("ld.param.u64 %rd, [__gubbinsSource];");
-        m_Globals[DESTINATION] = Pointer("ld.param.u64 %rd, [__gubbinsDestination];");
+        // The runtime passes the buffers the kernel declares, the structure it takes when it takes one, and the block
+        // their counts live in, in the order the translation numbers those bindings.
+        for (var index = 0; index < m_Program.Buffers.Count; index++)
+        {
+            m_Globals[BufferName(index)] = Pointer($"ld.param.u64 %rd, [{BufferName(index)}];");
+        }
+
+        if (m_Program.Parameters is not null)
+        {
+            m_Globals[m_Program.Parameters.Name] = Pointer($"ld.param.u64 %rd, [{m_Program.Parameters.Name}];");
+        }
+
         m_Globals[LENGTHS] = Pointer("ld.param.u64 %rd, [__gubbinsLengths];");
 
         foreach (var shared in m_Program.EntryPoint.SharedArrays)
@@ -152,8 +177,17 @@ internal sealed class PtxWriter
         text.AppendLine(".address_size 64");
         text.AppendLine();
         text.AppendLine(".visible .entry " + KernelTranspiler.ENTRY_POINT + "(");
-        text.AppendLine($"    .param .u64 {SOURCE},");
-        text.AppendLine($"    .param .u64 {DESTINATION},");
+
+        for (var index = 0; index < m_Program.Buffers.Count; index++)
+        {
+            text.AppendLine($"    .param .u64 {BufferName(index)},");
+        }
+
+        if (m_Program.Parameters is not null)
+        {
+            text.AppendLine($"    .param .u64 {m_Program.Parameters.Name},");
+        }
+
         text.AppendLine($"    .param .u64 {LENGTHS}");
         text.AppendLine(")");
         text.AppendLine("{");
@@ -169,15 +203,36 @@ internal sealed class PtxWriter
     }
 
     /// <summary>
-    /// Reads the address of the buffer a name is bound to.
+    /// Reads the address of the block a name is bound to: a buffer the kernel declares, or the block that carries the
+    /// structure it takes.
     /// </summary>
-    /// <param name="name">The name the kernel declares the buffer with.</param>
+    /// <param name="name">The name the kernel declares the block with.</param>
     /// <returns>The address.</returns>
     private string Global(string name)
     {
+        if (m_Program.Parameters is not null && m_Program.Parameters.Name == name)
+        {
+            return m_Globals[name];
+        }
+
         var index = m_Program.Buffers.Select((candidate, position) => (candidate, position)).First(pair => pair.candidate.Name == name).position;
 
-        return index == 0 ? m_Globals[SOURCE] : m_Globals[DESTINATION];
+        return m_Globals[BufferName(index)];
+    }
+
+    /// <summary>
+    /// Reads the type of one element of the block a name is bound to.
+    /// </summary>
+    /// <param name="name">The name of the block.</param>
+    /// <returns>The type of one element.</returns>
+    private KernelType ElementOf(string name)
+    {
+        if (m_Program.Parameters is not null && m_Program.Parameters.Name == name)
+        {
+            return m_Program.Parameters.ElementType;
+        }
+
+        return m_Program.Buffers.First(buffer => buffer.Name == name).ElementType;
     }
 
     /// <summary>
@@ -477,7 +532,7 @@ internal sealed class PtxWriter
             {
                 var baseAddress = Global(element.Buffer);
 
-                return AddressOf(baseAddress, element.Index, Stride(m_Program.Buffers.First(buffer => buffer.Name == element.Buffer).ElementType));
+                return AddressOf(baseAddress, element.Index, Stride(ElementOf(element.Buffer)));
             }
 
             case KernelArrayElement array:
@@ -1309,7 +1364,6 @@ internal sealed class PtxWriter
     /// </summary>
     /// <param name="Address">The register that holds its address.</param>
     /// <param name="Type">The type it holds.</param>
-    /// <param name="Direct">Whether the register holds the value rather than its address.</param>
     private sealed record PtxSlot(string Address, KernelType Type);
 
     /// <summary>

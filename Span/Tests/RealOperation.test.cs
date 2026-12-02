@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Span.Tests;
+namespace Gubbins.Span.Tests;
 
 public abstract class RealOperationTestsBase<T> where T : struct
 {
@@ -1035,18 +1035,6 @@ public abstract class DoubleRealOperationTestsBase : RealOperationTestsBase<doub
     protected override double GetTolerance() => 1e-10;
 }
 
-[TestFixture]
-public class ParallelFloatOperationTests : FloatRealOperationTestsBase
-{
-        protected override ISpanRealOperation<float> CreateOperation() => new ParallelFloatOperation();
-    }
-
-    [TestFixture]
-    public class ParallelDoubleOperationTests : DoubleRealOperationTestsBase
-    {
-        protected override ISpanRealOperation<double> CreateOperation() => new ParallelDoubleOperation();
-    }
-
     [TestFixture]
     public class SerialFloatOperationTests : FloatRealOperationTestsBase
     {
@@ -1060,18 +1048,6 @@ public class ParallelFloatOperationTests : FloatRealOperationTestsBase
     }
 
     [TestFixture]
-    public class ParallelSimdFloatOperationTests : FloatRealOperationTestsBase
-    {
-        protected override ISpanRealOperation<float> CreateOperation() => new ParallelSimdFloatOperation();
-    }
-
-    [TestFixture]
-    public class ParallelSimdDoubleOperationTests : DoubleRealOperationTestsBase
-    {
-        protected override ISpanRealOperation<double> CreateOperation() => new ParallelSimdDoubleOperation();
-    }
-
-    [TestFixture]
     public class SimdFloatOperationTests : FloatRealOperationTestsBase
     {
         protected override ISpanRealOperation<float> CreateOperation() => new SimdFloatOperation();
@@ -1082,4 +1058,3 @@ public class ParallelFloatOperationTests : FloatRealOperationTestsBase
     {
         protected override ISpanRealOperation<double> CreateOperation() => new SimdDoubleOperation();
     }
-

@@ -80,9 +80,11 @@ public static partial class KernelTranspiler
     public const string THREADS_ATTRIBUTE = "GpuThreads";
 
     /// <summary>
-    /// The attribute that marks a method as a kernel, which says nothing the signature does not already say.
+    /// The attribute that marks a pass, whose body the central processor always runs and whose device projection is a
+    /// bonus. It says nothing the signature does not already say, so the translator accepts it and reads the body the same
+    /// way, whether or not the pass names the device as its target.
     /// </summary>
-    public const string KERNEL_ATTRIBUTE = "GpuKernel";
+    public const string PASS_ATTRIBUTE = "Pass";
 
     /// <summary>
     /// The name of the buffer the buffer lengths are passed in.
@@ -232,14 +234,14 @@ public static partial class KernelTranspiler
         {
             var name = TypeName(attribute.Name);
 
-            if (name == KERNEL_ATTRIBUTE)
+            if (name == PASS_ATTRIBUTE)
             {
                 continue;
             }
 
             if (name != THREADS_ATTRIBUTE)
             {
-                throw new KernelTranslationException($"The attribute '{attribute}' means nothing to the device. A kernel declares at most [{KERNEL_ATTRIBUTE}] and [{THREADS_ATTRIBUTE}(count)].");
+                throw new KernelTranslationException($"The attribute '{attribute}' means nothing to the device. A kernel declares at most [{PASS_ATTRIBUTE}] and [{THREADS_ATTRIBUTE}(count)].");
             }
 
             if (attribute.ArgumentList?.Arguments.Count != 1 || !int.TryParse(attribute.ArgumentList.Arguments[0].Expression.ToString(), out var count) || count <= 0)

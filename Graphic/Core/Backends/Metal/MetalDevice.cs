@@ -76,4 +76,3 @@ internal sealed class MetalDevice : IDisposable
         MetalApi.Release(m_Device);
     }
 }
-

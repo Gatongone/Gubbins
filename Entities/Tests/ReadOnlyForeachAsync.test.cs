@@ -45,14 +45,13 @@ public sealed class ReadOnlyForeachAsyncTests
         var matches = 0;
         {
             var chunks = repository.Query(new ComponentFilter().Include<char>().Include<int>().Include<float>());
-            await chunks.ForEachAsync(
-                (in Entity _, in char c, in int i, in float f) =>
+            await chunks.ForEachAsync((in Entity _, in char c, in int i, in float f) =>
+            {
+                if (c == 'a' && i == 5 && Math.Abs(f - 1.5f) < float.Epsilon)
                 {
-                    if (c == 'a' && i == 5 && Math.Abs(f - 1.5f) < float.Epsilon)
-                    {
-                        Interlocked.Increment(ref matches);
-                    }
-                });
+                    Interlocked.Increment(ref matches);
+                }
+            });
         }
 
         Assert.That(matches, Is.EqualTo(100));
@@ -65,13 +64,12 @@ public sealed class ReadOnlyForeachAsyncTests
         var before = repository.Version;
 
         {
-
             var chunks = repository.Query(filter);
             await chunks.ForEachAsync(static (in Entity _, in int _) => { });
         }
 
         Assert.That(
-            repository.Query(filter, before).Count,
+            repository.Query(filter, before).SegmentCount,
             Is.EqualTo(0),
             "A read-only view must not make a chunk hot.");
         {
@@ -79,7 +77,7 @@ public sealed class ReadOnlyForeachAsyncTests
             await chunks.ForEachAsync(static (in Entity _, ref int value) => value += 1);
         }
 
-        Assert.That(repository.Query(filter, before).Count, Is.GreaterThan(0), "Write iteration must make its chunks hot.");
+        Assert.That(repository.Query(filter, before).SegmentCount, Is.GreaterThan(0), "Write iteration must make its chunks hot.");
     }
 
     [Test]
@@ -119,7 +117,6 @@ public sealed class ReadOnlyForeachAsyncTests
         using var repository = CreateRepository();
 
         {
-
             var chunks = repository.Query(filter);
             var exception = Assert.ThrowsAsync<AggregateException>(async () =>
                 await chunks.ForEachAsync(static (in Entity _, in int _) =>
@@ -152,7 +149,7 @@ public sealed class ReadOnlyForeachAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(sum, Is.EqualTo(3 * ENTITY_COUNT));
-            Assert.That(repository.Query(filter, repository.Version).Count, Is.EqualTo(0));
+            Assert.That(repository.Query(filter, repository.Version).SegmentCount, Is.EqualTo(0));
         });
     }
 }

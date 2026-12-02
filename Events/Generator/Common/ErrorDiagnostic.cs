@@ -154,5 +154,3 @@ internal static class ErrorDiagnostic
             isEnabledByDefault: true);
     }
 }
-
-

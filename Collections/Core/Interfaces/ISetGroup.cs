@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Collections;
+namespace Gubbins.Collections;
 
 public interface ISetGroup
 {

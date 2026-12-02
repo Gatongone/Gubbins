@@ -1,1 +1,1 @@
-﻿[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Gubbins.Collections.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Gubbins.Collections.Tests")]

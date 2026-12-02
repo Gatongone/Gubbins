@@ -1,4 +1,4 @@
-Ôªøusing Gubbins.Unsafe;
+using Gubbins.Unsafe;
 using System.Buffers;
 using System.Globalization;
 using System.Runtime.CompilerServices;
@@ -345,7 +345,7 @@ public unsafe struct Ustring : IDisposable, IEquatable<string>, IEquatable<Ustri
         if (other.Length != Length) return false;
         var left = AsSpan();
         var right = other;
-        var operation = SpanOperations.GetOperation<char, ISpanEquals<char>>(IterationMode.Simd);
+        var operation = SpanOperations.GetOperation<char, ISpanEquals<char>>();
         return operation?.EqualsAll(left, right) ?? left.SequenceEqual(right);
     }
 
@@ -362,7 +362,7 @@ public unsafe struct Ustring : IDisposable, IEquatable<string>, IEquatable<Ustri
         var left = AsSpan();
         var right = other.AsSpan();
 
-        var operation = SpanOperations.GetOperation<char, ISpanEquals<char>>(IterationMode.Simd);
+        var operation = SpanOperations.GetOperation<char, ISpanEquals<char>>();
         return operation?.EqualsAll(left, right) ?? left.SequenceEqual(right);
     }
 
@@ -379,7 +379,7 @@ public unsafe struct Ustring : IDisposable, IEquatable<string>, IEquatable<Ustri
         var left = AsSpan();
         var right = other.AsSpan();
 
-        var operation = SpanOperations.GetOperation<char, ISpanEquals<char>>(IterationMode.Simd);
+        var operation = SpanOperations.GetOperation<char, ISpanEquals<char>>();
         return operation?.EqualsAll(left, right) ?? left.SequenceEqual(right);
     }
 
@@ -2873,7 +2873,7 @@ public static unsafe class UstringExtensions
     /// </returns>
     public static Ustring Replace(this ref Ustring str, ReadOnlySpan<char> oldChar, ReadOnlySpan<char> newChar, bool disposeOrigin = true)
     {
-        var operation = SpanOperations.GetOperation<char, ISpanEquals<char>>(IterationMode.Simd);
+        var operation = SpanOperations.GetOperation<char, ISpanEquals<char>>();
         using var builder = new UstringBuilder(str.MemoryAllocator);
         var text = str.AsSpan();
         var start = oldChar[0];
@@ -3738,7 +3738,7 @@ internal sealed class ReusableBufferWriter(Allocator allocator) : IBufferWriter<
     }
 
     /// <inheritdoc/>
-    Memory<char> IBufferWriter<char>.GetMemory(int sizeHint) => throw new NotSupportedException(); // ‰∏ç‰ΩøÁî®GetMemory
+    Memory<char> IBufferWriter<char>.GetMemory(int sizeHint) => throw new NotSupportedException(); // ≤ª π”√GetMemory
 
     /// <summary>
     /// Writer advance.

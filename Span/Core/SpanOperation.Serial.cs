@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 
 namespace Gubbins.Span;
@@ -6,65 +6,27 @@ namespace Gubbins.Span;
 /// <summary>
 /// Serial span operation.
 /// </summary>
-public sealed class SerialNumberOperation<T> : ISpanNumberOperation<T>, ISpanEquals<T>, ISpanCompare<T>  where T : unmanaged
+public sealed class SerialNumberOperation<T> : ISpanNumberOperation<T>, ISpanEquals<T>, ISpanCompare<T> where T : unmanaged
 {
     public bool Supported => true;
 
     /// <inheritdoc/>
-    public void Add(Span<T> src, T operand, Span<T> result)
-    {
-        for (var i = 0; i < src.Length; i++)
-        {
-            result[i] = Operations<T>.Add(src[i], operand);
-        }
-    }
+    public void Add(Span<T> src, T operand, Span<T> result) => SpanKernel.Map<T, AddKernel<T>>(src, operand, result, SpanExecution.Serial);
 
     /// <inheritdoc/>
-    public void Subtract(Span<T> src, T operand, Span<T> result)
-    {
-        for (var i = 0; i < src.Length; i++)
-        {
-            result[i] = Operations<T>.Subtract(src[i], operand);
-        }
-    }
+    public void Subtract(Span<T> src, T operand, Span<T> result) => SpanKernel.Map<T, SubtractKernel<T>>(src, operand, result, SpanExecution.Serial);
 
     /// <inheritdoc/>
-    public void Multiply(Span<T> src, T operand, Span<T> result)
-    {
-        for (var i = 0; i < src.Length; i++)
-        {
-            result[i] = Operations<T>.Multiply(src[i], operand);
-        }
-    }
+    public void Multiply(Span<T> src, T operand, Span<T> result) => SpanKernel.Map<T, MultiplyKernel<T>>(src, operand, result, SpanExecution.Serial);
 
     /// <inheritdoc/>
-    public void Divide(Span<T> src, T operand, Span<T> result)
-    {
-        for (var i = 0; i < src.Length; i++)
-        {
-            result[i] = Operations<T>.Divide(src[i], operand);
-        }
-    }
+    public void Divide(Span<T> src, T operand, Span<T> result) => SpanKernel.Map<T, DivideKernel<T>>(src, operand, result, SpanExecution.Serial);
 
     /// <inheritdoc/>
-    public void Modulo(Span<T> src, T operand, Span<T> result)
-    {
-        for (var i = 0; i < src.Length; i++)
-        {
-            result[i] = Operations<T>.Modulo(src[i], operand);
-        }
-    }
+    public void Modulo(Span<T> src, T operand, Span<T> result) => SpanKernel.Map<T, ModuloKernel<T>>(src, operand, result, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Max(Span<T> left, Span<T> right, Span<T> result)
-    {
-        for (var index = 0; index < left.Length; index++)
-        {
-            var l = left[index];
-            var r = right[index];
-            result[index] = Operations<T>.GreaterThan(l, r) ? l : r;
-        }
-    }
+    public void Max(Span<T> left, Span<T> right, Span<T> result) => SpanKernel.MapPair<T, MaxKernel<T>>(left, right, result, SpanExecution.Serial);
 
     /// <inheritdoc />
     public T GetMax(Span<T> src)
@@ -83,15 +45,7 @@ public sealed class SerialNumberOperation<T> : ISpanNumberOperation<T>, ISpanEqu
     }
 
     /// <inheritdoc />
-    public void Min(Span<T> left, Span<T> right, Span<T> result)
-    {
-        for (var index = 0; index < left.Length; index++)
-        {
-            var l = left[index];
-            var r = right[index];
-            result[index] = Operations<T>.LessThan(l, r) ? l : r;
-        }
-    }
+    public void Min(Span<T> left, Span<T> right, Span<T> result) => SpanKernel.MapPair<T, MinKernel<T>>(left, right, result, SpanExecution.Serial);
 
     /// <inheritdoc />
     public T GetMin(Span<T> src)
@@ -235,83 +189,36 @@ public sealed class SerialNumberOperation<T> : ISpanNumberOperation<T>, ISpanEqu
 
     /// <inheritdoc />
     public void AddMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask)
-        => RunMasked(src, operand, result, mask, NumberOperation.Add);
+        => SpanKernel.MapMasked<T, AddKernel<T>>(src, operand, result, mask, SpanExecution.Serial);
 
     /// <inheritdoc />
     public void SubtractMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask)
-        => RunMasked(src, operand, result, mask, NumberOperation.Subtract);
+        => SpanKernel.MapMasked<T, SubtractKernel<T>>(src, operand, result, mask, SpanExecution.Serial);
 
     /// <inheritdoc />
     public void MultiplyMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask)
-        => RunMasked(src, operand, result, mask, NumberOperation.Multiply);
+        => SpanKernel.MapMasked<T, MultiplyKernel<T>>(src, operand, result, mask, SpanExecution.Serial);
 
     /// <inheritdoc />
     public void DivideMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask)
-        => RunMasked(src, operand, result, mask, NumberOperation.Divide);
+        => SpanKernel.MapMasked<T, DivideKernel<T>>(src, operand, result, mask, SpanExecution.Serial);
 
     /// <inheritdoc />
     public void ModuloMasked(Span<T> src, T operand, Span<T> result, ReadOnlySpan<bool> mask)
-        => RunMasked(src, operand, result, mask, NumberOperation.Modulo);
+        => SpanKernel.MapMasked<T, ModuloKernel<T>>(src, operand, result, mask, SpanExecution.Serial);
 
     /// <inheritdoc />
     public void MaxMasked(Span<T> left, Span<T> right, Span<T> result, ReadOnlySpan<bool> mask)
-    {
-        Operations<T>.ValidateMaskedPair(left, right, result, mask);
-        for (var i = 0; i < left.Length; i++)
-        {
-            if (mask[i])
-            {
-                result[i] = Operations<T>.GreaterThan(left[i], right[i]) ? left[i] : right[i];
-            }
-        }
-    }
+        => SpanKernel.MapPairMasked<T, MaxKernel<T>>(left, right, result, mask, SpanExecution.Serial);
 
     /// <inheritdoc />
     public void MinMasked(Span<T> left, Span<T> right, Span<T> result, ReadOnlySpan<bool> mask)
-    {
-        Operations<T>.ValidateMaskedPair(left, right, result, mask);
-        for (var i = 0; i < left.Length; i++)
-        {
-            if (mask[i])
-            {
-                result[i] = Operations<T>.LessThan(left[i], right[i]) ? left[i] : right[i];
-            }
-        }
-    }
+        => SpanKernel.MapPairMasked<T, MinKernel<T>>(left, right, result, mask, SpanExecution.Serial);
 
     /// <summary>-1, 0 or 1 for one element pair; unordered values such as NaN compare as equal.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static int CompareElement(T left, T right)
         => Operations<T>.LessThan(left, right) ? -1 : Operations<T>.GreaterThan(left, right) ? 1 : 0;
-
-    private static void RunMasked(
-        Span<T> src,
-        T operand,
-        Span<T> result,
-        ReadOnlySpan<bool> mask,
-        NumberOperation operation)
-    {
-        Operations<T>.ValidateMaskedOperand(src, result, mask);
-        for (var i = 0; i < src.Length; i++)
-        {
-            if (mask[i])
-            {
-                result[i] = Apply(src[i], operand, operation);
-            }
-        }
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static T Apply(T value, T operand, NumberOperation operation)
-        => operation switch
-        {
-            NumberOperation.Add      => Operations<T>.Add(value, operand),
-            NumberOperation.Subtract => Operations<T>.Subtract(value, operand),
-            NumberOperation.Multiply => Operations<T>.Multiply(value, operand),
-            NumberOperation.Divide   => Operations<T>.Divide(value, operand),
-            NumberOperation.Modulo   => Operations<T>.Modulo(value, operand),
-            _                             => value
-        };
 }
 
 /// <summary>
@@ -319,36 +226,50 @@ public sealed class SerialNumberOperation<T> : ISpanNumberOperation<T>, ISpanEqu
 /// </summary>
 public sealed class SerialIntOperation : ISpanShift<int>
 {
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public bool Supported => true;
 
-    private delegate int ShiftOp(int value, int count);
+#if NET7_0_OR_GREATER
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static int ShiftLeftScalar(int value, int count) => value << count;
+    /// <inheritdoc />
+    public void ShiftLeft(Span<int> src, int count, Span<int> result) =>
+        ShiftSpanRunner<int>.Run<SimdShiftOps.IntShiftLeft>(src, count, result, static (v, c) => v << c, SpanExecution.Serial);
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static int ShiftRightScalar(int value, int count) => value >> count;
-
-    private static void RunShift(Span<int> src, int count, Span<int> result, ShiftOp op)
-    {
-        for (var i = 0; i < src.Length; i++)
-            result[i] = op(src[i], count);
-    }
-
-    /// <inheritdoc/>
-    public void ShiftLeft(Span<int> src, int count, Span<int> result) => RunShift(src, count, result, ShiftLeftScalar);
-
-    /// <inheritdoc/>
-    public void ShiftRight(Span<int> src, int count, Span<int> result) => RunShift(src, count, result, ShiftRightScalar);
+    /// <inheritdoc />
+    public void ShiftRight(Span<int> src, int count, Span<int> result) =>
+        ShiftSpanRunner<int>.Run<SimdShiftOps.IntShiftRightArithmetic>(src, count, result, static (v, c) => v >> c, SpanExecution.Serial);
 
     /// <inheritdoc/>
     public void ShiftLeftMasked(Span<int> src, int count, Span<int> result, ReadOnlySpan<bool> mask) =>
-        Operations<int>.RunMaskedShift(src, count, result, mask, ShiftLeftScalar);
+        ShiftSpanRunner<int>.RunMasked<SimdShiftOps.IntShiftLeft>(src, count, result, mask, static (v, c) => v << c, SpanExecution.Serial);
 
     /// <inheritdoc/>
     public void ShiftRightMasked(Span<int> src, int count, Span<int> result, ReadOnlySpan<bool> mask) =>
-        Operations<int>.RunMaskedShift(src, count, result, mask, ShiftRightScalar);
+        ShiftSpanRunner<int>.RunMasked<SimdShiftOps.IntShiftRightArithmetic>(src, count, result, mask, static (v, c) => v >> c, SpanExecution.Serial);
+
+#else
+    /// <inheritdoc/>
+    public void ShiftLeft(Span<int> src, int count, Span<int> result)
+    {
+        for (var i = 0; i < src.Length; i++)
+            result[i] = src[i] << count;
+    }
+
+    /// <inheritdoc/>
+    public void ShiftRight(Span<int> src, int count, Span<int> result)
+    {
+        for (var i = 0; i < src.Length; i++)
+            result[i] = src[i] >> count;
+    }
+
+    /// <inheritdoc/>
+    public void ShiftLeftMasked(Span<int> src, int count, Span<int> result, ReadOnlySpan<bool> mask) =>
+        Operations<int>.RunMaskedShift(src, count, result, mask, static (v, c) => v << c);
+
+    /// <inheritdoc/>
+    public void ShiftRightMasked(Span<int> src, int count, Span<int> result, ReadOnlySpan<bool> mask) =>
+        Operations<int>.RunMaskedShift(src, count, result, mask, static (v, c) => v >> c);
+#endif
 }
 
 /// <summary>
@@ -356,36 +277,50 @@ public sealed class SerialIntOperation : ISpanShift<int>
 /// </summary>
 public sealed class SerialUintOperation : ISpanShift<uint>
 {
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public bool Supported => true;
 
-    private delegate uint ShiftOp(uint value, int count);
+#if NET7_0_OR_GREATER
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static uint ShiftLeftScalar(uint value, int count) => value << count;
+    /// <inheritdoc />
+    public void ShiftLeft(Span<uint> src, int count, Span<uint> result) =>
+        ShiftSpanRunner<uint>.Run<SimdShiftOps.UintShiftLeft>(src, count, result, static (v, c) => v << c, SpanExecution.Serial);
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static uint ShiftRightScalar(uint value, int count) => value >> count;
-
-    private static void RunShift(Span<uint> src, int count, Span<uint> result, ShiftOp op)
-    {
-        for (var i = 0; i < src.Length; i++)
-            result[i] = op(src[i], count);
-    }
-
-    /// <inheritdoc/>
-    public void ShiftLeft(Span<uint> src, int count, Span<uint> result) => RunShift(src, count, result, ShiftLeftScalar);
-
-    /// <inheritdoc/>
-    public void ShiftRight(Span<uint> src, int count, Span<uint> result) => RunShift(src, count, result, ShiftRightScalar);
+    /// <inheritdoc />
+    public void ShiftRight(Span<uint> src, int count, Span<uint> result) =>
+        ShiftSpanRunner<uint>.Run<SimdShiftOps.UintShiftRightLogical>(src, count, result, static (v, c) => v >> c, SpanExecution.Serial);
 
     /// <inheritdoc/>
     public void ShiftLeftMasked(Span<uint> src, int count, Span<uint> result, ReadOnlySpan<bool> mask) =>
-        Operations<uint>.RunMaskedShift(src, count, result, mask, ShiftLeftScalar);
+        ShiftSpanRunner<uint>.RunMasked<SimdShiftOps.UintShiftLeft>(src, count, result, mask, static (v, c) => v << c, SpanExecution.Serial);
 
     /// <inheritdoc/>
     public void ShiftRightMasked(Span<uint> src, int count, Span<uint> result, ReadOnlySpan<bool> mask) =>
-        Operations<uint>.RunMaskedShift(src, count, result, mask, ShiftRightScalar);
+        ShiftSpanRunner<uint>.RunMasked<SimdShiftOps.UintShiftRightLogical>(src, count, result, mask, static (v, c) => v >> c, SpanExecution.Serial);
+
+#else
+    /// <inheritdoc/>
+    public void ShiftLeft(Span<uint> src, int count, Span<uint> result)
+    {
+        for (var i = 0; i < src.Length; i++)
+            result[i] = src[i] << count;
+    }
+
+    /// <inheritdoc/>
+    public void ShiftRight(Span<uint> src, int count, Span<uint> result)
+    {
+        for (var i = 0; i < src.Length; i++)
+            result[i] = src[i] >> count;
+    }
+
+    /// <inheritdoc/>
+    public void ShiftLeftMasked(Span<uint> src, int count, Span<uint> result, ReadOnlySpan<bool> mask) =>
+        Operations<uint>.RunMaskedShift(src, count, result, mask, static (v, c) => v << c);
+
+    /// <inheritdoc/>
+    public void ShiftRightMasked(Span<uint> src, int count, Span<uint> result, ReadOnlySpan<bool> mask) =>
+        Operations<uint>.RunMaskedShift(src, count, result, mask, static (v, c) => v >> c);
+#endif
 }
 
 /// <summary>
@@ -393,36 +328,50 @@ public sealed class SerialUintOperation : ISpanShift<uint>
 /// </summary>
 public sealed class SerialLongOperation : ISpanShift<long>
 {
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public bool Supported => true;
 
-    private delegate long ShiftOp(long value, int count);
+#if NET7_0_OR_GREATER
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static long ShiftLeftScalar(long value, int count) => value << count;
+    /// <inheritdoc />
+    public void ShiftLeft(Span<long> src, int count, Span<long> result) =>
+        ShiftSpanRunner<long>.Run<SimdShiftOps.LongShiftLeft>(src, count, result, static (v, c) => v << c, SpanExecution.Serial);
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static long ShiftRightScalar(long value, int count) => value >> count;
-
-    private static void RunShift(Span<long> src, int count, Span<long> result, ShiftOp op)
-    {
-        for (var i = 0; i < src.Length; i++)
-            result[i] = op(src[i], count);
-    }
-
-    /// <inheritdoc/>
-    public void ShiftLeft(Span<long> src, int count, Span<long> result) => RunShift(src, count, result, ShiftLeftScalar);
-
-    /// <inheritdoc/>
-    public void ShiftRight(Span<long> src, int count, Span<long> result) => RunShift(src, count, result, ShiftRightScalar);
+    /// <inheritdoc />
+    public void ShiftRight(Span<long> src, int count, Span<long> result) =>
+        ShiftSpanRunner<long>.Run<SimdShiftOps.LongShiftRightArithmetic>(src, count, result, static (v, c) => v >> c, SpanExecution.Serial);
 
     /// <inheritdoc/>
     public void ShiftLeftMasked(Span<long> src, int count, Span<long> result, ReadOnlySpan<bool> mask) =>
-        Operations<long>.RunMaskedShift(src, count, result, mask, ShiftLeftScalar);
+        ShiftSpanRunner<long>.RunMasked<SimdShiftOps.LongShiftLeft>(src, count, result, mask, static (v, c) => v << c, SpanExecution.Serial);
 
     /// <inheritdoc/>
     public void ShiftRightMasked(Span<long> src, int count, Span<long> result, ReadOnlySpan<bool> mask) =>
-        Operations<long>.RunMaskedShift(src, count, result, mask, ShiftRightScalar);
+        ShiftSpanRunner<long>.RunMasked<SimdShiftOps.LongShiftRightArithmetic>(src, count, result, mask, static (v, c) => v >> c, SpanExecution.Serial);
+
+#else
+    /// <inheritdoc/>
+    public void ShiftLeft(Span<long> src, int count, Span<long> result)
+    {
+        for (var i = 0; i < src.Length; i++)
+            result[i] = src[i] << count;
+    }
+
+    /// <inheritdoc/>
+    public void ShiftRight(Span<long> src, int count, Span<long> result)
+    {
+        for (var i = 0; i < src.Length; i++)
+            result[i] = src[i] >> count;
+    }
+
+    /// <inheritdoc/>
+    public void ShiftLeftMasked(Span<long> src, int count, Span<long> result, ReadOnlySpan<bool> mask) =>
+        Operations<long>.RunMaskedShift(src, count, result, mask, static (v, c) => v << c);
+
+    /// <inheritdoc/>
+    public void ShiftRightMasked(Span<long> src, int count, Span<long> result, ReadOnlySpan<bool> mask) =>
+        Operations<long>.RunMaskedShift(src, count, result, mask, static (v, c) => v >> c);
+#endif
 }
 
 /// <summary>
@@ -430,36 +379,50 @@ public sealed class SerialLongOperation : ISpanShift<long>
 /// </summary>
 public sealed class SerialUlongOperation : ISpanShift<ulong>
 {
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public bool Supported => true;
 
-    private delegate ulong ShiftOp(ulong value, int count);
+#if NET7_0_OR_GREATER
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static ulong ShiftLeftScalar(ulong value, int count) => value << count;
+    /// <inheritdoc />
+    public void ShiftLeft(Span<ulong> src, int count, Span<ulong> result) =>
+        ShiftSpanRunner<ulong>.Run<SimdShiftOps.UlongShiftLeft>(src, count, result, static (v, c) => v << c, SpanExecution.Serial);
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static ulong ShiftRightScalar(ulong value, int count) => value >> count;
-
-    private static void RunShift(Span<ulong> src, int count, Span<ulong> result, ShiftOp op)
-    {
-        for (var i = 0; i < src.Length; i++)
-            result[i] = op(src[i], count);
-    }
-
-    /// <inheritdoc/>
-    public void ShiftLeft(Span<ulong> src, int count, Span<ulong> result) => RunShift(src, count, result, ShiftLeftScalar);
-
-    /// <inheritdoc/>
-    public void ShiftRight(Span<ulong> src, int count, Span<ulong> result) => RunShift(src, count, result, ShiftRightScalar);
+    /// <inheritdoc />
+    public void ShiftRight(Span<ulong> src, int count, Span<ulong> result) =>
+        ShiftSpanRunner<ulong>.Run<SimdShiftOps.UlongShiftRightLogical>(src, count, result, static (v, c) => v >> c, SpanExecution.Serial);
 
     /// <inheritdoc/>
     public void ShiftLeftMasked(Span<ulong> src, int count, Span<ulong> result, ReadOnlySpan<bool> mask) =>
-        Operations<ulong>.RunMaskedShift(src, count, result, mask, ShiftLeftScalar);
+        ShiftSpanRunner<ulong>.RunMasked<SimdShiftOps.UlongShiftLeft>(src, count, result, mask, static (v, c) => v << c, SpanExecution.Serial);
 
     /// <inheritdoc/>
     public void ShiftRightMasked(Span<ulong> src, int count, Span<ulong> result, ReadOnlySpan<bool> mask) =>
-        Operations<ulong>.RunMaskedShift(src, count, result, mask, ShiftRightScalar);
+        ShiftSpanRunner<ulong>.RunMasked<SimdShiftOps.UlongShiftRightLogical>(src, count, result, mask, static (v, c) => v >> c, SpanExecution.Serial);
+
+#else
+    /// <inheritdoc/>
+    public void ShiftLeft(Span<ulong> src, int count, Span<ulong> result)
+    {
+        for (var i = 0; i < src.Length; i++)
+            result[i] = src[i] << count;
+    }
+
+    /// <inheritdoc/>
+    public void ShiftRight(Span<ulong> src, int count, Span<ulong> result)
+    {
+        for (var i = 0; i < src.Length; i++)
+            result[i] = src[i] >> count;
+    }
+
+    /// <inheritdoc/>
+    public void ShiftLeftMasked(Span<ulong> src, int count, Span<ulong> result, ReadOnlySpan<bool> mask) =>
+        Operations<ulong>.RunMaskedShift(src, count, result, mask, static (v, c) => v << c);
+
+    /// <inheritdoc/>
+    public void ShiftRightMasked(Span<ulong> src, int count, Span<ulong> result, ReadOnlySpan<bool> mask) =>
+        Operations<ulong>.RunMaskedShift(src, count, result, mask, static (v, c) => v >> c);
+#endif
 }
 
 /// <summary>
@@ -470,126 +433,113 @@ public sealed class SerialFloatOperation : ISpanRealOperation<float>
     /// <inheritdoc />
     public bool Supported => true;
 
-    private delegate float UnaryOp(float value);
-
-    private static void RunUnary(Span<float> src, Span<float> result, UnaryOp op)
-    {
-        for (var i = 0; i < src.Length; i++)
-            result[i] = op(src[i]);
-    }
+    /// <inheritdoc />
+    public void Sqrt(Span<float> src, Span<float> result) =>
+        RealSpanRunner<float>.RunUnary<SimdFloatOps.Sqrt>(src, result, MathF.Sqrt, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Round(Span<float> src, Span<float> result) => RunUnary(src, result, MathF.Round);
+    public void Ceiling(Span<float> src, Span<float> result) =>
+        RealSpanRunner<float>.RunUnary<SimdFloatOps.Ceiling>(src, result, MathF.Ceiling, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Exp(Span<float> src, Span<float> result) => RunUnary(src, result, MathF.Exp);
+    public void Floor(Span<float> src, Span<float> result) =>
+        RealSpanRunner<float>.RunUnary<SimdFloatOps.Floor>(src, result, MathF.Floor, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Log(Span<float> src, Span<float> result) => RunUnary(src, result, MathF.Log);
+    public void Clamp(Span<float> src, Span<float> min, Span<float> max, Span<float> result) =>
+        RealSpanRunner<float>.RunTernary<SimdFloatOps.Clamp>(src, min, max, result, static (v, mn, mx) => MathF.Min(MathF.Max(v, mn), mx), SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Truncate(Span<float> src, Span<float> result) => RunUnary(src, result, MathF.Truncate);
+    public void Clamp(Span<float> src, float min, float max, Span<float> result) =>
+        RealSpanRunner<float>.RunUnaryWithTwoScalars<SimdFloatOps.Clamp>(src, min, max, result, static (v, mn, mx) => MathF.Min(MathF.Max(v, mn), mx), SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Floor(Span<float> src, Span<float> result) => RunUnary(src, result, MathF.Floor);
+    public void Lerp(Span<float> x, Span<float> y, Span<float> amount, Span<float> result) =>
+        RealSpanRunner<float>.RunTernary<SimdFloatOps.Lerp>(x, y, amount, result, static (a, b, t) => a * (1 - t) + b * t, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Ceiling(Span<float> src, Span<float> result) => RunUnary(src, result, MathF.Ceiling);
-
-    /// <inheritdoc/>
-    public void Sqrt(Span<float> src, Span<float> result) => RunUnary(src, result, MathF.Sqrt);
+    public void Lerp(Span<float> x, float y, Span<float> amount, Span<float> result) =>
+        RealSpanRunner<float>.RunTernaryMiddleScalar<SimdFloatOps.Lerp>(x, y, amount, result, static (a, b, t) => a * (1 - t) + b * t, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Sin(Span<float> src, Span<float> result) => RunUnary(src, result, MathF.Sin);
+    public void Hypot(Span<float> x, Span<float> y, Span<float> result) =>
+        RealSpanRunner<float>.RunBinary<SimdFloatOps.Hypot>(x, y, result, static (a, b) => MathF.Sqrt(a * a + b * b), SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Cos(Span<float> src, Span<float> result) => RunUnary(src, result, MathF.Cos);
+    public void Hypot(Span<float> x, float y, Span<float> result) =>
+        RealSpanRunner<float>.RunBinaryRightScalar<SimdFloatOps.Hypot>(x, y, result, static (a, b) => MathF.Sqrt(a * a + b * b), SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Tan(Span<float> src, Span<float> result) => RunUnary(src, result, MathF.Tan);
+    public void Pow(Span<float> src, float exponent, Span<float> result) =>
+        RealSpanRunner<float>.RunBinaryRightScalar<SimdFloatOps.Pow>(src, exponent, result, MathF.Pow, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Sinh(Span<float> src, Span<float> result) => RunUnary(src, result, MathF.Sinh);
+    public void Pow(Span<float> src, Span<float> exponent, Span<float> result) =>
+        RealSpanRunner<float>.RunBinary<SimdFloatOps.Pow>(src, exponent, result, MathF.Pow, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Cosh(Span<float> src, Span<float> result) => RunUnary(src, result, MathF.Cosh);
+    public void Round(Span<float> src, Span<float> result) =>
+        RealSpanRunner<float>.RunUnary<SimdFloatOps.Round>(src, result, MathF.Round, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Tanh(Span<float> src, Span<float> result) => RunUnary(src, result, MathF.Tanh);
+    public void Exp(Span<float> src, Span<float> result) =>
+        RealSpanRunner<float>.RunUnary<SimdFloatOps.Exp>(src, result, MathF.Exp, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Asin(Span<float> src, Span<float> result) => RunUnary(src, result, MathF.Asin);
+    public void Log(Span<float> src, Span<float> result) =>
+        RealSpanRunner<float>.RunUnary<SimdFloatOps.Log>(src, result, MathF.Log, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Acos(Span<float> src, Span<float> result) => RunUnary(src, result, MathF.Acos);
+    public void Truncate(Span<float> src, Span<float> result) =>
+        RealSpanRunner<float>.RunUnary<SimdFloatOps.Truncate>(src, result, MathF.Truncate, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Atan(Span<float> src, Span<float> result) => RunUnary(src, result, MathF.Atan);
+    public void Sin(Span<float> src, Span<float> result) =>
+        RealSpanRunner<float>.RunUnary<SimdFloatOps.Sin>(src, result, MathF.Sin, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Asinh(Span<float> src, Span<float> result) => RunUnary(src, result, MathF.Asinh);
+    public void Cos(Span<float> src, Span<float> result) =>
+        RealSpanRunner<float>.RunUnary<SimdFloatOps.Cos>(src, result, MathF.Cos, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Acosh(Span<float> src, Span<float> result) => RunUnary(src, result, MathF.Acosh);
+    public void Tan(Span<float> src, Span<float> result) =>
+        RealSpanRunner<float>.RunUnary<SimdFloatOps.Tan>(src, result, MathF.Tan, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Atanh(Span<float> src, Span<float> result) => RunUnary(src, result, MathF.Atanh);
-
-    /// <inheritdoc/>
-    public void Pow(Span<float> src, float exponent, Span<float> result)
-    {
-        for (var index = 0; index < src.Length; index++)
-            result[index] = MathF.Pow(src[index], exponent);
-    }
+    public void Sinh(Span<float> src, Span<float> result) =>
+        RealSpanRunner<float>.RunUnary<SimdFloatOps.Sinh>(src, result, MathF.Sinh, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Pow(Span<float> src, Span<float> exponent, Span<float> result)
-    {
-        for (var index = 0; index < src.Length; index++)
-            result[index] = MathF.Pow(src[index], exponent[index]);
-    }
+    public void Cosh(Span<float> src, Span<float> result) =>
+        RealSpanRunner<float>.RunUnary<SimdFloatOps.Cosh>(src, result, MathF.Cosh, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Clamp(Span<float> src, Span<float> min, Span<float> max, Span<float> result)
-    {
-        for (var index = 0; index < src.Length; index++)
-            result[index] = MathF.Min(MathF.Max(src[index], min[index]), max[index]);
-    }
+    public void Tanh(Span<float> src, Span<float> result) =>
+        RealSpanRunner<float>.RunUnary<SimdFloatOps.Tanh>(src, result, MathF.Tanh, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Clamp(Span<float> src, float min, float max, Span<float> result)
-    {
-        for (var index = 0; index < src.Length; index++)
-            result[index] = MathF.Min(MathF.Max(src[index], min), max);
-    }
+    public void Asin(Span<float> src, Span<float> result) =>
+        RealSpanRunner<float>.RunUnary<SimdFloatOps.Asin>(src, result, MathF.Asin, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Lerp(Span<float> x, Span<float> y, Span<float> amount, Span<float> result)
-    {
-        for (var index = 0; index < x.Length; index++)
-            result[index] = x[index] * (1 - amount[index]) + y[index] * amount[index];
-    }
+    public void Acos(Span<float> src, Span<float> result) =>
+        RealSpanRunner<float>.RunUnary<SimdFloatOps.Acos>(src, result, MathF.Acos, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Lerp(Span<float> x, float y, Span<float> amount, Span<float> result)
-    {
-        for (var index = 0; index < x.Length; index++)
-            result[index] = x[index] * (1 - amount[index]) + y * amount[index];
-    }
+    public void Atan(Span<float> src, Span<float> result) =>
+        RealSpanRunner<float>.RunUnary<SimdFloatOps.Atan>(src, result, MathF.Atan, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Hypot(Span<float> x, Span<float> y, Span<float> result)
-    {
-        for (var index = 0; index < x.Length; index++)
-            result[index] = MathF.Sqrt(x[index] * x[index] + y[index] * y[index]);
-    }
+    public void Asinh(Span<float> src, Span<float> result) =>
+        RealSpanRunner<float>.RunUnary<SimdFloatOps.Asinh>(src, result, MathF.Asinh, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Hypot(Span<float> x, float y, Span<float> result)
-    {
-        for (var index = 0; index < x.Length; index++)
-            result[index] = MathF.Sqrt(x[index] * x[index] + y * y);
-    }
+    public void Acosh(Span<float> src, Span<float> result) =>
+        RealSpanRunner<float>.RunUnary<SimdFloatOps.Acosh>(src, result, MathF.Acosh, SpanExecution.Serial);
+
+    /// <inheritdoc />
+    public void Atanh(Span<float> src, Span<float> result) =>
+        RealSpanRunner<float>.RunUnary<SimdFloatOps.Atanh>(src, result, MathF.Atanh, SpanExecution.Serial);
 }
 
 /// <summary>
@@ -600,126 +550,113 @@ public sealed class SerialDoubleOperation : ISpanRealOperation<double>
     /// <inheritdoc />
     public bool Supported => true;
 
-    private delegate double UnaryOp(double value);
-
-    private static void RunUnary(Span<double> src, Span<double> result, UnaryOp op)
-    {
-        for (var i = 0; i < src.Length; i++)
-            result[i] = op(src[i]);
-    }
+    /// <inheritdoc />
+    public void Sqrt(Span<double> src, Span<double> result) =>
+        RealSpanRunner<double>.RunUnary<SimdDoubleOps.Sqrt>(src, result, Math.Sqrt, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Round(Span<double> src, Span<double> result) => RunUnary(src, result, Math.Round);
+    public void Ceiling(Span<double> src, Span<double> result) =>
+        RealSpanRunner<double>.RunUnary<SimdDoubleOps.Ceiling>(src, result, Math.Ceiling, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Exp(Span<double> src, Span<double> result) => RunUnary(src, result, Math.Exp);
+    public void Floor(Span<double> src, Span<double> result) =>
+        RealSpanRunner<double>.RunUnary<SimdDoubleOps.Floor>(src, result, Math.Floor, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Log(Span<double> src, Span<double> result) => RunUnary(src, result, Math.Log);
+    public void Clamp(Span<double> src, Span<double> min, Span<double> max, Span<double> result) =>
+        RealSpanRunner<double>.RunTernary<SimdDoubleOps.Clamp>(src, min, max, result, Math.Clamp, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Truncate(Span<double> src, Span<double> result) => RunUnary(src, result, Math.Truncate);
+    public void Clamp(Span<double> src, double min, double max, Span<double> result) =>
+        RealSpanRunner<double>.RunUnaryWithTwoScalars<SimdDoubleOps.Clamp>(src, min, max, result, Math.Clamp, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Floor(Span<double> src, Span<double> result) => RunUnary(src, result, Math.Floor);
+    public void Lerp(Span<double> x, Span<double> y, Span<double> amount, Span<double> result) =>
+        RealSpanRunner<double>.RunTernary<SimdDoubleOps.Lerp>(x, y, amount, result, static (a, b, t) => a * (1 - t) + b * t, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Ceiling(Span<double> src, Span<double> result) => RunUnary(src, result, Math.Ceiling);
-
-    /// <inheritdoc/>
-    public void Sqrt(Span<double> src, Span<double> result) => RunUnary(src, result, Math.Sqrt);
+    public void Lerp(Span<double> x, double y, Span<double> amount, Span<double> result) =>
+        RealSpanRunner<double>.RunTernaryMiddleScalar<SimdDoubleOps.Lerp>(x, y, amount, result, static (a, b, t) => a * (1 - t) + b * t, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Sin(Span<double> src, Span<double> result) => RunUnary(src, result, Math.Sin);
+    public void Hypot(Span<double> x, Span<double> y, Span<double> result) =>
+        RealSpanRunner<double>.RunBinary<SimdDoubleOps.Hypot>(x, y, result, static (a, b) => Math.Sqrt(a * a + b * b), SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Cos(Span<double> src, Span<double> result) => RunUnary(src, result, Math.Cos);
+    public void Hypot(Span<double> x, double y, Span<double> result) =>
+        RealSpanRunner<double>.RunBinaryRightScalar<SimdDoubleOps.Hypot>(x, y, result, static (a, b) => Math.Sqrt(a * a + b * b), SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Tan(Span<double> src, Span<double> result) => RunUnary(src, result, Math.Tan);
+    public void Pow(Span<double> src, double exponent, Span<double> result) =>
+        RealSpanRunner<double>.RunBinaryRightScalar<SimdDoubleOps.Pow>(src, exponent, result, Math.Pow, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Sinh(Span<double> src, Span<double> result) => RunUnary(src, result, Math.Sinh);
+    public void Pow(Span<double> src, Span<double> exponent, Span<double> result) =>
+        RealSpanRunner<double>.RunBinary<SimdDoubleOps.Pow>(src, exponent, result, Math.Pow, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Cosh(Span<double> src, Span<double> result) => RunUnary(src, result, Math.Cosh);
+    public void Round(Span<double> src, Span<double> result) =>
+        RealSpanRunner<double>.RunUnary<SimdDoubleOps.Round>(src, result, Math.Round, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Tanh(Span<double> src, Span<double> result) => RunUnary(src, result, Math.Tanh);
+    public void Exp(Span<double> src, Span<double> result) =>
+        RealSpanRunner<double>.RunUnary<SimdDoubleOps.Exp>(src, result, Math.Exp, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Asin(Span<double> src, Span<double> result) => RunUnary(src, result, Math.Asin);
+    public void Log(Span<double> src, Span<double> result) =>
+        RealSpanRunner<double>.RunUnary<SimdDoubleOps.Log>(src, result, Math.Log, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Acos(Span<double> src, Span<double> result) => RunUnary(src, result, Math.Acos);
+    public void Truncate(Span<double> src, Span<double> result) =>
+        RealSpanRunner<double>.RunUnary<SimdDoubleOps.Truncate>(src, result, Math.Truncate, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Atan(Span<double> src, Span<double> result) => RunUnary(src, result, Math.Atan);
+    public void Sin(Span<double> src, Span<double> result) =>
+        RealSpanRunner<double>.RunUnary<SimdDoubleOps.Sin>(src, result, Math.Sin, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Asinh(Span<double> src, Span<double> result) => RunUnary(src, result, Math.Asinh);
+    public void Cos(Span<double> src, Span<double> result) =>
+        RealSpanRunner<double>.RunUnary<SimdDoubleOps.Cos>(src, result, Math.Cos, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Acosh(Span<double> src, Span<double> result) => RunUnary(src, result, Math.Acosh);
+    public void Tan(Span<double> src, Span<double> result) =>
+        RealSpanRunner<double>.RunUnary<SimdDoubleOps.Tan>(src, result, Math.Tan, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Atanh(Span<double> src, Span<double> result) => RunUnary(src, result, Math.Atanh);
-
-    /// <inheritdoc/>
-    public void Pow(Span<double> src, double exponent, Span<double> result)
-    {
-        for (var index = 0; index < src.Length; index++)
-            result[index] = Math.Pow(src[index], exponent);
-    }
+    public void Sinh(Span<double> src, Span<double> result) =>
+        RealSpanRunner<double>.RunUnary<SimdDoubleOps.Sinh>(src, result, Math.Sinh, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Pow(Span<double> src, Span<double> exponent, Span<double> result)
-    {
-        for (var index = 0; index < src.Length; index++)
-            result[index] = Math.Pow(src[index], exponent[index]);
-    }
+    public void Cosh(Span<double> src, Span<double> result) =>
+        RealSpanRunner<double>.RunUnary<SimdDoubleOps.Cosh>(src, result, Math.Cosh, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Clamp(Span<double> src, Span<double> min, Span<double> max, Span<double> result)
-    {
-        for (var index = 0; index < src.Length; index++)
-            result[index] = Math.Min(Math.Max(src[index], min[index]), max[index]);
-    }
+    public void Tanh(Span<double> src, Span<double> result) =>
+        RealSpanRunner<double>.RunUnary<SimdDoubleOps.Tanh>(src, result, Math.Tanh, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Clamp(Span<double> src, double min, double max, Span<double> result)
-    {
-        for (var index = 0; index < src.Length; index++)
-            result[index] = Math.Min(Math.Max(src[index], min), max);
-    }
+    public void Asin(Span<double> src, Span<double> result) =>
+        RealSpanRunner<double>.RunUnary<SimdDoubleOps.Asin>(src, result, Math.Asin, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Lerp(Span<double> x, Span<double> y, Span<double> amount, Span<double> result)
-    {
-        for (var index = 0; index < x.Length; index++)
-            result[index] = x[index] * (1 - amount[index]) + y[index] * amount[index];
-    }
+    public void Acos(Span<double> src, Span<double> result) =>
+        RealSpanRunner<double>.RunUnary<SimdDoubleOps.Acos>(src, result, Math.Acos, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Lerp(Span<double> x, double y, Span<double> amount, Span<double> result)
-    {
-        for (var index = 0; index < x.Length; index++)
-            result[index] = x[index] * (1 - amount[index]) + y * amount[index];
-    }
+    public void Atan(Span<double> src, Span<double> result) =>
+        RealSpanRunner<double>.RunUnary<SimdDoubleOps.Atan>(src, result, Math.Atan, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Hypot(Span<double> x, Span<double> y, Span<double> result)
-    {
-        for (var index = 0; index < x.Length; index++)
-            result[index] = Math.Sqrt(x[index] * x[index] + y[index] * y[index]);
-    }
+    public void Asinh(Span<double> src, Span<double> result) =>
+        RealSpanRunner<double>.RunUnary<SimdDoubleOps.Asinh>(src, result, Math.Asinh, SpanExecution.Serial);
 
     /// <inheritdoc />
-    public void Hypot(Span<double> x, double y, Span<double> result)
-    {
-        for (var index = 0; index < x.Length; index++)
-            result[index] = Math.Sqrt(x[index] * x[index] + y * y);
-    }
+    public void Acosh(Span<double> src, Span<double> result) =>
+        RealSpanRunner<double>.RunUnary<SimdDoubleOps.Acosh>(src, result, Math.Acosh, SpanExecution.Serial);
+
+    /// <inheritdoc />
+    public void Atanh(Span<double> src, Span<double> result) =>
+        RealSpanRunner<double>.RunUnary<SimdDoubleOps.Atanh>(src, result, Math.Atanh, SpanExecution.Serial);
 }
 
 internal sealed class SerialVector2Operation : ISpanVectorOperation<Vector2>

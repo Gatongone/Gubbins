@@ -33,7 +33,7 @@ public class ReadOnlyForeachTests
         var chunks = repository.Query(new ComponentFilter());
         chunks.ForEach((in Entity entity) => indexes.Add(entity.Index));
 
-        Assert.That(indexes, Is.EquivalentTo(new[] {a.Index, b.Index}));
+        Assert.That(indexes, Is.EquivalentTo(new[] { a.Index, b.Index }));
     }
 
     [Test]
@@ -49,16 +49,15 @@ public class ReadOnlyForeachTests
         var sumB = 0;
         var seen = 0;
         var chunks = repository.Query(new ComponentFilter().Include<CompA>().Include<CompB>());
-        chunks.ForEach(
-            (ReadOnlySpan<Entity> entities, ReadOnlySpan<CompA> valuesA, ReadOnlySpan<CompB> valuesB) =>
+        chunks.ForEach((ReadOnlySpan<Entity> entities, ReadOnlySpan<CompA> valuesA, ReadOnlySpan<CompB> valuesB) =>
+        {
+            seen += entities.Length;
+            for (var i = 0; i < valuesA.Length; i++)
             {
-                seen += entities.Length;
-                for (var i = 0; i < valuesA.Length; i++)
-                {
-                    sumA += valuesA[i].Value;
-                    sumB += valuesB[i].Value;
-                }
-            });
+                sumA += valuesA[i].Value;
+                sumB += valuesB[i].Value;
+            }
+        });
 
         Assert.Multiple(() =>
         {
@@ -76,22 +75,18 @@ public class ReadOnlyForeachTests
         var filter = new ComponentFilter().Include<CompA>();
         var before = repository.Version;
 
-        {
-
-            var chunks = repository.Query(filter);
-            chunks.ForEach((in Entity entity, in CompA a) => _ = a.Value);
-        }
+        var chunks = repository.Query(filter);
+        chunks.ForEach((in Entity entity, in CompA a) => _ = a.Value);
 
         Assert.That(
-            repository.Query(filter, before).Count,
+            repository.Query(filter, before).SegmentCount,
             Is.EqualTo(0),
             "A read-only view must not make a chunk hot.");
-        {
-            var writable = repository.Command(filter);
-            writable.ForEach((in Entity entity, ref CompA a) => a.Value++);
-        }
 
-        Assert.That(repository.Query(filter, before).Count, Is.EqualTo(1), "Write iteration must make its chunks hot.");
+        var writable = repository.Command(filter);
+        writable.ForEach((in Entity entity, ref CompA a) => a.Value++);
+
+        Assert.That(repository.Query(filter, before).SegmentCount, Is.EqualTo(1), "Write iteration must make its chunks hot.");
     }
 
     [Test]
@@ -106,7 +101,7 @@ public class ReadOnlyForeachTests
         var chunks = repository.Query(new ComponentFilter().Include<CompA>());
         chunks.IncludeDisabled().ForEach((in Entity entity) => indexes.Add(entity.Index));
 
-        Assert.That(indexes, Is.EquivalentTo(new[] {target.Index, other.Index}));
+        Assert.That(indexes, Is.EquivalentTo(new[] { target.Index, other.Index }));
 
         var hot = new List<int>();
         var before = repository.Version;
@@ -115,36 +110,38 @@ public class ReadOnlyForeachTests
     }
 
     [Test]
-    public void GetLayout_ShouldExposeTheSameValues()
+    public void Segments_ShouldExposeTheSameValues()
     {
         using var repository = new EntityRepository(TestAllocator.Shared);
         repository.Insert(new CompA(7));
         repository.Insert(new CompA(8));
 
         var chunks = repository.Query(new ComponentFilter().Include<CompA>());
-        using var values = chunks.GetLayout<CompA>();
+        var values = chunks.Segments<CompA>();
 
-        ref readonly var first = ref values.Elements[0];
-        var firstValue = first.Value;
+        var firstSegment = values.From(0);
+        firstSegment.MoveNext();
+        var firstSegmentLength = firstSegment.Current.Length;
+
+        var firstValue = values.Elements.At(0).Value;
         var total = 0;
-        foreach (ref readonly var value in values.Elements)
+        foreach (var value in values.Elements)
         {
             total += value.Value;
         }
 
         Assert.Multiple(() =>
         {
-            Assert.That(values.Count, Is.EqualTo(2));
-            Assert.That(values.Segments.Count, Is.EqualTo(1));
-            Assert.That(values.Segments[0].Length, Is.EqualTo(2));
-            Assert.That(values.Addresses.Count, Is.EqualTo(1));
+            Assert.That(values.ElementCount, Is.EqualTo(2));
+            Assert.That(values.Count, Is.EqualTo(1));
+            Assert.That(firstSegmentLength, Is.EqualTo(2));
             Assert.That(firstValue, Is.EqualTo(7));
             Assert.That(total, Is.EqualTo(15));
         });
     }
 
     [Test]
-    public void GetLayout_ShouldNotStampTheChunks()
+    public void Segments_ShouldNotStampTheChunks()
     {
         using var repository = new EntityRepository(TestAllocator.Shared);
         repository.Insert(new CompA(1));
@@ -152,11 +149,9 @@ public class ReadOnlyForeachTests
         var before = repository.Version;
 
         var chunks = repository.Query(filter);
-        using (var values = chunks.GetLayout<CompA>())
-        {
-            Assert.That(values.Count, Is.EqualTo(1));
-        }
+        var values = chunks.Segments<CompA>();
 
-        Assert.That(repository.Query(filter, before).Count, Is.EqualTo(0));
+        Assert.That(values.Count, Is.EqualTo(1));
+        Assert.That(repository.Query(filter, before).SegmentCount, Is.EqualTo(0));
     }
 }

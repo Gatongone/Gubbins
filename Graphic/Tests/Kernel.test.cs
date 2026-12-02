@@ -1,3 +1,5 @@
+using Gubbins.Span;
+
 using System.Runtime.InteropServices;
 using Gubbins.Graphic.Kernels;
 
@@ -198,7 +200,7 @@ using System;
 
 public static unsafe class Grouped
 {
-    [GpuKernel]
+    [Pass]
     [GpuThreads(128)]
     public static void Kernel(int index, ReadOnlySpan<uint> source, Span<uint> destination)
     {
@@ -455,7 +457,7 @@ public static unsafe class Values
 using System;
 using Gubbins.Graphic;
 
-[GpuStruct]
+[Component]
 public struct Step
 {
     public float Damping;
@@ -464,7 +466,7 @@ public struct Step
 
 public static partial class Motion
 {
-    [GpuKernel]
+    [Pass]
     public static void Scale(int index, ReadOnlySpan<float> source, Span<float> destination, in Step step)
     {
         destination[index] = source[index] * step.Damping + step.Offset;
@@ -481,14 +483,13 @@ public static partial class Motion
     }
 
     [Test]
-    public void Kernel_RunsWithTheStructureItTakesOnTheDeviceTheMachineHas()
+    public void Kernel_DeclaresTheStructureInTheTextCudaCompiles()
     {
-        const int Count = 256;
         const string Source = @"
 using System;
 using Gubbins.Graphic;
 
-[GpuStruct]
+[Component]
 public struct Step
 {
     public float Damping;
@@ -497,7 +498,53 @@ public struct Step
 
 public static partial class Motion
 {
-    [GpuKernel]
+    [Pass]
+    public static void Scale(int index, ReadOnlySpan<float> source, Span<float> destination, in Step step)
+    {
+        destination[index] = source[index] * step.Damping + step.Offset;
+    }
+}
+";
+
+        var ptx = new KernelPtx().Emit(KernelTranspiler.Transpile(Source));
+        var lines = ptx.Split('\n').Select(line => line.Trim()).ToArray();
+
+        Assert.That(lines, Has.Some.StartsWith(".param .u64 __gubbinsParams"), "the structure is one more parameter of the entry point");
+        Assert.That(lines, Has.Some.StartsWith("ld.param.u64").And.Contains("__gubbinsParams"), "the entry point reads it from the parameter list");
+
+        var order = lines
+            .Select((line, index) => (line, index))
+            .Where(pair => pair.line.StartsWith(".param .u64", StringComparison.Ordinal))
+            .ToList();
+
+        Assert.That(order, Has.Count.EqualTo(4), "two buffers, the structure and the counts are passed, in that order");
+        Assert.That(order[2].line, Does.Contain("__gubbinsParams"), "the structure comes after the buffers");
+        Assert.That(order[3].line, Does.Contain("__gubbinsLengths"), "the counts come last");
+
+        Assert.That(
+            lines.Any(line => line.StartsWith(".local .align 4 .b8", StringComparison.Ordinal) && line.EndsWith("[8];", StringComparison.Ordinal)),
+            Is.True,
+            "the structure is copied into a local of one element, which is eight bytes for its two numbers");
+    }
+
+    [Test]
+    public void Kernel_RunsWithTheStructureItTakesOnTheDeviceTheMachineHas()
+    {
+        const int Count = 256;
+        const string Source = @"
+using System;
+using Gubbins.Graphic;
+
+[Component]
+public struct Step
+{
+    public float Damping;
+    public float Offset;
+}
+
+public static partial class Motion
+{
+    [Pass]
     public static void Scale(int index, ReadOnlySpan<float> source, Span<float> destination, in Step step)
     {
         destination[index] = source[index] * step.Damping + step.Offset;
@@ -514,7 +561,7 @@ public static partial class Motion
         {
             using (device)
             using (var memory = device.CreateMemory())
-            using (var kernel = GpuKernel.LoadFromDirectory(device, directory, "Scaled"))
+            using (var kernel = GpuKernel.LoadFromDirectory(device, directory, "Scaled", GpuKernel.KernelEntryPoint, KernelShape.WithBuffersAndValue(2)))
             {
                 Assert.That(kernel, Is.Not.Null, "the artifact the backend needs was loaded");
 
@@ -577,7 +624,7 @@ public static class Scale
 
 public static partial class Kernels
 {
-    [GpuKernel]
+    [Pass]
     public static void Add(int index, ReadOnlySpan<uint> source, Span<uint> destination)
     {
         destination[index] = Maths.Twice(source[index]);
@@ -614,7 +661,7 @@ public static class Second
 
 public static partial class Kernels
 {
-    [GpuKernel]
+    [Pass]
     public static void Add(int index, ReadOnlySpan<uint> source, Span<uint> destination)
     {
         destination[index] = First.Bump(source[index]) + Second.Bump(source[index]);
@@ -1090,6 +1137,258 @@ public static unsafe class Waves
 
         Directory.Delete(directory, true);
     }
+
+    /// <summary>
+    /// A kernel that reads two columns and writes one, which is the shape that needs a third buffer.
+    /// </summary>
+    private const string Pairwise = @"
+using System;
+
+public static class Pair
+{
+    public static void Add(int index, ReadOnlySpan<int> left, ReadOnlySpan<int> right, Span<int> result)
+    {
+        result[index] = left[index] + right[index];
+    }
+}
+";
+
+    /// <summary>
+    /// A kernel that reads three columns and writes one, and reads the element count of the last column it reads, which is
+    /// what the block of counts carries when there are more buffers than the two every backend started with.
+    /// </summary>
+    private const string Tripling = @"
+using System;
+
+public static class Triple
+{
+    public static void Add(int index, ReadOnlySpan<uint> first, ReadOnlySpan<uint> second, ReadOnlySpan<uint> third, Span<uint> result)
+    {
+        var bounded = Math.Min(third.Length, 4096);
+        result[index] = first[index] + second[index] + third[index] + bounded;
+    }
+}
+";
+
+    /// <summary>
+    /// A kernel that declares five buffers and measures the last of them, so the block of counts has to carry one word
+    /// per buffer rather than the four it was written with.
+    /// </summary>
+    private const string Fiving = @"
+using System;
+
+public static class Five
+{
+    public static void Add(int index, ReadOnlySpan<uint> first, ReadOnlySpan<uint> second, ReadOnlySpan<uint> third, ReadOnlySpan<uint> fourth, Span<uint> result)
+    {
+        var bounded = Math.Min(result.Length, 4096);
+        result[index] = first[index] + second[index] + third[index] + fourth[index] + bounded;
+    }
+}
+";
+
+    [Test]
+    public void Kernel_BindsEveryBufferOnEveryBackendTheMachineHas()
+    {
+        const int count = 1024;
+
+        var directory = Directory.CreateTempSubdirectory("gubbins-many-").FullName;
+
+        try
+        {
+            KernelCompiler.Compile(Pairwise, directory, "Pair");
+            KernelCompiler.Compile(Tripling, directory, "Triple");
+            KernelCompiler.Compile(Fiving, directory, "Five");
+
+            var ran = 0;
+
+            foreach (var name in new[] { "D3D12", "Vulkan", "OpenGL", "CUDA", "Metal" })
+            {
+                using var device = Create(name);
+
+                if (device is null)
+                {
+                    continue;
+                }
+
+                ran++;
+                VerifyPair(device, directory, name, count);
+                VerifyTriple(device, directory, name, count);
+                VerifyFive(device, directory, name, count);
+            }
+
+            if (ran == 0)
+            {
+                Assert.Ignore("This machine has no backend the layer can create.");
+            }
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    /// <summary>
+    /// A kernel that reads the element count of its input, so two dispatches recorded before one wait can be told apart by
+    /// the value they compute.
+    /// </summary>
+    private const string Bounding = @"
+using System;
+
+public static class Bounds
+{
+    public static void Kernel(int index, ReadOnlySpan<uint> source, Span<uint> destination)
+    {
+        var bounded = Math.Min(source.Length, 4096);
+        destination[index] = source[index] + bounded;
+    }
+}
+";
+
+    /// <summary>
+    /// A dispatch is recorded rather than executed when it is made, so a frame records several and waits once. The counts
+    /// of each recorded dispatch have to stay its own until then, which is what the rotating blocks of the kernel are for.
+    /// </summary>
+    [Test]
+    public void Kernel_RunsEveryRecordedDispatchWhenTheLayerSynchronizes()
+    {
+        if (!Gpu.TryCreate(out var gpu) || gpu is null)
+        {
+            Assert.Ignore("This machine has no device the layer can use.");
+            return;
+        }
+
+        using (gpu)
+        {
+            // The kernel is compiled beside the program, the way the build writes the kernels it reads back.
+            KernelCompiler.Compile(Bounding, Gpu.KernelDirectory, "Bounding");
+
+            var kernel = gpu.LoadKernel("Bounding", 64, KernelShape.WithBuffers(2));
+            var counts = new[] { 64, 128, 192, 256, 320, 384, 448, 512 };
+            var sources = new GpuBuffer<uint>[counts.Length];
+            var targets = new GpuBuffer<uint>[counts.Length];
+
+            try
+            {
+                for (var index = 0; index < counts.Length; index++)
+                {
+                    var values = new uint[counts[index]];
+
+                    for (var element = 0; element < values.Length; element++)
+                    {
+                        values[element] = (uint)(element + index);
+                    }
+
+                    sources[index] = gpu.Upload(values);
+                    targets[index] = gpu.Allocate<uint>(counts[index]);
+
+                    // Every dispatch is recorded and none of them has run when the next one is made.
+                    kernel.Dispatch(sources[index], targets[index]);
+                }
+
+                gpu.Synchronize();
+
+                for (var index = 0; index < counts.Length; index++)
+                {
+                    var result = targets[index].CpuSpan;
+
+                    for (var element = 0; element < result.Length; element++)
+                    {
+                        Assert.That(
+                            result[element],
+                            Is.EqualTo((uint)(element + index + counts[index])),
+                            $"dispatched over {counts[index]} elements, element {element}");
+                    }
+                }
+            }
+            finally
+            {
+                for (var index = 0; index < counts.Length; index++)
+                {
+                    sources[index]?.Dispose();
+                    targets[index]?.Dispose();
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// A kernel that reads two columns and writes one, so the dispatch that binds more than a pair is measured too.
+    /// </summary>
+    private const string Summing = @"
+using System;
+
+public static class Sums
+{
+    public static void Kernel(int index, ReadOnlySpan<uint> left, ReadOnlySpan<uint> right, Span<uint> destination)
+    {
+        destination[index] = left[index] + right[index];
+    }
+}
+";
+
+    /// <summary>
+    /// Records the same dispatch many times and reports what each one left on the heap: the counts are written where the
+    /// call is made and the block they go into belongs to the kernel, so a frame's worth of dispatches allocates nothing.
+    /// </summary>
+    [Test]
+    public void Kernel_RecordsADispatchWithoutAllocating()
+    {
+        if (!TryUseDevice(out var device, out var directory, Kernel, "Scale"))
+        {
+            return;
+        }
+
+        try
+        {
+            KernelCompiler.Compile(Summing, directory, "Sums");
+
+            using (device)
+            using (var memory = device.CreateMemory())
+            using (var kernel = GpuKernel.LoadFromDirectory(device, directory, "Scale"))
+            using (var many = GpuKernel.LoadFromDirectory(device, directory, "Sums", GpuKernel.KernelEntryPoint, KernelShape.WithBuffers(3)))
+            {
+                var left = memory.Allocate((nuint)(1024 * sizeof(uint)), GpuAccess.Shared);
+                var right = memory.Allocate((nuint)(1024 * sizeof(uint)), GpuAccess.Shared);
+                var output = memory.Allocate((nuint)(1024 * sizeof(uint)), GpuAccess.Shared);
+                var lengths = memory.Allocate(16, GpuAccess.Shared);
+                var blocks = new[] { left, right, output };
+
+                memory.Upload(lengths, new byte[16]);
+
+                for (var index = 0; index < 8; index++)
+                {
+                    kernel!.TryDispatch(left, output, 16, lengths);
+                    many!.TryDispatchMany(blocks, 16, lengths);
+                }
+
+                memory.Synchronize();
+
+                var before = GC.GetAllocatedBytesForCurrentThread();
+                var ran = true;
+
+                for (var index = 0; index < 64; index++)
+                {
+                    // The assertion is what allocates, so the loop only records whether each dispatch ran and the answer
+                    // is checked once the meter has been read.
+                    ran &= kernel!.TryDispatch(left, output, 16, lengths);
+                    ran &= many!.TryDispatchMany(blocks, 16, lengths);
+                }
+
+                memory.Synchronize();
+
+                var perCall = (GC.GetAllocatedBytesForCurrentThread() - before) / 128.0;
+
+                Assert.That(ran, Is.True, "every dispatch ran");
+                Assert.That(perCall, Is.LessThan(24), $"a dispatch allocated {perCall} bytes");
+            }
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
     [Test]
     public void Kernel_RefusesALambda()
     {
@@ -1612,7 +1911,7 @@ public static unsafe class Histogram
 using System;
 using Gubbins.Graphic;
 
-[GpuStruct]
+[Component]
 public struct Step
 {
     public float Damping;
@@ -1621,7 +1920,7 @@ public struct Step
 
 public static partial class Motion
 {
-    [GpuKernel]
+    [Pass]
     public static void Scale(int index, ReadOnlySpan<float> source, Span<float> destination, in Step step)
     {
         destination[index] = source[index] * step.Damping + step.Offset;
@@ -1678,14 +1977,7 @@ public static unsafe class Square
                 VerifyScale(device, directory, name, Count);
                 VerifyScaleOnDeviceMemory(device, directory, name, Count);
                 VerifyReduction(device, directory, name, Count);
-
-                // The PTX the CUDA backend loads has no parameter block, so a kernel that takes a structure is not one it
-                // can express.
-                if (name != "CUDA")
-                {
-                    VerifyStructure(device, directory, name);
-                }
-
+                VerifyStructure(device, directory, name);
                 VerifyAtomic(device, directory, name);
                 VerifyVector(device, directory, name);
             }
@@ -1830,7 +2122,7 @@ public static unsafe class Square
         const int count = 256;
 
         using var memory = device.CreateMemory();
-        using var kernel = GpuKernel.LoadFromDirectory(device, directory, "Scaled");
+        using var kernel = GpuKernel.LoadFromDirectory(device, directory, "Scaled", GpuKernel.KernelEntryPoint, KernelShape.WithBuffersAndValue(2));
 
         Assert.That(kernel, Is.Not.Null, $"{name}: the structure kernel was loaded");
 
@@ -1863,6 +2155,160 @@ public static unsafe class Square
             {
                 Assert.That(result[index], Is.EqualTo(values[index] * damping + offset).Within(0.001f), $"{name}: structure element {index}");
             }
+        }
+    }
+
+    /// <summary>
+    /// Runs the kernel that binds three buffers, which is the pair a system needs when it reads two columns and writes
+    /// one, on one backend.
+    /// </summary>
+    /// <param name="device">The device to run on.</param>
+    /// <param name="directory">The directory the artifacts are in.</param>
+    /// <param name="name">The backend, for the assertions.</param>
+    /// <param name="count">The number of elements to work on.</param>
+    private static void VerifyPair(GpuDevice device, string directory, string name, int count)
+    {
+        using var memory = device.CreateMemory();
+        using var kernel = GpuKernel.LoadFromDirectory(device, directory, "Pair", GpuKernel.KernelEntryPoint, KernelShape.WithBuffers(3));
+
+        Assert.That(kernel, Is.Not.Null, $"{name}: the artifact of a kernel that binds three buffers was loaded");
+
+        var left = memory.Allocate((nuint)(count * sizeof(int)), GpuAccess.Shared);
+        var right = memory.Allocate((nuint)(count * sizeof(int)), GpuAccess.Shared);
+        var result = memory.Allocate((nuint)(count * sizeof(int)), GpuAccess.Shared);
+        var lengths = memory.Allocate(16, GpuAccess.Shared);
+        var values = new int[count];
+
+        for (var index = 0; index < count; index++)
+        {
+            values[index] = index;
+        }
+
+        memory.Upload(left, MemoryMarshal.AsBytes(values.AsSpan()));
+        memory.Upload(right, MemoryMarshal.AsBytes(values.AsSpan()));
+        memory.Upload(lengths, MemoryMarshal.AsBytes(new uint[] { (uint)count, (uint)count, (uint)count, 0 }.AsSpan()));
+
+        Assert.That(
+            kernel.TryDispatchMany(new[] { left, right, result }, (uint)(count / KernelTranspiler.THREADS_PER_GROUP), lengths),
+            Is.True,
+            $"{name}: the dispatch over three buffers ran");
+
+        memory.MarkWrittenByGpu(result);
+        Assert.That(memory.Synchronize(), Is.True, $"{name}: the three buffer output was copied back");
+
+        var actual = MemoryMarshal.Cast<byte, int>(result.CpuView());
+
+        for (var index = 0; index < count; index++)
+        {
+            Assert.That(actual[index], Is.EqualTo(values[index] * 2), $"{name}: element {index} of the third buffer");
+        }
+    }
+
+    /// <summary>
+    /// Runs the kernel that binds four buffers and reads the element count of the last column it reads, so the block of
+    /// counts is checked past the second buffer, on one backend.
+    /// </summary>
+    /// <param name="device">The device to run on.</param>
+    /// <param name="directory">The directory the artifacts are in.</param>
+    /// <param name="name">The backend, for the assertions.</param>
+    /// <param name="count">The number of elements to work on.</param>
+    private static void VerifyTriple(GpuDevice device, string directory, string name, int count)
+    {
+        using var memory = device.CreateMemory();
+        using var kernel = GpuKernel.LoadFromDirectory(device, directory, "Triple", GpuKernel.KernelEntryPoint, KernelShape.WithBuffers(4));
+
+        Assert.That(kernel, Is.Not.Null, $"{name}: the artifact of a kernel that binds four buffers was loaded");
+
+        var first = memory.Allocate((nuint)(count * sizeof(uint)), GpuAccess.Shared);
+        var second = memory.Allocate((nuint)(count * sizeof(uint)), GpuAccess.Shared);
+        var third = memory.Allocate((nuint)(count * sizeof(uint)), GpuAccess.Shared);
+        var result = memory.Allocate((nuint)(count * sizeof(uint)), GpuAccess.Shared);
+        var lengths = memory.Allocate(16, GpuAccess.Shared);
+        var values = new uint[count];
+
+        for (var index = 0; index < count; index++)
+        {
+            values[index] = (uint)(index % 7 + 1);
+        }
+
+        memory.Upload(first, MemoryMarshal.AsBytes(values.AsSpan()));
+        memory.Upload(second, MemoryMarshal.AsBytes(values.AsSpan()));
+        memory.Upload(third, MemoryMarshal.AsBytes(values.AsSpan()));
+
+        // The third buffer is the one the kernel measures, so its count is the one the dispatch has to place at the
+        // third word of the block.
+        memory.Upload(lengths, MemoryMarshal.AsBytes(new uint[] { (uint)count, (uint)count, (uint)count, 0 }.AsSpan()));
+
+        Assert.That(
+            kernel.TryDispatchMany(new[] { first, second, third, result }, (uint)(count / KernelTranspiler.THREADS_PER_GROUP), lengths),
+            Is.True,
+            $"{name}: the dispatch over four buffers ran");
+
+        memory.MarkWrittenByGpu(result);
+        Assert.That(memory.Synchronize(), Is.True, $"{name}: the four buffer output was copied back");
+
+        var actual = MemoryMarshal.Cast<byte, uint>(result.CpuView());
+        var bounded = (uint)Math.Min(count, 4096);
+
+        for (var index = 0; index < count; index++)
+        {
+            Assert.That(actual[index], Is.EqualTo(values[index] * 3 + bounded), $"{name}: element {index} of the fourth buffer");
+        }
+    }
+
+    /// <summary>
+    /// Runs the kernel that binds five buffers and measures the last of them, so the block of counts is checked past the
+    /// fourth word, on one backend.
+    /// </summary>
+    /// <param name="device">The device to run on.</param>
+    /// <param name="directory">The directory the artifacts are in.</param>
+    /// <param name="name">The backend, for the assertions.</param>
+    /// <param name="count">The number of elements to work on.</param>
+    private static void VerifyFive(GpuDevice device, string directory, string name, int count)
+    {
+        const int counts = 5;
+
+        using var memory = device.CreateMemory();
+        using var kernel = GpuKernel.LoadFromDirectory(device, directory, "Five", GpuKernel.KernelEntryPoint, KernelShape.WithBuffers(counts));
+
+        Assert.That(kernel, Is.Not.Null, $"{name}: the artifact of a kernel that binds five buffers was loaded");
+
+        var first = memory.Allocate((nuint)(count * sizeof(uint)), GpuAccess.Shared);
+        var second = memory.Allocate((nuint)(count * sizeof(uint)), GpuAccess.Shared);
+        var third = memory.Allocate((nuint)(count * sizeof(uint)), GpuAccess.Shared);
+        var fourth = memory.Allocate((nuint)(count * sizeof(uint)), GpuAccess.Shared);
+        var result = memory.Allocate((nuint)(count * sizeof(uint)), GpuAccess.Shared);
+
+        // The block is one word per buffer, so the count the kernel reads is the fifth word: a block of the four words
+        // the two buffer shape carries would not reach it.
+        var lengths = memory.Allocate((nuint)(counts * sizeof(uint)), GpuAccess.Shared);
+        var values = new uint[count];
+
+        for (var index = 0; index < count; index++)
+        {
+            values[index] = (uint)(index % 5 + 1);
+        }
+
+        memory.Upload(first, MemoryMarshal.AsBytes(values.AsSpan()));
+        memory.Upload(second, MemoryMarshal.AsBytes(values.AsSpan()));
+        memory.Upload(third, MemoryMarshal.AsBytes(values.AsSpan()));
+        memory.Upload(fourth, MemoryMarshal.AsBytes(values.AsSpan()));
+        memory.Upload(lengths, MemoryMarshal.AsBytes(new uint[] { (uint)count, (uint)count, (uint)count, (uint)count, (uint)count }.AsSpan()));
+
+        Assert.That(
+            kernel.TryDispatchMany(new[] { first, second, third, fourth, result }, (uint)(count / KernelTranspiler.THREADS_PER_GROUP), lengths),
+            Is.True,
+            $"{name}: the dispatch over five buffers ran");
+
+        memory.MarkWrittenByGpu(result);
+        Assert.That(memory.Synchronize(), Is.True, $"{name}: the five buffer output was copied back");
+
+        var actual = MemoryMarshal.Cast<byte, uint>(result.CpuView());
+        var bounded = (uint)Math.Min(count, 4096);
+
+        for (var index = 0; index < count; index++)
+        {
+            Assert.That(actual[index], Is.EqualTo(values[index] * 4 + bounded), $"{name}: element {index} of the fifth buffer");
         }
     }
 

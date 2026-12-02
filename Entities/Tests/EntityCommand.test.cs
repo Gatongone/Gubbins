@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Entities.Tests;
+namespace Gubbins.Entities.Tests;
 
 [TestFixture]
 public class EntityCommandTests
@@ -10,7 +10,7 @@ public class EntityCommandTests
     {
         using var repository = new EntityRepository(TestAllocator.Shared);
 
-        var entity = repository.Insert(new CompA {Value = 7});
+        var entity = repository.Insert(new CompA { Value = 7 });
         var record = repository.GetRecord(entity.Index);
         var value = record.Chunk.Get<CompA>(record.IndexInChunk).Value;
 
@@ -28,8 +28,8 @@ public class EntityCommandTests
     {
         using var repository = new EntityRepository(TestAllocator.Shared);
 
-        var first = repository.Insert(new CompA {Value  = 10});
-        var second = repository.Insert(new CompA {Value = 11});
+        var first = repository.Insert(new CompA { Value = 10 });
+        var second = repository.Insert(new CompA { Value = 11 });
 
         var deleted = repository.Delete(first.Index);
         var secondRecord = repository.GetRecord(second.Index);
@@ -47,7 +47,7 @@ public class EntityCommandTests
     public void Delete_InvalidIndex_ShouldReturnFalseAndKeepCount()
     {
         using var repository = new EntityRepository(TestAllocator.Shared);
-        repository.Insert(new CompA {Value = 1});
+        repository.Insert(new CompA { Value = 1 });
 
         var before = repository.Count;
         var deletedNegative = repository.Delete(-1);
@@ -65,7 +65,7 @@ public class EntityCommandTests
     public void Delete_SameEntityTwice_ShouldOnlyDeleteOnce()
     {
         using var repository = new EntityRepository(TestAllocator.Shared);
-        var entity = repository.Insert(new CompA {Value = 1});
+        var entity = repository.Insert(new CompA { Value = 1 });
 
         var firstDelete = repository.Delete(entity.Index);
         var secondDelete = repository.Delete(entity.Index);
@@ -83,11 +83,12 @@ public class EntityCommandTests
     public void Insert_AfterDelete_ShouldReuseRemovedIndex()
     {
         using var repository = new EntityRepository(TestAllocator.Shared);
-        var first = repository.Insert(new CompA {Value  = 1});
-        var second = repository.Insert(new CompA {Value = 2});
+        var first = repository.Insert(new CompA { Value = 1 });
+        var second = repository.Insert(new CompA { Value = 2 });
 
         repository.Delete(first.Index);
-        var reused = repository.Insert(new CompA {Value = 3});
+        var reused = repository.Insert(new CompA { Value = 3 });
+        var chunks = repository.Command(new ComponentFilter());
 
         Assert.Multiple(() =>
         {
@@ -103,20 +104,20 @@ public class EntityCommandTests
     public void Update_WithStaleEntityHandle_ShouldThrowInvalidOperationException()
     {
         using var repository = new EntityRepository(TestAllocator.Shared);
-        var stale = repository.Insert(new CompA {Value = 1});
+        var stale = repository.Insert(new CompA { Value = 1 });
         repository.Delete(stale.Index);
-        repository.Insert(new CompA {Value = 2});
+        repository.Insert(new CompA { Value = 2 });
 
-        Assert.Throws<InvalidOperationException>(() => repository.Update(stale, new CompA {Value = 3}));
+        Assert.Throws<InvalidOperationException>(() => repository.Update(stale, new CompA { Value = 3 }));
     }
 
     [Test]
     public void Update_WithCurrentEntityHandle_ShouldUpdateComponent()
     {
         using var repository = new EntityRepository(TestAllocator.Shared);
-        var entity = repository.Insert(new CompA {Value = 1});
+        var entity = repository.Insert(new CompA { Value = 1 });
 
-        repository.Update(entity, new CompA {Value = 9});
+        repository.Update(entity, new CompA { Value = 9 });
         var record = repository.GetRecord(entity.Index);
         var value = record.Chunk.Get<CompA>(record.IndexInChunk).Value;
 
@@ -127,10 +128,10 @@ public class EntityCommandTests
     public void Contains_WithStaleAndCurrentEntityHandle_ShouldReflectVersion()
     {
         using var repository = new EntityRepository(TestAllocator.Shared);
-        var stale = repository.Insert(new CompA {Value = 1});
+        var stale = repository.Insert(new CompA { Value = 1 });
 
         repository.Delete(stale.Index);
-        var current = repository.Insert(new CompA {Value = 2});
+        var current = repository.Insert(new CompA { Value = 2 });
 
         Assert.Multiple(() =>
         {
@@ -145,10 +146,10 @@ public class EntityCommandTests
     public void Contains_IndexAndEntity_ShouldDifferForStaleHandleAfterReuse()
     {
         using var repository = new EntityRepository(TestAllocator.Shared);
-        var stale = repository.Insert(new CompA {Value = 1});
+        var stale = repository.Insert(new CompA { Value = 1 });
 
         repository.Delete(stale.Index);
-        var current = repository.Insert(new CompA {Value = 2});
+        var current = repository.Insert(new CompA { Value = 2 });
 
         Assert.Multiple(() =>
         {
@@ -162,10 +163,10 @@ public class EntityCommandTests
     public void Delete_WithStaleEntityHandle_ShouldReturnFalseAndKeepCount()
     {
         using var repository = new EntityRepository(TestAllocator.Shared);
-        var stale = repository.Insert(new CompA {Value = 1});
+        var stale = repository.Insert(new CompA { Value = 1 });
 
         repository.Delete(stale.Index);
-        var current = repository.Insert(new CompA {Value = 2});
+        var current = repository.Insert(new CompA { Value = 2 });
         var countBefore = repository.Count;
 
         var deleted = repository.Delete(stale);
@@ -182,7 +183,7 @@ public class EntityCommandTests
     public void Delete_WithCurrentEntityHandle_ShouldSucceed()
     {
         using var repository = new EntityRepository(TestAllocator.Shared);
-        var entity = repository.Insert(new CompA {Value = 1});
+        var entity = repository.Insert(new CompA { Value = 1 });
 
         var deleted = repository.Delete(entity);
 
@@ -199,15 +200,15 @@ public class EntityCommandTests
     public void Insert_AfterMultipleDeletes_ShouldReuseIndexesInFifoOrder()
     {
         using var repository = new EntityRepository(TestAllocator.Shared);
-        var e0 = repository.Insert(new CompA {Value = 0});
-        var e1 = repository.Insert(new CompA {Value = 1});
-        var e2 = repository.Insert(new CompA {Value = 2});
+        var e0 = repository.Insert(new CompA { Value = 0 });
+        var e1 = repository.Insert(new CompA { Value = 1 });
+        var e2 = repository.Insert(new CompA { Value = 2 });
 
         repository.Delete(e1.Index);
         repository.Delete(e0.Index);
 
-        var reused1 = repository.Insert(new CompA {Value = 10});
-        var reused2 = repository.Insert(new CompA {Value = 11});
+        var reused1 = repository.Insert(new CompA { Value = 10 });
+        var reused2 = repository.Insert(new CompA { Value = 11 });
 
         Assert.Multiple(() =>
         {
@@ -223,9 +224,9 @@ public class EntityCommandTests
     {
         using var repository = new EntityRepository(TestAllocator.Shared);
 
-        var e1 = repository.Insert(new CompA {Value = 1});
-        var e2 = repository.Insert(new CompA {Value = 2});
-        var e3 = repository.Insert(new CompA {Value = 3});
+        var e1 = repository.Insert(new CompA { Value = 1 });
+        var e2 = repository.Insert(new CompA { Value = 2 });
+        var e3 = repository.Insert(new CompA { Value = 3 });
 
         Span<int> indexes = [e1.Index, e2.Index];
         var removed = repository.DeleteAll(indexes);
@@ -242,19 +243,19 @@ public class EntityCommandTests
     public void Update_DeletedEntity_ShouldThrowInvalidOperationException()
     {
         using var repository = new EntityRepository(TestAllocator.Shared);
-        var entity = repository.Insert(new CompA {Value = 1});
+        var entity = repository.Insert(new CompA { Value = 1 });
         repository.Delete(entity.Index);
 
-        Assert.Throws<InvalidOperationException>(() => repository.Update(entity.Index, new CompA {Value = 2}));
+        Assert.Throws<InvalidOperationException>(() => repository.Update(entity.Index, new CompA { Value = 2 }));
     }
 
     [Test]
     public void DeleteAll_WithMixedIndexes_ShouldOnlyDeleteExistingValidEntities()
     {
         using var repository = new EntityRepository(TestAllocator.Shared);
-        var e1 = repository.Insert(new CompA {Value = 1});
-        var e2 = repository.Insert(new CompA {Value = 2});
-        var e3 = repository.Insert(new CompA {Value = 3});
+        var e1 = repository.Insert(new CompA { Value = 1 });
+        var e2 = repository.Insert(new CompA { Value = 2 });
+        var e3 = repository.Insert(new CompA { Value = 3 });
 
         repository.Delete(e2.Index);
 
@@ -275,11 +276,11 @@ public class EntityCommandTests
     public void DeleteAll_WithReusedIndex_ShouldDeleteCurrentGenerationOnlyOnce()
     {
         using var repository = new EntityRepository(TestAllocator.Shared);
-        var stale = repository.Insert(new CompA {Value = 1});
-        var survivor = repository.Insert(new CompA {Value = 2});
+        var stale = repository.Insert(new CompA { Value = 1 });
+        var survivor = repository.Insert(new CompA { Value = 2 });
 
         repository.Delete(stale.Index);
-        var current = repository.Insert(new CompA {Value = 3});
+        var current = repository.Insert(new CompA { Value = 3 });
 
         Span<int> indexes = [stale.Index, stale.Index];
         var removed = repository.DeleteAll(indexes);
@@ -300,14 +301,14 @@ public class EntityCommandTests
     public void DeleteAll_AfterReuse_WhenReinsertedAgain_ShouldKeepVersionMonotonic()
     {
         using var repository = new EntityRepository(TestAllocator.Shared);
-        var first = repository.Insert(new CompA {Value = 1});
+        var first = repository.Insert(new CompA { Value = 1 });
 
         repository.Delete(first.Index);
-        var second = repository.Insert(new CompA {Value = 2});
+        var second = repository.Insert(new CompA { Value = 2 });
 
         Span<int> indexes = [second.Index];
         var removed = repository.DeleteAll(indexes);
-        var third = repository.Insert(new CompA {Value = 3});
+        var third = repository.Insert(new CompA { Value = 3 });
 
         Assert.Multiple(() =>
         {
@@ -324,11 +325,11 @@ public class EntityCommandTests
     public void Delete_StaleThenDeleteAll_ByIndex_ShouldOnlyRemoveCurrentGeneration()
     {
         using var repository = new EntityRepository(TestAllocator.Shared);
-        var stale = repository.Insert(new CompA {Value = 1});
-        var survivor = repository.Insert(new CompA {Value = 2});
+        var stale = repository.Insert(new CompA { Value = 1 });
+        var survivor = repository.Insert(new CompA { Value = 2 });
 
         repository.Delete(stale.Index);
-        var current = repository.Insert(new CompA {Value = 3});
+        var current = repository.Insert(new CompA { Value = 3 });
 
         var deletedByStaleHandle = repository.Delete(stale);
         Span<int> indexes = [stale.Index];

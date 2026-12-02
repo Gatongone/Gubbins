@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Events;
+namespace Gubbins.Events;
 
 /// <summary>
 ///  A mediator that transfers a message from a sender to a receiver.

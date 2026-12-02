@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Unsafe;
+namespace Gubbins.Unsafe;
 
 /// <summary>
 /// Defines delegate shapes for instance methods that return a value.

@@ -84,4 +84,3 @@ internal static unsafe class CudaApi
         throw new InvalidOperationException($"{what} failed: {result} ({Marshal.PtrToStringAnsi(name)}).");
     }
 }
-

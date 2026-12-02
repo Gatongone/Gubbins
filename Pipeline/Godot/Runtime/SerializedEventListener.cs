@@ -1,4 +1,4 @@
-﻿#if GUBBINS_ENABLED
+#if GUBBINS_ENABLED
 using Godot;
 using Gubbins.Enhance;
 using Gubbins.Events;

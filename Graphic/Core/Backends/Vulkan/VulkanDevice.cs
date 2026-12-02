@@ -437,4 +437,3 @@ internal sealed unsafe class VulkanDevice : IDisposable
         destination[value.Length] = 0;
     }
 }
-

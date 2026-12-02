@@ -1,4 +1,4 @@
-﻿using System.Xml;
+using System.Xml;
 using Gubbins.Enhance;
 using Gubbins.Spawner;
 using Gubbins.Unsafe;

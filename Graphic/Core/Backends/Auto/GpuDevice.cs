@@ -32,11 +32,12 @@ public sealed class GpuDevice : IDisposable
     private readonly IDisposable m_Owner;
     private readonly UnifiedProvider m_Provider;
     private readonly nuint m_MaxSegmentSize;
+    private readonly PendingComputes m_Computes = new();
     private bool m_Disposed;
 
     /// <param name="owner">The object that owns the device, released after the allocator.</param>
     /// <param name="provider">The provider the allocator allocates through.</param>
-    /// <param name="segmentSize">The segment size the allocator grows by.</param>
+    /// <param name="maxSegmentSize">The largest segment the allocator hands out.</param>
     /// <param name="unifiedMemory">Whether the memory shared with the CPU is the machine's own DRAM.</param>
     /// <param name="budget">The working set the device reported, or <see langword="0"/> when it reported none.</param>
     /// <param name="description">What the device is, for a log line rather than for a decision.</param>
@@ -51,6 +52,11 @@ public sealed class GpuDevice : IDisposable
     }
 
     /// <summary>
+    /// Gets the object that owns the device, released after the allocator.
+    /// </summary>
+    internal object Backend => m_Owner;
+
+    /// <summary>
     /// Creates the layer that hands out blocks whose contents are stable between synchronization points.
     /// </summary>
     /// <param name="segmentSize">The size a segment grows by, or <see langword="0"/> for the default.</param>
@@ -59,8 +65,6 @@ public sealed class GpuDevice : IDisposable
     /// This is the surface a caller normally uses: it allocates blocks, marks them when a processor wrote them, and
     /// synchronizes once per frame, without naming a heap or an API.
     /// </remarks>
-    internal object Backend => m_Owner;
-
     public GpuMemory CreateMemory(nuint segmentSize = 0)
     {
         if (m_Disposed)
@@ -68,8 +72,18 @@ public sealed class GpuDevice : IDisposable
             throw new ObjectDisposedException(nameof(GpuDevice));
         }
 
-        return new GpuMemory(m_Provider, segmentSize == 0 ? SegmentSizeFor(m_MaxSegmentSize) : segmentSize);
+        // The memory publishes the writes of the device, which means executing what the kernels of this device recorded,
+        // so it is told where to find them.
+        return new GpuMemory(m_Provider, segmentSize == 0 ? SegmentSizeFor(m_MaxSegmentSize) : segmentSize)
+        {
+            Computes = m_Computes
+        };
     }
+
+    /// <summary>
+    /// Gets the kernels loaded on this device whose dispatches are recorded and not yet executed.
+    /// </summary>
+    internal PendingComputes Computes => m_Computes;
 
     /// <summary>
     /// Gets a value indicating whether the memory shared with the CPU is the DRAM the CPU itself runs from, rather than
@@ -206,4 +220,3 @@ public sealed class GpuDevice : IDisposable
         m_Owner.Dispose();
     }
 }
-

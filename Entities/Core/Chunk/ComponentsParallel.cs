@@ -21,7 +21,7 @@ public delegate void SpanSegmentAction<T, in TState>(Span<T> span, TState state)
 /// <typeparam name="T">The component type.</typeparam>
 /// <typeparam name="TOperation">The span operation interface to resolve for the requested mask.</typeparam>
 /// <typeparam name="TState">The state passed to the action.</typeparam>
-/// <param name="operation">The operation implementation selected from <see cref="IterationMode"/>.</param>
+/// <param name="operation">The operation implementation resolved from the registry.</param>
 /// <param name="span">The slice of the current segment covered by this worker range.</param>
 /// <param name="state">The state supplied to the caller.</param>
 public delegate void SpanOperationAction<T, TOperation, in TState>(TOperation operation, Span<T> span, TState state)
@@ -48,14 +48,14 @@ public static class ComponentsParallelExtensions
     /// The requested worker count, or <c>0</c> to derive it from the total element count.
     /// </param>
     public static void ApplyParallel<T, TState>(
-        this ChunkLayout<T> components,
+        this ChunkSegments<T> components,
         TState state,
         SpanSegmentAction<T, TState> action,
         int workerCount = 0)
         where T : unmanaged
     {
-        var segments = components.Segments;
-        var total = components.Elements.Count;
+        var segments = components;
+        var total = components.ElementCount;
 
         if (total == 0)
         {
@@ -74,50 +74,45 @@ public static class ComponentsParallelExtensions
 
     /// <summary>
     /// Applies the number operation selected by <paramref name="operation"/> and <paramref name="operand"/> to every
-    /// element of <paramref name="components"/> using the strategy selected by <paramref name="mask"/>: with the
-    /// <see cref="IterationMode.Parallel"/> bit the segments are dispatched across the worker pool, otherwise the
-    /// whole query runs on the calling thread. The per-segment implementation is Serial or SIMD.
+    /// element of <paramref name="components"/> with one cross-segment dispatch. The per-segment body is the
+    /// implementation the registry resolves for the type, which is the accelerated one where the hardware runs it.
     /// </summary>
     /// <typeparam name="T">The numeric component type.</typeparam>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operation">The operation to apply.</param>
     /// <param name="operand">The value used by the operation.</param>
     /// <param name="workerCount">
     /// The requested worker count, or <c>0</c> to derive it from the total element count.
     /// </param>
     public static void ApplyParallel<T>(
-        this ChunkLayout<T> components,
-        IterationMode mask,
+        this ChunkSegments<T> components,
         NumberOperation operation,
         T operand,
         int workerCount = 0)
         where T : unmanaged
-        => ApplyNumberStrategy(components, mask, operation, operand, workerCount);
+        => ApplyNumberStrategy(components, operation, operand, workerCount);
 
     /// <summary>
-    /// Resolves any span operation interface for <paramref name="mask"/> and applies <paramref name="action"/> to
+    /// Resolves the span operation interface <typeparamref name="TOperation"/> and applies <paramref name="action"/> to
     /// every contiguous segment slice using a single parallel dispatch across all segments.
     /// </summary>
     /// <typeparam name="T">The component type.</typeparam>
     /// <typeparam name="TOperation">The span operation interface to resolve.</typeparam>
     /// <typeparam name="TState">The state passed to the action.</typeparam>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="state">The state passed to the action.</param>
     /// <param name="action">The action applied to every slice.</param>
     /// <param name="workerCount">
     /// The requested worker count, or <c>0</c> to derive it from the total element count.
     /// </param>
     public static void ApplyParallel<T, TOperation, TState>(
-        this ChunkLayout<T> components,
-        IterationMode mask,
+        this ChunkSegments<T> components,
         TState state,
         SpanOperationAction<T, TOperation, TState> action,
         int workerCount = 0)
         where T : unmanaged
         where TOperation : class, ISpanOperation<T>
-        => ApplyOperationParallel(components, mask, state, action, workerCount);
+        => ApplyOperationParallel(components, state, action, workerCount);
 
     /// <summary>
     /// Resolves a number operation and applies <paramref name="action"/> to every segment slice. Unlike the
@@ -127,20 +122,18 @@ public static class ComponentsParallelExtensions
     /// <typeparam name="T">The component type.</typeparam>
     /// <typeparam name="TState">The state passed to the action.</typeparam>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="state">The state passed to the action.</param>
     /// <param name="action">The action applied to every slice.</param>
     /// <param name="workerCount">
     /// The requested worker count, or <c>0</c> to derive it from the total element count.
     /// </param>
     public static void ApplyNumber<T, TState>(
-        this ChunkLayout<T> components,
-        IterationMode mask,
+        this ChunkSegments<T> components,
         TState state,
         SpanOperationAction<T, ISpanNumberOperation<T>, TState> action,
         int workerCount = 0)
         where T : unmanaged
-        => ApplyOperationParallel(components, mask, state, action, workerCount);
+        => ApplyOperationParallel(components, state, action, workerCount);
 
     /// <summary>
     /// Resolves a real operation (<see cref="ISpanRealOperation{T}"/>: sqrt, clamp, lerp, trigonometry, …) and
@@ -149,20 +142,18 @@ public static class ComponentsParallelExtensions
     /// <typeparam name="T">The component type.</typeparam>
     /// <typeparam name="TState">The state passed to the action.</typeparam>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="state">The state passed to the action.</param>
     /// <param name="action">The action applied to every slice.</param>
     /// <param name="workerCount">
     /// The requested worker count, or <c>0</c> to derive it from the total element count.
     /// </param>
     public static void ApplyReal<T, TState>(
-        this ChunkLayout<T> components,
-        IterationMode mask,
+        this ChunkSegments<T> components,
         TState state,
         SpanOperationAction<T, ISpanRealOperation<T>, TState> action,
         int workerCount = 0)
         where T : unmanaged
-        => ApplyOperationParallel(components, mask, state, action, workerCount);
+        => ApplyOperationParallel(components, state, action, workerCount);
 
     /// <summary>
     /// Resolves a vector operation (<see cref="ISpanVectorOperation{T}"/>: dot, cross, normalize, length, …) and
@@ -171,20 +162,18 @@ public static class ComponentsParallelExtensions
     /// <typeparam name="T">The component type.</typeparam>
     /// <typeparam name="TState">The state passed to the action.</typeparam>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="state">The state passed to the action.</param>
     /// <param name="action">The action applied to every slice.</param>
     /// <param name="workerCount">
     /// The requested worker count, or <c>0</c> to derive it from the total element count.
     /// </param>
     public static void ApplyVector<T, TState>(
-        this ChunkLayout<T> components,
-        IterationMode mask,
+        this ChunkSegments<T> components,
         TState state,
         SpanOperationAction<T, ISpanVectorOperation<T>, TState> action,
         int workerCount = 0)
         where T : unmanaged
-        => ApplyOperationParallel(components, mask, state, action, workerCount);
+        => ApplyOperationParallel(components, state, action, workerCount);
 
     /// <summary>
     /// Resolves a shift operation (<see cref="ISpanShift{T}"/>: shift left / shift right) and applies
@@ -193,451 +182,392 @@ public static class ComponentsParallelExtensions
     /// <typeparam name="T">The component type.</typeparam>
     /// <typeparam name="TState">The state passed to the action.</typeparam>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="state">The state passed to the action.</param>
     /// <param name="action">The action applied to every slice.</param>
     /// <param name="workerCount">
     /// The requested worker count, or <c>0</c> to derive it from the total element count.
     /// </param>
     public static void ApplyShift<T, TState>(
-        this ChunkLayout<T> components,
-        IterationMode mask,
+        this ChunkSegments<T> components,
         TState state,
         SpanOperationAction<T, ISpanShift<T>, TState> action,
         int workerCount = 0)
         where T : unmanaged
-        => ApplyOperationParallel(components, mask, state, action, workerCount);
+        => ApplyOperationParallel(components, state, action, workerCount);
 
 #if NET7_0_OR_GREATER
     /// <summary>
-    /// Adds <paramref name="operand"/> to every numeric element of <paramref name="components"/> using the strategy
-    /// selected by <paramref name="mask"/>: the <see cref="IterationMode.Parallel"/> bit enables the cross-segment
-    /// dispatch, otherwise the whole query runs on the calling thread; the body is SIMD when the
-    /// <see cref="IterationMode.Simd"/> bit is set and scalar otherwise.
+    /// Adds <paramref name="operand"/> to every numeric element of <paramref name="components"/> with one
+    /// cross-segment dispatch.
     /// </summary>
     /// <typeparam name="T">The numeric component type.</typeparam>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The value to add to every element.</param>
     /// <param name="workerCount">
     /// The requested worker count, or <c>0</c> to derive it from the total element count.
     /// </param>
-    public static void Add<T>(this ChunkLayout<T> components, IterationMode mask, T operand, int workerCount = 0)
+    public static void Add<T>(this ChunkSegments<T> components, T operand, int workerCount = 0)
         where T : unmanaged, INumber<T>
-        => ApplyNumberStrategy(components, mask, NumberOperation.Add, operand, workerCount);
+        => ApplyNumberStrategy(components, NumberOperation.Add, operand, workerCount);
 
     /// <summary>
     /// Subtracts <paramref name="operand"/> from every numeric element of <paramref name="components"/> using the
-    /// strategy selected by <paramref name="mask"/>.
+    /// operation the type resolves.
     /// </summary>
     /// <typeparam name="T">The numeric component type.</typeparam>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The value to subtract from every element.</param>
     /// <param name="workerCount">
     /// The requested worker count, or <c>0</c> to derive it from the total element count.
     /// </param>
-    public static void Subtract<T>(this ChunkLayout<T> components, IterationMode mask, T operand, int workerCount = 0)
+    public static void Subtract<T>(this ChunkSegments<T> components, T operand, int workerCount = 0)
         where T : unmanaged, INumber<T>
-        => ApplyNumberStrategy(components, mask, NumberOperation.Subtract, operand, workerCount);
+        => ApplyNumberStrategy(components, NumberOperation.Subtract, operand, workerCount);
 
     /// <summary>
     /// Multiplies every numeric element of <paramref name="components"/> by <paramref name="operand"/> using the
-    /// strategy selected by <paramref name="mask"/>.
+    /// operation the type resolves.
     /// </summary>
     /// <typeparam name="T">The numeric component type.</typeparam>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The value to multiply every element by.</param>
     /// <param name="workerCount">
     /// The requested worker count, or <c>0</c> to derive it from the total element count.
     /// </param>
-    public static void Multiply<T>(this ChunkLayout<T> components, IterationMode mask, T operand, int workerCount = 0)
+    public static void Multiply<T>(this ChunkSegments<T> components, T operand, int workerCount = 0)
         where T : unmanaged, INumber<T>
-        => ApplyNumberStrategy(components, mask, NumberOperation.Multiply, operand, workerCount);
+        => ApplyNumberStrategy(components, NumberOperation.Multiply, operand, workerCount);
 
     /// <summary>
     /// Divides every numeric element of <paramref name="components"/> by <paramref name="operand"/> using the
-    /// strategy selected by <paramref name="mask"/>.
+    /// operation the type resolves.
     /// </summary>
     /// <typeparam name="T">The numeric component type.</typeparam>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The value to divide every element by.</param>
     /// <param name="workerCount">
     /// The requested worker count, or <c>0</c> to derive it from the total element count.
     /// </param>
-    public static void Divide<T>(this ChunkLayout<T> components, IterationMode mask, T operand, int workerCount = 0)
+    public static void Divide<T>(this ChunkSegments<T> components, T operand, int workerCount = 0)
         where T : unmanaged, INumber<T>
-        => ApplyNumberStrategy(components, mask, NumberOperation.Divide, operand, workerCount);
+        => ApplyNumberStrategy(components, NumberOperation.Divide, operand, workerCount);
 
     /// <summary>
     /// Replaces every numeric element of <paramref name="components"/> with its remainder modulo
-    /// <paramref name="operand"/> using the strategy selected by <paramref name="mask"/>.
+    /// <paramref name="operand"/> using the operation the type resolves.
     /// </summary>
     /// <typeparam name="T">The numeric component type.</typeparam>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The modulus applied to every element.</param>
     /// <param name="workerCount">
     /// The requested worker count, or <c>0</c> to derive it from the total element count.
     /// </param>
-    public static void Modulo<T>(this ChunkLayout<T> components, IterationMode mask, T operand, int workerCount = 0)
+    public static void Modulo<T>(this ChunkSegments<T> components, T operand, int workerCount = 0)
         where T : unmanaged, INumber<T>
-        => ApplyNumberStrategy(components, mask, NumberOperation.Modulo, operand, workerCount);
+        => ApplyNumberStrategy(components, NumberOperation.Modulo, operand, workerCount);
 #else
     /// <summary>
     /// Adds <paramref name="operand"/> to every <see cref="int"/> element of <paramref name="components"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The value to add to every element.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Add(this ChunkLayout<int> components, IterationMode mask, int operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Add, operand, workerCount);
+    public static void Add(this ChunkSegments<int> components, int operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Add, operand, workerCount);
 
     /// <summary>
     /// Adds <paramref name="operand"/> to every <see cref="uint"/> element of <paramref name="components"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The value to add to every element.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Add(this ChunkLayout<uint> components, IterationMode mask, uint operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Add, operand, workerCount);
+    public static void Add(this ChunkSegments<uint> components, uint operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Add, operand, workerCount);
 
     /// <summary>
     /// Adds <paramref name="operand"/> to every <see cref="long"/> element of <paramref name="components"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The value to add to every element.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Add(this ChunkLayout<long> components, IterationMode mask, long operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Add, operand, workerCount);
+    public static void Add(this ChunkSegments<long> components, long operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Add, operand, workerCount);
 
     /// <summary>
     /// Adds <paramref name="operand"/> to every <see cref="ulong"/> element of <paramref name="components"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The value to add to every element.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Add(this ChunkLayout<ulong> components, IterationMode mask, ulong operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Add, operand, workerCount);
+    public static void Add(this ChunkSegments<ulong> components, ulong operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Add, operand, workerCount);
 
     /// <summary>
     /// Adds <paramref name="operand"/> to every <see cref="float"/> element of <paramref name="components"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The value to add to every element.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Add(this ChunkLayout<float> components, IterationMode mask, float operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Add, operand, workerCount);
+    public static void Add(this ChunkSegments<float> components, float operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Add, operand, workerCount);
 
     /// <summary>
     /// Adds <paramref name="operand"/> to every <see cref="double"/> element of <paramref name="components"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The value to add to every element.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Add(this ChunkLayout<double> components, IterationMode mask, double operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Add, operand, workerCount);
+    public static void Add(this ChunkSegments<double> components, double operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Add, operand, workerCount);
 
     /// <summary>
     /// Subtracts <paramref name="operand"/> from every <see cref="int"/> element of <paramref name="components"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The value to subtract from every element.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Subtract(this ChunkLayout<int> components, IterationMode mask, int operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Subtract, operand, workerCount);
+    public static void Subtract(this ChunkSegments<int> components, int operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Subtract, operand, workerCount);
 
     /// <summary>
     /// Subtracts <paramref name="operand"/> from every <see cref="uint"/> element of <paramref name="components"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The value to subtract from every element.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Subtract(this ChunkLayout<uint> components, IterationMode mask, uint operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Subtract, operand, workerCount);
+    public static void Subtract(this ChunkSegments<uint> components, uint operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Subtract, operand, workerCount);
 
     /// <summary>
     /// Subtracts <paramref name="operand"/> from every <see cref="long"/> element of <paramref name="components"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The value to subtract from every element.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Subtract(this ChunkLayout<long> components, IterationMode mask, long operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Subtract, operand, workerCount);
+    public static void Subtract(this ChunkSegments<long> components, long operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Subtract, operand, workerCount);
 
     /// <summary>
     /// Subtracts <paramref name="operand"/> from every <see cref="ulong"/> element of <paramref name="components"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The value to subtract from every element.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Subtract(this ChunkLayout<ulong> components, IterationMode mask, ulong operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Subtract, operand, workerCount);
+    public static void Subtract(this ChunkSegments<ulong> components, ulong operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Subtract, operand, workerCount);
 
     /// <summary>
     /// Subtracts <paramref name="operand"/> from every <see cref="float"/> element of <paramref name="components"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The value to subtract from every element.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Subtract(this ChunkLayout<float> components, IterationMode mask, float operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Subtract, operand, workerCount);
+    public static void Subtract(this ChunkSegments<float> components, float operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Subtract, operand, workerCount);
 
     /// <summary>
     /// Subtracts <paramref name="operand"/> from every <see cref="double"/> element of <paramref name="components"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The value to subtract from every element.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Subtract(this ChunkLayout<double> components, IterationMode mask, double operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Subtract, operand, workerCount);
+    public static void Subtract(this ChunkSegments<double> components, double operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Subtract, operand, workerCount);
 
     /// <summary>
     /// Multiplies every <see cref="int"/> element of <paramref name="components"/> by <paramref name="operand"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The value to multiply every element by.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Multiply(this ChunkLayout<int> components, IterationMode mask, int operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Multiply, operand, workerCount);
+    public static void Multiply(this ChunkSegments<int> components, int operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Multiply, operand, workerCount);
 
     /// <summary>
     /// Multiplies every <see cref="uint"/> element of <paramref name="components"/> by <paramref name="operand"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The value to multiply every element by.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Multiply(this ChunkLayout<uint> components, IterationMode mask, uint operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Multiply, operand, workerCount);
+    public static void Multiply(this ChunkSegments<uint> components, uint operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Multiply, operand, workerCount);
 
     /// <summary>
     /// Multiplies every <see cref="long"/> element of <paramref name="components"/> by <paramref name="operand"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The value to multiply every element by.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Multiply(this ChunkLayout<long> components, IterationMode mask, long operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Multiply, operand, workerCount);
+    public static void Multiply(this ChunkSegments<long> components, long operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Multiply, operand, workerCount);
 
     /// <summary>
     /// Multiplies every <see cref="ulong"/> element of <paramref name="components"/> by <paramref name="operand"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The value to multiply every element by.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Multiply(this ChunkLayout<ulong> components, IterationMode mask, ulong operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Multiply, operand, workerCount);
+    public static void Multiply(this ChunkSegments<ulong> components, ulong operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Multiply, operand, workerCount);
 
     /// <summary>
     /// Multiplies every <see cref="float"/> element of <paramref name="components"/> by <paramref name="operand"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The value to multiply every element by.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Multiply(this ChunkLayout<float> components, IterationMode mask, float operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Multiply, operand, workerCount);
+    public static void Multiply(this ChunkSegments<float> components, float operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Multiply, operand, workerCount);
 
     /// <summary>
     /// Multiplies every <see cref="double"/> element of <paramref name="components"/> by <paramref name="operand"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The value to multiply every element by.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Multiply(this ChunkLayout<double> components, IterationMode mask, double operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Multiply, operand, workerCount);
+    public static void Multiply(this ChunkSegments<double> components, double operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Multiply, operand, workerCount);
 
     /// <summary>
     /// Divides every <see cref="int"/> element of <paramref name="components"/> by <paramref name="operand"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The value to divide every element by.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Divide(this ChunkLayout<int> components, IterationMode mask, int operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Divide, operand, workerCount);
+    public static void Divide(this ChunkSegments<int> components, int operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Divide, operand, workerCount);
 
     /// <summary>
     /// Divides every <see cref="uint"/> element of <paramref name="components"/> by <paramref name="operand"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The value to divide every element by.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Divide(this ChunkLayout<uint> components, IterationMode mask, uint operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Divide, operand, workerCount);
+    public static void Divide(this ChunkSegments<uint> components, uint operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Divide, operand, workerCount);
 
     /// <summary>
     /// Divides every <see cref="long"/> element of <paramref name="components"/> by <paramref name="operand"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The value to divide every element by.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Divide(this ChunkLayout<long> components, IterationMode mask, long operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Divide, operand, workerCount);
+    public static void Divide(this ChunkSegments<long> components, long operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Divide, operand, workerCount);
 
     /// <summary>
     /// Divides every <see cref="ulong"/> element of <paramref name="components"/> by <paramref name="operand"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The value to divide every element by.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Divide(this ChunkLayout<ulong> components, IterationMode mask, ulong operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Divide, operand, workerCount);
+    public static void Divide(this ChunkSegments<ulong> components, ulong operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Divide, operand, workerCount);
 
     /// <summary>
     /// Divides every <see cref="float"/> element of <paramref name="components"/> by <paramref name="operand"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The value to divide every element by.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Divide(this ChunkLayout<float> components, IterationMode mask, float operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Divide, operand, workerCount);
+    public static void Divide(this ChunkSegments<float> components, float operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Divide, operand, workerCount);
 
     /// <summary>
     /// Divides every <see cref="double"/> element of <paramref name="components"/> by <paramref name="operand"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The value to divide every element by.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Divide(this ChunkLayout<double> components, IterationMode mask, double operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Divide, operand, workerCount);
+    public static void Divide(this ChunkSegments<double> components, double operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Divide, operand, workerCount);
 
     /// <summary>
     /// Replaces every <see cref="int"/> element of <paramref name="components"/> with its remainder modulo
     /// <paramref name="operand"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The modulus applied to every element.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Modulo(this ChunkLayout<int> components, IterationMode mask, int operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Modulo, operand, workerCount);
+    public static void Modulo(this ChunkSegments<int> components, int operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Modulo, operand, workerCount);
 
     /// <summary>
     /// Replaces every <see cref="uint"/> element of <paramref name="components"/> with its remainder modulo
     /// <paramref name="operand"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The modulus applied to every element.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Modulo(this ChunkLayout<uint> components, IterationMode mask, uint operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Modulo, operand, workerCount);
+    public static void Modulo(this ChunkSegments<uint> components, uint operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Modulo, operand, workerCount);
 
     /// <summary>
     /// Replaces every <see cref="long"/> element of <paramref name="components"/> with its remainder modulo
     /// <paramref name="operand"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The modulus applied to every element.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Modulo(this ChunkLayout<long> components, IterationMode mask, long operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Modulo, operand, workerCount);
+    public static void Modulo(this ChunkSegments<long> components, long operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Modulo, operand, workerCount);
 
     /// <summary>
     /// Replaces every <see cref="ulong"/> element of <paramref name="components"/> with its remainder modulo
     /// <paramref name="operand"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The modulus applied to every element.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Modulo(this ChunkLayout<ulong> components, IterationMode mask, ulong operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Modulo, operand, workerCount);
+    public static void Modulo(this ChunkSegments<ulong> components, ulong operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Modulo, operand, workerCount);
 
     /// <summary>
     /// Replaces every <see cref="float"/> element of <paramref name="components"/> with its remainder modulo
     /// <paramref name="operand"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The modulus applied to every element.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Modulo(this ChunkLayout<float> components, IterationMode mask, float operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Modulo, operand, workerCount);
+    public static void Modulo(this ChunkSegments<float> components, float operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Modulo, operand, workerCount);
 
     /// <summary>
     /// Replaces every <see cref="double"/> element of <paramref name="components"/> with its remainder modulo
     /// <paramref name="operand"/>.
     /// </summary>
     /// <param name="components">The component spans to update.</param>
-    /// <param name="mask">The span operation strategy to use.</param>
     /// <param name="operand">The modulus applied to every element.</param>
     /// <param name="workerCount">The requested worker count, or <c>0</c> to derive it from the total element count.</param>
-    public static void Modulo(this ChunkLayout<double> components, IterationMode mask, double operand, int workerCount = 0)
-        => ApplyNumberStrategy(components, mask, NumberOperation.Modulo, operand, workerCount);
+    public static void Modulo(this ChunkSegments<double> components, double operand, int workerCount = 0)
+        => ApplyNumberStrategy(components, NumberOperation.Modulo, operand, workerCount);
 #endif
 
     private static void ApplyNumberStrategy<T>(
-        ChunkLayout<T> components,
-        IterationMode mask,
+        ChunkSegments<T> components,
         NumberOperation operation,
         T operand,
         int workerCount)
         where T : unmanaged
     {
-        // The per-segment implementation is always single-threaded. Parallelism only ever comes from the
-        // cross-segment dispatch, so the two levels never nest their worker pools.
-        var operationMask = (mask & IterationMode.Simd) != 0
-            ? IterationMode.Simd
-            : IterationMode.Serial;
-
-        var spanOperation = SpanOperations.GetOperation<T, ISpanNumberOperation<T>>(operationMask)
+        // The per-segment body is single-threaded: parallelism only ever comes from one cross-segment dispatch,
+        // so the two levels never nest their worker pools.
+        var spanOperation = SpanOperations.GetOperation<T, ISpanNumberOperation<T>>()
                             ?? throw new NotSupportedException($"Type {typeof(T)} does not support number operations.");
 
         var state = new NumberState<T>(spanOperation, operation, operand);
-
-        // No Parallel bit: run the whole query on the calling thread.
-        if ((mask & IterationMode.Parallel) == 0)
-        {
-            var segments = components.Segments;
-            for (var i = 0; i < segments.Count; i++)
-            {
-                state.Apply(segments[i]);
-            }
-
-            return;
-        }
-
-        // Parallel bit: one cross-segment dispatch, with a serial or SIMD body.
         components.ApplyParallel(state, static (span, value) => value.Apply(span), workerCount);
     }
 
     private static void ApplyOperationParallel<T, TOperation, TState>(
-        ChunkLayout<T> components,
-        IterationMode mask,
+        ChunkSegments<T> components,
         TState state,
         SpanOperationAction<T, TOperation, TState> action,
         int workerCount)
         where T : unmanaged
         where TOperation : class, ISpanOperation<T>
     {
-        var operation = SpanOperations.GetOperation<T, TOperation>(mask)
+        var operation = SpanOperations.GetOperation<T, TOperation>()
                         ?? throw new NotSupportedException($"Type {typeof(T)} does not support {typeof(TOperation).Name}.");
 
         var dispatch = new OperationState<T, TOperation, TState>(operation, action, state);
@@ -652,11 +582,11 @@ public static class ComponentsParallelExtensions
     /// <typeparam name="TState">The state passed to the action.</typeparam>
     private readonly struct ApplyState<T, TState> where T : unmanaged
     {
-        private readonly ChunkLayout<T>.SegmentsEnumerable m_Segments;
+        private readonly ChunkSegments<T> m_Segments;
         private readonly SpanSegmentAction<T, TState> m_Action;
         private readonly TState m_State;
 
-        public ApplyState(ChunkLayout<T>.SegmentsEnumerable segments, SpanSegmentAction<T, TState> action, TState state)
+        public ApplyState(ChunkSegments<T> segments, SpanSegmentAction<T, TState> action, TState state)
         {
             m_Segments = segments;
             m_Action = action;
@@ -669,9 +599,8 @@ public static class ComponentsParallelExtensions
             var offset = 0;
             var segments = m_Segments;
 
-            for (var i = 0; i < segments.Count; i++)
+            foreach (var segment in segments)
             {
-                var segment = segments[i];
                 var segmentEnd = offset + segment.Length;
 
                 if (segmentEnd <= start)

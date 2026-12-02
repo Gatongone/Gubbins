@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Entities;
+namespace Gubbins.Entities;
 /// <summary>
 /// Component filter, using a Bloom filter as a quick pre-filter for containing sets.
 /// </summary>

@@ -13,7 +13,7 @@ namespace Gubbins.Graphic;
 /// buffer, or which queue a dispatch ran on; the same code runs on every machine the layer supports.
 /// </para>
 /// <para>
-/// A kernel and the buffers it reads are declared once, in C#: the method carries <c>[GpuKernel]</c> and compiles as an
+/// A kernel and the buffers it reads are declared once, in C#: the method carries <c>[Pass]</c> and compiles as an
 /// ordinary method, so the central processor can call it directly as the reference the device result is compared
 /// against. The source generator produces the typed <c>Run</c> entry point beside it; this type is what that entry point
 /// dispatches through.
@@ -40,6 +40,9 @@ public sealed class Gpu : IDisposable
     private readonly GpuDevice m_Device;
     private readonly GpuMemory m_Memory;
     private readonly Dictionary<string, Kernel> m_Kernels = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, object> m_Shared = new(StringComparer.Ordinal);
+    private readonly List<IPublishedWork> m_Published = new();
+    private bool m_Synchronizing;
     private bool m_Disposed;
 
     private Gpu(GpuDevice device)
@@ -102,6 +105,25 @@ public sealed class Gpu : IDisposable
     internal GpuMemory Memory => m_Memory;
 
     /// <summary>
+    /// Reads an object a projection of a kernel built for this layer and keeps for as long as it is loaded.
+    /// </summary>
+    /// <param name="name">The kernel the object belongs to.</param>
+    /// <param name="value">When the method returns, the object, or <see langword="null"/> when there is none.</param>
+    /// <returns><see langword="true"/> when the object was there.</returns>
+    /// <remarks>
+    /// A projection is called once per frame, so what it binds for a kernel — the runner that loads it, the pass that
+    /// records its dispatches — is kept beside the kernel instead of being built again on every call.
+    /// </remarks>
+    internal bool TryGetShared(string name, out object? value) => m_Shared.TryGetValue(name, out value);
+
+    /// <summary>
+    /// Keeps an object a projection of a kernel built, for as long as that kernel is loaded.
+    /// </summary>
+    /// <param name="name">The kernel the object belongs to.</param>
+    /// <param name="value">The object.</param>
+    internal void SetShared(string name, object value) => m_Shared[name] = value;
+
+    /// <summary>
     /// Allocates a buffer of elements the device and the central processor address.
     /// </summary>
     /// <typeparam name="T">The element type, which is an unmanaged value.</typeparam>
@@ -136,9 +158,10 @@ public sealed class Gpu : IDisposable
     /// <param name="threadsPerGroup">
     /// The threads in a group the kernel was written for, which is the size the generated entry point knows.
     /// </param>
+    /// <param name="shape">The bindings the kernel declares.</param>
     /// <returns>The kernel, which this layer owns and releases with itself.</returns>
     /// <exception cref="GpuExecutionException">Thrown when the artifact for this device is missing or was refused.</exception>
-    public Kernel LoadKernel(string name, int threadsPerGroup = GpuIntrinsics.DefaultThreadsPerGroup)
+    public Kernel LoadKernel(string name, int threadsPerGroup = GpuIntrinsics.DefaultThreadsPerGroup, KernelShape shape = default)
     {
         ThrowIfDisposed();
 
@@ -147,10 +170,10 @@ public sealed class Gpu : IDisposable
             return cached;
         }
 
-        var program = GpuKernel.LoadFromDirectory(m_Device, KernelDirectory, name)
+        var program = GpuKernel.LoadFromDirectory(m_Device, KernelDirectory, name, GpuKernel.KernelEntryPoint, shape)
             ?? throw new GpuExecutionException($"The kernel '{name}' has no artifact for {Description} in '{KernelDirectory}'.");
 
-        var kernel = new Kernel(this, name, program, threadsPerGroup);
+        var kernel = new Kernel(this, name, program, threadsPerGroup, shape);
         m_Kernels.Add(name, kernel);
 
         return kernel;
@@ -162,8 +185,9 @@ public sealed class Gpu : IDisposable
     /// <param name="name">The kernel name, which is the file name of its artifact without the extension.</param>
     /// <param name="kernel">When the method returns, the kernel, or <see langword="null"/> when it is not there.</param>
     /// <param name="threadsPerGroup">The threads in a group the kernel was written for.</param>
+    /// <param name="shape">The bindings the kernel declares.</param>
     /// <returns><see langword="true"/> when the kernel is loaded; otherwise, <see langword="false"/>.</returns>
-    public bool TryLoadKernel(string name, out Kernel? kernel, int threadsPerGroup = GpuIntrinsics.DefaultThreadsPerGroup)
+    public bool TryLoadKernel(string name, out Kernel? kernel, int threadsPerGroup = GpuIntrinsics.DefaultThreadsPerGroup, KernelShape shape = default)
     {
         kernel = null;
 
@@ -177,14 +201,14 @@ public sealed class Gpu : IDisposable
             return true;
         }
 
-        var program = GpuKernel.LoadFromDirectory(m_Device, KernelDirectory, name);
+        var program = GpuKernel.LoadFromDirectory(m_Device, KernelDirectory, name, GpuKernel.KernelEntryPoint, shape);
 
         if (program is null)
         {
             return false;
         }
 
-        kernel = new Kernel(this, name, program, threadsPerGroup);
+        kernel = new Kernel(this, name, program, threadsPerGroup, shape);
         m_Kernels.Add(name, kernel);
 
         return true;
@@ -194,15 +218,69 @@ public sealed class Gpu : IDisposable
     /// Makes every write recorded since the last synchronization visible to the other processor.
     /// </summary>
     /// <exception cref="GpuExecutionException">Thrown when a write could not be published.</exception>
+    /// <summary>
+    /// Executes the dispatches recorded since the last one of these and waits for them, which is what makes the buffers
+    /// they wrote readable.
+    /// </summary>
+    /// <remarks>
+    /// A dispatch is recorded rather than executed when it is made, so this is the point a frame pays for: every kernel
+    /// this layer loaded submits what it was given and the writes are published once, however many dispatches there were.
+    /// </remarks>
+    /// <exception cref="GpuExecutionException">Thrown when a submission or a publication failed.</exception>
     public void Synchronize()
     {
         ThrowIfDisposed();
 
-        if (!m_Memory.Synchronize())
+        var top = !m_Synchronizing;
+        m_Synchronizing = true;
+
+        try
         {
-            throw new GpuExecutionException("A write could not be published to the other processor.");
+            // The memory publishes the writes of the device, and what the kernels recorded is executed first, in the order
+            // the calls that recorded it were made.
+            if (!m_Memory.Synchronize())
+            {
+                throw new GpuExecutionException("A write could not be published to the other processor.");
+            }
+
+            // Nothing recorded is in flight any more, so every kernel may write its slots over from the first one again.
+            foreach (var kernel in m_Kernels.Values)
+            {
+                kernel.ResetSlots();
+            }
+
+            // A kernel synchronizes by itself when the ring of its dispatch slots is full, which lands in the middle of a
+            // caller's recording: work is reported where the caller asked for it, not there.
+            if (top)
+            {
+                var published = m_Published.Count;
+
+                for (var index = 0; index < published; index++)
+                {
+                    m_Published[index].Published();
+                }
+
+                if (published > 0)
+                {
+                    m_Published.RemoveRange(0, published);
+                }
+            }
+        }
+        finally
+        {
+            m_Synchronizing = false;
         }
     }
+
+    /// <summary>
+    /// Registers work to run once the writes recorded before the next <see cref="Synchronize"/> are readable.
+    /// </summary>
+    /// <param name="work">The work to enter after the wait.</param>
+    /// <remarks>
+    /// A dispatch is recorded rather than executed, so the call that records one cannot report that its write landed: this
+    /// is what a recorded pass uses instead of waiting for itself, which lets several of them be published by one wait.
+    /// </remarks>
+    internal void Publish(IPublishedWork work) => m_Published.Add(work);
 
     /// <summary>
     /// Releases the kernels, the memory they work on, and the device.
@@ -222,6 +300,7 @@ public sealed class Gpu : IDisposable
         }
 
         m_Kernels.Clear();
+        m_Shared.Clear();
         m_Memory.Dispose();
         m_Device.Dispose();
     }

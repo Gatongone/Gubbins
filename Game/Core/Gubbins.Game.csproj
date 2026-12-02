@@ -11,10 +11,4 @@
         <ProjectReference Include="..\..\Span\Generator\Gubbins.Span.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     </ItemGroup>
 
-    <ItemGroup>
-      <Reference Include="Gubbins.Events">
-        <HintPath>..\..\Events\Core\bin\Debug\netstandard2.1\Gubbins.Events.dll</HintPath>
-      </Reference>
-    </ItemGroup>
-
 </Project>

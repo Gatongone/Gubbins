@@ -176,4 +176,3 @@ internal readonly struct D3D12HeapChoice
         Optional = optional;
     }
 }
-

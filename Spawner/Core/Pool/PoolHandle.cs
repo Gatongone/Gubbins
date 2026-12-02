@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Spawner;
+namespace Gubbins.Spawner;
 
 /// <summary>
 /// Represents a pool of objects that can be traced and recycled, with a specific type.

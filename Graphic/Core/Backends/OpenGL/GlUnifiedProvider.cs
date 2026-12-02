@@ -277,4 +277,3 @@ internal sealed unsafe class GlDevice : IDisposable
         Context.Dispose();
     }
 }
-

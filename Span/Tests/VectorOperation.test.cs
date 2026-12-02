@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using static Gubbins.Span.Tests.ParallelVectorTestScalars;
 using static Gubbins.Span.Tests.SimdVectorAssertions;
 
@@ -655,42 +655,6 @@ public class SimdVector3OperationTests : Vector3OperationTestsBase
 public class SimdVector4OperationTests : Vector4OperationTestsBase
 {
     protected override ISpanVectorOperation<Vector4> CreateOperation() => new SimdVector4Operation();
-}
-
-[TestFixture]
-public class ParallelVector2OperationTests : Vector2OperationTestsBase
-{
-    protected override ISpanVectorOperation<Vector2> CreateOperation() => new ParallelVector2Operation();
-}
-
-[TestFixture]
-public class ParallelVector3OperationTests : Vector3OperationTestsBase
-{
-    protected override ISpanVectorOperation<Vector3> CreateOperation() => new ParallelVector3Operation();
-}
-
-[TestFixture]
-public class ParallelVector4OperationTests : Vector4OperationTestsBase
-{
-    protected override ISpanVectorOperation<Vector4> CreateOperation() => new ParallelVector4Operation();
-}
-
-[TestFixture]
-public class ParallelSimdVectorOperationTests : Vector2OperationTestsBase
-{
-    protected override ISpanVectorOperation<Vector2> CreateOperation() => new ParallelSimdVector2Operation();
-}
-
-[TestFixture]
-public class ParallelSimdVector3OperationTests : Vector3OperationTestsBase
-{
-    protected override ISpanVectorOperation<Vector3> CreateOperation() => new ParallelSimdVector3Operation();
-}
-
-[TestFixture]
-public class ParallelSimdVector4OperationTests : Vector4OperationTestsBase
-{
-    protected override ISpanVectorOperation<Vector4> CreateOperation() => new ParallelSimdVector4Operation();
 }
 
 [TestFixture]

@@ -1,4 +1,4 @@
-﻿
+
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gubbins.Entities", "Entities\Core\Gubbins.Entities.csproj", "{71CC7B47-2B9B-4C63-A32A-3FE654570D11}"
 EndProject

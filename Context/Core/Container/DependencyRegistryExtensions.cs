@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Context;
+namespace Gubbins.Context;
 
 /// <summary>
 /// Extension methods for <see cref="IDependenciesRegistry"/> to register dependencies based on <see cref="InstallInfo"/> collections.

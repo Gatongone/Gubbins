@@ -62,7 +62,7 @@ internal sealed unsafe class Chunk : IDisposable
     /// The repository change version at which this chunk was last written.
     /// </summary>
     /// <remarks>
-    /// Stamped by the repository after every structural change and every component write, and by a query that
+    /// Marked written by the repository after every structural change and every component write, and by a query that
     /// declares write access. A query that carries a change filter compares this value against the version its owner
     /// captured at the end of its previous run, which is how a chunk nothing touched is skipped.
     /// </remarks>
@@ -71,11 +71,11 @@ internal sealed unsafe class Chunk : IDisposable
     /// <summary>
     /// Marks this chunk as written at <paramref name="version"/>.
     /// </summary>
-    /// <param name="version">The change version of written.</param>
+    /// <param name="version">The version of the write, which is newer than the one the chunk holds.</param>
     /// <remarks>
-    /// The stamp only moves forward: a query created before the write holds an older version and must not roll it back.
-    /// It is published with an atomic exchange because a query on one thread reads stamps another thread's query
-    /// raises. Losing a stamp would make a chunk look unchanged and let a change-filtered search skip it.
+    /// The version only moves forward: a query created before the write holds an older one and must not roll it back. It is
+    /// published with an atomic exchange because queries on other threads read it while a write raises it. Losing a write
+    /// here would leave the chunk at an older version, and a change-filtered search would skip it.
     /// </remarks>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void MarkWritten(long version)
@@ -177,20 +177,20 @@ internal sealed unsafe class Chunk : IDisposable
             types = [typeof(Entity), .. types];
         }
 
-        IsFull        = false;
-        m_Allocator   = allocator;
-        m_ChunkSize   = chunkSizeBytes;
-        m_Indexes     = new int[types.Length];
-        m_Sizes       = new int[types.Length];
-        m_Types       = types;
+        IsFull = false;
+        m_Allocator = allocator;
+        m_ChunkSize = chunkSizeBytes;
+        m_Indexes = new int[types.Length];
+        m_Sizes = new int[types.Length];
+        m_Types = types;
 
         var componentsSize = 0;
-        var alignment      = 1;
+        var alignment = 1;
         for (var index = 0; index < types.Length; index++)
         {
             var elementSize = (int)Native.GetStackSize(types[index]);
             m_Sizes[index] = elementSize;
-            alignment      = Math.Max(alignment, Native.GetAlignment(elementSize));
+            alignment = Math.Max(alignment, Native.GetAlignment(elementSize));
             if (index > 0)
             {
                 componentsSize += elementSize;
@@ -198,8 +198,8 @@ internal sealed unsafe class Chunk : IDisposable
         }
 
         m_ComponentsSize = componentsSize;
-        m_Alignment      = (byte)alignment;
-        m_Data           = (byte*)allocator.Alloc((nuint)chunkSizeBytes, m_Alignment);
+        m_Alignment = (byte)alignment;
+        m_Data = (byte*)allocator.Alloc((nuint)chunkSizeBytes, m_Alignment);
 
         if (m_Data == null)
         {
@@ -210,7 +210,7 @@ internal sealed unsafe class Chunk : IDisposable
         new Span<byte>(m_Data, chunkSizeBytes).Clear();
 
         Capacity = chunkSizeBytes / (componentsSize + sizeof(Entity));
-        IsFull   = Capacity == 0;
+        IsFull = Capacity == 0;
 
         for (var index = 0; index < types.Length; index++)
         {

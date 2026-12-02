@@ -470,4 +470,3 @@ public sealed class MetalException : Exception
     {
     }
 }
-

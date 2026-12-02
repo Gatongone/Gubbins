@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using Gubbins.Unsafe;
@@ -1676,23 +1676,23 @@ internal static class Operations<T> where T : struct
     /// </summary>
     private static class Fallback
     {
-        internal static readonly Func<T, T, T>?    Add = Arithmetic("op_Addition");
-        internal static readonly Func<T, T, T>?    Sub = Arithmetic("op_Subtraction");
-        internal static readonly Func<T, T, T>?    Mul = Arithmetic("op_Multiply");
-        internal static readonly Func<T, T, T>?    Div = Arithmetic("op_Division");
-        internal static readonly Func<T, T, T>?    Mod = Arithmetic("op_Modulus");
-        internal static readonly Func<T, T, bool>? Gt  = Comparison("op_GreaterThan");
-        internal static readonly Func<T, T, bool>? Lt  = Comparison("op_LessThan");
-        internal static readonly Func<T, T, bool>? Ge  = Comparison("op_GreaterThanOrEqual");
-        internal static readonly Func<T, T, bool>? Le  = Comparison("op_LessThanOrEqual");
+        internal static readonly Func<T, T, T>? Add = Arithmetic("op_Addition");
+        internal static readonly Func<T, T, T>? Sub = Arithmetic("op_Subtraction");
+        internal static readonly Func<T, T, T>? Mul = Arithmetic("op_Multiply");
+        internal static readonly Func<T, T, T>? Div = Arithmetic("op_Division");
+        internal static readonly Func<T, T, T>? Mod = Arithmetic("op_Modulus");
+        internal static readonly Func<T, T, bool>? Gt = Comparison("op_GreaterThan");
+        internal static readonly Func<T, T, bool>? Lt = Comparison("op_LessThan");
+        internal static readonly Func<T, T, bool>? Ge = Comparison("op_GreaterThanOrEqual");
+        internal static readonly Func<T, T, bool>? Le = Comparison("op_LessThanOrEqual");
 
         private static Func<T, T, T>? Arithmetic(string name) =>
             typeof(T).GetMethod(name, BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
-                     ?.CreateDelegate(typeof(Func<T, T, T>)) as Func<T, T, T>;
+                ?.CreateDelegate(typeof(Func<T, T, T>)) as Func<T, T, T>;
 
         private static Func<T, T, bool>? Comparison(string name) =>
             typeof(T).GetMethod(name, BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
-                     ?.CreateDelegate(typeof(Func<T, T, bool>)) as Func<T, T, bool>;
+                ?.CreateDelegate(typeof(Func<T, T, bool>)) as Func<T, T, bool>;
     }
 
     // `typeof(T) == typeof(...)` is folded to a constant by the JIT for value-type instantiations, so the

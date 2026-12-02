@@ -35,13 +35,14 @@ public sealed class ComponentsParallelTests
     private static void AssertAllValues(EntityRepository repository, int expected)
     {
         var chunks = repository.Command(filter);
-        using var components = chunks.GetLayout<int>();
+        var components = chunks.Segments<int>();
         var elements = components.Elements;
 
         Assert.That(elements.Count, Is.EqualTo(ENTITY_COUNT));
-        for (var i = 0; i < elements.Count; i++)
+
+        foreach (var element in elements)
         {
-            Assert.That(elements[i], Is.EqualTo(expected));
+            Assert.That(element, Is.EqualTo(expected));
         }
     }
 
@@ -51,9 +52,9 @@ public sealed class ComponentsParallelTests
         using var repository = CreateRepository();
 
         var chunks = repository.Command(filter);
-        using (var components = chunks.GetLayout<int>())
+        var components = chunks.Segments<int>();
         {
-            components.Add(IterationMode.Serial, 2);
+            components.Add(2);
         }
 
         AssertAllValues(repository, 3);
@@ -65,56 +66,48 @@ public sealed class ComponentsParallelTests
         using var repository = CreateRepository();
 
         var chunks = repository.Command(filter);
-        using (var components = chunks.GetLayout<int>())
+        var components = chunks.Segments<int>();
         {
-            components.ApplyParallel(IterationMode.Simd, NumberOperation.Multiply, 3);
-            components.ApplyParallel(IterationMode.Serial, NumberOperation.Subtract, 1);
-            components.ApplyParallel(IterationMode.Serial, NumberOperation.Modulo, 2);
+            components.ApplyParallel(NumberOperation.Multiply, 3);
+            components.ApplyParallel(NumberOperation.Subtract, 1);
+            components.ApplyParallel(NumberOperation.Modulo, 2);
         }
 
         // (1 * 3 - 1) % 2 = 0
         AssertAllValues(repository, 0);
     }
 
-    [TestCase(IterationMode.Serial)]
-    [TestCase(IterationMode.Simd)]
-    [TestCase(IterationMode.Parallel)]
-    [TestCase(IterationMode.Parallel | IterationMode.Simd)]
-    [TestCase(IterationMode.Auto)]
-    public void ApplyParallel_ShouldSupportEveryNumberOperation(IterationMode mask)
+    [Test]
+    public void ApplyParallel_ShouldSupportEveryNumberOperation()
     {
         using var repository = CreateRepository();
 
         var chunks = repository.Command(filter);
-        using (var components = chunks.GetLayout<int>())
+        var components = chunks.Segments<int>();
         {
-            components.ApplyParallel(mask, NumberOperation.Add, 4);       // 5
-            components.ApplyParallel(mask, NumberOperation.Multiply, 4);  // 20
-            components.ApplyParallel(mask, NumberOperation.Subtract, 11); // 9
-            components.ApplyParallel(mask, NumberOperation.Divide, 3);    // 3
-            components.ApplyParallel(mask, NumberOperation.Modulo, 2);    // 1
+            components.ApplyParallel(NumberOperation.Add, 4);       // 5
+            components.ApplyParallel(NumberOperation.Multiply, 4);  // 20
+            components.ApplyParallel(NumberOperation.Subtract, 11); // 9
+            components.ApplyParallel(NumberOperation.Divide, 3);    // 3
+            components.ApplyParallel(NumberOperation.Modulo, 2);    // 1
         }
 
         AssertAllValues(repository, 1);
     }
 
-    [TestCase(IterationMode.Serial)]
-    [TestCase(IterationMode.Simd)]
-    [TestCase(IterationMode.Parallel)]
-    [TestCase(IterationMode.Parallel | IterationMode.Simd)]
-    [TestCase(IterationMode.Auto)]
-    public void NamedOperationMethods_ShouldApplyEveryOperation(IterationMode mask)
+    [Test]
+    public void NamedOperationMethods_ShouldApplyEveryOperation()
     {
         using var repository = CreateRepository();
 
         var chunks = repository.Command(filter);
-        using (var components = chunks.GetLayout<int>())
+        var components = chunks.Segments<int>();
         {
-            components.Add(mask, 4);       // 5
-            components.Multiply(mask, 4);  // 20
-            components.Subtract(mask, 11); // 9
-            components.Divide(mask, 3);    // 3
-            components.Modulo(mask, 2);    // 1
+            components.Add(4);       // 5
+            components.Multiply(4);  // 20
+            components.Subtract(11); // 9
+            components.Divide(3);    // 3
+            components.Modulo(2);    // 1
         }
 
         AssertAllValues(repository, 1);
@@ -124,10 +117,10 @@ public sealed class ComponentsParallelTests
     public void ApplyParallel_ShouldSupportNonAddOperations()
     {
         using var repository = CreateRepository();
-        var operation = SpanOperations.GetOperation<int, ISpanNumberOperation<int>>(IterationMode.Simd)!;
+        var operation = SpanOperations.GetOperation<int, ISpanNumberOperation<int>>()!;
 
         var chunks = repository.Command(filter);
-        using (var components = chunks.GetLayout<int>())
+        var components = chunks.Segments<int>();
         {
             components.ApplyParallel(
                 (Operation: operation, Operand: 3),
@@ -138,24 +131,19 @@ public sealed class ComponentsParallelTests
         AssertAllValues(repository, 3);
     }
 
-    [TestCase(IterationMode.Serial)]
-    [TestCase(IterationMode.Simd)]
-    [TestCase(IterationMode.Parallel)]
-    [TestCase(IterationMode.Parallel | IterationMode.Simd)]
-    [TestCase(IterationMode.Auto)]
-    public void ApplyReal_ShouldApplySqrtInPlace(IterationMode mask)
+    [Test]
+    public void ApplyReal_ShouldApplySqrtInPlace()
     {
         using var repository = CreateRepository(4f);
 
         var chunks = repository.Command(new ComponentFilter().Include<float>());
-        using (var components = chunks.GetLayout<float>())
+        var components = chunks.Segments<float>();
         {
-            components.ApplyReal(mask, 0, static (operation, span, _) => operation.Sqrt(span, span));
+            components.ApplyReal(0, static (operation, span, _) => operation.Sqrt(span, span));
 
-            var elements = components.Elements;
-            for (var i = 0; i < elements.Count; i++)
+            foreach (var element in components.Elements)
             {
-                Assert.That(elements[i], Is.EqualTo(2f).Within(1e-6f));
+                Assert.That(element, Is.EqualTo(2f).Within(1e-6f));
             }
         }
     }
@@ -166,17 +154,15 @@ public sealed class ComponentsParallelTests
         using var repository = CreateRepository(3f);
 
         var chunks = repository.Command(new ComponentFilter().Include<float>());
-        using (var components = chunks.GetLayout<float>())
+        var components = chunks.Segments<float>();
         {
             components.ApplyReal(
-                IterationMode.Simd,
                 (Min: 1f, Max: 2f),
                 static (operation, span, range) => operation.Clamp(span, range.Min, range.Max, span));
 
-            var elements = components.Elements;
-            for (var i = 0; i < elements.Count; i++)
+            foreach (var element in components.Elements)
             {
-                Assert.That(elements[i], Is.EqualTo(2f));
+                Assert.That(element, Is.EqualTo(2f));
             }
         }
     }
@@ -187,35 +173,29 @@ public sealed class ComponentsParallelTests
         using var repository = CreateRepository(new Vector2(3f, 4f));
 
         var chunks = repository.Command(new ComponentFilter().Include<Vector2>());
-        using (var components = chunks.GetLayout<Vector2>())
+        var components = chunks.Segments<Vector2>();
         {
             components.ApplyVector(
-                IterationMode.Serial,
                 Vector2.Zero,
                 static (operation, span, _) => operation.Normalize(span, span));
 
-            var elements = components.Elements;
-            for (var i = 0; i < elements.Count; i++)
+            foreach (var element in components.Elements)
             {
-                Assert.That(elements[i].X, Is.EqualTo(0.6f).Within(1e-6f));
-                Assert.That(elements[i].Y, Is.EqualTo(0.8f).Within(1e-6f));
+                Assert.That(element.X, Is.EqualTo(0.6f).Within(1e-6f));
+                Assert.That(element.Y, Is.EqualTo(0.8f).Within(1e-6f));
             }
         }
     }
 
-    [TestCase(IterationMode.Serial)]
-    [TestCase(IterationMode.Simd)]
-    [TestCase(IterationMode.Parallel)]
-    [TestCase(IterationMode.Parallel | IterationMode.Simd)]
-    [TestCase(IterationMode.Auto)]
-    public void ApplyShift_ShouldShiftEveryElement(IterationMode mask)
+    [Test]
+    public void ApplyShift_ShouldShiftEveryElement()
     {
         using var repository = CreateRepository(1);
 
         var chunks = repository.Command(filter);
-        using (var components = chunks.GetLayout<int>())
+        var components = chunks.Segments<int>();
         {
-            components.ApplyShift(mask, 3, static (operation, span, count) => operation.ShiftLeft(span, count, span));
+            components.ApplyShift(3, static (operation, span, count) => operation.ShiftLeft(span, count, span));
         }
 
         AssertAllValues(repository, 8);
@@ -227,10 +207,9 @@ public sealed class ComponentsParallelTests
         using var repository = CreateRepository();
 
         var chunks = repository.Command(filter);
-        using (var components = chunks.GetLayout<int>())
+        var components = chunks.Segments<int>();
         {
             components.ApplyNumber(
-                IterationMode.Serial,
                 5,
                 static (operation, span, operand) => operation.Multiply(span, operand, span));
         }

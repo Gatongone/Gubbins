@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Context;
+namespace Gubbins.Context;
 
 /// <summary>
 /// The post-processing after the <see cref="DependencyResolverExtensions.Resolve(Gubbins.Context.IDependenciesResolver,object)"/>.

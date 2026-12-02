@@ -2,8 +2,9 @@
 namespace Gubbins.Graphic;
 
 /// <summary>
-/// Runs one compute pipeline on a Vulkan device: a SPIR-V module bound to two storage buffers, dispatched on a command
-/// buffer of its own and waited for with a fence.
+/// Runs one compute pipeline on a Vulkan device: a SPIR-V module bound to the storage buffers its kernel declares, the
+/// structure it may take and the block of element counts, dispatched on a command buffer of its own and waited for with a
+/// fence.
 /// </summary>
 /// <remarks>
 /// The device and the queue belong to the bridge; the module, the layouts, the pool, the command pool and the fence are
@@ -19,16 +20,19 @@ internal sealed unsafe class VulkanCompute : IDisposable
     private nint m_PipelineLayout;
     private nint m_Pipeline;
     private nint m_DescriptorPool;
-    private nint m_DescriptorSet;
+    private nint[]? m_DescriptorSets;
+    private int m_SetIndex;
     private nint m_CommandPool;
     private nint m_CommandBuffer;
     private nint m_Fence;
+    private bool m_Pending;
     private bool m_Disposed;
+    private KernelShape m_Shape = KernelShape.OneReadOneWrite;
 
     /// <summary>
-    /// The size of the buffer that carries the lengths of the inputs.
+    /// The number of dispatches one submission records, which is the number of descriptor sets taken for it.
     /// </summary>
-    private const ulong LengthsSize = 16;
+    private const int DescriptorSets = 256;
 
     /// <param name="device">The <c>VkDevice</c> to run on.</param>
     /// <param name="queue">The queue to submit to.</param>
@@ -86,9 +90,11 @@ internal sealed unsafe class VulkanCompute : IDisposable
     /// Loads a pipeline from SPIR-V.
     /// </summary>
     /// <param name="bytecode">The compiled shader.</param>
+    /// <param name="shape">The bindings the kernel declares.</param>
     /// <returns><see langword="true"/> if the pipeline was created.</returns>
-    internal bool SetPipeline(scoped ReadOnlySpan<byte> bytecode)
+    internal bool SetPipeline(scoped ReadOnlySpan<byte> bytecode, KernelShape shape)
     {
+        m_Shape = shape;
         if (m_Disposed || bytecode.Length == 0)
         {
             return false;
@@ -170,30 +176,107 @@ internal sealed unsafe class VulkanCompute : IDisposable
     /// <param name="lengthsOffset">The offset of the lengths inside it.</param>
     /// <param name="groups">The number of thread groups on the x axis.</param>
     /// <returns><see langword="true"/> if the dispatch ran to completion.</returns>
-    internal bool Dispatch(nint sourceBuffer, ulong sourceOffset, ulong sourceSize, nint destinationBuffer, ulong destinationOffset, ulong destinationSize, nint parametersBuffer, ulong parametersOffset, ulong parametersSize, nint lengthsBuffer, ulong lengthsOffset, uint groups)
+    /// <summary>
+    /// Runs the loaded pipeline over two buffers, which is the shape a caller with one input and one output has.
+    /// </summary>
+    /// <param name="sourceBuffer">The buffer of the block the kernel reads.</param>
+    /// <param name="sourceOffset">The offset of the block inside its buffer.</param>
+    /// <param name="sourceSize">The size of the block.</param>
+    /// <param name="destinationBuffer">The buffer of the block the kernel writes.</param>
+    /// <param name="destinationOffset">The offset of the block inside its buffer.</param>
+    /// <param name="destinationSize">The size of the block.</param>
+    /// <param name="parametersBuffer">The buffer of the structure, or <c>0</c> when the kernel takes none.</param>
+    /// <param name="parametersOffset">The offset of the structure.</param>
+    /// <param name="parametersSize">The size of the structure.</param>
+    /// <param name="lengthsBuffer">The buffer of the counts, or <c>0</c> when the kernel takes none.</param>
+    /// <param name="lengthsOffset">The offset of the counts.</param>
+    /// <param name="lengthsSize">The size of the counts, which is one element per buffer the kernel declares.</param>
+    /// <param name="groups">The number of thread groups on the x axis.</param>
+    /// <returns><see langword="true"/> if the dispatch ran to completion.</returns>
+    internal bool Dispatch(nint sourceBuffer, ulong sourceOffset, ulong sourceSize, nint destinationBuffer, ulong destinationOffset, ulong destinationSize, nint parametersBuffer, ulong parametersOffset, ulong parametersSize, nint lengthsBuffer, ulong lengthsOffset, ulong lengthsSize, uint groups)
+        => Dispatch(
+            stackalloc nint[] { sourceBuffer, destinationBuffer },
+            stackalloc ulong[] { sourceOffset, destinationOffset },
+            stackalloc ulong[] { sourceSize, destinationSize },
+            parametersBuffer, parametersOffset, parametersSize, lengthsBuffer, lengthsOffset, lengthsSize, groups);
+
+    /// <summary>
+    /// Runs the loaded pipeline over the buffers of one dispatch.
+    /// </summary>
+    /// <param name="buffers">The buffer of every data block, in binding order.</param>
+    /// <param name="offsets">The offset of every data block inside its buffer.</param>
+    /// <param name="sizes">The size of every data block.</param>
+    /// <param name="parametersBuffer">The buffer of the structure, or <c>0</c> when the kernel takes none.</param>
+    /// <param name="parametersOffset">The offset of the structure.</param>
+    /// <param name="parametersSize">The size of the structure.</param>
+    /// <param name="lengthsBuffer">The buffer of the counts, or <c>0</c> when the kernel takes none.</param>
+    /// <param name="lengthsOffset">The offset of the counts.</param>
+    /// <param name="lengthsSize">The size of the counts, which is one element per buffer the kernel declares.</param>
+    /// <param name="groups">The number of thread groups on the x axis.</param>
+    /// <returns><see langword="true"/> if the dispatch was recorded.</returns>
+    /// <remarks>
+    /// The dispatch is recorded into the command buffer the submission is being built in, which is submitted and waited
+    /// for by <see cref="Submit"/>. Each recorded dispatch takes a descriptor set of its own, because the set a command
+    /// binds is read when the buffer runs rather than when it is recorded.
+    /// </remarks>
+    internal bool Dispatch(ReadOnlySpan<nint> buffers, ReadOnlySpan<ulong> offsets, ReadOnlySpan<ulong> sizes, nint parametersBuffer, ulong parametersOffset, ulong parametersSize, nint lengthsBuffer, ulong lengthsOffset, ulong lengthsSize, uint groups)
     {
-        if (m_Disposed || m_Pipeline == 0 || sourceBuffer == 0 || destinationBuffer == 0 || groups == 0)
+        if (m_Disposed || m_Pipeline == 0 || groups == 0 || buffers.Length != m_Shape.Buffers)
         {
             return false;
         }
 
-        if (!Bind(sourceBuffer, sourceOffset, sourceSize, destinationBuffer, destinationOffset, destinationSize, parametersBuffer, parametersOffset, parametersSize, lengthsBuffer, lengthsOffset))
+        for (var index = 0; index < buffers.Length; index++)
+        {
+            if (buffers[index] == 0)
+            {
+                return false;
+            }
+        }
+
+        if (!CreateLayouts() || m_SetIndex == m_DescriptorSets.Length)
         {
             return false;
         }
 
-        var beginInfo = new VkCommandBufferBeginInfo { StructureType = VulkanApi.COMMAND_BUFFER_BEGIN_INFO_TYPE };
+        if (!m_Pending)
+        {
+            var beginInfo = new VkCommandBufferBeginInfo { StructureType = VulkanApi.COMMAND_BUFFER_BEGIN_INFO_TYPE };
 
-        if (VulkanApi.BeginCommandBuffer(m_CommandBuffer, &beginInfo) != VulkanApi.SUCCESS)
+            if (VulkanApi.BeginCommandBuffer(m_CommandBuffer, &beginInfo) != VulkanApi.SUCCESS)
+            {
+                return false;
+            }
+
+            VulkanApi.CmdBindPipeline(m_CommandBuffer, VulkanApi.PIPELINE_BIND_POINT_COMPUTE, m_Pipeline);
+            m_Pending = true;
+        }
+
+        var set = m_DescriptorSets[m_SetIndex++];
+
+        if (!Bind(set, buffers, offsets, sizes, parametersBuffer, parametersOffset, parametersSize, lengthsBuffer, lengthsOffset, lengthsSize))
         {
             return false;
         }
 
-        VulkanApi.CmdBindPipeline(m_CommandBuffer, VulkanApi.PIPELINE_BIND_POINT_COMPUTE, m_Pipeline);
-
-        var set = m_DescriptorSet;
         VulkanApi.CmdBindDescriptorSets(m_CommandBuffer, VulkanApi.PIPELINE_BIND_POINT_COMPUTE, m_PipelineLayout, 0, 1, &set, 0, null);
         VulkanApi.CmdDispatch(m_CommandBuffer, groups, 1, 1);
+        return true;
+    }
+
+    /// <summary>
+    /// Submits the command buffer the dispatches were recorded into and waits for it, which is what makes their writes
+    /// readable.
+    /// </summary>
+    /// <returns><see langword="true"/> if the submission ran to completion.</returns>
+    internal bool Submit()
+    {
+        if (m_Disposed || !m_Pending)
+        {
+            return true;
+        }
+
+        m_Pending = false;
 
         if (VulkanApi.EndCommandBuffer(m_CommandBuffer) != VulkanApi.SUCCESS)
         {
@@ -221,23 +304,27 @@ internal sealed unsafe class VulkanCompute : IDisposable
         }
 
         VulkanApi.ResetFences(m_Device, 1, &fence);
+
+        // Every set was read by a dispatch that has now finished and the command buffer is free to record into again.
+        m_SetIndex = 0;
         return true;
     }
 
     /// <summary>
-    /// Builds the layouts, the pool and the descriptor set, once.
+    /// Builds the layouts, the pool and the descriptor sets a submission records into, once.
     /// </summary>
     /// <returns><see langword="true"/> if they all exist.</returns>
     private bool CreateLayouts()
     {
-        if (m_DescriptorSet != 0)
+        if (m_DescriptorSets is not null)
         {
             return true;
         }
 
-        var bindings = stackalloc VkDescriptorSetLayoutBinding[4];
+        var bindingCount = m_Shape.Bindings;
+        var bindings = stackalloc VkDescriptorSetLayoutBinding[bindingCount];
 
-        for (var index = 0; index < 4; index++)
+        for (var index = 0; index < bindingCount; index++)
         {
             bindings[index] = new VkDescriptorSetLayoutBinding
             {
@@ -251,7 +338,7 @@ internal sealed unsafe class VulkanCompute : IDisposable
         var setLayoutInfo = new VkDescriptorSetLayoutCreateInfo
         {
             StructureType = VulkanApi.DESCRIPTOR_SET_LAYOUT_CREATE_INFO_TYPE,
-            BindingCount = 4,
+            BindingCount = (uint)bindingCount,
             Bindings = (nint)bindings
         };
 
@@ -283,13 +370,13 @@ internal sealed unsafe class VulkanCompute : IDisposable
         var poolSize = new VkDescriptorPoolSize
         {
             Type = VulkanApi.DESCRIPTOR_TYPE_STORAGE_BUFFER,
-            DescriptorCount = 4
+            DescriptorCount = (uint)(bindingCount * DescriptorSets)
         };
 
         var poolInfo = new VkDescriptorPoolCreateInfo
         {
             StructureType = VulkanApi.DESCRIPTOR_POOL_CREATE_INFO_TYPE,
-            MaxSets = 1,
+            MaxSets = (uint)DescriptorSets,
             PoolSizeCount = 1,
             PoolSizes = (nint)(&poolSize)
         };
@@ -303,22 +390,46 @@ internal sealed unsafe class VulkanCompute : IDisposable
 
         m_DescriptorPool = pool;
 
-        var allocateInfo = new VkDescriptorSetAllocateInfo
+        // A set is allocated for every dispatch one submission records, so the layouts they are taken from repeat as often
+        // as there are sets: Vulkan reads one entry of the array per set, not the first one over and over.
+        var layouts = new nint[DescriptorSets];
+
+        for (var index = 0; index < layouts.Length; index++)
         {
-            StructureType = VulkanApi.DESCRIPTOR_SET_ALLOCATE_INFO_TYPE,
-            DescriptorPool = pool,
-            DescriptorSetCount = 1,
-            SetLayouts = (nint)(&setLayout)
-        };
+            layouts[index] = setLayout;
+        }
 
-        nint descriptorSet = 0;
+        var sets = new nint[DescriptorSets];
+        var allocated = -1;
 
-        if (VulkanApi.AllocateDescriptorSets(m_Device, &allocateInfo, &descriptorSet) != VulkanApi.SUCCESS || descriptorSet == 0)
+        fixed (nint* layoutPointer = layouts)
+        fixed (nint* setPointer = sets)
+        {
+            var allocateInfo = new VkDescriptorSetAllocateInfo
+            {
+                StructureType = VulkanApi.DESCRIPTOR_SET_ALLOCATE_INFO_TYPE,
+                DescriptorPool = pool,
+                DescriptorSetCount = DescriptorSets,
+                SetLayouts = (nint)layoutPointer
+            };
+
+            allocated = VulkanApi.AllocateDescriptorSets(m_Device, &allocateInfo, setPointer);
+        }
+
+        if (allocated != VulkanApi.SUCCESS)
         {
             return false;
         }
 
-        m_DescriptorSet = descriptorSet;
+        for (var index = 0; index < sets.Length; index++)
+        {
+            if (sets[index] == 0)
+            {
+                return false;
+            }
+        }
+
+        m_DescriptorSets = sets;
         return true;
     }
 
@@ -326,46 +437,55 @@ internal sealed unsafe class VulkanCompute : IDisposable
     /// Points the storage buffer bindings at the blocks of a dispatch.
     /// </summary>
     /// <returns><see langword="true"/> if the set was written.</returns>
-    private bool Bind(nint sourceBuffer, ulong sourceOffset, ulong sourceSize, nint destinationBuffer, ulong destinationOffset, ulong destinationSize, nint parametersBuffer, ulong parametersOffset, ulong parametersSize, nint lengthsBuffer, ulong lengthsOffset)
+    /// <summary>
+    /// Points the storage buffer bindings at the blocks of a dispatch.
+    /// </summary>
+    /// <param name="set">The descriptor set to write.</param>
+    /// <param name="buffers">The buffer of every data block, in binding order.</param>
+    /// <param name="offsets">The offset of every data block inside its buffer.</param>
+    /// <param name="sizes">The size of every data block.</param>
+    /// <param name="parametersBuffer">The buffer of the structure, or <c>0</c> when the kernel takes none.</param>
+    /// <param name="parametersOffset">The offset of the structure.</param>
+    /// <param name="parametersSize">The size of the structure.</param>
+    /// <param name="lengthsBuffer">The buffer of the counts, or <c>0</c> when the kernel takes none.</param>
+    /// <param name="lengthsOffset">The offset of the counts.</param>
+    /// <param name="lengthsSize">The size of the counts, which is one element per buffer the kernel declares.</param>
+    /// <returns><see langword="true"/> if the set was written.</returns>
+    private bool Bind(nint set, ReadOnlySpan<nint> buffers, ReadOnlySpan<ulong> offsets, ReadOnlySpan<ulong> sizes, nint parametersBuffer, ulong parametersOffset, ulong parametersSize, nint lengthsBuffer, ulong lengthsOffset, ulong lengthsSize)
     {
-        if (!CreateLayouts())
+        var count = m_Shape.Bindings;
+        var infos = stackalloc VkDescriptorBufferInfo[count];
+        var writes = stackalloc VkWriteDescriptorSet[count];
+
+        for (var index = 0; index < buffers.Length; index++)
         {
-            return false;
+            infos[index] = new VkDescriptorBufferInfo { Buffer = buffers[index], Offset = offsets[index], Range = sizes[index] };
         }
 
-        var buffers = stackalloc VkDescriptorBufferInfo[4];
-        buffers[0] = new VkDescriptorBufferInfo { Buffer = sourceBuffer, Offset = sourceOffset, Range = sourceSize };
-        buffers[1] = new VkDescriptorBufferInfo { Buffer = destinationBuffer, Offset = destinationOffset, Range = destinationSize };
+        if (m_Shape.HasParameters && parametersBuffer != 0)
+        {
+            infos[m_Shape.ParametersBinding] = new VkDescriptorBufferInfo { Buffer = parametersBuffer, Offset = parametersOffset, Range = parametersSize };
+        }
 
-        // The block of the structure a kernel takes comes after the buffers, which is where the translation binds it, and
-        // the counts are bound after it when it is there. A binding the kernel does not use is still written, so that the
-        // set is complete.
-        buffers[2] = parametersBuffer != 0
-            ? new VkDescriptorBufferInfo { Buffer = parametersBuffer, Offset = parametersOffset, Range = parametersSize }
-            : lengthsBuffer == 0
-                ? new VkDescriptorBufferInfo { Buffer = sourceBuffer, Offset = sourceOffset, Range = sourceSize }
-                : new VkDescriptorBufferInfo { Buffer = lengthsBuffer, Offset = lengthsOffset, Range = LengthsSize };
+        if (lengthsBuffer != 0)
+        {
+            infos[m_Shape.LengthsBinding] = new VkDescriptorBufferInfo { Buffer = lengthsBuffer, Offset = lengthsOffset, Range = lengthsSize };
+        }
 
-        buffers[3] = parametersBuffer != 0 && lengthsBuffer != 0
-            ? new VkDescriptorBufferInfo { Buffer = lengthsBuffer, Offset = lengthsOffset, Range = LengthsSize }
-            : new VkDescriptorBufferInfo { Buffer = sourceBuffer, Offset = sourceOffset, Range = sourceSize };
-
-        var writes = stackalloc VkWriteDescriptorSet[4];
-
-        for (var index = 0; index < 4; index++)
+        for (var index = 0; index < count; index++)
         {
             writes[index] = new VkWriteDescriptorSet
             {
                 StructureType = VulkanApi.WRITE_DESCRIPTOR_SET_TYPE,
-                DescriptorSet = m_DescriptorSet,
+                DescriptorSet = set,
                 DestinationBinding = (uint)index,
                 DescriptorCount = 1,
                 DescriptorType = VulkanApi.DESCRIPTOR_TYPE_STORAGE_BUFFER,
-                BufferInfo = (nint)(&buffers[index])
+                BufferInfo = (nint)(&infos[index])
             };
         }
 
-        VulkanApi.UpdateDescriptorSets(m_Device, 4, writes, 0, 0);
+        VulkanApi.UpdateDescriptorSets(m_Device, (uint)count, writes, 0, 0);
         return true;
     }
 
@@ -379,6 +499,7 @@ internal sealed unsafe class VulkanCompute : IDisposable
             return;
         }
 
+        Submit();
         m_Disposed = true;
 
         VulkanApi.DeviceWaitIdle(m_Device);
@@ -489,4 +610,3 @@ internal sealed unsafe class VulkanCompute : IDisposable
         return 0;
     }
 }
-

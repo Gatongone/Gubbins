@@ -17,7 +17,7 @@ public delegate void ReadOnlySpanSegmentAction<T, in TState>(ReadOnlySpan<T> spa
 /// <remarks>
 /// <para>
 /// The reader's counterpart of <see cref="ComponentsParallelExtensions"/>: the same dispatch, but the action receives
-/// <see cref="ReadOnlySpan{T}"/> slices and the chunks the dispatch walks are never marked as changed.
+/// <see cref="ReadOnlySpan{T}"/> slices and the chunks the dispatch walks are never marked as written.
 /// </para>
 /// <para>
 /// This is the shape a reduction takes — sum, minimum, count, copy out — where the write path's in-place span
@@ -41,19 +41,19 @@ public static class ComponentsParallelReadOnlyExtensions
     /// The requested worker count, or <c>0</c> to derive it from the total element count.
     /// </param>
     public static void ApplyParallel<T, TState>(
-        this ReadOnlyChunkLayout<T> components,
+        this ReadOnlyChunkSegments<T> components,
         TState state,
         ReadOnlySpanSegmentAction<T, TState> action,
         int workerCount = 0)
         where T : unmanaged
     {
-        var total = components.Count;
+        var total = components.ElementCount;
         if (total == 0)
         {
             return;
         }
 
-        var dispatch = new ReadOnlyApplyState<T, TState>(components.Segments, action, state);
+        var dispatch = new ReadOnlyApplyState<T, TState>(components, action, state);
         if (workerCount <= 0)
         {
             ParallelRange.For(total, dispatch, static (start, length, value) => value.Apply(start, length));
@@ -75,11 +75,11 @@ public static class ComponentsParallelReadOnlyExtensions
     /// </remarks>
     private readonly struct ReadOnlyApplyState<T, TState> where T : unmanaged
     {
-        private readonly ReadOnlyChunkLayout<T>.SegmentsEnumerable m_Segments;
+        private readonly ReadOnlyChunkSegments<T> m_Segments;
         private readonly ReadOnlySpanSegmentAction<T, TState> m_Action;
         private readonly TState m_State;
 
-        public ReadOnlyApplyState(ReadOnlyChunkLayout<T>.SegmentsEnumerable segments, ReadOnlySpanSegmentAction<T, TState> action, TState state)
+        public ReadOnlyApplyState(ReadOnlyChunkSegments<T> segments, ReadOnlySpanSegmentAction<T, TState> action, TState state)
         {
             m_Segments = segments;
             m_Action = action;
@@ -92,9 +92,8 @@ public static class ComponentsParallelReadOnlyExtensions
             var offset = 0;
             var segments = m_Segments;
 
-            for (var i = 0; i < segments.Count; i++)
+            foreach (var segment in segments)
             {
-                var segment = segments[i];
                 var segmentEnd = offset + segment.Length;
 
                 if (segmentEnd <= start)

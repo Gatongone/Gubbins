@@ -1004,4 +1004,3 @@ public sealed class VulkanException : Exception
     /// </summary>
     public int Result { get; }
 }
-

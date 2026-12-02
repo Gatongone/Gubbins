@@ -5,9 +5,9 @@ namespace Gubbins.Entities;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Every write takes the next value before it stamps the chunks it touched, so writes are totally ordered and a reader
-/// that captured a value earlier can always tell whether something was written after it looked. Taking the value at the
-/// moment of the write, rather than once per frame, is what lets the automation stay correct: a write that happens
+/// Every write takes the next value before it marks the chunks it touched as written, so writes are totally ordered and a
+/// reader that captured a value earlier can always tell whether something was written after it looked. Taking the value at
+/// the moment of the write, rather than once per frame, is what lets the automation stay correct: a write that happens
 /// after a reader has captured the current value still gets a strictly newer one, so the reader cannot miss it.
 /// </para>
 /// <para>
@@ -29,6 +29,6 @@ internal sealed class ChangeClock
     /// <summary>
     /// Takes the next value of the clock.
     /// </summary>
-    /// <returns>The value the caller stamps the chunks it writes.</returns>
+    /// <returns>The value the caller marks the chunks it writes with.</returns>
     public long Next() => Interlocked.Increment(ref m_Version);
 }

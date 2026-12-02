@@ -17,7 +17,7 @@ namespace Gubbins.Graphic.Kernels;
 /// mean, a <c>switch</c> becomes the comparisons it is, and a method of a structure becomes a function of the program.
 /// </para>
 /// <para>
-/// A kernel the compiler resolved arrives with <see cref="KernelSemantics"/>, which answers what a name stands for beyond
+/// A kernel the compiler resolved arrives with <see cref="KernelTranspiler.KernelSemantics"/>, which answers what a name stands for beyond
 /// the syntax: a constant is folded to its value, and the structures and helpers that are emitted are the ones the walk
 /// reached. A source text without a compilation has nothing but its declarations to go on, so everything it declares is
 /// emitted and a constant keeps the name it was folded from.
@@ -143,7 +143,7 @@ internal sealed partial class KernelLowering
     }
 
     /// <summary>
-    /// Lowers the kernel <paramref name="source"/> declares.
+    /// Lowers the kernel <paramref name="kernel"/> declares.
     /// </summary>
     /// <param name="kernel">The kernel.</param>
     /// <param name="tree">The tree it was parsed from.</param>
@@ -346,7 +346,7 @@ internal sealed partial class KernelLowering
 
         if (type is not StructType structure)
         {
-            throw new KernelTranslationException($"Parameter '{name}': only an int index, ReadOnlySpan<T>, Span<T>, GpuIndex, GpuReadOnlyBuffer<T>, GpuBuffer<T> or a structure declared [GpuStruct] are supported.");
+            throw new KernelTranslationException($"Parameter '{name}': only an int index, ReadOnlySpan<T>, Span<T>, GpuIndex, GpuReadOnlyBuffer<T>, GpuBuffer<T> or a structure declared [Component] are supported.");
         }
 
         if (parameter != m_Kernel.ParameterList.Parameters[m_Kernel.ParameterList.Parameters.Count - 1])
@@ -658,7 +658,20 @@ internal sealed partial class KernelLowering
 
         try
         {
-            Lower(constructor.Body, statements);
+            if (constructor.Body is not null)
+            {
+                Lower(constructor.Body, statements);
+            }
+            else if (constructor.ExpressionBody is not null)
+            {
+                // A constructor written as an expression (`public P(int value) => Value = value;`) states the same
+                // field write, so it is lowered through the same path instead of producing an empty body.
+                Lower(constructor.ExpressionBody.Expression, statements);
+            }
+            else
+            {
+                throw new KernelTranslationException($"'{structure.Name}' declares a constructor with no body.");
+            }
         }
         finally
         {

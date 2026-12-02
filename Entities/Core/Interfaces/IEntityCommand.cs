@@ -10,15 +10,14 @@ public interface IEntityCommand
     /// </summary>
     /// <remarks>
     /// Every command that writes takes the next version from the same clock the readers use, so this value doubles as the
-    /// query side's <see cref="IEntityQuery.Version"/> and a <see cref="ChangeCursor"/> can advance on either role.
+    /// query side's <see cref="IEntityQuery.Version"/> and a position captured on either role compares against the writes
+    /// made through the other.
     /// </remarks>
     long Version { get; }
 
     /// <summary>
     /// Inserts a new entity into the repository with the specified component data and types.
     /// </summary>
-    /// <param name="data">A span containing the serialized component data for the entity.</param>
-    /// <param name="componentTypes">A span containing the types of components associated with the entity.</param>
     /// <returns>The newly created Entity instance.</returns>
     Entity Insert(Components components);
 
@@ -33,8 +32,7 @@ public interface IEntityCommand
     /// Inserts multiple entities into the repository with the same component configuration.
     /// </summary>
     /// <param name="count">The number of entities to insert.</param>
-    /// <param name="data">A span containing the serialized component data for all entities.</param>
-    /// <param name="componentTypes">A span containing the types of components associated with the entities.</param>
+    /// <param name="components">The component values every inserted entity carries.</param>
     void InsertAll(int count, Components components);
 
     /// <summary>
@@ -105,10 +103,10 @@ public interface IEntityCommand
     /// <returns>The chunks that contain entities matching the specified component criteria.</returns>
     /// <remarks>
     /// Iterating this view is a write access: it hands out <see cref="Span{T}"/> segments and <c>ref</c> elements, and it
-    /// stamps every chunk it visits as changed, so a change-filtered query of another system picks that chunk up. The
-    /// read-only counterpart of this view is what <see cref="IEntityQuery.Query(ComponentFilter)"/> returns.
+    /// marks every chunk it visits as written, so a query filtered with <see cref="ChunkLayout.ChangedSince"/> picks that
+    /// chunk up. The read-only counterpart of this view is what <see cref="IEntityQuery.Query(ComponentFilter)"/> returns.
     /// </remarks>
-    Chunks Command(ComponentFilter componentFilter);
+    ChunkLayout Command(ComponentFilter componentFilter);
 
     /// <summary>
     /// Filters the entities in the repository based on the specified component criteria and returns the writable view of
@@ -118,9 +116,10 @@ public interface IEntityCommand
     /// <returns>The chunks that contain entities matching the specified component criteria.</returns>
     /// <remarks>
     /// Iterating this view is a write access: it hands out <see cref="Span{T}"/> segments and <c>ref</c> elements, and it
-    /// stamps every chunk it visits as changed, so a change-filtered query of another system picks that chunk up.
+    /// marks every chunk it visits as written, so a query filtered with <see cref="ChunkLayout.ChangedSince"/> picks that
+    /// chunk up.
     /// </remarks>
-    Chunks Command(ComponentTypesMatching filter);
+    ChunkLayout Command(ComponentTypesMatching filter);
 
     /// <summary>
     /// Filters the entities in the repository and returns the writable view of the chunks that also changed after
@@ -129,7 +128,7 @@ public interface IEntityCommand
     /// <param name="componentFilter">A filter that specifies the component criteria for matching entities.</param>
     /// <param name="changedSince">The version the caller captured at the end of its previous run.</param>
     /// <returns>The matching chunks that were written after <paramref name="changedSince"/>.</returns>
-    Chunks Command(ComponentFilter componentFilter, long changedSince);
+    ChunkLayout Command(ComponentFilter componentFilter, long changedSince);
 
     /// <summary>
     /// Filters the entities in the repository and returns the writable view of the chunks that also changed after
@@ -138,5 +137,5 @@ public interface IEntityCommand
     /// <param name="filter">A filter that specifies the component criteria for matching entities.</param>
     /// <param name="changedSince">The version the caller captured at the end of its previous run.</param>
     /// <returns>The matching chunks that were written after <paramref name="changedSince"/>.</returns>
-    Chunks Command(ComponentTypesMatching filter, long changedSince);
+    ChunkLayout Command(ComponentTypesMatching filter, long changedSince);
 }

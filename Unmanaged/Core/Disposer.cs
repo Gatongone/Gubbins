@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Unmanaged;
+namespace Gubbins.Unmanaged;
 
 /// <summary>
 /// Provides a cached disposal delegate for unmanaged value types that also implement <see cref="IDisposable"/>.

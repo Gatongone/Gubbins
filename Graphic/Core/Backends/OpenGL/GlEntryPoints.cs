@@ -66,4 +66,3 @@ internal sealed unsafe class GlEntryPoints
     internal delegate* unmanaged[Cdecl]<void> Finish;
     internal delegate* unmanaged[Cdecl]<uint> GetError;
 }
-

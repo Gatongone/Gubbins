@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFrameworks>$(DefaultTargetFrameworks)</TargetFrameworks>
+        <RootNamespace>Gubbins.Graphic.Entities</RootNamespace>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Core\Gubbins.Graphic.csproj" />
+        <ProjectReference Include="..\..\Entities\Core\Gubbins.Entities.csproj" />
+        <ProjectReference Include="..\..\Span\Core\Gubbins.Span.csproj" />
+        <ProjectReference Include="..\..\Unsafe\Core\Gubbins.Unsafe.csproj" />
+    </ItemGroup>
+
+</Project>

@@ -256,7 +256,8 @@ internal sealed class CudaDevice : IDisposable
 }
 
 /// <summary>
-/// Runs one CUDA kernel: a PTX module the driver compiles, launched over two device pointers.
+/// Runs one CUDA kernel: a PTX module the driver compiles, launched over one device pointer per block the kernel binds:
+/// the buffers it declares, the structure it takes when it takes one, and the block that carries their counts.
 /// </summary>
 internal sealed unsafe class CudaCompute : IDisposable
 {
@@ -264,6 +265,8 @@ internal sealed unsafe class CudaCompute : IDisposable
     private nint m_Function;
     private ulong m_Parameters;
     private nuint m_ParameterSize;
+    private KernelShape m_Shape = KernelShape.OneReadOneWrite;
+    private bool m_Pending;
     private bool m_Disposed;
 
 
@@ -272,9 +275,12 @@ internal sealed unsafe class CudaCompute : IDisposable
     /// </summary>
     /// <param name="ptx">The PTX source.</param>
     /// <param name="function">The entry point to run.</param>
+    /// <param name="shape">The bindings the kernel declares, which is the parameter list its entry point has.</param>
     /// <returns><see langword="true"/> if the module and the function were loaded.</returns>
-    internal bool SetPipeline(string ptx, string function)
+    internal bool SetPipeline(string ptx, string function, KernelShape shape)
     {
+        m_Shape = shape;
+
         if (m_Disposed || ptx.Length == 0 || function.Length == 0)
         {
             return false;
@@ -324,65 +330,149 @@ internal sealed unsafe class CudaCompute : IDisposable
         return true;
     }
 
+
     /// <summary>
-    /// Runs the kernel over three blocks of device memory.
+    /// Runs the loaded kernel over two buffers, which is the shape a caller with one input and one output has.
     /// </summary>
     /// <param name="source">The device pointer the kernel reads.</param>
     /// <param name="sourceSize">The size of that block, in bytes.</param>
     /// <param name="destination">The device pointer the kernel writes.</param>
     /// <param name="destinationSize">The size of that block, in bytes.</param>
-    /// <param name="parameters">The device pointer the structure the kernel takes is read from, or zero when it takes none.</param>
-    /// <param name="lengths">The device pointer the lengths are read from the block that carries them.</param>
+    /// <param name="parametersAddress">The device pointer the structure the kernel takes is read from, or zero.</param>
+    /// <param name="lengths">The device pointer the lengths are read from.</param>
     /// <param name="lengthsSize">The size of that block, in bytes.</param>
     /// <param name="groups">The number of thread blocks on the x axis.</param>
     /// <param name="threadsPerGroup">The threads in a block.</param>
     /// <returns><see langword="true"/> if the launch completed.</returns>
     internal bool Dispatch(ulong source, ulong sourceSize, ulong destination, ulong destinationSize, ulong parametersAddress, ulong lengths, ulong lengthsSize, uint groups, uint threadsPerGroup)
+        => Dispatch(
+            stackalloc ulong[] { source, destination },
+            stackalloc ulong[] { sourceSize, destinationSize },
+            parametersAddress, lengths, lengthsSize, groups, threadsPerGroup);
+
+    /// <summary>
+    /// Runs the loaded kernel over the buffers it declares.
+    /// </summary>
+    /// <param name="pointers">The device pointer of every block, in the order the kernel declares them.</param>
+    /// <param name="sizes">The size of every block, in bytes.</param>
+    /// <param name="parametersAddress">The device pointer the structure the kernel takes is read from, or zero.</param>
+    /// <param name="lengths">The device pointer the lengths are read from.</param>
+    /// <param name="lengthsSize">The size of that block, in bytes.</param>
+    /// <param name="groups">The number of thread blocks on the x axis.</param>
+    /// <param name="threadsPerGroup">The threads in a block.</param>
+    /// <returns><see langword="true"/> if the launch completed.</returns>
+    internal bool Dispatch(ReadOnlySpan<ulong> pointers, ReadOnlySpan<ulong> sizes, ulong parametersAddress, ulong lengths, ulong lengthsSize, uint groups, uint threadsPerGroup)
     {
-        if (m_Disposed || m_Function == 0 || groups == 0 || threadsPerGroup == 0)
+        if (m_Disposed || m_Function == 0 || groups == 0 || threadsPerGroup == 0 || pointers.Length != sizes.Length || pointers.Length == 0)
         {
             return false;
         }
 
-        // The list of arguments a kernel that takes its blocks as arguments is launched with, when it has no constant.
         void** arguments = null;
 
         if (m_Parameters != 0)
         {
-            // A structured buffer is a pointer and a count, and the kernel is given the three of them through the
-            // constant the compiler left for them. The count is the size of the block rather than its element count,
-            // which bounds every element the kernel can address; the element count it reads comes from the lengths.
-            var descriptors = stackalloc ulong[6];
-            descriptors[0] = source;
-            descriptors[1] = sourceSize;
-            descriptors[2] = destination;
-            descriptors[3] = destinationSize;
-            descriptors[4] = lengths;
-            descriptors[5] = lengthsSize;
+            // A structured buffer is a pointer and a count, and the kernel is given one pair through the constant the
+            // compiler left for it, then the block the counts live in. The count is the size of the block rather than
+            // its element count, which bounds every element the kernel can address.
+            var descriptors = new ulong[pointers.Length * 2 + 2];
+            var slot = 0;
 
-            if (CudaApi.cuMemcpyHtoD_v2(m_Parameters, descriptors, m_ParameterSize) != 0)
+            for (var index = 0; index < pointers.Length; index++)
+            {
+                descriptors[slot++] = pointers[index];
+                descriptors[slot++] = sizes[index];
+            }
+
+            descriptors[slot++] = lengths;
+            descriptors[slot] = lengthsSize;
+
+            if ((nuint)(descriptors.Length * sizeof(ulong)) > m_ParameterSize)
+            {
+                return false;
+            }
+
+            fixed (ulong* pinned = descriptors)
+            {
+                if (CudaApi.cuMemcpyHtoD_v2(m_Parameters, pinned, m_ParameterSize) != 0)
+                {
+                    return false;
+                }
+            }
+
+            if (CudaApi.cuLaunchKernel(m_Function, groups, 1, 1, threadsPerGroup, 1, 1, 0, 0, null, null) != 0)
+            {
+                return false;
+            }
+
+            m_Pending = true;
+            return true;
+        }
+
+        // A kernel whose PTX takes its blocks as arguments has no constant to fill, so the pointers are passed in the
+        // order the entry point declares them: the buffers, the structure when the kernel takes one, and the block the
+        // counts live in last.
+        if (m_Shape.HasParameters && parametersAddress == 0)
+        {
+            // The entry point declares the structure, so a launch without it would differ from its parameter list.
+            return false;
+        }
+
+        var withParameters = m_Shape.HasParameters;
+        var values = new ulong[pointers.Length + 1 + (withParameters ? 1 : 0)];
+
+        for (var index = 0; index < pointers.Length; index++)
+        {
+            values[index] = pointers[index];
+        }
+
+        if (withParameters)
+        {
+            values[pointers.Length] = parametersAddress;
+        }
+
+        values[values.Length - 1] = lengths;
+
+        fixed (ulong* pinned = values)
+        {
+            var list = stackalloc void*[values.Length];
+
+            for (var index = 0; index < values.Length; index++)
+            {
+                list[index] = pinned + index;
+            }
+
+            arguments = list;
+
+            if (CudaApi.cuLaunchKernel(m_Function, groups, 1, 1, threadsPerGroup, 1, 1, 0, 0, arguments, null) != 0)
             {
                 return false;
             }
         }
-        else
+
+        m_Pending = true;
+        return true;
+    }
+
+    /// <summary>
+    /// Waits for the launches recorded since the last one of these, which is what makes their writes readable.
+    /// </summary>
+    /// <returns><see langword="true"/> when every launch finished.</returns>
+    /// <remarks>
+    /// A launch is queued as soon as it is made and the driver runs what it was given in order, so the wait is the part
+    /// that belongs to the end of a frame rather than to each dispatch.
+    /// </remarks>
+    internal bool Submit()
+    {
+        if (m_Disposed || !m_Pending)
         {
-            // A kernel whose PTX takes its buffers as arguments has no constant to fill, so the three parameters the
-            // emitter writes are passed instead: the source, the destination and the block the counts live in.
-            var list = stackalloc void*[3];
-            list[0] = &source;
-            list[1] = &destination;
-            list[2] = &lengths;
-            arguments = list;
+            return true;
         }
 
-        if (CudaApi.cuLaunchKernel(m_Function, groups, 1, 1, threadsPerGroup, 1, 1, 0, 0, arguments, null) != 0)
-        {
-            return false;
-        }
-
+        m_Pending = false;
         return CudaApi.cuCtxSynchronize() == 0;
     }
+
     /// <summary>
     /// Releases the module.
     /// </summary>
@@ -393,6 +483,7 @@ internal sealed unsafe class CudaCompute : IDisposable
             return;
         }
 
+        Submit();
         m_Disposed = true;
 
         if (m_Module != 0)
@@ -401,4 +492,3 @@ internal sealed unsafe class CudaCompute : IDisposable
         }
     }
 }
-

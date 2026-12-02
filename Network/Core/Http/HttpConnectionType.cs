@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Network;
+namespace Gubbins.Network;
 
 /// <summary>
 /// Http connection type.

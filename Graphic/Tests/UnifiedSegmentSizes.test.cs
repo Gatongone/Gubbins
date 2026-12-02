@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Graphic.Tests;
+namespace Gubbins.Graphic.Tests;
 
 /// <summary>
 /// Covers the per-usage segment size policy: device-only memory and the shared pages want different segment sizes, because

@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using BenchmarkDotNet.Attributes;
 using Gubbins.Span;
 
@@ -8,8 +9,8 @@ namespace Gubbins.Span.Benchmarks;
 public class SpanOperationBenchmarks
 {
     /// <summary>
-    /// Span length in elements. The smallest value is above the parallel threshold (1024) and SIMD width;
-    /// the largest is large enough for memory bandwidth and scheduling costs to be amortized.
+    /// Span length in elements. The smallest value is above the vector width; the largest is large enough for memory
+    /// bandwidth and scheduling costs to be amortized.
     /// </summary>
     [Params(16_384, 4_194_304)]
     public int Length { get; set; }
@@ -17,10 +18,8 @@ public class SpanOperationBenchmarks
     private int[] m_Source = null!;
     private int[] m_Destination = null!;
 
-    private ISpanNumberOperation<int> m_Serial = null!;
-    private ISpanNumberOperation<int> m_Simd = null!;
-    private ISpanNumberOperation<int> m_Parallel = null!;
-    private ISpanNumberOperation<int> m_ParallelSimd = null!;
+    private readonly SerialNumberOperation<int> m_Scalar = new();
+    private readonly SimdNumberOperation<int> m_Vector = new();
 
     [GlobalSetup]
     public void Setup()
@@ -31,25 +30,24 @@ public class SpanOperationBenchmarks
         {
             m_Source[i] = i;
         }
-
-        m_Serial = GetOperation(IterationMode.Serial);
-        m_Simd = GetOperation(IterationMode.Simd);
-        m_Parallel = GetOperation(IterationMode.Parallel);
-        m_ParallelSimd = GetOperation(IterationMode.Parallel | IterationMode.Simd);
     }
 
-    private static ISpanNumberOperation<int> GetOperation(IterationMode mask) =>
-        SpanOperations.GetOperation<int, ISpanNumberOperation<int>>(mask)!;
-
     [Benchmark(Baseline = true)]
-    public void Serial() => m_Serial.Add(m_Source, 1, m_Destination);
+    public void Scalar() => m_Scalar.Add(m_Source, 1, m_Destination);
 
     [Benchmark]
-    public void Simd() => m_Simd.Add(m_Source, 1, m_Destination);
+    public void Vector() => m_Vector.Add(m_Source, 1, m_Destination);
 
+    /// <summary>
+    /// The same vector body, split across the worker pool by the caller. This is what the removed parallel
+    /// registration used to hide: partitioning is the caller's job, and this measures what it costs.
+    /// </summary>
     [Benchmark]
-    public void Parallel() => m_Parallel.Add(m_Source, 1, m_Destination);
-
-    [Benchmark]
-    public void ParallelSimd() => m_ParallelSimd.Add(m_Source, 1, m_Destination);
+    public void VectorPartitioned() => ParallelRange.For(
+        Length,
+        (Operation: m_Vector, Source: m_Source, Destination: m_Destination),
+        static (start, length, state) => state.Operation.Add(
+            state.Source.AsSpan(start, length),
+            1,
+            state.Destination.AsSpan(start, length)));
 }

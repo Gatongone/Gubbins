@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Entities
+namespace Gubbins.Entities
 {
     /// <summary>
     /// Marker interface for components in the entities architecture.

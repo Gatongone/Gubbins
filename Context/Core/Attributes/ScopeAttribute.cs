@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Context;
+namespace Gubbins.Context;
 
 [AttributeUsage(AttributeTargets.Class)]
 public class SingletonAttribute(bool bake = false) : Attribute;

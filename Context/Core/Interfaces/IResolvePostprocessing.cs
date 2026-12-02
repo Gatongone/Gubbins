@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Context;
+namespace Gubbins.Context;
 
 /// <summary>
 /// The pre-processing before the <see cref="DependencyResolverExtensions.Resolve(Gubbins.Context.IDependenciesResolver,object)"/>.

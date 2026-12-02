@@ -368,15 +368,13 @@ internal static class EntityTransformSystem
             return;
         }
 
-        var chunks           = group.Query.Query(context);
-        using var entities   = chunks.GetLayout<Entity>();
-        using var components = chunks.GetLayout<T>();
+        var chunks  = group.Query.Query(context);
+        var idSegs  = chunks.Segments<Entity>();
+        var valSegs = chunks.Segments<T>();
 
-        var map     = group.SlotMap;
-        var idSegs  = entities.Segments;
-        var valSegs = components.Segments;
+        var map = group.SlotMap;
 
-        for (var segment = 0; segment < chunks.Count; segment++)
+        for (var segment = 0; segment < idSegs.Count; segment++)
         {
             var ids   = idSegs[segment];
             var comps = valSegs[segment];

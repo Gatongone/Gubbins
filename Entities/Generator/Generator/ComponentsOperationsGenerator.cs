@@ -39,7 +39,7 @@ public sealed class ComponentsOperationsGenerator : ISourceGenerator
     private const string SPAN_TO_ATTRIBUTE_NAME = "SpanToAttribute";
     private const string SPAN_OPERATION_INTERFACE_NAMESPACE = "Gubbins.Span";
     private const string SPAN_OPERATION_INTERFACE_NAME = "ISpanOperation";
-    private const string COMPONENTS_TYPE_METADATA_NAME = "Gubbins.Entities.ChunkLayout`1";
+    private const string COMPONENTS_TYPE_METADATA_NAME = "Gubbins.Entities.ChunkSegments`1";
 
     /// <summary>
     /// <c>System.Runtime.InteropServices.LayoutKind.Explicit</c> (Auto = 0, Sequential = 1, Explicit = 2).
@@ -94,9 +94,7 @@ public sealed class ComponentsOperationsGenerator : ISourceGenerator
         }
     }
 
-    // ------------------------------------------------------------------
     // Target discovery
-    // ------------------------------------------------------------------
 
     private static List<Target> BuildTargets(INamedTypeSymbol component)
     {
@@ -138,9 +136,7 @@ public sealed class ComponentsOperationsGenerator : ISourceGenerator
         return targets;
     }
 
-    // ------------------------------------------------------------------
     // Emission
-    // ------------------------------------------------------------------
 
     private static string GenerateSource(INamedTypeSymbol component, IReadOnlyList<Target> targets)
     {
@@ -185,13 +181,12 @@ public sealed class ComponentsOperationsGenerator : ISourceGenerator
         var stateTypes = new Dictionary<string, (string KernelType, string ValueType)>(StringComparer.Ordinal);
 
         sb.AppendLine($"{outerIndent}[global::System.Runtime.CompilerServices.CompilerGenerated]");
-        sb.AppendLine($"{outerIndent}public static class {className}");
+        // The generated operations are as visible as the component they bridge: a public method over an internal
+        // component would not compile, and a public one over a public component is what a caller expects.
+        var accessibility = component.DeclaredAccessibility == Accessibility.Public ? "public" : "internal";
+
+        sb.AppendLine($"{outerIndent}{accessibility} static class {className}");
         sb.AppendLine($"{outerIndent}{{");
-        sb.AppendLine($"{methodIndent}private static global::Gubbins.Span.IterationMode ResolveKernelMode(global::Gubbins.Span.IterationMode mode)");
-        sb.AppendLine($"{methodIndent}    => (mode & global::Gubbins.Span.IterationMode.Simd) != 0");
-        sb.AppendLine($"{methodIndent}        ? global::Gubbins.Span.IterationMode.Simd");
-        sb.AppendLine($"{methodIndent}        : global::Gubbins.Span.IterationMode.Serial;");
-        sb.AppendLine();
 
         foreach (var target in targets)
         {
@@ -258,8 +253,7 @@ public sealed class ComponentsOperationsGenerator : ISourceGenerator
 
                     sb.AppendLine($"{methodIndent}/// </summary>");
                     sb.AppendLine($"{methodIndent}public static void {methodName}(");
-                    sb.AppendLine($"{methodIndent}    this global::Gubbins.Entities.ChunkLayout<{componentTypeName}> components,");
-                    sb.AppendLine($"{methodIndent}    global::Gubbins.Span.IterationMode mode,");
+                    sb.AppendLine($"{methodIndent}    this global::Gubbins.Entities.ChunkSegments<{componentTypeName}> components,");
                     if (masked)
                     {
                         sb.AppendLine($"{methodIndent}    {operandDeclaration}global::System.ReadOnlySpan<bool> mask)");
@@ -270,20 +264,20 @@ public sealed class ComponentsOperationsGenerator : ISourceGenerator
                     }
 
                     sb.AppendLine($"{methodIndent}{{");
-                    sb.AppendLine($"{bodyIndent}var kernel = global::Gubbins.Span.SpanOperations.GetOperation<{valueTypeName}, {kernelTypeName}>(ResolveKernelMode(mode));");
+                    sb.AppendLine($"{bodyIndent}var kernel = global::Gubbins.Span.SpanOperations.GetOperation<{valueTypeName}, {kernelTypeName}>();");
                     sb.AppendLine($"{bodyIndent}if (kernel is null) return;");
                     sb.AppendLine();
 
                     if (masked)
                     {
-                        sb.AppendLine($"{bodyIndent}if (mask.Length != components.Elements.Count)");
+                        sb.AppendLine($"{bodyIndent}if (mask.Length != components.ElementCount)");
                         sb.AppendLine($"{bodyIndent}    throw new global::System.ArgumentException(\"The mask must have one element per component.\", nameof(mask));");
                         sb.AppendLine();
-                        sb.AppendLine($"{bodyIndent}var segments = components.Segments;");
+                        sb.AppendLine($"{bodyIndent}var segments = components;");
                         sb.AppendLine($"{bodyIndent}var offset = 0;");
-                        sb.AppendLine($"{bodyIndent}for (var i = 0; i < segments.Count; i++)");
+                        sb.AppendLine($"{bodyIndent}foreach (var segment in segments)");
                         sb.AppendLine($"{bodyIndent}{{");
-                        sb.AppendLine($"{bodyIndent}    var view = MemoryMarshal.Cast<{componentTypeName}, {valueTypeName}>(segments[i]);");
+                        sb.AppendLine($"{bodyIndent}    var view = MemoryMarshal.Cast<{componentTypeName}, {valueTypeName}>(segment);");
                         sb.AppendLine($"{bodyIndent}    kernel.{method.Name}({directArguments});");
                         sb.AppendLine($"{bodyIndent}    offset += view.Length;");
                         sb.AppendLine($"{bodyIndent}}}");
@@ -292,18 +286,6 @@ public sealed class ComponentsOperationsGenerator : ISourceGenerator
                         return;
                     }
 
-                    sb.AppendLine($"{bodyIndent}if ((mode & global::Gubbins.Span.IterationMode.Parallel) == 0)");
-                    sb.AppendLine($"{bodyIndent}{{");
-                    sb.AppendLine($"{bodyIndent}    var segments = components.Segments;");
-                    sb.AppendLine($"{bodyIndent}    for (var i = 0; i < segments.Count; i++)");
-                    sb.AppendLine($"{bodyIndent}    {{");
-                    sb.AppendLine($"{bodyIndent}        var view = MemoryMarshal.Cast<{componentTypeName}, {valueTypeName}>(segments[i]);");
-                    sb.AppendLine($"{bodyIndent}        kernel.{method.Name}({directArguments});");
-                    sb.AppendLine($"{bodyIndent}    }}");
-                    sb.AppendLine();
-                    sb.AppendLine($"{bodyIndent}    return;");
-                    sb.AppendLine($"{bodyIndent}}}");
-                    sb.AppendLine();
                     sb.AppendLine($"{bodyIndent}global::Gubbins.Entities.ComponentsParallelExtensions.ApplyParallel(");
                     sb.AppendLine($"{bodyIndent}    components,");
                     sb.AppendLine($"{bodyIndent}    new {stateName}(kernel, {stateValue}),");
@@ -421,9 +403,7 @@ public sealed class ComponentsOperationsGenerator : ISourceGenerator
             ? renamed
             : method.Name;
 
-    // ------------------------------------------------------------------
     // Discovery (kept in sync with SpanOperationsGenerator by contract)
-    // ------------------------------------------------------------------
 
     private static IEnumerable<AttributeData> GetComponentAttributes(INamedTypeSymbol component)
     {

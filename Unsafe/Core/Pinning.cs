@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Unsafe;
+namespace Gubbins.Unsafe;
 
 /// <summary>
 /// Provides pinning object reference.

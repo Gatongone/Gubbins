@@ -1,4 +1,4 @@
-﻿namespace Gubbins.Enhance;
+namespace Gubbins.Enhance;
 
 /// <summary>
 /// Represents a unit type that signifies the absence of a meaningful value.

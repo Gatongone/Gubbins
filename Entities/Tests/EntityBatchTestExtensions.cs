@@ -1,19 +1,18 @@
-﻿namespace Gubbins.Entities.Tests;
+namespace Gubbins.Entities.Tests;
 
 internal static class EntityBatchTestExtensions
 {
-    extension(Batch<Entity> batch)
+    extension(ChunkSegments<Entity> segments)
     {
         internal List<int> GetIndexes()
         {
-            var result = new List<int>(batch.ElementCount);
+            var result = new List<int>(segments.ElementCount);
 
-            for (var segment = 0; segment < batch.SegmentCount; segment++)
+            foreach (var segment in segments)
             {
-                var span = batch[segment];
-                for (var i = 0; i < span.Length; i++)
+                for (var i = 0; i < segment.Length; i++)
                 {
-                    result.Add(span[i].Index);
+                    result.Add(segment[i].Index);
                 }
             }
 
@@ -21,4 +20,3 @@ internal static class EntityBatchTestExtensions
         }
     }
 }
-

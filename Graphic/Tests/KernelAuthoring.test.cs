@@ -1,3 +1,4 @@
+using Gubbins.Span;
 using System.Reflection;
 
 namespace Gubbins.Graphic.Tests;
@@ -13,33 +14,33 @@ namespace Gubbins.Graphic.Tests;
 /// <summary>
 /// A structure the simulation writes and the kernel reads, declared once for both.
 /// </summary>
-[GpuStruct]
+[Component]
 public struct Position
 {
-        /// <summary>The position on the x axis.</summary>
-        public float X;
+    /// <summary>The position on the x axis.</summary>
+    public float X;
 
-        /// <summary>The position on the y axis.</summary>
-        public float Y;
+    /// <summary>The position on the y axis.</summary>
+    public float Y;
 
-        /// <summary>The position on the z axis.</summary>
-        public float Z;
+    /// <summary>The position on the z axis.</summary>
+    public float Z;
 
-        /// <param name="x">The position on the x axis.</param>
-        /// <param name="y">The position on the y axis.</param>
-        /// <param name="z">The position on the z axis.</param>
-        public Position(float x, float y, float z)
-        {
-            X = x;
-            Y = y;
-            Z = z;
-        }
+    /// <param name="x">The position on the x axis.</param>
+    /// <param name="y">The position on the y axis.</param>
+    /// <param name="z">The position on the z axis.</param>
+    public Position(float x, float y, float z)
+    {
+        X = x;
+        Y = y;
+        Z = z;
     }
+}
 
 /// <summary>
 /// The gain a shift applies, which the caller fills in for every dispatch.
 /// </summary>
-[GpuStruct]
+[Component]
 public struct Gain
 {
     /// <summary>The factor every component is multiplied by.</summary>
@@ -83,13 +84,14 @@ public sealed partial class KernelAuthoringTests
         /// <param name="index">The position to step.</param>
         /// <param name="source">The positions to read.</param>
         /// <param name="target">The positions to write.</param>
-        [GpuKernel]
+        [Pass]
         [GpuThreads(64)]
         public static void Integrate(int index, ReadOnlySpan<Position> source, Span<Position> target)
         {
             var position = source[index];
             target[index] = new Position(Damping(position.X), Damping(position.Y), Damping(position.Z));
         }
+
         /// <summary>
         /// Shifts one position by the gain the caller fills in, which changes between two dispatches.
         /// </summary>
@@ -97,7 +99,7 @@ public sealed partial class KernelAuthoringTests
         /// <param name="source">The positions to read.</param>
         /// <param name="target">The positions to write.</param>
         /// <param name="gain">The factor and the value added after it.</param>
-        [GpuKernel]
+        [Pass]
         public static void Shift(int index, ReadOnlySpan<Position> source, Span<Position> target, in Gain gain)
         {
             var position = source[index];
@@ -112,10 +114,10 @@ public sealed partial class KernelAuthoringTests
     public void Kernel_GeneratesATypedEntryPointBesideTheMethod()
     {
         var methods = typeof(Motion).GetMethods(BindingFlags.Public | BindingFlags.Static)
-            .Where(method => method.Name == "RunIntegrate")
+            .Where(method => method.Name == "Integrate" && method.GetParameters()[0].ParameterType == typeof(Gpu))
             .ToList();
 
-        Assert.That(methods, Is.Not.Empty, "the generator adds RunIntegrate to the type that declares the kernel, named after it");
+        Assert.That(methods, Is.Not.Empty, "the generator adds an Integrate overload to the type that declares the kernel, named after it");
         Assert.That(
             methods.Any(method => method.GetParameters()[1].ParameterType.IsGenericType &&
                                   method.GetParameters()[1].ParameterType.GetGenericTypeDefinition() == typeof(GpuBuffer<>)),
@@ -135,11 +137,15 @@ public sealed partial class KernelAuthoringTests
         Assert.That(registry, Is.Not.Null, "the generator adds the registry the artifact build reads");
         Assert.That(registry!.GetNestedType("Kernel0", BindingFlags.NonPublic), Is.Not.Null, "the registry holds one entry per kernel");
 
-        var entry = registry.GetNestedType("Kernel0", BindingFlags.NonPublic)!;
+        // The registry holds one entry per kernel of the assembly, so the one this test is about is looked up by the
+        // name it was built under rather than by its position.
+        var entry = registry.GetNestedTypes(BindingFlags.NonPublic)
+            .FirstOrDefault(candidate =>
+                ((string?)candidate.GetField("Name", BindingFlags.NonPublic | BindingFlags.Static)?.GetRawConstantValue())?.EndsWith(".Integrate") == true);
 
-        Assert.That((string) entry.GetField("Name", BindingFlags.NonPublic | BindingFlags.Static)!.GetRawConstantValue()!, Does.EndWith(".Integrate"), "the artifact is named after the kernel");
-        Assert.That((string) entry.GetField("Hlsl", BindingFlags.NonPublic | BindingFlags.Static)!.GetRawConstantValue()!, Does.Contain("void gubbins_main"), "the HLSL entry point is a constant, so a tool reads it without running the program");
-        Assert.That((int) entry.GetField("Threads", BindingFlags.NonPublic | BindingFlags.Static)!.GetRawConstantValue()!, Is.EqualTo(64), "the group size travels with the program");
+        Assert.That(entry, Is.Not.Null, "the artifact is named after the kernel");
+        Assert.That((string)entry!.GetField("Hlsl", BindingFlags.NonPublic | BindingFlags.Static)!.GetRawConstantValue()!, Does.Contain("void gubbins_main"), "the HLSL entry point is a constant, so a tool reads it without running the program");
+        Assert.That((int)entry.GetField("Threads", BindingFlags.NonPublic | BindingFlags.Static)!.GetRawConstantValue()!, Is.EqualTo(64), "the group size travels with the program");
     }
 
     [Test]
@@ -158,7 +164,7 @@ public sealed partial class KernelAuthoringTests
 
             try
             {
-                Motion.RunIntegrate(gpu, source, target);
+                Motion.Integrate(gpu, source, target);
             }
             catch (GpuExecutionException)
             {
@@ -187,12 +193,12 @@ public sealed partial class KernelAuthoringTests
 
             try
             {
-                Motion.RunShift(gpu, source, target, new Gain(2f, 1f));
+                Motion.Shift(gpu, source, target, new Gain(2f, 1f));
 
                 Assert.That(target[0].X, Is.EqualTo(3f).Within(0.001f), "the generated entry point dispatched the kernel with the structure it was given");
                 Assert.That(target[1].Z, Is.EqualTo(13f).Within(0.001f), "every component of every element went through it");
 
-                Motion.RunShift(gpu, source, target, new Gain(10f, -1f));
+                Motion.Shift(gpu, source, target, new Gain(10f, -1f));
 
                 Assert.That(target[0].Y, Is.EqualTo(19f).Within(0.001f), "the second dispatch used the second structure, without translating anything again");
             }
@@ -223,13 +229,13 @@ public sealed partial class KernelAuthoringTests
     [Test]
     public void Kernel_DeclaresTheGroupSizeTheDeviceIsDispatchedWith()
     {
-        var method = typeof(Motion).GetMethod(nameof(Motion.Integrate))!;
+        var method = typeof(Motion).GetMethods().Single(candidate => candidate.Name == nameof(Motion.Integrate) && candidate.GetParameters()[0].ParameterType == typeof(int));
         var threads = method.GetCustomAttribute<GpuThreadsAttribute>();
 
         Assert.That(threads, Is.Not.Null, "the declaration carries the group size");
         Assert.That(threads!.Threads, Is.EqualTo(64), "the group the kernel was written against");
-        Assert.That(method.GetCustomAttribute<GpuKernelAttribute>(), Is.Not.Null, "the method is marked as a kernel");
-        Assert.That(typeof(Position).GetCustomAttribute<GpuStructAttribute>(), Is.Not.Null, "the structure is one the device holds");
+        Assert.That(method.GetCustomAttribute<PassAttribute>(), Is.Not.Null, "the method is marked as a kernel");
+        Assert.That(typeof(Position).GetCustomAttribute<ComponentAttribute>(), Is.Not.Null, "the structure is one the device holds");
         Assert.That(typeof(Motion).GetMethod(nameof(Motion.Damping))!.GetCustomAttribute<GpuCompatibleAttribute>(), Is.Not.Null, "the helper may be followed by the translator");
     }
 

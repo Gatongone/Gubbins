@@ -127,7 +127,7 @@ public partial class SpanOperationTests
         var values = CreateSpeeds(1024);
 
         // Serial path must produce the same values as the resolved default.
-        values.AsSpan().Add(1f, values.AsSpan(), IterationMode.Serial);
+        values.AsSpan().Add(1f, values.AsSpan());
         Assert.That(values[0].Value, Is.EqualTo(1f));
         Assert.That(values[1023].Value, Is.EqualTo(1024f));
     }
@@ -186,19 +186,16 @@ public partial class SpanOperationTests
         }
     }
 
-    // ------------------------------------------------------------------
-    // ChunkLayout<T> 层：与 ComponentsParallelExtensions 同形的 chunk 级扩展
-    // ------------------------------------------------------------------
+    // The chunk-level extensions, shaped like ComponentsParallelExtensions.
 
     private static float SumSpeed(EntityRepository repository, ComponentFilter filter)
     {
         var chunks = repository.Command(filter);
-        using var components = chunks.GetLayout<SpeedBox>();
-        var segments = components.Segments;
+        var components = chunks.Segments<SpeedBox>();
+        var segments = components;
         var sum = 0f;
-        for (var i = 0; i < segments.Count; i++)
+        foreach (var span in segments)
         {
-            var span = segments[i];
             for (var j = 0; j < span.Length; j++) sum += span[j].Value;
         }
 
@@ -223,8 +220,8 @@ public partial class SpanOperationTests
         using var repository = CreateSpeedRepository(count);
         var filter = new ComponentFilter().Include<SpeedBox>();
         var chunks = repository.Command(filter);
-        using var components = chunks.GetLayout<SpeedBox>();
-        components.Add(IterationMode.Simd, new SpeedBox { Value = 10f });
+        var components = chunks.Segments<SpeedBox>();
+        components.Add(new SpeedBox { Value = 10f });
         Assert.That(components.Elements.Count, Is.EqualTo(count));
         Assert.That(SumSpeed(repository, filter), Is.EqualTo(count * (count - 1) / 2f + count * 10f));
     }
@@ -236,8 +233,8 @@ public partial class SpanOperationTests
         using var repository = CreateSpeedRepository(count);
         var filter = new ComponentFilter().Include<SpeedBox>();
         var chunks = repository.Command(filter);
-        using var components = chunks.GetLayout<SpeedBox>();
-        components.Add(IterationMode.Simd, 2.5f);
+        var components = chunks.Segments<SpeedBox>();
+        components.Add(2.5f);
         Assert.That(SumSpeed(repository, filter), Is.EqualTo(count * (count - 1) / 2f + count * 2.5f));
     }
 
@@ -249,16 +246,16 @@ public partial class SpanOperationTests
 
         using var serialRepository = CreateSpeedRepository(count);
         var chunks = serialRepository.Command(filter);
-        using (var components = chunks.GetLayout<SpeedBox>())
+        var components = chunks.Segments<SpeedBox>();
         {
-            components.Add(IterationMode.Simd, 1.5f);
+            components.Add(1.5f);
         }
 
         using var parallelRepository = CreateSpeedRepository(count);
         var parallelChunks = parallelRepository.Command(filter);
-        using (var components = parallelChunks.GetLayout<SpeedBox>())
+        var parallelComponents = parallelChunks.Segments<SpeedBox>();
         {
-            components.Add(IterationMode.Simd | IterationMode.Parallel, 1.5f);
+            parallelComponents.Add(1.5f);
         }
 
         Assert.That(SumSpeed(parallelRepository, filter), Is.EqualTo(SumSpeed(serialRepository, filter)));
@@ -271,8 +268,8 @@ public partial class SpanOperationTests
         using var repository = CreateSpeedRepository(count);
         var filter = new ComponentFilter().Include<SpeedBox>();
         var chunks = repository.Command(filter);
-        using var components = chunks.GetLayout<SpeedBox>();
-        components.Add(IterationMode.Serial, 3f);
+        var components = chunks.Segments<SpeedBox>();
+        components.Add(3f);
         Assert.That(SumSpeed(repository, filter), Is.EqualTo(count * (count - 1) / 2f + count * 3f));
     }
 
@@ -288,7 +285,7 @@ public partial class SpanOperationTests
 
         var filter = new ComponentFilter().Include<MaskedBox>();
         var chunks = repository.Command(filter);
-        using var components = chunks.GetLayout<MaskedBox>();
+        var components = chunks.Segments<MaskedBox>();
 
         var mask = new bool[components.Elements.Count];
         for (var i = 0; i < mask.Length; i++)
@@ -296,13 +293,12 @@ public partial class SpanOperationTests
             mask[i] = i % 3 == 0;
         }
 
-        components.AddMasked(IterationMode.Simd, 10f, mask);
+        components.AddMasked(10f, mask);
 
-        var segments = components.Segments;
+        var segments = components;
         var offset = 0;
-        for (var s = 0; s < segments.Count; s++)
+        foreach (var span in segments)
         {
-            var span = segments[s];
             for (var j = 0; j < span.Length; j++)
             {
                 var index = offset + j;
@@ -314,11 +310,10 @@ public partial class SpanOperationTests
         }
     }
 
-    // ------------------------------------------------------------------
-    // SpanTo：布局等价（无成员），可声明 lane 映射（"Field:Lane"，物理顺序必须一致）
-    // ------------------------------------------------------------------
+    // SpanTo: the layout is equivalent and has no member, and it may declare a lane map
+    // ("Field:Lane", which has to follow the physical order).
 
-    /// <summary>四个 float 与 Vector4 布局等价。</summary>
+    /// <summary>Four floats, laid out the same as a <see cref="Vector4"/>.</summary>
     [SpanTo(typeof(ISpanVectorOperation<Vector4>))]
     public partial struct Quat
     {
@@ -328,7 +323,10 @@ public partial class SpanOperationTests
         public float W;
     }
 
-    /// <summary>两个 float 与 Vector2 布局等价，并显式声明 lane 映射 Y→X、Z→Y。</summary>
+    /// <summary>
+    /// Two floats laid out the same as a <see cref="Vector2"/>, with the lane map declared explicitly as Y to X and Z
+    /// to Y.
+    /// </summary>
     [SpanTo(typeof(ISpanVectorOperation<Vector2>), Lane = new[] { "Y:X", "Z:Y" })]
     public partial struct YZ
     {
@@ -368,7 +366,10 @@ public partial class SpanOperationTests
         Assert.That(lengths[0], Is.EqualTo(5f).Within(1e-5f));
     }
 
-    /// <summary>单 float 组件，用 SpanTo 走布局桥接（operand 需要 SpanBridge.AsValue）。</summary>
+    /// <summary>
+    /// A component of one float, bridged by <see cref="SpanToAttribute"/> through its layout; an operand of it goes
+    /// through <c>SpanBridge.AsValue</c>.
+    /// </summary>
     [SpanTo(typeof(ISpanNumberOperation<float>))]
     public partial struct Solo
     {
@@ -388,7 +389,9 @@ public partial class SpanOperationTests
         Assert.That(result[3].Value, Is.EqualTo(10f));
     }
 
-    /// <summary>私有字段：SpanTo 只需布局等价，不需要成员可见性。</summary>
+    /// <summary>
+    /// A private field: <see cref="SpanToAttribute"/> only needs an equivalent layout, not a visible member.
+    /// </summary>
     [SpanTo(typeof(ISpanNumberOperation<float>))]
     public partial record struct PrivateBox
     {

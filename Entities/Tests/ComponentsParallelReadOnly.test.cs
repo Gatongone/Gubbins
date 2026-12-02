@@ -19,7 +19,7 @@ public sealed class ComponentsParallelReadOnlyTests
         return repository;
     }
 
-    private static int Sum(ReadOnlyChunkLayout<int> values)
+    private static int Sum(ReadOnlyChunkSegments<int> values)
     {
         var accumulator = new int[1];
         values.ApplyParallel(accumulator, static (ReadOnlySpan<int> span, int[] sink) =>
@@ -41,7 +41,7 @@ public sealed class ComponentsParallelReadOnlyTests
     {
         using var repository = CreateRepository();
         var chunks = repository.Query(filter);
-        using var values = chunks.GetLayout<int>();
+        var values = chunks.Segments<int>();
 
         Assert.That(Sum(values), Is.EqualTo(ENTITY_COUNT));
     }
@@ -51,7 +51,7 @@ public sealed class ComponentsParallelReadOnlyTests
     {
         using var repository = CreateRepository();
         var chunks = repository.Query(filter);
-        using var values = chunks.GetLayout<int>();
+        var values = chunks.Segments<int>();
 
         var accumulator = new int[1];
         values.ApplyParallel(accumulator, static (ReadOnlySpan<int> span, int[] sink) => Interlocked.Add(ref sink[0], span.Length), 4);
@@ -66,7 +66,7 @@ public sealed class ComponentsParallelReadOnlyTests
         var before = repository.Version;
 
         var chunks = repository.Query(filter);
-        using (var values = chunks.GetLayout<int>())
+        var values = chunks.Segments<int>();
         {
             Assert.That(Sum(values), Is.EqualTo(ENTITY_COUNT));
         }
@@ -74,10 +74,10 @@ public sealed class ComponentsParallelReadOnlyTests
         Assert.Multiple(() =>
         {
             Assert.That(
-                repository.Query(filter, before).Count,
+                repository.Query(filter, before).SegmentCount,
                 Is.EqualTo(0),
                 "Read-only parallel iteration must not make a chunk hot.");
-            Assert.That(repository.Query(filter).Count, Is.GreaterThan(1), "The fixture spans several chunks.");
+            Assert.That(repository.Query(filter).SegmentCount, Is.GreaterThan(1), "The fixture spans several chunks.");
         });
     }
 
@@ -89,7 +89,7 @@ public sealed class ComponentsParallelReadOnlyTests
 
         var invoked = 0;
         var chunks = repository.Query(filter);
-        using var values = chunks.GetLayout<int>();
+        var values = chunks.Segments<int>();
         values.ApplyParallel(0, (ReadOnlySpan<int> span, int state) => invoked += span.Length);
 
         Assert.That(invoked, Is.Zero);

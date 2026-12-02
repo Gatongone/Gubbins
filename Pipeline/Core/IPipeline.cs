@@ -1,4 +1,4 @@
-﻿using Gubbins.Enhance;
+using Gubbins.Enhance;
 
 /// <summary>
 /// Represents a processing phase that does not require any input and does not produce any output, effectively serving as a placeholder or a no-operation phase in a pipeline.

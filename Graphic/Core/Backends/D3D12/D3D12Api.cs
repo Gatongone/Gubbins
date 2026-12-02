@@ -586,4 +586,3 @@ internal struct D3D12FeatureDataArchitecture
     public int UnifiedMemory;
     public int CacheCoherentUnifiedMemory;
 }
-

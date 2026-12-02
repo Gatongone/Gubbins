@@ -1,4 +1,4 @@
-﻿using Gubbins.Enhance;
+using Gubbins.Enhance;
 namespace Gubbins.Events;
 
 /// <summary>
@@ -932,4 +932,3 @@ public sealed class ActionEventHandler<TArg1, TArg2, TArg3, TArg4, TArg5, TArg6,
         _                                                 => false
     };
 }
-

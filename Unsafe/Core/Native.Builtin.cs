@@ -1,4 +1,4 @@
-﻿#if !UNITY // Unity got itself unsafe operations
+#if !UNITY // Unity got itself unsafe operations
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
