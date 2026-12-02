@@ -178,7 +178,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
         /// <returns>An awaitable that completes when every element has been processed.</returns>
         /// <exception cref="AggregateException">Thrown asynchronously when one or more exceptions occur during the execution of the action.</exception>
-        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as changed.</remarks>
+        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as written.</remarks>
         public Asynchronous ForEachAsync<#= typeArguments #>(<#= actionType #> action, CancellationToken cancellationToken = default)<#= constraints #>
             => ReadOnlyForEachAsyncOperation<#= typeArguments #>.Start(chunks, action, cancellationToken);
 <#

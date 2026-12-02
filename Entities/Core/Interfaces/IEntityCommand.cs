@@ -103,8 +103,8 @@ public interface IEntityCommand
     /// <returns>The chunks that contain entities matching the specified component criteria.</returns>
     /// <remarks>
     /// Iterating this view is a write access: it hands out <see cref="Span{T}"/> segments and <c>ref</c> elements, and it
-    /// stamps every chunk it visits as changed, so a change-filtered query of another system picks that chunk up. The
-    /// read-only counterpart of this view is what <see cref="IEntityQuery.Query(ComponentFilter)"/> returns.
+    /// marks every chunk it visits as written, so a query filtered with <see cref="ChunkLayout.ChangedSince"/> picks that
+    /// chunk up. The read-only counterpart of this view is what <see cref="IEntityQuery.Query(ComponentFilter)"/> returns.
     /// </remarks>
     ChunkLayout Command(ComponentFilter componentFilter);
 
@@ -116,7 +116,8 @@ public interface IEntityCommand
     /// <returns>The chunks that contain entities matching the specified component criteria.</returns>
     /// <remarks>
     /// Iterating this view is a write access: it hands out <see cref="Span{T}"/> segments and <c>ref</c> elements, and it
-    /// stamps every chunk it visits as changed, so a change-filtered query of another system picks that chunk up.
+    /// marks every chunk it visits as written, so a query filtered with <see cref="ChunkLayout.ChangedSince"/> picks that
+    /// chunk up.
     /// </remarks>
     ChunkLayout Command(ComponentTypesMatching filter);
 

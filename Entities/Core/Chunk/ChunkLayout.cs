@@ -55,7 +55,7 @@ public readonly partial struct ChunkLayout
     private readonly long m_ChangedSince;
 
     /// <summary>
-    /// Whether taking a layout leaves the chunks unstamped, for a writer that reports its write itself later, such as
+    /// Whether taking a layout leaves the chunks unmarked, for a writer that reports its write itself later, such as
     /// one that dispatches the work to the device.
     /// </summary>
     private readonly bool m_Deferred;
@@ -63,7 +63,7 @@ public readonly partial struct ChunkLayout
     /// <param name="query">The cached match this query reads.</param>
     /// <param name="clock">The repository write clock, advanced by write-access iteration.</param>
     /// <param name="changedSince">The change version a chunk must be newer than, or <see cref="NO_CHANGE_FILTER"/>.</param>
-    /// <param name="deferred">Whether taking the segments leaves the chunks unstamped.</param>
+    /// <param name="deferred">Whether taking the segments leaves the chunks unmarked.</param>
     internal ChunkLayout(QueryCache query, ChangeClock clock, long changedSince, bool deferred)
     {
         m_Query = query;
@@ -143,13 +143,13 @@ public readonly partial struct ChunkLayout
     /// that skips the chunks nothing touched.
     /// </summary>
     /// <param name="version">
-    /// The version a chunk must be newer than, which is the position the caller captured before its previous pass: it
-    /// reads <see cref="EntityRepository.Version"/> before filtering and keeps that value in a field of its own.
+    /// The version a chunk must have been written after, which is the position the caller captured before its previous
+    /// pass: it reads <see cref="EntityRepository.Version"/> before filtering and keeps that value in a field of its own.
     /// </param>
     /// <remarks>
-    /// A chunk whose <see cref="Chunk.WrittenVersion"/> is not newer than <paramref name="version"/> is not iterated and
-    /// not counted. Every write takes a fresh version from the repository's clock, so a value captured before a write
-    /// always selects it, and one captured after the write never does twice.
+    /// A chunk that nothing has written since <paramref name="version"/> is not iterated and not counted. Every write takes
+    /// a fresh version, so a value captured before a write selects that write on the next pass, and a value captured after
+    /// it never selects the same write twice.
     /// </remarks>
     public readonly ChunkLayout ChangedSince(long version) => new(m_Query, m_Clock, version, m_Deferred);
 
@@ -159,7 +159,7 @@ public readonly partial struct ChunkLayout
     /// <remarks>
     /// The view shares the filters of this query but exposes only read access: it iterates through
     /// <see cref="ReadOnlyChunkSegments{T}"/> and the read-only iteration overloads, cannot write component data, and
-    /// never marks a chunk as changed. Its iteration methods share their names with the write-side ones, so
+    /// never marks a chunk as written. Its iteration methods share their names with the write-side ones, so
     /// <c>ForEach</c> and <c>ForEachAsync</c> exist on both sides and the receiver selects the access.
     /// </remarks>
     public readonly ReadOnlyChunkLayout AsReadOnly() => new(this);
@@ -175,23 +175,24 @@ public readonly partial struct ChunkLayout
     public readonly ChunkLayout IncludeDisabled() => m_Query.Repository.View(m_Query.Filter, m_Query.Matching, true, m_ChangedSince, m_Deferred);
 
     /// <summary>
-    /// Returns the same query, but taking its segments leaves the chunks unstamped.
+    /// Returns the same query, but taking its segments does not mark them as written.
     /// </summary>
     /// <remarks>
-    /// A CPU iteration stamps a chunk as it takes its segments, which is the right moment for a write that already
-    /// happened. A writer whose write happens outside the iteration, such as one that records a device dispatch and
-    /// runs it later, takes its segments from this query and reports the write with <see cref="MarkWritten"/> once the write is finished.
+    /// A write query marks its chunks as written when the caller takes the segments, which is the right moment for a write
+    /// that already happened. A caller whose write happens outside the iteration — it records a device dispatch now and
+    /// the device runs it afterwards — takes its segments from this query and reports the write with
+    /// <see cref="MarkWritten"/> once the write has finished.
     /// </remarks>
     /// <returns>The query.</returns>
     public readonly ChunkLayout Deferred() => new(m_Query, m_Clock, m_ChangedSince, true);
 
     /// <summary>
-    /// Stamps every chunk this query matches as written now.
+    /// Marks every chunk this query matches as written, at one version.
     /// </summary>
     /// <remarks>
     /// <para>
-    /// This is the other half of <see cref="Deferred"/>: a writer takes the segments without stamping them, writes the
-    /// bytes some other way, and calls this once the write is finished. That is what puts the write on the repository's
+    /// This is the other half of <see cref="Deferred"/>: the caller takes the segments without them being marked, writes the
+    /// bytes some other way, and calls this once the write has finished. That is what puts the write on the repository's
     /// timeline, so a reader that captured a version before the write cannot miss it and cannot observe it half done.
     /// </para>
     /// <para>

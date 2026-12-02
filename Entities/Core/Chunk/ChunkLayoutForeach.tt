@@ -214,7 +214,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach(ReadOnlyElementForeach action)
         {
             var segments = chunks.Segments<Entity>().GetEnumerator();
@@ -234,7 +234,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T>(ReadOnlyElementForeach<T> action) where T : unmanaged
         {
             var segments0 = chunks.Segments<Entity>().GetEnumerator();
@@ -265,7 +265,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<#= $"<{genericTypes}>" #>(ReadOnlyElementForeach<#= $"<{genericTypes}>" #> action) <#= genericConstraints #>
         {
             var segments0 = chunks.Segments<Entity>();
@@ -291,7 +291,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over each chunk in the collection and passes its read-only spans to the specified action.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach(ReadOnlySegmentForeach action)
         {
             var segments = chunks.Segments<Entity>().GetEnumerator();
@@ -306,7 +306,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over each chunk in the collection and passes its read-only spans to the specified action.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T>(ReadOnlySegmentForeach<T> action) where T : unmanaged
         {
             var segment0 = chunks.Segments<Entity>().GetEnumerator();
@@ -330,7 +330,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over each chunk in the collection and passes its read-only spans to the specified action.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<#= $"<{genericTypes}>" #>(ReadOnlySegmentForeach<#= $"<{genericTypes}>" #> action) <#= genericConstraints #>
         {
             var segment0 = chunks.Segments<Entity>();

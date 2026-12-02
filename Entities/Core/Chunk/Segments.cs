@@ -160,8 +160,8 @@ readonly partial struct ChunkLayout
     /// <typeparam name="T">The component type.</typeparam>
     /// <returns>A view over the segments of every chunk the query matched.</returns>
     /// <remarks>
-    /// This is a write access and stamps the chunks the same way taking a layout does: one version for the whole set.
-    /// A <see cref="Deferred"/> query leaves them unstamped, because its writer reports the write itself once it lands.
+    /// This is a write access: taking the view marks the chunks it hands out as written, at one version for the whole set.
+    /// A <see cref="Deferred"/> query leaves them unmarked, for a caller that reports the write itself once it lands.
     /// The view owns nothing, so a system can hold it for the length of a loop and never needs a <c>using</c>.
     /// </remarks>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

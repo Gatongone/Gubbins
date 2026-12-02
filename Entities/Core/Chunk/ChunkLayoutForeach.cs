@@ -1367,7 +1367,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach(ReadOnlyElementForeach action)
         {
             var segments = chunks.Segments<Entity>().GetEnumerator();
@@ -1387,7 +1387,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T>(ReadOnlyElementForeach<T> action) where T : unmanaged
         {
             var segments0 = chunks.Segments<Entity>().GetEnumerator();
@@ -1408,7 +1408,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2>(ReadOnlyElementForeach<T1, T2> action) where T1 : unmanaged where T2 : unmanaged
         {
             var segments0 = chunks.Segments<Entity>();
@@ -1435,7 +1435,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2, T3>(ReadOnlyElementForeach<T1, T2, T3> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged
         {
             var segments0 = chunks.Segments<Entity>();
@@ -1465,7 +1465,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2, T3, T4>(ReadOnlyElementForeach<T1, T2, T3, T4> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged
         {
             var segments0 = chunks.Segments<Entity>();
@@ -1498,7 +1498,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2, T3, T4, T5>(ReadOnlyElementForeach<T1, T2, T3, T4, T5> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged
         {
             var segments0 = chunks.Segments<Entity>();
@@ -1534,7 +1534,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged
         {
             var segments0 = chunks.Segments<Entity>();
@@ -1573,7 +1573,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged
         {
             var segments0 = chunks.Segments<Entity>();
@@ -1615,7 +1615,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged
         {
             var segments0 = chunks.Segments<Entity>();
@@ -1660,7 +1660,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged
         {
             var segments0 = chunks.Segments<Entity>();
@@ -1708,7 +1708,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged
         {
             var segments0 = chunks.Segments<Entity>();
@@ -1759,7 +1759,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged
         {
             var segments0 = chunks.Segments<Entity>();
@@ -1813,7 +1813,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged
         {
             var segments0 = chunks.Segments<Entity>();
@@ -1870,7 +1870,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged
         {
             var segments0 = chunks.Segments<Entity>();
@@ -1930,7 +1930,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged
         {
             var segments0 = chunks.Segments<Entity>();
@@ -1993,7 +1993,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged
         {
             var segments0 = chunks.Segments<Entity>();
@@ -2059,7 +2059,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over every element of the entities the query matched and passes it to the specified action as read-only.
         /// </summary>
         /// <param name="action">The action to perform on each element in chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged where T16 : unmanaged
         {
             var segments0 = chunks.Segments<Entity>();
@@ -2128,7 +2128,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over each chunk in the collection and passes its read-only spans to the specified action.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach(ReadOnlySegmentForeach action)
         {
             var segments = chunks.Segments<Entity>().GetEnumerator();
@@ -2143,7 +2143,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over each chunk in the collection and passes its read-only spans to the specified action.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T>(ReadOnlySegmentForeach<T> action) where T : unmanaged
         {
             var segment0 = chunks.Segments<Entity>().GetEnumerator();
@@ -2158,7 +2158,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over each chunk in the collection and passes its read-only spans to the specified action.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2>(ReadOnlySegmentForeach<T1, T2> action) where T1 : unmanaged where T2 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
@@ -2178,7 +2178,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over each chunk in the collection and passes its read-only spans to the specified action.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2, T3>(ReadOnlySegmentForeach<T1, T2, T3> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
@@ -2200,7 +2200,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over each chunk in the collection and passes its read-only spans to the specified action.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2, T3, T4>(ReadOnlySegmentForeach<T1, T2, T3, T4> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
@@ -2224,7 +2224,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over each chunk in the collection and passes its read-only spans to the specified action.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2, T3, T4, T5>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
@@ -2250,7 +2250,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over each chunk in the collection and passes its read-only spans to the specified action.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
@@ -2278,7 +2278,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over each chunk in the collection and passes its read-only spans to the specified action.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
@@ -2308,7 +2308,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over each chunk in the collection and passes its read-only spans to the specified action.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
@@ -2340,7 +2340,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over each chunk in the collection and passes its read-only spans to the specified action.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
@@ -2374,7 +2374,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over each chunk in the collection and passes its read-only spans to the specified action.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
@@ -2410,7 +2410,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over each chunk in the collection and passes its read-only spans to the specified action.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
@@ -2448,7 +2448,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over each chunk in the collection and passes its read-only spans to the specified action.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
@@ -2488,7 +2488,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over each chunk in the collection and passes its read-only spans to the specified action.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
@@ -2530,7 +2530,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over each chunk in the collection and passes its read-only spans to the specified action.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
@@ -2574,7 +2574,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over each chunk in the collection and passes its read-only spans to the specified action.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();
@@ -2620,7 +2620,7 @@ public static class ChunkLayoutForeachReadOnlyExtensions
         /// Iterates over each chunk in the collection and passes its read-only spans to the specified action.
         /// </summary>
         /// <param name="action">The action to perform on each chunk.</param>
-        /// <remarks>The chunks this iteration visits are not marked as changed.</remarks>
+        /// <remarks>The chunks this iteration visits are not marked as written.</remarks>
         public void ForEach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(ReadOnlySegmentForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> action) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged where T16 : unmanaged
         {
             var segment0 = chunks.Segments<Entity>();

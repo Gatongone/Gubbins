@@ -7,8 +7,8 @@ namespace Gubbins.Entities;
 /// <para>
 /// Obtained from <see cref="ChunkLayout.AsReadOnly"/>. It exposes the same query surface as <see cref="ChunkLayout"/> but hands
 /// out read-only data — <see cref="ReadOnlyChunkSegments{T}"/> instead of <see cref="ChunkSegments{T}"/> — and never
-/// marks a chunk as changed, so a reader can neither write component data nor make it look hot to a writer's
-/// <see cref="ChunkLayout.ChangedSince"/> filter.
+/// marks a chunk as written, so reading cannot write component data and cannot make a chunk look written to another
+/// system's <see cref="ChunkLayout.ChangedSince"/> filter.
 /// </para>
 /// <para>
 /// The iteration methods share their names with the write-side ones (<c>ForEach</c>, <c>ForEachAsync</c>) because the

@@ -17,7 +17,7 @@ public delegate void ReadOnlySpanSegmentAction<T, in TState>(ReadOnlySpan<T> spa
 /// <remarks>
 /// <para>
 /// The reader's counterpart of <see cref="ComponentsParallelExtensions"/>: the same dispatch, but the action receives
-/// <see cref="ReadOnlySpan{T}"/> slices and the chunks the dispatch walks are never marked as changed.
+/// <see cref="ReadOnlySpan{T}"/> slices and the chunks the dispatch walks are never marked as written.
 /// </para>
 /// <para>
 /// This is the shape a reduction takes — sum, minimum, count, copy out — where the write path's in-place span

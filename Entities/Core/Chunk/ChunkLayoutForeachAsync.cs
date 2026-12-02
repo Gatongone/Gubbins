@@ -2493,7 +2493,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
         /// <returns>An awaitable that completes when every element has been processed.</returns>
         /// <exception cref="AggregateException">Thrown asynchronously when one or more exceptions occur during the execution of the action.</exception>
-        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as changed.</remarks>
+        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as written.</remarks>
         public Asynchronous ForEachAsync(ReadOnlyElementForeach action, CancellationToken cancellationToken = default)
             => ReadOnlyForEachAsyncOperation.Start(chunks, action, cancellationToken);
         /// <summary>
@@ -2503,7 +2503,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
         /// <returns>An awaitable that completes when every element has been processed.</returns>
         /// <exception cref="AggregateException">Thrown asynchronously when one or more exceptions occur during the execution of the action.</exception>
-        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as changed.</remarks>
+        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as written.</remarks>
         public Asynchronous ForEachAsync<T1>(ReadOnlyElementForeach<T1> action, CancellationToken cancellationToken = default) where T1 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1>.Start(chunks, action, cancellationToken);
         /// <summary>
@@ -2513,7 +2513,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
         /// <returns>An awaitable that completes when every element has been processed.</returns>
         /// <exception cref="AggregateException">Thrown asynchronously when one or more exceptions occur during the execution of the action.</exception>
-        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as changed.</remarks>
+        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as written.</remarks>
         public Asynchronous ForEachAsync<T1, T2>(ReadOnlyElementForeach<T1, T2> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2>.Start(chunks, action, cancellationToken);
         /// <summary>
@@ -2523,7 +2523,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
         /// <returns>An awaitable that completes when every element has been processed.</returns>
         /// <exception cref="AggregateException">Thrown asynchronously when one or more exceptions occur during the execution of the action.</exception>
-        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as changed.</remarks>
+        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as written.</remarks>
         public Asynchronous ForEachAsync<T1, T2, T3>(ReadOnlyElementForeach<T1, T2, T3> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2, T3>.Start(chunks, action, cancellationToken);
         /// <summary>
@@ -2533,7 +2533,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
         /// <returns>An awaitable that completes when every element has been processed.</returns>
         /// <exception cref="AggregateException">Thrown asynchronously when one or more exceptions occur during the execution of the action.</exception>
-        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as changed.</remarks>
+        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as written.</remarks>
         public Asynchronous ForEachAsync<T1, T2, T3, T4>(ReadOnlyElementForeach<T1, T2, T3, T4> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2, T3, T4>.Start(chunks, action, cancellationToken);
         /// <summary>
@@ -2543,7 +2543,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
         /// <returns>An awaitable that completes when every element has been processed.</returns>
         /// <exception cref="AggregateException">Thrown asynchronously when one or more exceptions occur during the execution of the action.</exception>
-        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as changed.</remarks>
+        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as written.</remarks>
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5>(ReadOnlyElementForeach<T1, T2, T3, T4, T5> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5>.Start(chunks, action, cancellationToken);
         /// <summary>
@@ -2553,7 +2553,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
         /// <returns>An awaitable that completes when every element has been processed.</returns>
         /// <exception cref="AggregateException">Thrown asynchronously when one or more exceptions occur during the execution of the action.</exception>
-        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as changed.</remarks>
+        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as written.</remarks>
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6>.Start(chunks, action, cancellationToken);
         /// <summary>
@@ -2563,7 +2563,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
         /// <returns>An awaitable that completes when every element has been processed.</returns>
         /// <exception cref="AggregateException">Thrown asynchronously when one or more exceptions occur during the execution of the action.</exception>
-        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as changed.</remarks>
+        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as written.</remarks>
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6, T7>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7>.Start(chunks, action, cancellationToken);
         /// <summary>
@@ -2573,7 +2573,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
         /// <returns>An awaitable that completes when every element has been processed.</returns>
         /// <exception cref="AggregateException">Thrown asynchronously when one or more exceptions occur during the execution of the action.</exception>
-        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as changed.</remarks>
+        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as written.</remarks>
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6, T7, T8>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8>.Start(chunks, action, cancellationToken);
         /// <summary>
@@ -2583,7 +2583,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
         /// <returns>An awaitable that completes when every element has been processed.</returns>
         /// <exception cref="AggregateException">Thrown asynchronously when one or more exceptions occur during the execution of the action.</exception>
-        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as changed.</remarks>
+        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as written.</remarks>
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6, T7, T8, T9>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9>.Start(chunks, action, cancellationToken);
         /// <summary>
@@ -2593,7 +2593,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
         /// <returns>An awaitable that completes when every element has been processed.</returns>
         /// <exception cref="AggregateException">Thrown asynchronously when one or more exceptions occur during the execution of the action.</exception>
-        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as changed.</remarks>
+        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as written.</remarks>
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>.Start(chunks, action, cancellationToken);
         /// <summary>
@@ -2603,7 +2603,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
         /// <returns>An awaitable that completes when every element has been processed.</returns>
         /// <exception cref="AggregateException">Thrown asynchronously when one or more exceptions occur during the execution of the action.</exception>
-        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as changed.</remarks>
+        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as written.</remarks>
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>.Start(chunks, action, cancellationToken);
         /// <summary>
@@ -2613,7 +2613,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
         /// <returns>An awaitable that completes when every element has been processed.</returns>
         /// <exception cref="AggregateException">Thrown asynchronously when one or more exceptions occur during the execution of the action.</exception>
-        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as changed.</remarks>
+        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as written.</remarks>
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>.Start(chunks, action, cancellationToken);
         /// <summary>
@@ -2623,7 +2623,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
         /// <returns>An awaitable that completes when every element has been processed.</returns>
         /// <exception cref="AggregateException">Thrown asynchronously when one or more exceptions occur during the execution of the action.</exception>
-        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as changed.</remarks>
+        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as written.</remarks>
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>.Start(chunks, action, cancellationToken);
         /// <summary>
@@ -2633,7 +2633,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
         /// <returns>An awaitable that completes when every element has been processed.</returns>
         /// <exception cref="AggregateException">Thrown asynchronously when one or more exceptions occur during the execution of the action.</exception>
-        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as changed.</remarks>
+        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as written.</remarks>
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>.Start(chunks, action, cancellationToken);
         /// <summary>
@@ -2643,7 +2643,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
         /// <returns>An awaitable that completes when every element has been processed.</returns>
         /// <exception cref="AggregateException">Thrown asynchronously when one or more exceptions occur during the execution of the action.</exception>
-        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as changed.</remarks>
+        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as written.</remarks>
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>.Start(chunks, action, cancellationToken);
         /// <summary>
@@ -2653,7 +2653,7 @@ public static class ChunkLayoutForeachAsyncReadOnly
         /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
         /// <returns>An awaitable that completes when every element has been processed.</returns>
         /// <exception cref="AggregateException">Thrown asynchronously when one or more exceptions occur during the execution of the action.</exception>
-        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as changed.</remarks>
+        /// <remarks>The returned awaitable must be awaited exactly once. The chunks it visits are never marked as written.</remarks>
         public Asynchronous ForEachAsync<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(ReadOnlyElementForeach<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> action, CancellationToken cancellationToken = default) where T1 : unmanaged where T2 : unmanaged where T3 : unmanaged where T4 : unmanaged where T5 : unmanaged where T6 : unmanaged where T7 : unmanaged where T8 : unmanaged where T9 : unmanaged where T10 : unmanaged where T11 : unmanaged where T12 : unmanaged where T13 : unmanaged where T14 : unmanaged where T15 : unmanaged where T16 : unmanaged
             => ReadOnlyForEachAsyncOperation<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>.Start(chunks, action, cancellationToken);
     }

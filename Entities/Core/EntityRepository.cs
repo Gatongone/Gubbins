@@ -100,10 +100,10 @@ public class EntityRepository : IEntityQuery, IEntityCommand, IDisposable
     /// </summary>
     /// <remarks>
     /// <para>
-    /// Every write operation takes the next version before it stamps the chunks it touched, so a chunk written at
-    /// <c>N</c> carries <c>N</c> and a filter with a lower change version sees it. Nothing has to be advanced by hand:
-    /// the clock moves on every write, which is why a reader that captured an older value can never miss a write that
-    /// happened after it looked.
+    /// Every write takes the next version and marks the chunks it touched as written at that version, so a chunk written
+    /// at <c>N</c> is picked up by a query filtered at any lower version. Nothing has to be advanced by hand: the clock
+    /// moves on every write, which is why a reader that captured an older value can never miss a write that happened
+    /// after it looked.
     /// </para>
     /// <para>
     /// A caller's own position in that timeline is a field it keeps: capture this value before a pass, hand the captured
@@ -138,9 +138,9 @@ public class EntityRepository : IEntityQuery, IEntityCommand, IDisposable
     /// <returns>The matching chunks, as the command side's writable view.</returns>
     /// <remarks>
     /// This implements <see cref="IEntityCommand.Command(ComponentFilter)"/>. Iterating the view is a write access: it
-    /// hands out <see cref="Span{T}"/> segments and <c>ref</c> elements, and it stamps every chunk it visits as changed,
-    /// so another system's change-filtered query picks that chunk up. Readers use <see cref="Query(ComponentFilter)"/>
-    /// instead, directly or through <see cref="IEntityQuery"/>.
+    /// hands out <see cref="Span{T}"/> segments and <c>ref</c> elements, and it marks every chunk it visits as written, so
+    /// another system's <see cref="ChunkLayout.ChangedSince"/> query picks that chunk up. Readers use
+    /// <see cref="Query(ComponentFilter)"/> instead, directly or through <see cref="IEntityQuery"/>.
     /// </remarks>
     public ChunkLayout Command(ComponentFilter filter) => View(filter, null, ChunkLayout.ContainsDisabled(filter.Includes));
 
@@ -164,7 +164,7 @@ public class EntityRepository : IEntityQuery, IEntityCommand, IDisposable
     /// <param name="matching">The callback it selects archetypes with, when it has one.</param>
     /// <param name="includeDisabled">Whether archetypes carrying <see cref="Disabled"/> are iterated.</param>
     /// <param name="changedSince">The version the query filters on, or <see cref="ChunkLayout.NO_CHANGE_FILTER"/>.</param>
-    /// <param name="deferred">Whether taking the segments leaves the chunks unstamped.</param>
+    /// <param name="deferred">Whether taking the segments leaves the chunks unmarked.</param>
     /// <returns>The view.</returns>
     internal ChunkLayout View(in ComponentFilter filter, ComponentTypesMatching? matching, bool includeDisabled, long changedSince = ChunkLayout.NO_CHANGE_FILTER, bool deferred = false)
     {
@@ -233,7 +233,7 @@ public class EntityRepository : IEntityQuery, IEntityCommand, IDisposable
     /// <returns>The matching chunks, as the query side's read-only view.</returns>
     /// <remarks>
     /// This implements <see cref="IEntityQuery.Query(ComponentFilter)"/>. The view hands out
-    /// <see cref="ReadOnlySpan{T}"/> segments and <c>ref readonly</c> elements, and it never marks a chunk as changed.
+    /// <see cref="ReadOnlySpan{T}"/> segments and <c>ref readonly</c> elements, and it never marks a chunk as written.
     /// </remarks>
     public ReadOnlyChunkLayout Query(ComponentFilter filter) => Command(filter).AsReadOnly();
 

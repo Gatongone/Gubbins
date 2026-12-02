@@ -6,7 +6,7 @@ namespace Gubbins.Entities;
 /// <remarks>
 /// <para>
 /// Every <see cref="Query"/> on this interface yields a <see cref="ReadOnlyChunkLayout"/> view, so a system that depends on
-/// <see cref="IEntityQuery"/> cannot write component data, cannot mark a chunk as changed, and cannot reach a
+/// <see cref="IEntityQuery"/> cannot write component data, cannot mark a chunk as written, and cannot reach a
 /// <see cref="ChunkLayout"/> at all. The counter design lives in <see cref="IEntityCommand"/>, whose <c>Query</c> overloads
 /// yield that writable view; the two interfaces are complementary roles of one repository, not two implementations.
 /// </para>
